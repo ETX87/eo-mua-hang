@@ -77,7 +77,15 @@ export default function DongQuickView({ id, onClose, onCloseAll, coTruoc }: { id
           {P.canApprovePostIssue && it.post_issue_status === "PENDING" && conSong && !ketThuc && <>
             <button className="btn sm primary" title="Dòng thêm sau ban hành đang chờ bạn duyệt" onClick={duyetDong}>Duyệt dòng</button>
             <button className="btn sm danger" onClick={() => setMd("tuchoi")}>Từ chối dòng</button></>}
-          {issued && <button className="btn sm primary" onClick={() => setMd("ndk")}><I.calendar width={13} height={13} /> Ngày NM / dự kiến / hàng về</button>}
+          {issued && (() => {
+            // v0.160: dong cua toi con han nhap / cap nhat ngay DK (sap thanh loi) -> nut cam; da tre (TRE_NDK - da ghi loi) -> do
+            const cuaToi = r.nguoi_dat === me.data?.email && r.ap_dung;
+            const sap = cuaToi && ["CHO_NDK", "QUA_HAN_NDK"].includes(r.tinh_trang);
+            const tre = cuaToi && r.tinh_trang === "TRE_NDK";
+            return <button className={`btn sm ${tre ? "nhac-gt" : sap ? "nhac-sap" : "primary"}`} onClick={() => setMd("ndk")}
+              title={tre ? "Đã trễ hạn nhập ngày dự kiến — đã ghi lỗi, nhập ngay" : sap ? "Còn hạn nhập / cập nhật ngày dự kiến — quá hạn sẽ thành lỗi" : undefined}>
+              <I.calendar width={13} height={13} /> {tre ? "Trễ — nhập ngày DK" : sap ? "Sắp lỗi — nhập ngày DK" : "Ngày NM / dự kiến / hàng về"}</button>;
+          })()}
           {moDong && r.theo_doi && (r.so_luong_con_thieu ?? 1) > 0 && <button className="btn sm" title="Đã nhắc đối tác bằng gọi điện / Zalo / tin nhắn (không mail) — tính như đã push (R3)" onClick={() => setMd("lh")}>📞 Đã nhắc đối tác</button>}
           {moDong && daVe > 0 && daVe < it.current_qty && <button className="btn sm" title="SL đặt về đúng SL đã về, không chờ phần còn lại" onClick={() => setMd("kts")}><I.check width={13} height={13} /> Kết thúc sớm</button>}
           {/* v0.138: gom 3 thao tac SUA vao 1 nut co chu "Sửa đơn ▾" (giong menu ⋯ dong o popup PO): sua SL / ghi chu / ID CRM (truoc day

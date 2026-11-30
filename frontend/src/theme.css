@@ -443,4 +443,9 @@ table.tbl tbody tr.r-huy:hover > td, table.tbl tbody tr.r-xong:hover > td, table
 .btn.nhac-gt { background: #ff3b30; color: #fff; border-color: #ff3b30; font-weight: 700; animation: ap-nhip-do 1.8s infinite; }
 .btn.nhac-gt:hover { background: #e0352b; color: #fff; }
 .btn.nhac-gt svg { color: #fff; }
+/* v0.160: CAM = sap thanh loi (con han) - khong nhap nhay, de phan biet voi do (da loi) */
+.btn.nhac-sap { background: #ff9500; color: #fff; border-color: #ff9500; font-weight: 700; }
+.btn.nhac-sap:hover { background: #e68600; color: #fff; }
+.btn.nhac-sap.on { box-shadow: 0 0 0 3px rgba(255,149,0,.35); }
+.btn.nhac-sap svg { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .btn.nhac-gt { animation: none; } }

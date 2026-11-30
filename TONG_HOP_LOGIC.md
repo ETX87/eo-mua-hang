@@ -308,3 +308,5 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - Menu Đơn PO (PO cảnh báo, PO tồn CEO, Lỗi đối tác / nội bộ) đếm toàn hệ thống; "Việc của tôi" chỉ đếm dòng của người xem. Xử lý hết "Việc của tôi" không làm mất
   cảnh báo của PO người khác, và không làm mất cấp CEO (ngưỡng lịch sử: lùi ≥ 3 lần, ngày DK ≥ 30 ngày sau ngày đặt, ≥ 3 lỗi kể cả đã giải trình) — CEO chỉ hết khi dòng
   về đủ / kết thúc sớm / hủy. PO cảnh báo (dòng ĐỎ) hết khi: có ngày DK, cập nhật ngày DK mới sau khi quá hạn, giải trình lỗi, có thao tác thúc NCC (hết "im lặng").
+- **Hai màu nhắc việc** (v0.160): ĐỎ = đã thành lỗi (lỗi chờ giải trình của mình, dòng đã trễ hạn nhập ngày DK, ca PO tồn CEO); CAM = sắp thành lỗi (dòng còn hạn
+  nhập / cập nhật ngày DK, cần push NCC, phiếu chờ duyệt, EO nháp, việc AMIS / cấu hình). Áp ở số menu gốc, Việc của tôi, nút trong popup PO / đơn hàng.

@@ -60,7 +60,8 @@ function Han({ v, chu }: { v: V; chu?: string }) {
   if (v.con_gio == null) return <span className="muted">—</span>;
   const tre = v.con_gio < 0;
   const g = Math.abs(v.con_gio);
-  const [nen, mau] = tre ? ["#ffe7e5", "#d70015"] : g <= 4 ? ["#ffeddc", "#c26400"] : g <= 8 ? ["#fff6e8", "#9c4f00"] : ["#ECFDF5", "#047857"];
+  // v0.160: do = da tre (da thanh loi), cam = con han (sap thanh loi) - dam dan khi gan het han
+  const [nen, mau] = tre ? ["#ffe7e5", "#d70015"] : g <= 4 ? ["#ffe1c2", "#b35900"] : ["#fff3e3", "#c26400"];
   return (
     <div style={{ minWidth: 118 }}>
       <span style={{ background: nen, color: mau, fontWeight: 700, fontSize: 12, borderRadius: 8, padding: "2px 8px", whiteSpace: "nowrap" }}>
@@ -223,6 +224,10 @@ export default function ViecCuaToi() {
 
   const tong = d.ndk.length + d.push.length + d.ngay_moi.length + d.giai_trinh.length;
   const tre = [...d.ndk, ...d.ngay_moi].filter((v) => (v.con_gio ?? 0) < 0).length;
+  // v0.160 (chu he thong 30/11): DO = da thanh loi (giai trinh loi + viec da tre han), CAM = sap thanh loi (viec con han)
+  const DO = "#ff3b30", CAM = "#ff9500";
+  const daLoi = d.giai_trinh.length + tre;
+  const sapLoi = tong - daLoi;
   const O = ({ so, l, n, mau, toi }: { so: string; l: string; n: number; mau: string; toi: string }) => (
     <button className="card" onClick={() => document.getElementById(toi)?.scrollIntoView({ behavior: "smooth", block: "start" })}
       style={{ flex: "1 1 180px", textAlign: "left", padding: "14px 16px", border: 0, borderRadius: 16, background: "var(--panel-2)", cursor: "pointer", transition: "background .15s" }}>
@@ -243,7 +248,10 @@ export default function ViecCuaToi() {
       <Card>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <div style={{ fontSize: 15 }}>
-            {tong ? <>Hôm nay <b>{thuNgay(d.hom_nay)}</b> bạn có <b style={{ color: "#d70015" }}>{soLuong(tong)} việc</b>{tre ? <> — <b style={{ color: "#d70015" }}>{tre} việc đã trễ hạn</b>, làm ngay để không bị ghi thêm lỗi</> : ""}. Làm từ trên xuống, việc gấp nhất đứng đầu mỗi mục.</>
+            {tong ? <>Hôm nay <b>{thuNgay(d.hom_nay)}</b> bạn có <b>{soLuong(tong)} việc</b>:{" "}
+              {daLoi > 0 && <span style={{ background: DO, color: "#fff", borderRadius: 999, padding: "1px 9px", fontWeight: 700, fontSize: 13 }} title="Đã thành lỗi: lỗi chờ giải trình + việc đã trễ hạn">Đã lỗi {soLuong(daLoi)}</span>}{" "}
+              {sapLoi > 0 && <span style={{ background: CAM, color: "#fff", borderRadius: 999, padding: "1px 9px", fontWeight: 700, fontSize: 13 }} title="Sắp thành lỗi: việc còn hạn — làm trước khi hết hạn">Sắp lỗi {soLuong(sapLoi)}</span>}
+              {tre ? <> — <b style={{ color: "#d70015" }}>{tre} việc đã trễ hạn</b>, làm ngay để không bị ghi thêm lỗi</> : ""}. Làm từ trên xuống, việc gấp nhất đứng đầu mỗi mục.</>
               : <>✓ Hôm nay <b>{thuNgay(d.hom_nay)}</b> bạn không có việc gấp.</>}
           </div>
           {d.toan_bo && (
@@ -255,21 +263,21 @@ export default function ViecCuaToi() {
         </div>
         <div className="muted" style={{ fontSize: 12, marginTop: 4 }}>Hạn tính theo giờ làm việc: T2–T6 8:00–12:00, 13:00–17:00 · T7 8:00–12:00 · Chủ nhật nghỉ. Làm xong trước hạn = không bị tính lỗi.</div>
         <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginTop: 12 }}>
-          <O so="①" l="Nhập ngày dự kiến" n={d.ndk.length} mau="#d70015" toi="m-ndk" />
-          <O so="②" l={d.ngay_push ? "Push NCC hôm nay" : "Push NCC (thứ 2 / thứ 4)"} n={d.push.length} mau="#ff6b00" toi="m-push" />
-          <O so="③" l="Quá ngày DK — ngày mới" n={d.ngay_moi.length} mau="#d70015" toi="m-ngay-moi" />
-          <O so="④" l="Giải trình lỗi" n={d.giai_trinh.length} mau="#8240a8" toi="m-gt" />
+          <O so="①" l="Nhập ngày dự kiến" n={d.ndk.length} mau={CAM} toi="m-ndk" />
+          <O so="②" l={d.ngay_push ? "Push NCC hôm nay" : "Push NCC (thứ 2 / thứ 4)"} n={d.push.length} mau={CAM} toi="m-push" />
+          <O so="③" l="Quá ngày DK — ngày mới" n={d.ngay_moi.length} mau={CAM} toi="m-ngay-moi" />
+          <O so="④" l="Giải trình lỗi (đã lỗi)" n={d.giai_trinh.length} mau={DO} toi="m-gt" />
           <O so="⏳" l="Đang chờ NCC báo ngày" n={choNcc.length} mau="#0071e3" toi="m-cho-ncc" />
         </div>
       </Card>
 
-      <Muc id="m-ndk" so="1" n={d.ndk.length} mau="#d70015" tieuDe="Nhập ngày dự kiến — trước khi bị tính lỗi" xuat={() => xuatMuc(d.ndk, "1-nhap-ngay-du-kien")}
+      <Muc id="m-ndk" so="1" n={d.ndk.length} mau={CAM} tieuDe="Nhập ngày dự kiến — trước khi bị tính lỗi" xuat={() => xuatMuc(d.ndk, "1-nhap-ngay-du-kien")}
         lamGi={<>Hỏi nhà cung cấp ngày giao → bấm <b>📅 Nhập ngày dự kiến</b> ở dòng đó → điền <b>ngày NCC cam kết</b> + ngày dự kiến → Lưu. Hạn: <b>8 giờ làm việc</b> (Karofi / Livotec / Korihome) hoặc <b>16 giờ làm việc</b> (hãng khác) kể từ khi PO ban hành.
           {" "}NCC trả lời mà <b>chưa có ngày</b> → bấm <b>⏳ NCC chưa có ngày</b>, hẹn ngày hỏi lại: dòng chuyển xuống mục "Đang chờ NCC", không bị ghi thêm lỗi lặp tới ngày hẹn.</>}>
         <Bang rows={d.ndk} nut={(v) => haiNut(v)} />
       </Muc>
 
-      <Muc id="m-push" so="2" n={d.push.length} mau="#ff6b00" tieuDe={d.ngay_push ? "Push NCC hôm nay — trước 23:59" : "Push nhà cung cấp"} xuat={() => xuatMuc(theoNcc.flatMap(([, ds]) => ds), "2-push-ncc", "Push trước")}
+      <Muc id="m-push" so="2" n={d.push.length} mau={CAM} tieuDe={d.ngay_push ? "Push NCC hôm nay — trước 23:59" : "Push nhà cung cấp"} xuat={() => xuatMuc(theoNcc.flatMap(([, ds]) => ds), "2-push-ncc", "Push trước")}
         lamGi={d.ngay_push
           ? <>Mỗi thứ 2 và thứ 4, dòng chưa có ngày dự kiến phải được nhắc NCC trong ngày. Bấm <b>✉ Soạn mail Gmail</b> (đã điền sẵn CC <b>{CC}</b>, tiêu đề có mã PO, bảng mã LK) → điền email NCC → <b>Gửi</b>.
             Hệ thống tự ghi nhận khi mail về hộp theo dõi. Nhắc bằng gọi điện / Zalo thì bấm <b>📞 Đã nhắc</b>.</>
@@ -296,12 +304,12 @@ export default function ViecCuaToi() {
         </div>
       </Muc>
 
-      <Muc id="m-ngay-moi" so="3" n={d.ngay_moi.length} mau="#d70015" tieuDe="Quá ngày dự kiến mà hàng chưa về đủ — nhập ngày mới" xuat={() => xuatMuc(d.ngay_moi, "3-qua-ngay-du-kien")}
+      <Muc id="m-ngay-moi" so="3" n={d.ngay_moi.length} mau={CAM} tieuDe="Quá ngày dự kiến mà hàng chưa về đủ — nhập ngày mới" xuat={() => xuatMuc(d.ngay_moi, "3-qua-ngay-du-kien")}
         lamGi={<>Hỏi lại NCC ngày giao mới → bấm <b>📅 Nhập ngày mới</b> → sửa đợt kế hoạch sang ngày mới → Lưu. Hạn: <b>8 giờ làm việc</b> từ đầu ngày sau ngày dự kiến cũ.</>}>
         <Bang rows={d.ngay_moi} nut={(v) => haiNut(v, "📅 Nhập ngày mới")} />
       </Muc>
 
-      <Muc id="m-gt" so="4" n={d.giai_trinh.length} mau="#8240a8" tieuDe="Giải trình lỗi" xuat={() => xuatMuc(d.giai_trinh, "4-giai-trinh-loi", "Hạn tự đóng")}
+      <Muc id="m-gt" so="4" n={d.giai_trinh.length} mau={DO} tieuDe="Giải trình lỗi" xuat={() => xuatMuc(d.giai_trinh, "4-giai-trinh-loi", "Hạn tự đóng")}
         lamGi={<>Bấm <b>✍ Giải trình</b> → kiểm tra <b>Do ai</b> (hệ thống gợi ý theo giai đoạn: chưa có / quá ngày DK = <b>Nhà cung cấp</b>, không thúc NCC = <b>nội bộ</b>; đổi được) + <b>Lỗi gì</b> + ghi nội dung. Ảnh / thư bằng chứng: tuỳ chọn. Giải trình trong <b>{d.gio_tu_dong} giờ làm việc</b> thì không bị tính vi phạm; quá hạn không giải trình → <b>ghi nhận vi phạm</b>. Có thư với NCC thì tick kèm thư làm bằng chứng. Nhiều lỗi cùng nguyên nhân: xem <b>Theo PO</b> / <b>Theo mã linh kiện</b> → bấm <b>✍ Giải trình cả nhóm</b>, hoặc tick nhiều dòng → <b>✍ Giải trình chung</b> (1 nội dung cho mọi lỗi). <b>Chậm duyệt</b> (thẩm định / duyệt mua quá hạn) chỉ hiện cho <b>người được yêu cầu duyệt</b> và tính lỗi cho người đó — giải trình từng dòng.</>}>
         <BangGiaiTrinh rows={d.giai_trinh} onMot={setGt} onNhieu={setGtNhieu} />
       </Muc>

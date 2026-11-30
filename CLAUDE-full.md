@@ -752,3 +752,10 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - AppShell: số đỏ menu gốc = tổng `viec-can-lam` theo đường dẫn nhóm — ẩn khi nhóm đang xổ, title liệt kê `label: count`. Đừng đổi thành tổng menu con (khác nghĩa).
 - `/api/eo/dem` `theo_moc.ceo_ma[ma]` = số ca (eo_id + mã) chưa DA_XONG (lib/caCeo gomCaCeo); nav khoá `ceo_ma:ER.MH-20x`.
 - Phạm vi đếm: `/api/eo/dem` (menu Đơn PO) = toàn hệ thống; `viec-cua-toi` / `viec-can-lam` = phạm vi của người xem.
+
+## v0.160 — Hai màu nhắc việc: đỏ đã lỗi / cam sắp lỗi (30/11/2026)
+
+- **Luật màu** (chủ hệ thống): ĐỎ #ff3b30 = đã thành lỗi (cần giải trình / đã trễ); CAM #ff9500 = sắp thành lỗi (còn hạn). Màn / nút nhắc việc mới theo luật này.
+- `viecCanLam.ts`: `Muc.loi` / `Muc.sap`; `MUC_DA_LOI` = vi_pham, ceo; theo_doi tách theo dòng (loiCho ∪ TRE_NDK = đỏ). Response thêm `loi`, `sap` tổng.
+- `AppShell` `loiSapOf(duongGoc(n))` → 2 huy hiệu; `ViecCuaToi` hằng `DO` / `CAM`, `daLoi = giai_trinh + tre`; theme `.btn.nhac-sap` (+ `.on`).
+- `EoQuickView` `dongSap` (td.ap_dung && nguoi_dat = me && CHO_NDK | QUA_HAN_NDK) + state `chiSap` lọc bảng LK; `DongQuickView` nút ngày DK theo tinh_trang dòng của mình.

@@ -4,6 +4,24 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.160: Hai màu nhắc việc — ĐỎ = đã thành lỗi, CAM = sắp thành lỗi
+
+- Yêu cầu (nguyên văn): "vậy thì cần có 2 màu, lỗi rồi cần giải trình (1) màu đỏ, đang chờ giải trình (1) màu cam". Chốt khi hỏi lại:
+  đỏ = lỗi (đã ghi lỗi, cần giải trình), cam = sắp lỗi (việc còn hạn); áp ở menu trái, nút Giải trình, Việc của tôi.
+- Đã làm:
+  - Backend `viec-can-lam`: mỗi mục thêm `loi` / `sap` (loi + sap = count). Đỏ: lỗi của bạn cần giải trình, ca PO tồn CEO, dòng LK có lỗi chờ giải trình
+    hoặc đã trễ hạn nhập ngày DK (R1 đã ghi lỗi). Cam: dòng còn hạn nhập / cập nhật ngày DK, cần push NCC, phiếu chờ duyệt, EO nháp, việc AMIS / cấu hình.
+  - Menu trái: menu gốc hiện 2 số (đỏ + cam) khi nhóm thu gọn; chấm khi thu nhỏ menu đỏ nếu có lỗi, cam nếu chỉ sắp lỗi; rê chuột ghi thành phần.
+  - Việc của tôi: chip "Đã lỗi n" (đỏ) / "Sắp lỗi n" (cam); ô + mục ①②③ cam, ④ Giải trình lỗi đỏ; ô hạn: trễ đỏ, còn hạn cam (đậm khi ≤ 4 giờ LV).
+  - Popup PO: nút đỏ "⚠ Bạn cần giải trình (n)" như v0.154 + nút cam "⏳ Sắp lỗi (n)" (dòng của bạn còn hạn nhập / cập nhật ngày DK, bấm = lọc các dòng đó).
+    Popup đơn hàng: nút ngày DK đổi cam "Sắp lỗi — nhập ngày DK" / đỏ "Trễ — nhập ngày DK" khi là dòng của bạn.
+- 5W1H: Who — người đặt / người phải giải trình / người duyệt. When — mỗi lần mở app, menu, popup. Where — menu trái, Việc của tôi, popup PO, popup đơn hàng.
+  What — nhìn màu biết việc nào đã thành lỗi (đỏ, phải giải trình) và việc nào còn kịp làm (cam). Why — một màu đỏ cho mọi việc khiến không biết việc nào gấp,
+  việc nào đã muộn. How — làm việc cam trước khi hết hạn để không thành đỏ; việc đỏ thì giải trình / nhập ngày ngay. Chỉ tính dòng đang áp dụng quy tắc (ap_dung).
+- Kiểm thử: typecheck; local: /api/viec-can-lam trả loi 9 / sap 4 (eo_nhap 2 sap, duyet 1 sap, theo_doi 4 loi, vi_pham 5 loi, amis 1 sap); menu: Việc của tôi 4 đỏ,
+  Đơn PO 3 cam, Vi phạm 5 đỏ, Nhập AMIS 1 cam; Việc của tôi chip "Đã lỗi 5", ô Giải trình đỏ; class `.nhac-sap` cam không nhấp nháy. Nút "Sắp lỗi" ở popup chưa thấy
+  trên local vì dữ liệu local không có dòng áp dụng quy tắc còn hạn ngày DK.
+
 ## 30/11/2026 — v0.159: Mã PO nổi bật · popup LK 95% · cột Lý do PS · số đếm menu Đơn PO / PO tồn CEO
 
 - Yêu cầu (nguyên văn): "giao diện UI ưu tiên hiện nổi bật mã PO, ID PO hệ thống tự sinh chỉ là thông tin phụ để tra cứu, không cần quá nổi bật";

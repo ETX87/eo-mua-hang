@@ -32,7 +32,10 @@ async function dongTheoDoi(env: Env): Promise<Gon[]> {
 
 const TOAN_BO = xemToanBoTheoDoi;
 
-interface Muc { key: string; to: string; label: string; count: number; chi_tiet?: { label: string; count: number }[] }
+/** v0.160 (chu he thong 30/11 "can co 2 mau, loi roi can giai trinh mau do, dang cho mau cam"): moi muc tach
+ *  loi = DA THANH LOI (do: loi cho giai trinh, dong tre han nhap ngay DK, ca CEO) · sap = SAP THANH LOI (cam: viec con han).  loi + sap = count. */
+interface Muc { key: string; to: string; label: string; count: number; loi?: number; sap?: number; chi_tiet?: { label: string; count: number }[] }
+const MUC_DA_LOI = new Set(["vi_pham", "ceo"]);
 
 app.get("/", async (c) => {
   const u = c.get("user");
@@ -107,7 +110,10 @@ app.get("/", async (c) => {
       chiTiet.push({ label: "Cần push đối tác hôm nay", count: chuaNhac.length });
       chuaNhac.forEach((id) => viec.add(id));
     }
-    if (viec.size) out.push({ key: "theo_doi", to: "/viec-cua-toi", label: "Linh kiện đặt cần xử lý", count: viec.size, chi_tiet: chiTiet.filter((x) => x.count > 0) });
+    // do = dong da co loi cho giai trinh hoac da tre han nhap ngay DK (R1 da ghi loi); con lai = sap loi
+    const daLoi = new Set([...loiCho, ...canNdk.filter((r) => r.tinh_trang === "TRE_NDK")].map((r) => r.item_id));
+    const soLoi = [...viec].filter((id) => daLoi.has(id)).length;
+    if (viec.size) out.push({ key: "theo_doi", to: "/viec-cua-toi", label: "Linh kiện đặt cần xử lý", count: viec.size, loi: soLoi, sap: viec.size - soLoi, chi_tiet: chiTiet.filter((x) => x.count > 0) });
     // v0.100: dem CA CEO = PO + loai ly do (gop dong) - khop man Ca ton CEO (lib/caCeo gomCaCeo)
     const ceo = rows.filter((r) => r.ceo_ly_do.length > 0);
     const caCua = (f: (x: string) => boolean) => new Set(ceo.filter((r) => r.ceo_ly_do.some(f)).map((r) => r.eo_id)).size;
@@ -153,7 +159,8 @@ app.get("/", async (c) => {
     }
     if (ch.length) out.push({ key: "cau_hinh", to: "/admin/cau-hinh", label: "Cấu hình hệ thống cần xử lý", count: ch.length, chi_tiet: ch });
   }
-  return c.json({ items: out, tong: out.reduce((s, x) => s + x.count, 0) });
+  for (const x of out) if (x.loi == null) { x.loi = MUC_DA_LOI.has(x.key) ? x.count : 0; x.sap = x.count - x.loi; }
+  return c.json({ items: out, tong: out.reduce((s, x) => s + x.count, 0), loi: out.reduce((s, x) => s + (x.loi ?? 0), 0), sap: out.reduce((s, x) => s + (x.sap ?? 0), 0) });
 });
 
 export default app;

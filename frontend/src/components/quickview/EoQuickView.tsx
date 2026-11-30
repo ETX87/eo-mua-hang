@@ -68,6 +68,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
   // v0.141 (chu he thong 2026-11-27 "danh sach loi, an vao se filter san cac lk co loi trong PO do"): chi hien dong LK co loi
   // (bat san khi mo tu cot loi / danh sach loi; bam o "Lỗi chờ GT", canh bao loi, tab Loi -> nut "Xem các LK có lỗi")
   const [chiCeo, setChiCeo] = useState(false);
+  const [chiSap, setChiSap] = useState(false); // v0.160: chi dong SAP LOI cua toi
   const [locGd, setLocGd] = useState<{ k: string; ids: Set<number>; kieu: "dang" | "loi" | "qua" } | null>(null);
   // v0.145: cot phai - tab "Tổng quát" (o so, canh bao, cho duyet) thay khoi tren cung; mac dinh nhat ky
   const [xemTq, setXemTq] = useState(false);
@@ -178,6 +179,8 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
   const loiToi = loiCuaToi(b?.loi ?? [], me.data?.email);
   const soLoiToi = new Set(loiToi.map((l: any) => l.vp_khoa ?? l.id)).size;
   const dongToi = new Set<number>(loiToi.map((l: any) => l.eo_item_id));
+  // v0.160 (chu he thong 30/11 "do = loi roi can giai trinh, cam = sap loi"): dong CUA TOI (nguoi dat) con han nhap / cap nhat ngay DK -> nut cam
+  const dongSap = new Set<number>([...tdBy.values()].filter((t: any) => t.ap_dung && t.nguoi_dat === me.data?.email && ["CHO_NDK", "QUA_HAN_NDK"].includes(t.tinh_trang)).map((t: any) => t.item_id));
   // nguoi phu trach tung giai doan -> "Van de theo buoc" (ai tre han)
   const nguoiTD = [...new Set(d.approvals.filter((a: any) => a.step_type === "REVIEW" && a.submission_id === eo.current_submission_id).map((a: any) => ten(a.approver_email)))].join(", ");
   const ncc = [...new Set(activeItems.map((i: any) => i.supplier).filter(Boolean))].join(", ");
@@ -210,7 +213,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
     const ve = (b?.phieu_nhap ?? []).filter((x: any) => x.matched_eo_item_id === r.id).map((x: any) => x.doc_date).sort().pop();
     const g = (sdh.data?.rows ?? []).find((x: any) => x.item_id === r.id);
     return { r, t, i, ndk, nm, ve, g };
-  }).filter((x: any) => (xemHuy || !huy(x.r)) && (!chiLoi || (dsLocVao ?? dongCoLoi).has(x.r.id)) && (!locGd || locGd.ids.has(x.r.id)) && (!chiCeo || dongCeo.has(x.r.id)) && k({ ...x.r, ...(x.t ?? {}) }))
+  }).filter((x: any) => (xemHuy || !huy(x.r)) && (!chiLoi || (dsLocVao ?? dongCoLoi).has(x.r.id)) && (!locGd || locGd.ids.has(x.r.id)) && (!chiCeo || dongCeo.has(x.r.id)) && (!chiSap || dongSap.has(x.r.id)) && k({ ...x.r, ...(x.t ?? {}) }))
     .sort((a: any, b: any) => {
       // v0.145 (chu he thong): con ton truoc - ton LAU truoc (gio lam viec o giai doan hien tai, roi ngay tao som), roi ton SL nhieu - da xong - da huy
       const nhom = (x: any) => (huy(x.r) ? 2 : dongKetThuc(x.r) || (x.r.chua_dat ?? 0) <= 0 ? 1 : 0);
@@ -319,6 +322,8 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
           {P.canCancel && <button className="btn sm ghost danger" onClick={() => setMd({ k: "cancel" })}><I.x width={13} height={13} /> Hủy EO</button>}
           {P.canReopen && <button className="btn sm" title="Admin: mở lại EO bị hủy (đã ban hành → Đã ban hành, chưa ban hành → Nháp)" onClick={() => setMd({ k: "reopen" })}><I.check width={13} height={13} /> Mở lại EO</button>}
           {P.canKetThucSomPo && !poDone && <button className="btn sm" title="Mọi dòng đang chờ hàng: SL đặt = SL đã về thực tế (xem trước + cảnh báo)" onClick={() => setMd({ k: "kts-po" })}><I.check width={13} height={13} /> Kết thúc sớm PO</button>}
+          {dongSap.size > 0 && <button className={`btn sm nhac-sap${chiSap ? " on" : ""}`} title={`${dongSap.size} dòng của bạn còn hạn nhập / cập nhật ngày dự kiến — quá hạn sẽ thành lỗi. Bấm để lọc các dòng này.`}
+            onClick={() => { setTab("lk"); setChiSap((v) => !v); }}>⏳ Sắp lỗi ({dongSap.size})</button>}
           {loiCho > 0 && <button className={`btn sm${soLoiToi ? " nhac-gt" : ""}`} title={soLoiToi ? `Bạn có ${soLoiToi} lỗi cần giải trình trong PO này — bấm để giải trình (1 nội dung cho mọi linh kiện có lỗi)` : "1 nội dung giải trình cho mọi linh kiện có lỗi trong PO này"} onClick={() => setMd({ k: "gt-po" })}>{soLoiToi ? `⚠ Bạn cần giải trình (${soLoiToi})` : `Giải trình cả PO (${loiCho} vi phạm)`}</button>}
           {P.canCopy && <button className="btn sm" title="Tạo EO mới với thông tin phiếu giống EO này (không chép danh sách linh kiện)" onClick={() => { onCloseAll(); nav(`/eo/new?copy=${id}`); }}><I.copy width={13} height={13} /> Copy EO</button>}
         </>}>
@@ -390,7 +395,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
                     {dongCeo.size > 0 && <button className="btn sm" onClick={() => setChiCeo(!chiCeo)} title="Chỉ hiện các dòng cấp CEO"
                       style={chiCeo ? { background: "#fff", boxShadow: "0 0 0 2px #ff3b30", fontWeight: 600, color: "#d70015" } : { color: "#d70015" }}>
                       <span className="qv-loc-t">🚩 Cấp CEO ({dongCeo.size})</span>{chiCeo && <span className="qv-loc-x" style={{ background: "#ff3b30" }}>×</span>}</button>}
-                    {(locGd || chiLoi || xemHuy || chiCeo) && <button className="btn ghost sm" onClick={() => { setLocGd(null); setChiLoi(false); setXemHuy(false); setChiCeo(false); }}>Xoá lọc</button>}
+                    {(locGd || chiLoi || xemHuy || chiCeo || chiSap) && <button className="btn ghost sm" onClick={() => { setLocGd(null); setChiLoi(false); setXemHuy(false); setChiCeo(false); setChiSap(false); }}>Xoá lọc</button>}
                     <div className="qv-loc-goi">Bấm mốc trên luồng quy trình để lọc LK theo bước.</div>
                   </aside>
                   <div className="qv-lk qv-gon"><DataTable timKiem={false} coSo={1500} cols={lkColsGon} rows={lkRows} keyOf={(x: any) => x.r.id} onRowClick={(x: any) => qv.openDong(x.r.id)} empty="Không có dòng linh kiện khớp bộ lọc" pageSize={10} /></div>
