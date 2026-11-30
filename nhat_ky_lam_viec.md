@@ -4,6 +4,13 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.171: Kết quả đổi khoá VAPID trên production
+
+- Thứ tự đã chạy: khoá bí mật mới vào kho etx87-khoa (`dat-khoa --chi-kho`) → commit + đẩy origin/etx87 → deploy (khoá công khai mới) → cài
+  `VAPID_SERVER_PRIVATE_KEY` đọc thẳng từ kho → xoá 2 dòng đăng ký thông báo cũ trong D1 (id ≤ id lớn nhất trước deploy).
+- Kiểm thử: khoá bí mật trong kho ký thử 1 thông báo bằng đúng thư viện app dùng → chữ ký JWT hợp lệ với khoá công khai mới; trang chủ 200 và
+  bundle đang chạy có đoạn tự kiểm khoá. Chưa thử nhận thông báo thật trên máy người dùng — xác nhận khi người dùng mở app và tự đăng ký lại.
+
 ## 30/11/2026 — v0.171: Đổi khoá thông báo đẩy (VAPID) + app tự kiểm khoá, báo người dùng bật lại
 
 - Yêu cầu (nguyên văn): "Làm, đổi cả 4 app" + "sửa code để các app liên quan tự kiểm tra lại 1 mã sai để báo lại người dùng bật cấp quyền lại"
