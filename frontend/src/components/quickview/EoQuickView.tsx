@@ -238,6 +238,9 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
         <MenuXo title="Thao tác dòng này" muc={[
           { l: "Xem chi tiết đơn đặt", icon: <I.trend {...ic} />, onClick: () => qv.openDong(r.id), title: "Tiến trình giai đoạn, thời gian, lỗi" },
           { l: "Ngày NM cam kết / dự kiến / hàng về", icon: <I.calendar {...ic} />, onClick: () => setMd({ k: "ndk", x: asDong(r) }), an: !(P.issued && active) },
+          // v0.167: them dot ke hoach ngay tu menu dong (khi tong SL ke hoach < SL dat)
+          { l: "Thêm đợt kế hoạch", icon: <I.plus {...ic} />, onClick: () => setMd({ k: "plan", x: { eo_item_id: r.id } }), title: "Thêm 1 đợt hàng về: ngày NM cam kết / dự kiến / SL",
+            an: !(P.issued && P.canEditPlan && active && d.plans.filter((p: any) => p.eo_item_id === r.id).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0) < r.current_qty) },
           { l: <>Giải trình lỗi{t?.so_loi_cho_gt ? <b style={{ color: "var(--danger)" }}> ({t.so_loi_cho_gt} chờ)</b> : null}</>, icon: <b style={{ color: t?.so_loi_cho_gt ? "var(--danger)" : undefined }}>!</b>,
             onClick: () => setMd({ k: "gt", x: asDong(r) }), an: !(P.issued && P.canEditPlan && active) },
           { l: "Lịch sử theo dõi", icon: <I.clock {...ic} />, onClick: () => setMd({ k: "ls", x: asDong(r) }), title: "Lỗi, giải trình, push, mail", an: !P.issued },
@@ -413,7 +416,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
                   </aside>
                   <div className="qv-lk qv-gon"><DataTable timKiem={false} coSo={1500} cols={lkColsGon} rows={lkRows} keyOf={(x: any) => x.r.id} onRowClick={(x: any) => qv.openDong(x.r.id)} empty="Không có dòng linh kiện khớp bộ lọc" pageSize={10}
                     moRong={(x: any) => moKh.has(x.r.id) ? <XoKeHoach item={x.r} plans={d.plans} huy={b?.ke_hoach_huy ?? []} phieu={b?.phieu_amis ?? []}
-                      coSua={P.issued && P.canEditPlan && !huy(x.r)} onSua={() => setMd({ k: "ndk", x: asDong(x.r) })} onThem={() => setMd({ k: "plan", x: x.r })} /> : null} /></div>
+                      coSua={P.issued && P.canEditPlan && !huy(x.r)} onSuaDot={(p) => setMd({ k: "plan", x: { ...p } })} /> : null} /></div>
                 </div>
               </>
             )}
@@ -500,7 +503,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
       {md?.k === "thay" && <ReplacePartModal item={md.x} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "add" && <AddItemModal eoId={String(id)} phongBan={eo.phong_ban} nguoiDuyet={eo.final_approver_email} meEmail={me.data?.email} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "bulk" && <BulkPlanModal po={eo.approval_code || eo.eo_code} items={activeItems} plans={d.plans} onClose={() => setMd(null)} onSaved={xong} />}
-      {md?.k === "plan" && <PlanModal plan={{ eo_item_id: md.x.id }} items={activeItems} po={eo.approval_code || eo.eo_code}
+      {md?.k === "plan" && <PlanModal plan={md.x} items={activeItems} po={eo.approval_code || eo.eo_code}
         plannedOf={(itemId: number) => d.plans.filter((p: any) => p.eo_item_id === itemId).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0)} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "ndk" && <NgayHangVeModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "gt-po" && <GiaiTrinhPoModal eoId={id} onClose={() => setMd(null)} onSaved={xong} />}

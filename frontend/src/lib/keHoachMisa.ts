@@ -10,12 +10,12 @@
 export const homNayVN = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 
 export type TtKh = "DU" | "MOT_PHAN" | "QUA_NGAY" | "CHUA_TOI" | "HUY";
-export const TT_KH: Record<TtKh, { l: string; c: string; mau: string }> = {
-  DU: { l: "Khớp MISA — về đủ", c: "issued", mau: "var(--ok-ink)" },
-  MOT_PHAN: { l: "Về một phần", c: "final", mau: "#c26400" },
-  QUA_NGAY: { l: "Quá ngày — chưa thấy phiếu MISA", c: "reject", mau: "var(--danger-ink)" },
-  CHUA_TOI: { l: "Chưa thấy phiếu MISA (chưa tới ngày)", c: "nhap", mau: "var(--text-muted)" },
-  HUY: { l: "Đã hủy", c: "nhap", mau: "var(--text-muted)" },
+export const TT_KH: Record<TtKh, { l: string; c: string; mau: string; giai: string }> = {
+  DU: { l: "Về đủ", c: "issued", mau: "var(--ok-ink)", giai: "Phiếu MISA đã về đủ SL đợt này" },
+  MOT_PHAN: { l: "Về 1 phần", c: "final", mau: "#c26400", giai: "Phiếu MISA mới về một phần SL đợt này" },
+  QUA_NGAY: { l: "Quá ngày · chưa có MISA", c: "reject", mau: "var(--danger-ink)", giai: "Đã qua ngày dự kiến nhưng chưa thấy phiếu nhập MISA" },
+  CHUA_TOI: { l: "Chưa tới ngày", c: "nhap", mau: "var(--text-muted)", giai: "Chưa tới ngày dự kiến, chưa thấy phiếu MISA" },
+  HUY: { l: "Đã hủy", c: "nhap", mau: "var(--text-muted)", giai: "Đợt kế hoạch đã bị xoá / thay" },
 };
 
 export type PhanPhieu = { phieu: any; sl: number };

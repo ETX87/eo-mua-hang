@@ -462,3 +462,26 @@ table.tbl tbody tr.r-huy:hover > td, table.tbl tbody tr.r-xong:hover > td, table
 .xo-kh-bang th, .xo-kh-bang td { white-space: nowrap; font-size: 12px; }
 .qv-gon table.tbl tbody tr.dong-xo { height: auto; }
 .qv-gon table.tbl tbody tr.dong-xo > td { overflow: visible; white-space: normal; padding: 0; }
+
+/* v0.167: xo ke hoach GON - tieu de 1 dong, dong thap, bam dong = sua */
+.xo-kh { width: max-content; margin: 4px 10px 8px 44px; border-radius: 12px; }
+.xo-kh-dau { gap: 10px; padding: 5px 12px; font-size: 12px; }
+.qv-gon table.tbl.xo-kh-bang tbody tr { height: 28px; }
+.qv-gon table.tbl.xo-kh-bang tbody td, .xo-kh-bang td { padding: 3px 10px; font-size: 12px; }
+.xo-kh-bang thead th { padding: 4px 10px !important; font-size: 11px; color: var(--text-muted); font-weight: 600; background: #fafafc; }
+.xo-kh-bang tr.xo-kh-sua { cursor: pointer; }
+.xo-kh-bang tr.xo-kh-sua:hover td { background: #eef5fe; }
+.xo-kh-gc span { display: inline-block; max-width: 200px; overflow: hidden; text-overflow: ellipsis; vertical-align: bottom; }
+
+/* v0.167 (chu he thong 30/11 "rut ngan luong quy trinh 1 nua do cao"): moc 20px, ten 1 dong, so phu 1 dong, nut Xem chi tiet nam ben phai (khong de len moc) */
+.qv-quytrinh { padding: 2px 10px 2px; }
+.ttq-gon.ap { display: flex; align-items: center; gap: 6px; padding: 2px 6px !important; }
+.ttq-gon.ap .ttq-xem { position: static; order: 2; flex-shrink: 0; min-height: 22px; padding: 0 8px; font-size: 11.5px; }
+.ttq-gon.ap .ttq-line { padding: 2px 0 0; }
+.ttq-gon.ap .ttq-nut { padding: 2px 2px 3px; min-width: 84px; border-radius: 8px; }
+.ttq-gon.ap .ttq-noi { top: 11px; height: 2px; }
+.ttq-gon.ap .ttq-cham.ap { width: 20px; height: 20px; font-size: 10.5px; }
+.ttq-gon.ap .ttq-cham.ap .ttq-loi { top: -5px; right: -11px; min-width: 15px; height: 15px; font-size: 9px; border-width: 1.5px; }
+.ttq-gon.ap .ttq-nut.chon .ttq-cham.ap { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0071e3; }
+.ttq-gon.ap .ttq-ten { font-size: 11.5px; line-height: 1.2; margin-top: 2px; display: block !important; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; min-height: 0; }
+.ttq-gon.ap .ttq-phu { font-size: 10.5px; line-height: 1.2; margin-top: 0; }

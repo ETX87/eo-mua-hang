@@ -4,6 +4,17 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.167: Xổ kế hoạch gọn, bấm dòng để sửa; luồng quy trình thấp một nửa
+
+- Yêu cầu (nguyên văn): "1. rút gọn lại tiêu đề + dòng kế hoạch. gọn, dễ nhìn. ấn vào dòng để sửa. trong nút chức năng "..." thêm chức năng thêm đợt kế hoạch 2. rút gọn luồng quy trình => trên ảnh. rút ngắn lại 1 nửa độ cao như hiện tại. => tự căn chỉnh, đến khi nào hợp lý thì thôi"
+- Đã làm: (1) khung xổ kế hoạch ở tab Linh kiện: tiêu đề còn 1 dòng ngắn; bảng đợt gọn (NM → Dự kiến · SL · So MISA · Trạng thái ngắn · Phiếu MISA · Ghi chú · Cập nhật),
+  dòng thấp; bấm 1 đợt = mở sửa đợt đó; menu ⋯ của dòng LK có "Thêm đợt kế hoạch". (2) luồng quy trình 8 bước thu gọn: mốc nhỏ, tên bước 1 dòng, nút "Xem chi tiết"
+  sang phải — cao ~64px thay ~125px.
+- 5W1H: Who — người lập / sửa kế hoạch hàng về, người xem PO. When — theo dõi PO sau ban hành. Where — popup PO › tab Linh kiện (nút ▾, nút ⋯) và luồng quy trình đầu popup.
+  What — xem kế hoạch gọn, sửa bằng 1 cú bấm; luồng quy trình chiếm ít chỗ hơn để bảng dài hơn. Why — khung cũ nhiều chữ, nút sửa không trỏ đúng đợt; luồng quy trình quá cao.
+  How — bấm ▾ xem đợt, bấm dòng đợt để sửa; ⋯ › Thêm đợt kế hoạch (chỉ hiện khi tổng SL kế hoạch còn nhỏ hơn SL đặt); rê chuột mốc quy trình để xem tên bước đầy đủ.
+- Kiểm thử: typecheck; local 3TDO-000002 bấm đợt mở "Sửa đợt hàng về"; 3TDO-000001 menu ⋯ chỉ dòng MIC-IP12 (chưa có KH) có "Thêm đợt kế hoạch"; luồng quy trình đo 64px.
+
 ## 30/11/2026 — v0.166: Tiêu đề popup "Đặt LK: … của PO …" và "Đơn PO: …"
 
 - Yêu cầu (nguyên văn): "1. sửa tên Đơn hàng xxxxx = Đặt LK: xxxxx của PO xxxxxx 2. UI PO: tô đậm mã PO "Đơn PO: xxxxx"."

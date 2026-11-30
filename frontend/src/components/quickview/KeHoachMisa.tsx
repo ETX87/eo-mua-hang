@@ -16,54 +16,54 @@ import { doiChieuDong, phanLoaiPhieu, TT_KH, TT_PHIEU, homNayVN, type DongPhieu,
 const dd = (x?: string | null) => (x ? `${x.slice(8, 10)}/${x.slice(5, 7)}` : "—");
 const nguoiNgay = (at?: string | null, ai?: string | null) => (at ? `${ngayNgan(at)}${ai ? ` · ${ten(ai)}` : ""}` : "—");
 
-export function XoKeHoach({ item, plans, huy, phieu, coSua, onSua, onThem }: {
-  item: any; plans: any[]; huy: any[]; phieu: any[]; coSua: boolean; onSua: () => void; onThem: () => void;
+export function XoKeHoach({ item, plans, huy, phieu, coSua, onSuaDot }: {
+  item: any; plans: any[]; huy: any[]; phieu: any[]; coSua: boolean; onSuaDot: (plan: any) => void;
 }) {
+  // v0.167 (chu he thong 30/11 "rut gon tieu de + dong ke hoach, gon de nhin, an vao dong de sua; them dot o nut ⋯"):
+  // tieu de 1 dong ngan, 1 cot "NM → DK", 1 cot "Cập nhật" (ngay sua / tao / huy + nguoi), nhan trang thai ngan; bam dong = sua dot (PlanModal)
   const kq = doiChieuDong(item.id, plans, huy, phieu);
   const thieuDat = Math.max(0, (item.current_qty ?? 0) - (item.da_dat ?? 0));
   const soSong = kq.dot.filter((d) => d.tt !== "HUY").length;
+  const soHuy = kq.dot.length - soSong;
   return (
     <div className="xo-kh" onClick={(e) => e.stopPropagation()}>
       <div className="xo-kh-dau">
-        <b>Kế hoạch hàng về · {item.part_code}</b>
-        {coSua && <button className="btn sm" onClick={onSua} title="Sửa ngày nhà máy cam kết / dự kiến / SL các đợt"><I.calendar width={13} height={13} /> Sửa ngày / đợt</button>}
-        {coSua && thieuDat > 0 && kq.tongKh < (item.current_qty ?? 0) && <button className="btn sm" onClick={onThem}><I.plus width={13} height={13} /> Thêm đợt</button>}
-        <span className="muted">{soSong} đợt{kq.dot.length > soSong ? ` + ${kq.dot.length - soSong} đã hủy` : ""}</span>
-        <span>KH <b style={{ color: kq.tongKh < item.current_qty && thieuDat > 0 ? "var(--warn-ink)" : undefined }}>{soLuong(kq.tongKh)}</b> / đặt {soLuong(item.current_qty)}</span>
-        <span>MISA về <b style={{ color: "var(--ok-ink)" }}>{soLuong(kq.tongVe)}</b> · thiếu <b style={{ color: thieuDat > 0 ? "var(--warn-ink)" : undefined }}>{soLuong(thieuDat)}</b></span>
-        {kq.slNgoaiKh > 0 && <span className="badge final" title="SL đã về vượt tổng các đợt kế hoạch">Về ngoài KH {soLuong(kq.slNgoaiKh)}</span>}
+        <span><b>{soSong}</b> đợt{soHuy ? <span className="muted"> (+{soHuy} hủy)</span> : ""}</span>
+        <span>KH <b style={{ color: kq.tongKh < item.current_qty && thieuDat > 0 ? "var(--warn-ink)" : undefined }}>{soLuong(kq.tongKh)}</b>/{soLuong(item.current_qty)}</span>
+        <span>MISA về <b style={{ color: "var(--ok-ink)" }}>{soLuong(kq.tongVe)}</b>{thieuDat > 0 && <> · thiếu <b style={{ color: "var(--warn-ink)" }}>{soLuong(thieuDat)}</b></>}</span>
+        {kq.slNgoaiKh > 0 && <span className="badge final" title="SL đã về vượt tổng các đợt kế hoạch — cần bổ sung đợt">ngoài KH {soLuong(kq.slNgoaiKh)}</span>}
+        {coSua && soSong > 0 && <span className="muted" style={{ fontSize: 11 }}>· bấm dòng để sửa · thêm đợt ở nút ⋯</span>}
       </div>
-      {kq.dot.length === 0 && !kq.ngoaiKh.length ? <div className="muted" style={{ padding: "6px 14px 12px", fontSize: 12.5, color: "var(--danger-ink)" }}>Dòng này chưa có đợt kế hoạch nào.</div> : (
+      {kq.dot.length === 0 && !kq.ngoaiKh.length ? <div style={{ padding: "4px 12px 8px", fontSize: 12, color: "var(--danger-ink)" }}>Chưa có đợt kế hoạch nào{coSua ? " — thêm ở nút ⋯ › Thêm đợt kế hoạch" : ""}.</div> : (
         <table className="tbl tbl-dense xo-kh-bang">
           <thead><tr>
-            <th>#</th><th>Ngày NM</th><th>Ngày dự kiến</th><th style={{ textAlign: "right" }}>SL KH</th><th>Kết quả so MISA</th><th>Trạng thái MISA</th>
-            <th>Phiếu MISA</th><th>Ghi chú</th><th>Ngày tạo</th><th>Ngày sửa / hủy</th>
+            <th>NM → Dự kiến</th><th style={{ textAlign: "right" }}>SL</th><th>So MISA</th><th>Trạng thái</th><th>Phiếu MISA</th><th>Ghi chú</th><th>Cập nhật</th>
           </tr></thead>
           <tbody>
-            {kq.dot.map((d, i) => {
+            {kq.dot.map((d) => {
               const h = d.tt === "HUY"; const tt = TT_KH[d.tt]; const q = Number(d.p.planned_qty) || 0;
+              const sua = coSua && !h;
+              const capNhat = h ? `Hủy ${nguoiNgay(d.p.deleted_at, d.p.deleted_by)}` : d.p.updated_at ? `Sửa ${nguoiNgay(d.p.updated_at, d.p.updated_by)}` : `Tạo ${nguoiNgay(d.p.created_at, d.p.created_by)}`;
               return (
-                <tr key={d.p.id} style={h ? { opacity: 0.55 } : undefined}>
-                  <td className="muted">{h ? "—" : i + 1}</td>
-                  <td className="mono-num" style={h ? { textDecoration: "line-through" } : undefined}>{d.p.loai === "TUAN" ? <span className="badge final" style={{ fontSize: 10 }}>Tuần {Number(String(d.p.tuan).split("W")[1])}</span> : dd(d.p.factory_committed_date)}</td>
-                  <td className="mono-num" style={h ? { textDecoration: "line-through" } : { fontWeight: 600 }} title={ngay(d.p.planned_date)}>{dd(d.p.planned_date)}</td>
+                <tr key={d.p.id} className={sua ? "xo-kh-sua" : undefined} style={h ? { opacity: 0.5 } : undefined} onClick={sua ? () => onSuaDot(d.p) : undefined}
+                  title={`${sua ? "Bấm để sửa đợt này\n" : ""}Tạo ${ngayGio(d.p.created_at)} · ${ten(d.p.created_by)}${d.p.updated_at ? `\nSửa ${ngayGio(d.p.updated_at)} · ${ten(d.p.updated_by)}` : ""}${h ? `\nHủy ${ngayGio(d.p.deleted_at)} · ${ten(d.p.deleted_by)}` : ""}`}>
+                  <td className="mono-num" style={h ? { textDecoration: "line-through" } : undefined}>
+                    {d.p.loai === "TUAN" ? <span className="badge final" style={{ fontSize: 10 }}>Tuần {Number(String(d.p.tuan).split("W")[1])}</span> : <span className="muted">{dd(d.p.factory_committed_date)}</span>}
+                    {" → "}<b>{dd(d.p.planned_date)}</b></td>
                   <td className="mono-num" style={{ textAlign: "right" }}>{soLuong(q)}</td>
-                  <td className="mono-num">{h ? <span className="muted">—</span> : <>Đã về <b style={{ color: d.ve >= q ? "var(--ok-ink)" : d.ve > 0 ? "#c26400" : undefined }}>{soLuong(d.ve)}</b>/{soLuong(q)}{d.thieu > 0 && <> · thiếu <b style={{ color: "var(--warn-ink)" }}>{soLuong(d.thieu)}</b></>}</>}</td>
-                  <td><span className={`badge ${tt.c}`} style={{ fontSize: 11 }}>{tt.l}</span></td>
-                  <td style={{ fontSize: 12 }}>{d.phieu.length ? d.phieu.map((x) => <div key={x.phieu.id} title={`${x.phieu.doc_no} · ${ngay(x.phieu.doc_date)} · ${x.phieu.warehouse_name}\nPhiếu nhập ${soLuong(x.phieu.qty_in)}, tính cho đợt này ${soLuong(x.sl)}`}>{x.phieu.doc_no} · {dd(x.phieu.doc_date)} · <b>{soLuong(x.sl)}</b></div>) : <span className="muted">—</span>}</td>
-                  <td style={{ fontSize: 12, maxWidth: 220 }}><span title={d.p.ghi_chu ?? ""} style={{ display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{d.p.ghi_chu || <span className="muted">—</span>}</span></td>
-                  <td style={{ fontSize: 12 }} title={ngayGio(d.p.created_at)}>{nguoiNgay(d.p.created_at, d.p.created_by)}</td>
-                  <td style={{ fontSize: 12 }} title={h ? `Hủy ${ngayGio(d.p.deleted_at)}` : d.p.updated_at ? ngayGio(d.p.updated_at) : ""}>
-                    {h ? <span style={{ color: "var(--danger-ink)" }}>Hủy {nguoiNgay(d.p.deleted_at, d.p.deleted_by)}</span> : nguoiNgay(d.p.updated_at, d.p.updated_by)}</td>
+                  <td className="mono-num">{h ? <span className="muted">—</span> : <><b style={{ color: d.ve >= q ? "var(--ok-ink)" : d.ve > 0 ? "#c26400" : undefined }}>{soLuong(d.ve)}</b>/{soLuong(q)}{d.thieu > 0 && <span style={{ color: "var(--warn-ink)" }}> · thiếu {soLuong(d.thieu)}</span>}</>}</td>
+                  <td><span className={`badge ${tt.c}`} style={{ fontSize: 10.5 }} title={tt.giai}>{tt.l}</span></td>
+                  <td>{d.phieu.length ? d.phieu.map((x) => <span key={x.phieu.id} style={{ marginRight: 8 }} title={`${x.phieu.doc_no} · ${ngay(x.phieu.doc_date)} · ${x.phieu.warehouse_name}\nPhiếu nhập ${soLuong(x.phieu.qty_in)}, tính cho đợt này ${soLuong(x.sl)}`}>{x.phieu.doc_no} · {dd(x.phieu.doc_date)}</span>) : <span className="muted">—</span>}</td>
+                  <td className="xo-kh-gc"><span title={d.p.ghi_chu ?? ""}>{d.p.ghi_chu || <span className="muted">—</span>}</span></td>
+                  <td className="muted" style={h ? { color: "var(--danger-ink)" } : undefined}>{capNhat}</td>
                 </tr>
               );
             })}
             {kq.ngoaiKh.length > 0 && (
               <tr style={{ background: "#fff6e8" }}>
-                <td className="muted">+</td><td colSpan={3}><b>Về ngoài kế hoạch</b></td>
-                <td className="mono-num">Về <b>{soLuong(kq.slNgoaiKh)}</b> không thuộc đợt nào</td>
-                <td><span className="badge final" style={{ fontSize: 11 }}>Cần bổ sung đợt KH</span></td>
-                <td colSpan={4} style={{ fontSize: 12 }}>{kq.ngoaiKh.map((x) => <span key={x.phieu.id} style={{ marginRight: 10 }}>{x.phieu.doc_no} · {dd(x.phieu.doc_date)} · <b>{soLuong(x.sl)}</b></span>)}</td>
+                <td><b>Ngoài kế hoạch</b></td><td className="mono-num" style={{ textAlign: "right" }}>{soLuong(kq.slNgoaiKh)}</td>
+                <td colSpan={2}><span className="badge final" style={{ fontSize: 10.5 }}>Cần bổ sung đợt</span></td>
+                <td colSpan={3}>{kq.ngoaiKh.map((x) => <span key={x.phieu.id} style={{ marginRight: 8 }}>{x.phieu.doc_no} · {dd(x.phieu.doc_date)} · <b>{soLuong(x.sl)}</b></span>)}</td>
               </tr>
             )}
           </tbody>

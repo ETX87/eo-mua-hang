@@ -803,3 +803,11 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 ## v0.166 — Tiêu đề popup: "Đặt LK: … của PO …", "Đơn PO: …" (30/11/2026)
 - Yêu cầu (nguyên văn): "1. sửa tên Đơn hàng xxxxx = Đặt LK: xxxxx của PO xxxxxx 2. UI PO: tô đậm mã PO "Đơn PO: xxxxx"."
 - `DongQuickView` tiêu đề: "Đặt LK:" + mã LK (chữ to) + "của PO" + mã PO (bấm mở popup PO; chưa ban hành thì mã EO-). `EoQuickView` tiêu đề: nhãn "Đơn PO:" + mã PO đậm 800.
+
+## v0.167 — Xổ kế hoạch gọn, bấm dòng để sửa; luồng quy trình thấp 1/2 (30/11/2026)
+- Yêu cầu (nguyên văn): "1. rút gọn lại tiêu đề + dòng kế hoạch. gọn, dễ nhìn. ấn vào dòng để sửa. trong nút chức năng "..." thêm chức năng thêm đợt kế hoạch 2. rút gọn luồng quy trình => trên ảnh. rút ngắn lại 1 nửa độ cao như hiện tại. => tự căn chỉnh, đến khi nào hợp lý thì thôi"
+- `XoKeHoach`: tiêu đề 1 dòng (n đợt · KH x/y · MISA về · thiếu · ngoài KH), bỏ cột #, gộp "NM → Dự kiến", gộp ngày tạo / sửa / hủy thành cột "Cập nhật" (chi tiết trong tooltip dòng),
+  nhãn trạng thái ngắn (`TT_KH` lib/keHoachMisa: Về đủ · Về 1 phần · Quá ngày · chưa có MISA · Chưa tới ngày · Đã hủy). Bấm dòng (đợt còn hiệu lực, có quyền) = `PlanModal` sửa đợt đó.
+  Bỏ nút Sửa ngày / Thêm đợt trong khung xổ; menu ⋯ dòng LK thêm "Thêm đợt kế hoạch" (hiện khi tổng SL KH < SL đặt).
+- Luồng quy trình thu gọn (`.ttq-gon.ap`, theme.css cuối file): mốc 20px, tên bước 1 dòng (cắt …, rê chuột xem đủ), nút "Xem chi tiết" sang phải không đè mốc;
+  cao ~64px (trước ~125px). Áp cho mọi chỗ dùng `QuyTrinh` thu gọn.
