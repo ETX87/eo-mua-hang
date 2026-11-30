@@ -41,6 +41,8 @@ Ai cũng xem được mọi dữ liệu; quyền chỉ áp lên thao tác.
 - **Popup xem nhanh 95% màn hình** (mọi lớp, v0.131): EO, đơn hàng (1 dòng LK), mã linh kiện — mở chồng nhau, Esc đóng popup trên cùng; thao tác trong popup dùng chung
   code với trang. Bố cục 2 khu: **Theo dõi chính** (trái: luồng tiến trình 8 giai đoạn 1 dòng + tab + bảng) và **Tiến độ · lịch sử** (phải: số liệu, cảnh báo, chờ duyệt,
   nhật ký — thu gọn được). Không có tab lặp lại nội dung nhật ký (PO: Linh kiện · Hàng về MISA · Lỗi & giải trình · Tài liệu).
+  **v0.168** — cột Lọc popup PO có nhóm **Cần quan tâm**: nút lọc nhanh tự dựng theo tình hình PO (Đơn chờ duyệt, Dòng thêm chờ duyệt, Lỗi chờ giải trình,
+  Quá ngày DK chưa có MISA, Chưa có kế hoạch, từng bước đang có dòng dừng + số trễ), chỉ hiện nút có số, chọn nhiều = gộp.
   **v0.167** — khung xổ kế hoạch gọn (1 dòng tiêu đề, bấm dòng đợt để sửa), thêm đợt ở menu ⋯ của dòng LK; luồng quy trình thu gọn cao ~1/2.
   **v0.166** — tiêu đề popup đơn đặt: "Đặt LK: <mã LK> của PO <mã PO>"; popup PO: "Đơn PO: <mã PO>" (mã PO tô đậm).
   **v0.165** — bỏ tab "Kế hoạch & hàng về": kế hoạch xem ở **nút ▾ cạnh ⋯** từng dòng tab Linh kiện (các đợt: ngày NM, ngày DK, SL, kết quả so MISA "đã về x/y · thiếu z",

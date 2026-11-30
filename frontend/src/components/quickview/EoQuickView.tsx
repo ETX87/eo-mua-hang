@@ -28,7 +28,7 @@ import { Kho, khoGon } from "../../lib/kho";
 import { DataTable, type Col } from "../DataTable";
 import { MenuXo } from "../MenuXo";
 import { XoKeHoach, TabHangVe } from "./KeHoachMisa";
-import { phanLoaiPhieu } from "../../lib/keHoachMisa";
+import { phanLoaiPhieu, doiChieuDong, homNayVN } from "../../lib/keHoachMisa";
 
 /**
  * Popup xem nhanh 1 EO (95% man hinh). Du lieu: GET /eo/:id (goc) + GET /xem/eo/:id/bo-sung (theo doi, loi, giai trinh,
@@ -72,6 +72,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
   // (bat san khi mo tu cot loi / danh sach loi; bam o "Lỗi chờ GT", canh bao loi, tab Loi -> nut "Xem các LK có lỗi")
   const [chiCeo, setChiCeo] = useState(false);
   const [chiSap, setChiSap] = useState(false); // v0.160: chi dong SAP LOI cua toi
+  const [locNhanh, setLocNhanh] = useState<Set<string>>(new Set()); // v0.168: loc nhanh "Cần quan tâm" (chon nhieu = HOAC)
   const [locGd, setLocGd] = useState<{ k: string; ids: Set<number>; kieu: "dang" | "loi" | "qua" } | null>(null);
   // v0.145: cot phai - tab "Tổng quát" (o so, canh bao, cho duyet) thay khoi tren cung; mac dinh nhat ky
   const [xemTq, setXemTq] = useState(false);
@@ -210,6 +211,29 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
   // v0.147 (chu he thong "PO nay co bao loi CEO ma mo UI len toi khong biet phai tim cai loi CEO do o dau"): dong dang cap CEO (lui >= 3 / ngay DK >= 30 ngay / >= 3 loi)
   const dongCeo = new Set<number>(d.items.filter((r: any) => ((tdBy.get(r.id) as any)?.ceo_ly_do?.length ?? 0) > 0).map((r: any) => r.id));
   const xemCeo = () => { setChiCeo(true); setTab("lk"); };
+  // v0.168 (chu he thong 30/11 "moi PO co 1 filter can quan tam, de san filter do de click loc nhanh - vd 9 don cho duyet -> filter 'Don cho duyet'"):
+  // he thong tu dung san cac nut loc theo tinh hinh PO (chi hien nut co so > 0): dong dang dung o tung buoc (G3 = "Đơn chờ duyệt"...),
+  // dong them sau BH cho duyet, loi cho giai trinh, dot KH qua ngay chua co MISA, chua co ke hoach. Chon nhieu nut = HOAC.
+  const TEN_NHANH: Record<string, string> = { G1: "Đang lập / trình", G2: "Chờ thẩm định", G3: "Đơn chờ duyệt", G4: "Chờ gửi đơn NCC", G5: "Chờ NCC báo ngày DK",
+    G6: "Chờ giao hàng", G7: "Chờ nhập kho", G8: "Giao bù đến đủ" };
+  const hnay = homNayVN();
+  const songDs = d.items.filter((r: any) => !huy(r));
+  const songId = new Set<number>(songDs.map((r: any) => r.id));
+  const nutGd = (sdh.data?.giai_doan ?? []).map((g: any) => {
+    const rs = (sdh.data?.rows ?? []).filter((x: any) => x.gd_hien_tai === g.k && songId.has(x.item_id));
+    return { k: g.k, l: TEN_NHANH[g.k] ?? g.l, ids: new Set<number>(rs.map((x: any) => x.item_id)), tre: rs.filter((x: any) => x.gd_tre).length, goi: `Dòng đang dừng ở bước ${g.k} · ${g.l}` };
+  });
+  const nutVanDe = [
+    { k: "SAU_BH", l: "Dòng thêm chờ duyệt", ids: new Set<number>(songDs.filter((r: any) => r.post_issue_status === "PENDING" && !dongKetThuc(r)).map((r: any) => r.id)), tre: 0, goi: "Dòng thêm sau ban hành đang chờ người duyệt mua duyệt" },
+    { k: "LOI_CHO", l: "Lỗi chờ giải trình", ids: new Set<number>(loiTinh.filter((l: any) => l.trang_thai === "CHO_GIAI_TRINH").map((l: any) => l.eo_item_id)), tre: 0, goi: "Dòng có lỗi (tính từ 20/11/2026) đang chờ giải trình" },
+    { k: "QUA_NGAY", l: "Quá ngày DK, chưa có MISA", tre: 0, goi: "Có đợt kế hoạch đã qua ngày dự kiến nhưng chưa thấy phiếu nhập MISA",
+      ids: new Set<number>(P.issued ? songDs.filter((r: any) => (r.chua_dat ?? 0) > 0 && doiChieuDong(r.id, d.plans, [], b?.phieu_amis ?? [], hnay).dot.some((x) => x.tt === "QUA_NGAY")).map((r: any) => r.id) : []) },
+    { k: "CHUA_KH", l: "Chưa có kế hoạch", tre: 0, goi: "Dòng còn thiếu hàng nhưng chưa có đợt kế hoạch hàng về nào",
+      ids: new Set<number>(P.issued ? songDs.filter((r: any) => r.line_status === "ACTIVE" && !dongKetThuc(r) && !d.plans.some((p: any) => p.eo_item_id === r.id)).map((r: any) => r.id) : []) },
+  ];
+  const nutNhanh = [...nutGd.filter((n: any) => n.k === "G3"), ...nutVanDe, ...nutGd.filter((n: any) => n.k !== "G3")].filter((n: any) => n.ids.size > 0);
+  const nhanhBy = new Map(nutNhanh.map((n: any) => [n.k, n]));
+  const doiNhanh = (k: string) => setLocNhanh((s) => { const x = new Set(s); if (x.has(k)) x.delete(k); else x.add(k); return x; });
   const lkRows = d.items.map((r: any, i: number) => {
     const t = tdBy.get(r.id) as any;
     const kh = d.plans.filter((p: any) => p.eo_item_id === r.id);
@@ -218,7 +242,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
     const ve = (b?.phieu_nhap ?? []).filter((x: any) => x.matched_eo_item_id === r.id).map((x: any) => x.doc_date).sort().pop();
     const g = (sdh.data?.rows ?? []).find((x: any) => x.item_id === r.id);
     return { r, t, i, ndk, nm, ve, g };
-  }).filter((x: any) => (xemHuy || !huy(x.r)) && (!chiLoi || (dsLocVao ?? dongCoLoi).has(x.r.id)) && (!locGd || locGd.ids.has(x.r.id)) && (!chiCeo || dongCeo.has(x.r.id)) && (!chiSap || dongSap.has(x.r.id)) && k({ ...x.r, ...(x.t ?? {}) }))
+  }).filter((x: any) => (xemHuy || !huy(x.r)) && (!chiLoi || (dsLocVao ?? dongCoLoi).has(x.r.id)) && (!locGd || locGd.ids.has(x.r.id)) && (!chiCeo || dongCeo.has(x.r.id)) && (!chiSap || dongSap.has(x.r.id)) && (!locNhanh.size || [...locNhanh].some((q) => nhanhBy.get(q)?.ids.has(x.r.id))) && k({ ...x.r, ...(x.t ?? {}) }))
     .sort((a: any, b: any) => {
       // v0.145 (chu he thong): con ton truoc - ton LAU truoc (gio lam viec o giai doan hien tai, roi ngay tao som), roi ton SL nhieu - da xong - da huy
       const nhom = (x: any) => (huy(x.r) ? 2 : dongKetThuc(x.r) || (x.r.chua_dat ?? 0) <= 0 ? 1 : 0);
@@ -402,6 +426,12 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
                   {/* v0.145 (chu he thong "chuyen cac filter sang goc trai"): BO LOC = cot doc ben trai bang, bam la bang loc ngay */}
                   <aside className="qv-loc">
                     <div className="qv-loc-tieu">Lọc</div>
+                    {nutNhanh.length > 0 && <div className="qv-loc-nhom">Cần quan tâm</div>}
+                    {nutNhanh.map((n: any) => { const on = locNhanh.has(n.k); return (
+                      <button key={n.k} className={`btn sm qv-loc-nhanh${on ? " on" : ""}`} onClick={() => doiNhanh(n.k)} title={`${n.goi}${n.tre ? ` · ${n.tre} dòng trễ hạn` : ""}\nBấm để lọc (chọn nhiều nút = gộp)`}>
+                        <span className="qv-loc-t">{n.l}{n.tre ? <span style={{ color: "var(--danger-ink)", fontWeight: 600 }}> · {n.tre} trễ</span> : null}</span>
+                        {on ? <span className="qv-loc-x">×</span> : <span className="qv-loc-so">{n.ids.size}</span>}</button>); })}
+                    {nutNhanh.length > 0 && <div className="qv-loc-nhom">Khác</div>}
                     {locGd && <button className="btn sm" onClick={() => setLocGd(null)} title="Bấm để bỏ lọc bước" style={{ background: "#fff", boxShadow: "0 0 0 2px var(--brand-yellow-btn)", fontWeight: 600 }}>
                       <span className="qv-loc-t">{locGd.k === "KH" ? `Đợt KH quá ngày chưa thấy MISA (${locGd.ids.size})` : <>Bước {locGd.k} · {(sdh.data?.giai_doan ?? []).find((g: any) => g.k === locGd.k)?.l ?? ""} — {KIEU_TXT[locGd.kieu]} ({locGd.ids.size})</>}</span><span className="qv-loc-x">×</span></button>}
                     {dongCoLoi.size > 0 && <button className="btn sm" onClick={() => setChiLoi(!chiLoi)} title="Chỉ hiện các dòng linh kiện có lỗi (tính từ 20/11/2026)" style={chiLoi ? { background: "#fff", boxShadow: "0 0 0 2px var(--brand-yellow-btn)", fontWeight: 600 } : undefined}>
@@ -411,7 +441,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
                     {dongCeo.size > 0 && <button className="btn sm" onClick={() => setChiCeo(!chiCeo)} title="Chỉ hiện các dòng cấp CEO"
                       style={chiCeo ? { background: "#fff", boxShadow: "0 0 0 2px #ff3b30", fontWeight: 600, color: "#d70015" } : { color: "#d70015" }}>
                       <span className="qv-loc-t">🚩 Cấp CEO ({dongCeo.size})</span>{chiCeo && <span className="qv-loc-x" style={{ background: "#ff3b30" }}>×</span>}</button>}
-                    {(locGd || chiLoi || xemHuy || chiCeo || chiSap) && <button className="btn ghost sm" onClick={() => { setLocGd(null); setChiLoi(false); setXemHuy(false); setChiCeo(false); setChiSap(false); }}>Xoá lọc</button>}
+                    {(locGd || chiLoi || xemHuy || chiCeo || chiSap || locNhanh.size > 0) && <button className="btn ghost sm" onClick={() => { setLocGd(null); setChiLoi(false); setXemHuy(false); setChiCeo(false); setChiSap(false); setLocNhanh(new Set()); }}>Xoá lọc</button>}
                     <div className="qv-loc-goi">Bấm mốc trên luồng quy trình để lọc LK theo bước.</div>
                   </aside>
                   <div className="qv-lk qv-gon"><DataTable timKiem={false} coSo={1500} cols={lkColsGon} rows={lkRows} keyOf={(x: any) => x.r.id} onRowClick={(x: any) => qv.openDong(x.r.id)} empty="Không có dòng linh kiện khớp bộ lọc" pageSize={10}

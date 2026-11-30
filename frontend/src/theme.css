@@ -485,3 +485,10 @@ table.tbl tbody tr.r-huy:hover > td, table.tbl tbody tr.r-xong:hover > td, table
 .ttq-gon.ap .ttq-nut.chon .ttq-cham.ap { box-shadow: 0 0 0 2px #fff, 0 0 0 4px #0071e3; }
 .ttq-gon.ap .ttq-ten { font-size: 11.5px; line-height: 1.2; margin-top: 2px; display: block !important; white-space: nowrap; text-overflow: ellipsis; overflow: hidden; min-height: 0; }
 .ttq-gon.ap .ttq-phu { font-size: 10.5px; line-height: 1.2; margin-top: 0; }
+
+/* v0.168: nut loc nhanh "Cần quan tâm" (cot Loc trai popup PO) */
+.qv-loc-nhom { font-size: 10.5px; font-weight: 600; color: var(--text-faint); margin-top: 4px; }
+.qv-loc .btn.qv-loc-nhanh { background: #fff; }
+.qv-loc .btn.qv-loc-nhanh.on { box-shadow: 0 0 0 2px #0071e3; font-weight: 600; }
+.qv-loc .btn.qv-loc-nhanh.on .qv-loc-x { background: #0071e3; }
+.qv-loc-so { flex: none; margin-left: 6px; min-width: 22px; padding: 0 6px; border-radius: 999px; background: #f5f5f7; font-size: 11.5px; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }

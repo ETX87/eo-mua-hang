@@ -811,3 +811,10 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   Bỏ nút Sửa ngày / Thêm đợt trong khung xổ; menu ⋯ dòng LK thêm "Thêm đợt kế hoạch" (hiện khi tổng SL KH < SL đặt).
 - Luồng quy trình thu gọn (`.ttq-gon.ap`, theme.css cuối file): mốc 20px, tên bước 1 dòng (cắt …, rê chuột xem đủ), nút "Xem chi tiết" sang phải không đè mốc;
   cao ~64px (trước ~125px). Áp cho mọi chỗ dùng `QuyTrinh` thu gọn.
+
+## v0.168 — Lọc nhanh "Cần quan tâm" ở cột Lọc popup PO (30/11/2026)
+- Yêu cầu (nguyên văn): "ở mục bên trái, mỗi PO sẽ có 1 fiter cần quan tâm, để sẵn filter đó để người dùng click vào để lọc nhanh (nếu 9 đơn chờ duyệt - tạo sẵn filter "Đơn chờ duyệt")"
+- `EoQuickView`: tự dựng nút theo tình hình PO, chỉ hiện nút có số > 0, thứ tự: "Đơn chờ duyệt" (dòng đang ở G3) · "Dòng thêm chờ duyệt" (post_issue_status PENDING, chưa kết thúc) ·
+  "Lỗi chờ giải trình" (lỗi tính từ 20/11, CHO_GIAI_TRINH) · "Quá ngày DK, chưa có MISA" (`doiChieuDong` có đợt QUA_NGAY, dòng còn thiếu) · "Chưa có kế hoạch" (ACTIVE, chưa kết thúc, 0 đợt) ·
+  các bước còn lại có dòng đang dừng (G1 Đang lập / trình, G2 Chờ thẩm định, G4 Chờ gửi đơn NCC, G5 Chờ NCC báo ngày DK, G6 Chờ giao hàng, G7 Chờ nhập kho, G8 Giao bù đến đủ) kèm "· n trễ".
+  Chọn nhiều nút = HOẶC (state `locNhanh`), VÀ với các bộ lọc khác; "Xoá lọc" bỏ cả lọc nhanh. Bộ lọc cũ (lỗi, hủy, CEO) xếp dưới nhóm "Khác".

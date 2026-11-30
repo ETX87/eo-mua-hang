@@ -4,6 +4,18 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.168: Lọc nhanh "Cần quan tâm" trong popup PO
+
+- Yêu cầu (nguyên văn): "ở mục bên trái, mỗi PO sẽ có 1 fiter cần quan tâm, để sẵn filter đó để người dùng click vào để lọc nhanh (nếu 9 đơn chờ duyệt - tạo sẵn filter "Đơn chờ duyệt")"
+- Đã làm: cột Lọc bên trái tab Linh kiện thêm nhóm **Cần quan tâm** — hệ thống tự tạo sẵn nút lọc theo tình hình từng PO, mỗi nút có số dòng (và số trễ):
+  Đơn chờ duyệt · Dòng thêm chờ duyệt · Lỗi chờ giải trình · Quá ngày DK, chưa có MISA · Chưa có kế hoạch · Chờ gửi đơn NCC / Chờ NCC báo ngày DK / Chờ giao hàng / Chờ nhập kho /
+  Giao bù đến đủ… Chỉ hiện nút có số > 0. Bấm 1 nút = lọc; bấm thêm nút khác = gộp (HOẶC); bấm lại / × = bỏ. Bộ lọc cũ chuyển xuống nhóm "Khác".
+- 5W1H: Who — mọi người mở popup PO (người duyệt, NV đặt hàng, theo dõi, kho). When — mở PO để xử lý việc. Where — popup PO › tab Linh kiện › cột Lọc bên trái, nhóm "Cần quan tâm".
+  What — 1 bấm ra ngay các dòng cần xử lý theo từng tình huống. Why — PO nhiều dòng (vd 123 LK), phải tự dò cột giai đoạn / ngày mới thấy dòng cần xử lý.
+  How — bấm nút (vd "Đơn chờ duyệt 9"); bấm thêm nút khác để gộp; × hoặc "Xoá lọc" để bỏ; rê chuột nút xem giải thích.
+- Kiểm thử: typecheck; local 3TDO-000001 hiện 5 nút (Đơn chờ duyệt 1 · 1 trễ, Dòng thêm chờ duyệt 1, Quá ngày DK chưa có MISA 4, Chờ giao hàng 1, Giao bù đến đủ 2);
+  bấm "Đơn chờ duyệt" còn 1 dòng, thêm "Quá ngày DK…" ra 4 dòng (gộp).
+
 ## 30/11/2026 — v0.167: Xổ kế hoạch gọn, bấm dòng để sửa; luồng quy trình thấp một nửa
 
 - Yêu cầu (nguyên văn): "1. rút gọn lại tiêu đề + dòng kế hoạch. gọn, dễ nhìn. ấn vào dòng để sửa. trong nút chức năng "..." thêm chức năng thêm đợt kế hoạch 2. rút gọn luồng quy trình => trên ảnh. rút ngắn lại 1 nửa độ cao như hiện tại. => tự căn chỉnh, đến khi nào hợp lý thì thôi"
