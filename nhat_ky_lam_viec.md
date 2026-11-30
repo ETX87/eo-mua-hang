@@ -53,6 +53,28 @@
 - Kiểm thử: typecheck; local PO 3TDO-000001 (4 phiếu: 1 không khớp dòng, 3 khớp; 6 đợt quá ngày chưa thấy MISA → bấm lọc 4 dòng, xổ sẵn) và 3TDO-000002
   (dòng có 2 đợt đã hủy hiện mờ "Hủy dd/mm · người"; đợt chia phiếu FIFO đúng); không lỗi console.
 
+## 30/11/2026 — v0.165: Ba màu trạng thái lỗi — cam chờ giải trình · đỏ quá hạn giải trình · tím tính vi phạm
+
+- Yêu cầu (nguyên văn): "vậy thì đổi thành 3 màu: chờ giải trình: cam, quá hạn giải trình: đỏ. tính vi phạm: tím" — chốt áp ở menu Đơn PO, trạng thái trong bảng lỗi, menu Lỗi theo PO.
+- Đã làm:
+  - Tách trạng thái: CẦN GT (còn hạn, cam) · QUÁ HẠN GT (đã quá hạn, hệ thống chưa chốt — vẫn giải trình được, đỏ) · TÍNH VI PHẠM (đã chốt AUTO:QUA_HAN, tím).
+    FE `lib/giaiTrinh` TrangThaiGt thêm `QUA_HAN`, `MAU_LOI`; huy hiệu `.badge.tim`; dòng bảng `r-qua` (đỏ) / `r-vp` (tím).
+  - Bảng lỗi: bảng vi phạm popup đơn hàng (cột Trạng thái + Chốt: Chưa chốt / Quá hạn / Tính VP), tab Lỗi popup PO, lịch sử dòng, màn Giải trình & nhắc
+    (huy hiệu, ô số "Quá hạn GT" + "Tính vi phạm", bộ lọc trạng thái). Bấm dòng Cần GT / Quá hạn GT → mở giải trình.
+  - Lỗi theo PO: backend `ttLoi` thêm QUA_HAN; ô số Cần GT (cam) · Quá hạn GT (đỏ) · Tính vi phạm (tím); menu Cần giải trình (cam) · **Quá hạn giải trình** (mới, đỏ) ·
+    **Tính vi phạm** (đổi tên từ "Vi phạm (hết hạn)", tím). Số menu có màu (`NavCon.mau`).
+  - Đơn PO: thay "Lỗi đối tác / Lỗi nội bộ" (đã có ở Lỗi theo PO) bằng **PO chờ giải trình** (cam) · **PO quá hạn giải trình** (đỏ) · **PO tính vi phạm** (tím)
+    (`/api/eo/dem` chip po_cho_gt / po_qua_han / po_tinh_vp, VpPo thêm qua_han / chot); "PO đang vi phạm" (cách tính dòng đỏ: quá ngày DK, trễ nhập ngày DK, im lặng,
+    CEO…) đổi tên **PO cần chú ý**, số xám.
+- Lưu ý: hệ thống tự chốt tính vi phạm ở lần quét kế tiếp sau khi hết hạn (mỗi giờ + khi mở màn lỗi) → trạng thái ĐỎ "quá hạn chưa chốt" thực tế chỉ kéo dài ≤ ~1 giờ,
+  số đỏ thường = 0. Muốn đỏ có ý nghĩa hơn cần đổi luật (cho giải trình muộn N giờ trước khi chốt) — chưa làm, chờ chủ hệ thống quyết.
+- 5W1H: Who — người giải trình, quản lý. When — xem lỗi / PO. Where — bảng lỗi các popup, màn Giải trình & nhắc, menu Lỗi theo PO, menu Đơn PO. What — 3 màu cho 3 mức:
+  còn kịp (cam), trễ chưa chốt (đỏ), đã thành vi phạm (tím). Why — "PO đang vi phạm" trộn cảnh báo với lỗi thật, số không khớp đối tác + nội bộ. How — nhìn màu; cam / đỏ thì
+  bấm dòng để giải trình; tím là đã chốt, không giải trình được nữa.
+- Kiểm thử: typecheck; local: /api/loi-po/dem VI_PHAM 6; /api/eo/dem po_tinh_vp 6, po_cho_gt 0, po_qua_han 0, po_do 2; màn Lỗi theo PO ô Cần GT cam 0 · Quá hạn đỏ 0 ·
+  Tính vi phạm tím 10, menu "Tính vi phạm 6" tím, cột Giải trình "Tính vi phạm · 3" tím; menu Đơn PO "PO tính vi phạm 6" tím, "PO cần chú ý 2" xám.
+  Chưa thấy trạng thái đỏ trên local (không có lỗi trong khoảng quá hạn chưa chốt).
+
 ## 30/11/2026 — v0.164: Gộp menu "Vi phạm & GT" vào "Lỗi theo PO"
 
 - Yêu cầu (nguyên văn): "Có, gộp lại" (gộp menu Vi phạm & GT vào Lỗi theo PO).

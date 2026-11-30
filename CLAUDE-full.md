@@ -818,3 +818,12 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   "Lỗi chờ giải trình" (lỗi tính từ 20/11, CHO_GIAI_TRINH) · "Quá ngày DK, chưa có MISA" (`doiChieuDong` có đợt QUA_NGAY, dòng còn thiếu) · "Chưa có kế hoạch" (ACTIVE, chưa kết thúc, 0 đợt) ·
   các bước còn lại có dòng đang dừng (G1 Đang lập / trình, G2 Chờ thẩm định, G4 Chờ gửi đơn NCC, G5 Chờ NCC báo ngày DK, G6 Chờ giao hàng, G7 Chờ nhập kho, G8 Giao bù đến đủ) kèm "· n trễ".
   Chọn nhiều nút = HOẶC (state `locNhanh`), VÀ với các bộ lọc khác; "Xoá lọc" bỏ cả lọc nhanh. Bộ lọc cũ (lỗi, hủy, CEO) xếp dưới nhóm "Khác".
+
+## v0.165 — Ba màu trạng thái lỗi: cam / đỏ / tím (30/11/2026)
+
+- **Luật màu lỗi** (chủ hệ thống, thay luật 2 màu v0.160 ở phạm vi lỗi): CAM #ff9500 = chờ giải trình (còn hạn) · ĐỎ #ff3b30 = quá hạn giải trình chưa chốt ·
+  TÍM #af52de = tính vi phạm (đã chốt AUTO:QUA_HAN). FE `MAU_LOI` (lib/giaiTrinh), TrangThaiGt `QUA_HAN`, badge `.tim`, row `r-qua` / `r-vp`, nav `MauDem` (`NavCon.mau`).
+  (Việc của tôi / nút "Bạn cần giải trình" vẫn theo v0.160: đỏ = đã lỗi, cam = sắp lỗi.)
+- Backend: loiPo `ttLoi` QUA_HAN (vi_pham && CHO_GIAI_TRINH) / VI_PHAM (vi_pham && đã đóng); dieuHanh VpPo `qua_han`, `chot`; eo CHIP_EO po_cho_gt / po_qua_han / po_tinh_vp.
+- Màn ViPham: `quaHan` / `daChot`, KPI + TT_DEF thêm `qua_han`; `tt=vi_pham` giờ = đã chốt.
+- Tự chốt: `theoDoi.ts` (AUTO:QUA_HAN) chạy khi hanGiaiTrinh(moc) <= now ở lần quét kế tiếp → QUA_HAN thường ≤ 1 giờ.

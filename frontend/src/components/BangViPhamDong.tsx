@@ -14,15 +14,17 @@ import { AI_MAC_DINH, NHAN_GT, ketLuanGt, trangThaiGt, viSaoLoi, mocLoi, nowVN, 
  */
 const TEN_GD: Record<string, string> = { G1: "Lập & trình EO", G2: "Thẩm định", G3: "Duyệt mua & BH", G4: "Gửi đơn NCC", G5: "Chờ ngày DK", G6: "Chờ giao hàng", G7: "Nhập kho", G8: "Giao bù đến đủ" };
 const THU_TU = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"];
-type Chot = "VI_PHAM" | "CHUA" | "KHONG";
+// v0.165: 3 mau - Chua chot / con han (cam) · Qua han GT sap chot (do) · Tinh vi pham da chot (tim)
+type Chot = "VI_PHAM" | "QUA" | "CHUA" | "KHONG";
 const NHAN_CHOT: Record<Chot, { l: string; n: string; cls: string }> = {
-  VI_PHAM: { l: "Vi phạm", n: "Vi phạm", cls: "reject" }, CHUA: { l: "Chưa chốt · còn hạn GT", n: "Chưa chốt", cls: "final" }, KHONG: { l: "Không vi phạm", n: "Không VP", cls: "issued" },
+  VI_PHAM: { l: "Tính vi phạm (đã chốt)", n: "Tính VP", cls: "tim" }, QUA: { l: "Quá hạn GT · sắp chốt vi phạm", n: "Quá hạn", cls: "reject" },
+  CHUA: { l: "Chưa chốt · còn hạn GT", n: "Chưa chốt", cls: "final" }, KHONG: { l: "Không vi phạm", n: "Không VP", cls: "issued" },
 };
-const MUC_TT: TrangThaiGt[] = ["VI_PHAM", "CAN_GT", "DA_GT", "KHAC_PHUC", "TAY", "BO_QUA"]; // nang -> nhe
-const TT_NGAN: Record<TrangThaiGt, string> = { CAN_GT: "Cần GT", DA_GT: "Đã GT", KHAC_PHUC: "Đã khắc phục", VI_PHAM: "Vi phạm", BO_QUA: "Bỏ qua", TAY: "Ghi khi GT" };
+const MUC_TT: TrangThaiGt[] = ["VI_PHAM", "QUA_HAN", "CAN_GT", "DA_GT", "KHAC_PHUC", "TAY", "BO_QUA"]; // nang -> nhe
+const TT_NGAN: Record<TrangThaiGt, string> = { CAN_GT: "Cần GT", QUA_HAN: "Quá hạn GT", DA_GT: "Đã GT", KHAC_PHUC: "Đã khắc phục", VI_PHAM: "Tính VP", BO_QUA: "Bỏ qua", TAY: "Ghi khi GT" };
 /** dd/mm HH:mm (nam hien o title) */
 const ngan = (v: string | null | undefined) => (v ? `${v.slice(8, 10)}/${v.slice(5, 7)}${v.length > 10 ? ` ${v.slice(11, 16)}` : ""}` : "—");
-const chotCua = (tt: TrangThaiGt): Chot => (tt === "VI_PHAM" ? "VI_PHAM" : tt === "CAN_GT" ? "CHUA" : "KHONG");
+const chotCua = (tt: TrangThaiGt): Chot => (tt === "VI_PHAM" ? "VI_PHAM" : tt === "QUA_HAN" ? "QUA" : tt === "CAN_GT" ? "CHUA" : "KHONG");
 
 interface Muc {
   k: string; buoc: string; ma: string; ten: string; so_lan: number; nguoi: string; ghi_nhan: string | null; ghi_nhan_cuoi: string | null;
@@ -110,7 +112,7 @@ ${m.ket_luan}`}>{NHAN_CHOT[m.chot].n}{m.so_vp > 1 ? ` ${m.so_vp}` : ""}</span> }
 — ${ten(m.gt_boi)}` : ""}`} style={{ fontSize: 12 }}>{m.gt_boi && <b>{ten(m.gt_boi)}: </b>}{m.gt_txt}</span>
         : m.tt === "CAN_GT" ? <span style={{ color: NHAN_GT.CAN_GT.mau, fontSize: 12 }} title="Chưa giải trình — còn trong hạn">Chưa GT — còn hạn</span> : <span className="muted">—</span> },
   ];
-  const conVuong = (m: Muc) => m.tt === "CAN_GT" || m.tt === "VI_PHAM";
+  const conVuong = (m: Muc) => m.tt === "CAN_GT" || m.tt === "QUA_HAN" || m.tt === "VI_PHAM";
   const dsGd = locBuoc ? ds.filter((m) => m.buoc === locBuoc) : ds;
   const soXong = dsGd.filter((m) => !conVuong(m)).length;
   const dsHien = xemXong ? dsGd : dsGd.filter(conVuong);
@@ -129,8 +131,8 @@ ${m.ket_luan}`}>{NHAN_CHOT[m.chot].n}{m.so_vp > 1 ? ` ${m.so_vp}` : ""}</span> }
       <div className="qv-lk qv-gon">
         {/* v0.162 (chu he thong 30/11 "dong chua loi can giai trinh, an vao mo UI giai trinh luon") */}
         <DataTable cols={cols} coSo={1200} rows={dsHien} keyOf={(m) => m.k} pageSize={10} timKiem={false}
-          onRowClick={onGiaiTrinh ? (m) => { if (m.tt === "CAN_GT" || m.tt === "VI_PHAM") onGiaiTrinh(); } : undefined}
-          rowClass={(m) => (m.tt === "CAN_GT" || m.tt === "VI_PHAM" ? "r-tre" : undefined)} empty={soXong && !xemXong ? `Không còn lỗi vướng${locBuoc ? ` ở giai đoạn ${locBuoc}` : ""} — ${soXong} lỗi đã xử lý (bấm "Xem" để mở).` : locBuoc ? `Không có lỗi ở giai đoạn ${locBuoc}.` : "Không có vi phạm."} />
+          onRowClick={onGiaiTrinh ? (m) => { if (m.tt === "CAN_GT" || m.tt === "QUA_HAN") onGiaiTrinh(); } : undefined}
+          rowClass={(m) => (m.tt === "CAN_GT" ? "r-tre" : m.tt === "QUA_HAN" ? "r-qua" : m.tt === "VI_PHAM" ? "r-vp" : undefined)} empty={soXong && !xemXong ? `Không còn lỗi vướng${locBuoc ? ` ở giai đoạn ${locBuoc}` : ""} — ${soXong} lỗi đã xử lý (bấm "Xem" để mở).` : locBuoc ? `Không có lỗi ở giai đoạn ${locBuoc}.` : "Không có vi phạm."} />
       </div>
     </div>
   );

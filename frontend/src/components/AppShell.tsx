@@ -218,7 +218,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   // ghi ro thanh phan khi re chuot; nhom dang xo thi an (menu con da co so rieng).
   const chiTietGoc = (n: NavItem) => (viec.data?.items ?? []).filter((x) => duongGoc(n).includes(x.to.split("?")[0]) && x.count > 0)
     .map((x) => `${x.label}: ${x.count}${x.loi ? ` (đã lỗi ${x.loi})` : ""}`).join(" · ");
-  const SoDem = ({ v, doDam, tren }: { v: number | null; doDam?: boolean; tren?: boolean }) => v == null ? null : (
+  // v0.165: mau so dem theo trang thai loi (cam cho GT / do qua han / tim tinh vi pham) - nav MauDem
+  const MAU_SO: Record<string, string> = { cam: "#ff9500", do: "#ff3b30", tim: "#af52de" };
+  const SoDem = ({ v, doDam, tren, mau }: { v: number | null; doDam?: boolean; tren?: boolean; mau?: string }) => v == null ? null : mau && v > 0 ? (
+    <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, borderRadius: 999, padding: "0 7px", lineHeight: "17px", flexShrink: 0, fontVariantNumeric: "tabular-nums",
+      background: MAU_SO[mau], color: "#fff" }}>{v > 999 ? "999+" : v}</span>) : (
     <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 600, borderRadius: 999, padding: "0 7px", lineHeight: "17px", flexShrink: 0, fontVariantNumeric: "tabular-nums",
       background: doDam && v > 0 ? "#ff3b30" : tren ? "rgba(255,255,255,.25)" : "rgba(0,0,0,.06)", color: doDam && v > 0 || tren ? "#fff" : "var(--text-muted)" }}>{v > 999 ? "999+" : v}</span>);
 
@@ -304,7 +308,7 @@ ${chiTietGoc(n)}`} style={{ display: "inline-flex", gap: 3 }}>
                           }}>
                             <CIcon width={15} height={15} strokeWidth={1.8} style={{ flexShrink: 0, color: cOn ? "#fff" : "var(--ocean-600)" }} />
                             <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.label}</span>
-                            <SoDem v={demCua(c.dem)} doDam={c.demDo} tren={cOn} />
+                            <SoDem v={demCua(c.dem)} doDam={c.demDo} tren={cOn} mau={c.mau} />
                           </Link>
                           {cap2.length > 0 && (
                             <div style={{ margin: "0 0 4px 18px", borderLeft: "1px solid rgba(0,0,0,.08)", paddingLeft: 4 }}>

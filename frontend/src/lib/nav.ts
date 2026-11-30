@@ -3,7 +3,9 @@ import { I } from "./icons";
 /** Menu cap 2 (v0.129): giai doan / nhom con cua 1 menu phu. dem = khoa so dem (xem AppShell demCua); anRong = an khi dem = 0. */
 export interface NavCap2 { to: string; label: string; dem?: string; anRong?: boolean }
 /** Menu phu cap 1. to co ?query: active khi moi tham so trong to khop URL. con = menu cap 2 (chi hien duoi menu cap 1 dang chon). */
-export interface NavCon { to: string; label: string; icon: keyof typeof I; dem?: string; demDo?: boolean; con?: NavCap2[] }
+/** v0.165: mau so dem - cam = cho giai trinh (con han), do = qua han giai trinh, tim = tinh vi pham (da chot) */
+export type MauDem = "cam" | "do" | "tim";
+export interface NavCon { to: string; label: string; icon: keyof typeof I; dem?: string; demDo?: boolean; mau?: MauDem; con?: NavCap2[] }
 export interface NavItem {
   to: string;
   label: string;
@@ -84,8 +86,10 @@ export const NAV: NavItem[] = [
     { to: "/loi-po?xem=ai", label: "Theo ai lỗi", icon: "users", dem: "loi:#ai" },
     { to: "/loi-po?ben=NCC", label: "Lỗi đối tác", icon: "user", dem: "loi:NCC", con: maLoiCua("NCC") },
     { to: "/loi-po?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", dem: "loi:NOI_BO", con: maLoiCua("NOI_BO") },
-    { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", demDo: true, con: GD_LOI_CHO },
-    { to: "/loi-po?tt=VI_PHAM", label: "Vi phạm (hết hạn)", icon: "x", dem: "loi:VI_PHAM" },
+    // v0.165 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim")
+    { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", mau: "cam", con: GD_LOI_CHO },
+    { to: "/loi-po?tt=QUA_HAN", label: "Quá hạn giải trình", icon: "clock", dem: "loi:QUA_HAN", mau: "do" },
+    { to: "/loi-po?tt=VI_PHAM", label: "Tính vi phạm", icon: "x", dem: "loi:VI_PHAM", mau: "tim" },
     // v0.164 (chu he thong 30/11 "gop Vi pham & GT vao Loi theo PO"): bo menu goc "Vi phạm & GT"; muc trung (can GT, vi pham, doi tac / noi bo, tong hop ma)
     // dung ban Loi theo PO; phan chi man /vi-pham co (giai trinh hang loat, nhac, muc do, chot vi pham, da xu ly) + Bang ma loi chuyen vao day.
     { to: "/vi-pham", label: "Giải trình & nhắc", icon: "bell", con: qtCua("/vi-pham?tt=cho") },
@@ -105,9 +109,12 @@ export const NAV: NavItem[] = [
       { to: "/ca-ceo?ma=ER.MH-203", label: "203 · ≥ 3 lỗi", dem: "ceo_ma:ER.MH-203" },
     ] },
     // v0.163 (chu he thong "PO cảnh báo nghĩa là gì => PO đang vi phạm"): doi ten - PO co dong DO (qua ngay DK, tre nhap ngay DK, loi cho GT qua lau, im lang >= 7 ngay, cap CEO)
-    { to: "/eo?chip=po_do", label: "PO đang vi phạm", icon: "bell", dem: "po_do", demDo: true, con: mocCua("po_do", true) },
-    { to: "/eo?chip=loi_doi_tac", label: "Lỗi đối tác", icon: "user", dem: "loi_doi_tac", con: mocCua("loi_doi_tac", true) },
-    { to: "/eo?chip=loi_noi_bo", label: "Lỗi nội bộ", icon: "home", dem: "loi_noi_bo", con: mocCua("loi_noi_bo", true) },
+    // v0.165 (chu he thong 30/11): 3 nhom PO theo trang thai loi (cam / do / tim) thay "Lỗi đối tác / nội bộ" (da co o Lỗi theo PO);
+    // cach tinh "dong do" cu (qua ngay DK, tre nhap ngay DK, im lang, CEO...) doi ten "PO cần chú ý" - canh bao, chua chac co loi
+    { to: "/eo?chip=po_cho_gt", label: "PO chờ giải trình", icon: "edit", dem: "po_cho_gt", mau: "cam", con: mocCua("po_cho_gt", true) },
+    { to: "/eo?chip=po_qua_han", label: "PO quá hạn giải trình", icon: "clock", dem: "po_qua_han", mau: "do", con: mocCua("po_qua_han", true) },
+    { to: "/eo?chip=po_tinh_vp", label: "PO tính vi phạm", icon: "x", dem: "po_tinh_vp", mau: "tim", con: mocCua("po_tinh_vp", true) },
+    { to: "/eo?chip=po_do", label: "PO cần chú ý", icon: "bell", dem: "po_do", con: mocCua("po_do", true) },
   ] },
   { to: "/amis", label: "Nhập AMIS", icon: "upload" },
 

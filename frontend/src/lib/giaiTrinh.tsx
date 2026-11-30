@@ -57,14 +57,19 @@ export function demGioLV(a: string, b: string): number {
 /** gio tuong VN hien tai 'YYYY-MM-DD HH:MM:SS' */
 export const nowVN = () => fmt(Date.now() + 7 * H);
 
-export type TrangThaiGt = "CAN_GT" | "DA_GT" | "KHAC_PHUC" | "VI_PHAM" | "BO_QUA" | "TAY";
+/** v0.165 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim"):
+ *  CAN_GT = con han (cam) · QUA_HAN = qua han, he thong chua chot - van giai trinh duoc (do) · VI_PHAM = da chot tinh vi pham AUTO:QUA_HAN (tim). */
+export type TrangThaiGt = "CAN_GT" | "QUA_HAN" | "DA_GT" | "KHAC_PHUC" | "VI_PHAM" | "BO_QUA" | "TAY";
+/** 3 mau loi chua xu ly - dung chung moi bang / menu / huy hieu */
+export const MAU_LOI = { CHO: "#ff9500", QUA_HAN: "#ff3b30", VI_PHAM: "#af52de" } as const;
 /** v0.113: loi co moc truoc ngay nay = vi pham cu, bo qua (khop backend lib/theoDoi VP_CU_TRUOC) */
 export const VP_CU_TRUOC = "2026-11-01";
 export const NHAN_GT: Record<TrangThaiGt, { l: string; cls: string; mau: string; mo: string }> = {
   CAN_GT: { l: "Cần giải trình", cls: "final", mau: "#c26400", mo: "Đang trong hạn giải trình — chưa phải vi phạm" },
+  QUA_HAN: { l: "Quá hạn GT", cls: "reject", mau: "#d70015", mo: "Đã quá hạn giải trình — hệ thống sắp chốt tính vi phạm. Giải trình ngay." },
   DA_GT: { l: "Đã giải trình", cls: "issued", mau: "#1d8a3c", mo: "Đã giải trình trong hạn" },
   KHAC_PHUC: { l: "Đã khắc phục", cls: "nhap", mau: "#515154", mo: "Hệ thống tự đóng vì đã khắc phục / đã giải trình cùng lỗi" },
-  VI_PHAM: { l: "VI PHẠM", cls: "reject", mau: "#d70015", mo: "Hết hạn giải trình mà không giải trình" },
+  VI_PHAM: { l: "Tính vi phạm", cls: "tim", mau: "#8e2fb8", mo: "Hết hạn giải trình mà không giải trình — đã chốt tính vi phạm" },
   BO_QUA: { l: "Bỏ qua · lỗi cũ", cls: "nhap", mau: "#6e6e73", mo: "Lỗi cũ trước 01/11/2026 hoặc vi phạm chốt trước đào tạo 20/11/2026 — hệ thống tự bỏ, không tính vi phạm" },
   TAY: { l: "Ghi khi giải trình", cls: "nhap", mau: "#515154", mo: "Lỗi do người giải trình tự ghi nhận" },
 };
@@ -83,7 +88,7 @@ export function trangThaiGt(l: any, gtBy: Map<number, any>, now = nowVN()): KqGt
   if (l.trang_thai === "CHO_GIAI_TRINH") {
     // qua han nhung cron chua chot -> da la vi pham
     if (moc && moc < VP_CU_TRUOC) return { tt: "BO_QUA", hanGt, conGio: null, gt, gio };
-    if (hanGt && hanGt <= now) return { tt: "VI_PHAM", hanGt, conGio: 0, gt, gio };
+    if (hanGt && hanGt <= now) return { tt: "QUA_HAN", hanGt, conGio: 0, gt, gio };
     return { tt: "CAN_GT", hanGt, conGio: hanGt ? demGioLV(now, hanGt) : null, gt, gio };
   }
   if (gt?.pham_vi === "AUTO") return { tt: gt.nhom === "AUTO:QUA_HAN" ? "VI_PHAM" : gt.nhom === "AUTO:CU" ? "BO_QUA" : "KHAC_PHUC", hanGt, conGio: null, gt, gio };
@@ -112,14 +117,15 @@ export function ketLuanGt(k: KqGt): string {
     case "DA_GT": return `Đã giải trình lúc ${ngayGio(k.gt?.created_at)} — trước hạn ${han}.`;
     case "KHAC_PHUC": return k.gt?.noi_dung ?? "Hệ thống tự đóng vì đã khắc phục.";
     case "BO_QUA": return "Lỗi cũ (mốc trước 01/11/2026) hoặc vi phạm chốt trước đào tạo 20/11/2026 — hệ thống tự bỏ, không tính vi phạm.";
-    case "VI_PHAM": return `Hết hạn giải trình ${han} (${k.gio ?? GIO_HAN_GT} giờ làm việc) mà không có giải trình → ghi nhận VI PHẠM.`;
+    case "QUA_HAN": return `Đã quá hạn giải trình ${han} — chưa chốt, giải trình ngay; hệ thống sẽ chốt tính vi phạm nếu vẫn không giải trình.`;
+    case "VI_PHAM": return `Hết hạn giải trình ${han} (${k.gio ?? GIO_HAN_GT} giờ làm việc) mà không có giải trình → đã chốt TÍNH VI PHẠM.`;
     default: return "";
   }
 }
 
 /** Dem theo trang thai (cho o tom tat). */
 export function demGt(loi: any[], gtBy: Map<number, any>, now = nowVN()) {
-  const d: Record<TrangThaiGt, number> = { CAN_GT: 0, DA_GT: 0, KHAC_PHUC: 0, VI_PHAM: 0, BO_QUA: 0, TAY: 0 };
+  const d: Record<TrangThaiGt, number> = { CAN_GT: 0, QUA_HAN: 0, DA_GT: 0, KHAC_PHUC: 0, VI_PHAM: 0, BO_QUA: 0, TAY: 0 };
   for (const l of loi) d[trangThaiGt(l, gtBy, now).tt] += 1;
   return d;
 }

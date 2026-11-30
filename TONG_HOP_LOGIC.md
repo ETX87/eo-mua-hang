@@ -322,3 +322,6 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   Menu Lỗi theo PO: số PO; riêng Theo linh kiện = số LK, Theo mã lỗi = số mã, Theo ai lỗi = số người / NCC.
 - Menu lỗi (v0.164): chỉ còn 1 menu gốc **Lỗi theo PO** — xem (Theo PO / giai đoạn / LK / mã / người, đối tác / nội bộ, Cần giải trình, Vi phạm) + xử lý
   (**Giải trình & nhắc** = màn `/vi-pham`: giải trình hàng loạt, nhắc nhở, mức độ, chốt vi phạm; **Đã xử lý**; **Bảng mã lỗi**). Menu "Vi phạm & GT" đã bỏ.
+- **Ba trạng thái lỗi chưa xử lý** (v0.165): **Cần giải trình** (còn hạn, cam) → hết hạn mà chưa giải trình = **Quá hạn giải trình** (đỏ, vẫn giải trình được cho tới khi hệ thống
+  chốt ở lần quét kế tiếp — thường ≤ 1 giờ) → **Tính vi phạm** (tím, đã chốt, không giải trình được nữa). Menu Đơn PO: PO chờ giải trình / PO quá hạn giải trình /
+  PO tính vi phạm (số PO) + **PO cần chú ý** (dòng đỏ: quá ngày DK, trễ nhập ngày DK, lỗi chờ lâu, im lặng ≥ 7 ngày, CEO — cảnh báo, chưa chắc có lỗi).

@@ -18,11 +18,12 @@ import { GIO_HAN_GT, NHAN_GT, congGioLV, demGioLV, gioHanGt, mocLoi, nowVN, viSa
 const TEN_GD: Record<string, string> = { G1: "Lập & trình EO", G2: "Thẩm định", G3: "Duyệt mua & BH", G4: "Gửi đơn NCC", G5: "Chờ ngày DK", G6: "Chờ giao hàng", G7: "Nhập kho", G8: "Giao bù đến đủ" };
 const THU_TU = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"];
 const CEO: Record<string, [string, string | null]> = { LUI: ["ER.MH-201", "G6"], XA: ["ER.MH-202", "G6"], LOI: ["ER.MH-203", null] };
-type TT = "CHO" | "DA_GT" | "TU_KP" | "TU_QH" | "TU_CU" | "CEO" | "TRE_DANG" | "TRE_XONG";
+// v0.165: QUA = qua han GT chua chot (do), TU_QH = da chot tinh vi pham (tim), CHO = con han (cam)
+type TT = "CHO" | "QUA" | "DA_GT" | "TU_KP" | "TU_QH" | "TU_CU" | "CEO" | "TRE_DANG" | "TRE_XONG";
 const NHAN_TT: Record<TT, { l: string; cls: string }> = {
   // v0.109: "can giai trinh" (trong han) khac "vi pham" (het han khong giai trinh) - lib/giaiTrinh; cap CEO tu tinh, khong co han giai trinh
   CHO: { l: NHAN_GT.CAN_GT.l, cls: NHAN_GT.CAN_GT.cls }, DA_GT: { l: NHAN_GT.DA_GT.l, cls: NHAN_GT.DA_GT.cls }, CEO: { l: "Cấp CEO · tự tính", cls: "reject" },
-  TU_KP: { l: NHAN_GT.KHAC_PHUC.l, cls: NHAN_GT.KHAC_PHUC.cls }, TU_CU: { l: NHAN_GT.BO_QUA.l, cls: NHAN_GT.BO_QUA.cls }, TU_QH: { l: `VI PHẠM · hết hạn GT`, cls: "reject" },
+  TU_KP: { l: NHAN_GT.KHAC_PHUC.l, cls: NHAN_GT.KHAC_PHUC.cls }, TU_CU: { l: NHAN_GT.BO_QUA.l, cls: NHAN_GT.BO_QUA.cls }, TU_QH: { l: NHAN_GT.VI_PHAM.l, cls: NHAN_GT.VI_PHAM.cls }, QUA: { l: NHAN_GT.QUA_HAN.l, cls: NHAN_GT.QUA_HAN.cls },
   TRE_DANG: { l: "Đang trễ hạn (chỉ đo)", cls: "final" }, TRE_XONG: { l: "Xong · trễ hạn (chỉ đo)", cls: "nhap" },
 };
 interface Muc { k: string; buoc: string; ma: string; ten: string; ma_lk: string; so_dong: number; ds_lk: string[]; item_id: number | null; han: string | null; han_gt: string | null; vi_sao: string; tt: TT; chi_tiet: string;
@@ -57,7 +58,7 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
       const choDs = dsl.filter((l) => l.trang_thai === "CHO_GIAI_TRINH");
       // con cho nhung da qua han giai trinh (cron chua chot) -> da la vi pham
       const hanGtCho = choDs.length ? choDs.map((l) => { const m = mocLoi(l) ?? now; return congGioLV(m, gioHanGt(m)); }).sort()[0] : null;
-      const tt: TT = choDs.length ? (hanGtCho && hanGtCho <= now && choDs[0].quy_tac !== "TAY" ? "TU_QH" : "CHO") : that ? "DA_GT" : gts.some((g: any) => g.nhom === "AUTO:QUA_HAN") ? "TU_QH" : gts.length && gts.every((g: any) => g.nhom === "AUTO:CU") ? "TU_CU" : "TU_KP";
+      const tt: TT = choDs.length ? (hanGtCho && hanGtCho <= now && choDs[0].quy_tac !== "TAY" ? "QUA" : "CHO") : that ? "DA_GT" : gts.some((g: any) => g.nhom === "AUTO:QUA_HAN") ? "TU_QH" : gts.length && gts.every((g: any) => g.nhom === "AUTO:CU") ? "TU_CU" : "TU_KP";
       const g = that ?? auto ?? null;
       const l0 = choDs[0] ?? dsl[0];
       const x = lk(dsl.map((l) => l.eo_item_id), dsl.map((l) => l.part_code ?? lkBy.get(l.eo_item_id) ?? ""));
@@ -95,7 +96,7 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
   // tom tat theo buoc (1 dong chip): so loi phai giai trinh / cho / tre han
   const tomTat = THU_TU.concat("").map((b) => {
     const x = ds.filter((m) => m.buoc === b);
-    return { b, n: x.filter((m) => ["CHO", "DA_GT", "TU_KP", "TU_QH", "TU_CU"].includes(m.tt)).length, cho: x.filter((m) => m.tt === "CHO").length, tre: x.filter((m) => m.tt.startsWith("TRE")).length, ceo: x.filter((m) => m.tt === "CEO").length };
+    return { b, n: x.filter((m) => ["CHO", "QUA", "DA_GT", "TU_KP", "TU_QH", "TU_CU"].includes(m.tt)).length, cho: x.filter((m) => m.tt === "CHO" || m.tt === "QUA").length, tre: x.filter((m) => m.tt.startsWith("TRE")).length, ceo: x.filter((m) => m.tt === "CEO").length };
   }).filter((x) => x.n || x.tre || x.ceo);
 
   const cols: Col<Muc>[] = [
@@ -107,7 +108,7 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
     { key: "han", header: "Mốc lỗi", loc: "ngay", gt: (m) => m.han, render: (m) => (m.han ? <span style={{ whiteSpace: "nowrap" }}>{ngayGio(m.han)}</span> : <span className="muted">—</span>) },
     { key: "han_gt", header: "Hạn giải trình", loc: "ngay", gt: (m) => m.han_gt,
       render: (m) => m.tt === "CEO" ? <span className="muted" style={{ fontSize: 11.5 }}>Không cần — tự tính</span> : !m.han_gt ? <span className="muted">—</span>
-        : <span style={{ whiteSpace: "nowrap", fontWeight: m.tt === "CHO" ? 700 : undefined, color: m.tt === "CHO" ? NHAN_GT.CAN_GT.mau : m.tt === "TU_QH" ? NHAN_GT.VI_PHAM.mau : undefined }}>
+        : <span style={{ whiteSpace: "nowrap", fontWeight: m.tt === "CHO" ? 700 : undefined, color: m.tt === "CHO" ? NHAN_GT.CAN_GT.mau : m.tt === "QUA" ? NHAN_GT.QUA_HAN.mau : m.tt === "TU_QH" ? NHAN_GT.VI_PHAM.mau : undefined }}>
           {ngayGio(m.han_gt)}{m.tt === "CHO" && <div style={{ fontSize: 11 }}>còn {gioTxt(demGioLV(nowVN(), m.han_gt))}</div>}</span> },
     { key: "tt", header: "Trạng thái", loc: "chon", gt: (m) => m.tt, nhanChon: (v) => NHAN_TT[v as TT]?.l ?? v, render: (m) => <span className={`badge ${NHAN_TT[m.tt].cls}`} title={m.vi_sao}>{NHAN_TT[m.tt].l}</span> },
     { key: "gt", header: "Giải trình (Ai · Lỗi gì · nội dung)", loc: "chu", gt: (m) => `${m.gt_ai} ${m.gt_loi} ${m.gt_nd}`, maxW: 340,
@@ -118,7 +119,7 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
   ];
   const colsDung = gon ? cols.map((c) => ({ ...c, width: W_GON[c.key] ?? c.width })) : cols;
   // v0.161: mac dinh chi hien loi CON VUONG (can GT, vi pham het han, cap CEO, dang tre); da GT / tu khac phuc / bo cu / tre da xong gop lai
-  const conVuong = (m: Muc) => ["CHO", "TU_QH", "CEO", "TRE_DANG"].includes(m.tt);
+  const conVuong = (m: Muc) => ["CHO", "QUA", "TU_QH", "CEO", "TRE_DANG"].includes(m.tt);
   const soXong = ds.filter((m) => !conVuong(m)).length;
   const dsHien = xemXong ? ds : ds.filter(conVuong);
   return (
@@ -138,8 +139,8 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
       </div>
       {/* v0.162: bam dong loi CHO giai trinh -> mo giai trinh luon (giong nut Giai trinh cuoi dong) */}
       <DataTable cols={colsDung} coSo={gon ? 1200 : undefined} rows={dsHien} keyOf={(m) => m.k} pageSize={gon ? 10 : 15} q={tim}
-        onRowClick={onGiaiTrinh ? (m) => { if (m.tt === "CHO" && m.item_id) onGiaiTrinh(m.item_id, m.so_dong); } : undefined}
-        rowClass={(m) => (m.tt === "CHO" || m.tt === "TU_QH" ? "r-tre" : undefined)}
+        onRowClick={onGiaiTrinh ? (m) => { if ((m.tt === "CHO" || m.tt === "QUA") && m.item_id) onGiaiTrinh(m.item_id, m.so_dong); } : undefined}
+        rowClass={(m) => (m.tt === "CHO" ? "r-tre" : m.tt === "QUA" ? "r-qua" : m.tt === "TU_QH" ? "r-vp" : undefined)}
         empty={soXong && !xemXong ? `Không còn lỗi vướng — ${soXong} lỗi đã xử lý (bấm "Xem" để mở).` : "Chưa có lỗi / cảnh báo nào."} />
     </>
   );

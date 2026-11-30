@@ -550,7 +550,7 @@ function DongGon({ luc, icon, chinh, phu, chiTiet, mo, onMo }: { luc?: string; i
 }
 
 const anhGt = (json: string | null) => { try { return (JSON.parse(json || "[]") as any[]).map((a) => <a key={a.drive_file_id} href={a.url} target="_blank" rel="noopener" style={{ marginRight: 8 }}>📷 {a.name}</a>); } catch { return null; } };
-const THU_TU_TT: TrangThaiGt[] = ["VI_PHAM", "CAN_GT", "DA_GT", "KHAC_PHUC", "BO_QUA", "TAY"];
+const THU_TU_TT: TrangThaiGt[] = ["VI_PHAM", "QUA_HAN", "CAN_GT", "DA_GT", "KHAC_PHUC", "BO_QUA", "TAY"];
 
 /**
  * Noi dung lich su theo doi 1 dong (dung trong LichSuModal + popup don hang). v0.109 (chu he thong 2026-11-23: "rut gon lai chi lay thong tin chinh
@@ -663,7 +663,7 @@ export function LichSuDong({ dong, boLoi }: { dong: Pick<Dong, "item_id" | "part
                   {ds.length > 1 && <span className="muted"> × {ds.length} lần</span>}
                   <span className="muted"> · {ds.length > 1 ? lietKe(ds.map(ngayCua), 4) : ngayCua(x)}</span>
                   {k.tt === "CAN_GT" && <span style={{ color: n.mau, fontWeight: 700 }}> · hạn GT {ngan(k.hanGt)} (còn {gioTxt(k.conGio ?? 0)})</span>}
-                  {k.tt === "VI_PHAM" && k.hanGt && <span style={{ color: n.mau }}> · hết hạn GT {ngan(k.hanGt)}</span>}</>}
+                  {(k.tt === "VI_PHAM" || k.tt === "QUA_HAN") && k.hanGt && <span style={{ color: n.mau }}> · hết hạn GT {ngan(k.hanGt)}</span>}</>}
                 chiTiet={<>
                   <div><b>Vì sao có lỗi:</b> {viSaoLoi(l)}{ds.length > 1 && <span className="muted"> (lặp {ds.length} lần: {lietKe(ds.map(ngayCua), 12)})</span>}</div>
                   <div style={{ marginTop: 3, color: n.mau }}><b>Kết luận:</b> {ketLuanGt(k)}</div>
