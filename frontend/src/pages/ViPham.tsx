@@ -52,7 +52,7 @@ const MucBadge = ({ m }: { m: string }) => <span className={`badge ${MUC[m]?.c ?
 const tuDong = (l: L) => !!l.tu_dong;
 /** v0.110 (chu he thong 2026-11-23): CHI loi het han giai trinh ma khong giai trinh moi la VI PHAM (backend baoCaoLoi vi_pham). */
 const vp = (l: L) => !!l.vi_pham;
-// v0.165 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim"): vi_pham tach 2 -
+// v0.169 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim"): vi_pham tach 2 -
 // qua han nhung chua chot (van CHO_GIAI_TRINH, giai trinh duoc) = DO · da chot (AUTO:QUA_HAN) = TIM
 const quaHan = (l: L) => !!l.vi_pham && l.trang_thai === "CHO_GIAI_TRINH";
 const daChot = (l: L) => !!l.vi_pham && l.trang_thai !== "CHO_GIAI_TRINH";

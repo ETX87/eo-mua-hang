@@ -101,7 +101,7 @@ const CHIP_EO: Record<string, (r: DongEo, n: NguCanh) => boolean> = {
   // v0.129 menu Don PO: PO co loi CHUA xu ly (can giai trinh / vi pham het han) theo ben chiu - lib/maLoi benLoi
   loi_doi_tac: (r) => (r.vp?.ncc_mo ?? 0) > 0,
   loi_noi_bo: (r) => (r.vp?.nb_mo ?? 0) > 0,
-  // v0.165 (chu he thong 30/11 "3 mau"): PO co loi CON HAN giai trinh (cam) / QUA HAN chua chot (do) / DA CHOT tinh vi pham (tim)
+  // v0.169 (chu he thong 30/11 "3 mau"): PO co loi CON HAN giai trinh (cam) / QUA HAN chua chot (do) / DA CHOT tinh vi pham (tim)
   po_cho_gt: (r) => (r.vp?.cho ?? 0) > 0,
   po_qua_han: (r) => (r.vp?.qua_han ?? 0) > 0,
   po_tinh_vp: (r) => (r.vp?.chot ?? 0) > 0,

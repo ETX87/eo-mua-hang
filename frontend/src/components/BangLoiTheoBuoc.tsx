@@ -18,7 +18,7 @@ import { GIO_HAN_GT, NHAN_GT, congGioLV, demGioLV, gioHanGt, mocLoi, nowVN, viSa
 const TEN_GD: Record<string, string> = { G1: "Lập & trình EO", G2: "Thẩm định", G3: "Duyệt mua & BH", G4: "Gửi đơn NCC", G5: "Chờ ngày DK", G6: "Chờ giao hàng", G7: "Nhập kho", G8: "Giao bù đến đủ" };
 const THU_TU = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"];
 const CEO: Record<string, [string, string | null]> = { LUI: ["ER.MH-201", "G6"], XA: ["ER.MH-202", "G6"], LOI: ["ER.MH-203", null] };
-// v0.165: QUA = qua han GT chua chot (do), TU_QH = da chot tinh vi pham (tim), CHO = con han (cam)
+// v0.169: QUA = qua han GT chua chot (do), TU_QH = da chot tinh vi pham (tim), CHO = con han (cam)
 type TT = "CHO" | "QUA" | "DA_GT" | "TU_KP" | "TU_QH" | "TU_CU" | "CEO" | "TRE_DANG" | "TRE_XONG";
 const NHAN_TT: Record<TT, { l: string; cls: string }> = {
   // v0.109: "can giai trinh" (trong han) khac "vi pham" (het han khong giai trinh) - lib/giaiTrinh; cap CEO tu tinh, khong co han giai trinh

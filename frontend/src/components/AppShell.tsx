@@ -218,7 +218,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // ghi ro thanh phan khi re chuot; nhom dang xo thi an (menu con da co so rieng).
   const chiTietGoc = (n: NavItem) => (viec.data?.items ?? []).filter((x) => duongGoc(n).includes(x.to.split("?")[0]) && x.count > 0)
     .map((x) => `${x.label}: ${x.count}${x.loi ? ` (đã lỗi ${x.loi})` : ""}`).join(" · ");
-  // v0.165: mau so dem theo trang thai loi (cam cho GT / do qua han / tim tinh vi pham) - nav MauDem
+  // v0.169: mau so dem theo trang thai loi (cam cho GT / do qua han / tim tinh vi pham) - nav MauDem
   const MAU_SO: Record<string, string> = { cam: "#ff9500", do: "#ff3b30", tim: "#af52de" };
   const SoDem = ({ v, doDam, tren, mau }: { v: number | null; doDam?: boolean; tren?: boolean; mau?: string }) => v == null ? null : mau && v > 0 ? (
     <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, borderRadius: 999, padding: "0 7px", lineHeight: "17px", flexShrink: 0, fontVariantNumeric: "tabular-nums",

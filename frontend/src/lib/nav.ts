@@ -3,7 +3,7 @@ import { I } from "./icons";
 /** Menu cap 2 (v0.129): giai doan / nhom con cua 1 menu phu. dem = khoa so dem (xem AppShell demCua); anRong = an khi dem = 0. */
 export interface NavCap2 { to: string; label: string; dem?: string; anRong?: boolean }
 /** Menu phu cap 1. to co ?query: active khi moi tham so trong to khop URL. con = menu cap 2 (chi hien duoi menu cap 1 dang chon). */
-/** v0.165: mau so dem - cam = cho giai trinh (con han), do = qua han giai trinh, tim = tinh vi pham (da chot) */
+/** v0.169: mau so dem - cam = cho giai trinh (con han), do = qua han giai trinh, tim = tinh vi pham (da chot) */
 export type MauDem = "cam" | "do" | "tim";
 export interface NavCon { to: string; label: string; icon: keyof typeof I; dem?: string; demDo?: boolean; mau?: MauDem; con?: NavCap2[] }
 export interface NavItem {
@@ -86,7 +86,7 @@ export const NAV: NavItem[] = [
     { to: "/loi-po?xem=ai", label: "Theo ai lỗi", icon: "users", dem: "loi:#ai" },
     { to: "/loi-po?ben=NCC", label: "Lỗi đối tác", icon: "user", dem: "loi:NCC", con: maLoiCua("NCC") },
     { to: "/loi-po?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", dem: "loi:NOI_BO", con: maLoiCua("NOI_BO") },
-    // v0.165 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim")
+    // v0.169 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim")
     { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", mau: "cam", con: GD_LOI_CHO },
     { to: "/loi-po?tt=QUA_HAN", label: "Quá hạn giải trình", icon: "clock", dem: "loi:QUA_HAN", mau: "do" },
     { to: "/loi-po?tt=VI_PHAM", label: "Tính vi phạm", icon: "x", dem: "loi:VI_PHAM", mau: "tim" },

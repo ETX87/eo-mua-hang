@@ -103,7 +103,7 @@ export default function LoiTheoPo() {
   const loiNen = locTru(["ben", "tt"]), tBen = tongHop(locTru(["ben"])), tTt = tongHop(locTru(["tt"]));
   const datAll = dongHien.reduce((t, x) => t + x.dat, 0), veAll = dongHien.reduce((t, x) => t + Math.min(x.ve, x.dat), 0);
 
-  // v0.165: uu tien qua han (do) > dang cho (cam) > tinh vi pham (tim)
+  // v0.169: uu tien qua han (do) > dang cho (cam) > tinh vi pham (tim)
   const gtCua = (r: { cho: number; qh?: number; vp: number; dagt: number }) => r.qh ? { l: "Quá hạn GT", n: r.qh, mau: TT.QUA_HAN.mau, nen: TT.QUA_HAN.nen }
     : r.cho ? { l: "Đang chờ", n: r.cho, mau: "#c26400", nen: "#fff1dc" }
     : r.vp ? { l: "Tính vi phạm", n: r.vp, mau: TT.VI_PHAM.mau, nen: TT.VI_PHAM.nen } : r.dagt ? { l: "Đã giải trình", n: 0, mau: "#1d8a3c", nen: "#e2f6e7" }

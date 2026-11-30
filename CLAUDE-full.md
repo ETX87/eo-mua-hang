@@ -819,7 +819,7 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   các bước còn lại có dòng đang dừng (G1 Đang lập / trình, G2 Chờ thẩm định, G4 Chờ gửi đơn NCC, G5 Chờ NCC báo ngày DK, G6 Chờ giao hàng, G7 Chờ nhập kho, G8 Giao bù đến đủ) kèm "· n trễ".
   Chọn nhiều nút = HOẶC (state `locNhanh`), VÀ với các bộ lọc khác; "Xoá lọc" bỏ cả lọc nhanh. Bộ lọc cũ (lỗi, hủy, CEO) xếp dưới nhóm "Khác".
 
-## v0.165 — Ba màu trạng thái lỗi: cam / đỏ / tím (30/11/2026)
+## v0.169 — Ba màu trạng thái lỗi: cam / đỏ / tím (30/11/2026)
 
 - **Luật màu lỗi** (chủ hệ thống, thay luật 2 màu v0.160 ở phạm vi lỗi): CAM #ff9500 = chờ giải trình (còn hạn) · ĐỎ #ff3b30 = quá hạn giải trình chưa chốt ·
   TÍM #af52de = tính vi phạm (đã chốt AUTO:QUA_HAN). FE `MAU_LOI` (lib/giaiTrinh), TrangThaiGt `QUA_HAN`, badge `.tim`, row `r-qua` / `r-vp`, nav `MauDem` (`NavCon.mau`).

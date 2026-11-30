@@ -57,7 +57,7 @@ export function demGioLV(a: string, b: string): number {
 /** gio tuong VN hien tai 'YYYY-MM-DD HH:MM:SS' */
 export const nowVN = () => fmt(Date.now() + 7 * H);
 
-/** v0.165 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim"):
+/** v0.169 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim"):
  *  CAN_GT = con han (cam) · QUA_HAN = qua han, he thong chua chot - van giai trinh duoc (do) · VI_PHAM = da chot tinh vi pham AUTO:QUA_HAN (tim). */
 export type TrangThaiGt = "CAN_GT" | "QUA_HAN" | "DA_GT" | "KHAC_PHUC" | "VI_PHAM" | "BO_QUA" | "TAY";
 /** 3 mau loi chua xu ly - dung chung moi bang / menu / huy hieu */
