@@ -142,7 +142,8 @@ export function MoiBatDay() {
   const [an, setAn] = useState(() => { const t = Number(localStorage.getItem(KHOA_MOI_DAY) || 0); return Date.now() - t < 3 * 86400_000; });
   const [loi, setLoi] = useState("");
   const chan = typeof Notification !== "undefined" && Notification.permission === "denied";
-  if (an || !push.supported || !push.checked || push.subscribed) return null;
+  // 2026-11-30: dang bao "bat lai thong bao" (BatLaiThongBao) thi khong hien them the moi nay.
+  if (an || !push.supported || !push.checked || push.subscribed || push.canBatLai) return null;
   const deSau = () => { localStorage.setItem(KHOA_MOI_DAY, String(Date.now())); setAn(true); };
   return (
     <div style={{ position: "fixed", right: 16, bottom: 16, zIndex: 150, width: 340, background: "rgba(255,255,255,.96)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)", border: 0,

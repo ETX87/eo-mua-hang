@@ -833,3 +833,10 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - **Luật mốc màu lỗi** (chủ hệ thống, thay nghĩa đỏ của v0.169): CHO còn hạn — `con_gio_gt > nguongDo(moc)` CAM; `<= nguongDo` ĐỎ "Sắp hết hạn GT"; quá hạn (vi_pham, kể cả chưa chốt) TÍM.
   `nguongDo = min(gioHanGt(moc)/2, 8)` — backend `lib/theoDoi.ts`, FE `lib/giaiTrinh.tsx` (phải khớp). Khoá kỹ thuật `QUA_HAN` / `qua_han` / chip `po_qua_han` giữ tên cũ nhưng nghĩa = SẮP HẾT HẠN.
 - `baoCaoLoi.dsLoiDayDu` row `sap_het`; `loiPo.ttLoi`; `dieuHanh` VpPo `qua_han` (trong `cho`), `chot` = `vi_pham`; `eo.ts` po_cho_gt = cho − qua_han.
+
+## 30/11/2026 — v0.171: Đổi khoá VAPID + tự kiểm khoá thông báo đẩy
+
+Yêu cầu: "Làm, đổi cả 4 app" + "sửa code để các app liên quan tự kiểm tra lại 1 mã sai để báo lại người dùng bật cấp quyền lại". Hook `usePushNotifications` tự so khoá đăng ký trên máy với `/api/push/vapid-public-key`, khác thì tự đăng ký lại; không được thì
+`components/BatLaiThongBao.tsx` (gắn 1 lần ở khung app) nhắc người dùng bật lại. Khoá bí mật mới: bản gốc kho etx87-khoa trước, Cloudflare sau.
+Muốn đổi khoá lần sau: sinh cặp mới → `dat-khoa <app> VAPID_SERVER_PRIVATE_KEY --chi-kho` → sửa `VAPID_SERVER_PUBLIC_KEY` trong `wrangler.jsonc`
+→ commit → deploy → cài secret từ kho → xoá dòng đăng ký cũ (id ≤ id lớn nhất trước deploy). Người dùng mở app là tự đăng ký lại.

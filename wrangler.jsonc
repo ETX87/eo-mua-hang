@@ -39,7 +39,7 @@
     "DVBH_BASE_URL": "https://dvbh.dichvu3t.workers.dev",
     // v0.105 Web Push (lib/webPush.ts) - public key khong nhay cam; VAPID_SERVER_PRIVATE_KEY dat qua "wrangler secret put".
     "VAPID_SUBJECT": "mailto:smarttrade.vp@gmail.com",
-    "VAPID_SERVER_PUBLIC_KEY": "BNBGHsrVxeJB12WJMMqdvN8tak5A1IF_3H9VaqypPJdO_hHY2vwIolzshLOZsjd_XHTzv0nIhXH6pHntQt-gU_A"
+    "VAPID_SERVER_PUBLIC_KEY": "BPPLIZDrbV-1y0yyXPy5J4Us_gv7ypqhjfYYLcrm7ttIzSdmHEAd8CApl7pFu9_-vdvS6v9Q98tU0B0RjsZYFdA"
   },
 
   // v0.105 (2026-11-19): quet loi theo doi + nhac sap het han giai trinh MOI GIO (truoc chi chay sau request API).

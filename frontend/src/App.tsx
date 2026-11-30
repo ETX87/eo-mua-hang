@@ -7,6 +7,7 @@ import { AppShell } from "./components/AppShell";
 import { QuickViewProvider } from "./components/quickview/QuickView";
 import { Spinner } from "./components/ui";
 import { NhacGiaiTrinhPopup, MoiBatDay } from "./components/NhacGiaiTrinhPopup";
+import { BatLaiThongBao } from "./components/BatLaiThongBao";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
 const DieuHanh = lazy(() => import("./pages/DieuHanh"));
 const CaCeo = lazy(() => import("./pages/CaCeo"));
@@ -100,6 +101,7 @@ export default function App() {
       {/* v0.105: popup nhac giai trinh khi mo app */}
       <NhacGiaiTrinhPopup />
       <MoiBatDay />
+      <BatLaiThongBao />
     </AppShell>
     </QuickViewProvider>
   );

@@ -326,3 +326,12 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   **Sắp hết hạn GT** (đỏ, còn ≤ min(½ hạn, 8 giờ LV) — cảnh báo trước tối đa 1 ngày làm việc) → **Tính vi phạm** (tím, đã quá hạn; hệ thống chốt ở lần quét kế tiếp,
   không giải trình được nữa). Menu Đơn PO: PO chờ giải trình / PO sắp hết hạn GT /
   PO tính vi phạm (số PO) + **PO cần chú ý** (dòng đỏ: quá ngày DK, trễ nhập ngày DK, lỗi chờ lâu, im lặng ≥ 7 ngày, CEO — cảnh báo, chưa chắc có lỗi).
+
+## Thông báo đẩy (Web Push) — khoá VAPID & tự kiểm khoá
+
+- Cặp khoá VAPID: khoá công khai trong `wrangler.jsonc` (`VAPID_SERVER_PUBLIC_KEY`), khoá bí mật là secret `VAPID_SERVER_PRIVATE_KEY`
+  (bản gốc trong kho etx87-khoa). Đổi khoá thì mọi đăng ký cũ trên máy người dùng hết hiệu lực. Đổi lần gần nhất: 30/11/2026.
+- Mỗi lần mở app (sau đăng nhập), app so khoá của đăng ký trên máy với khoá server: khác → tự huỷ + đăng ký lại (không hỏi lại nếu đã có quyền).
+  Không tự sửa được (quyền bị thu hồi / chặn, đăng ký lỗi) → thẻ đáy màn hình "Thông báo trên máy này đã ngừng" + nút "Bật lại thông báo";
+  "Để sau" chỉ ẩn trong phiên, lần mở sau vẫn nhắc tới khi bật lại hoặc người dùng tự tắt.
+- Bấm "Bật thông báo" khi máy còn đăng ký khoá cũ → huỷ đăng ký cũ trước rồi mới đăng ký khoá mới.
