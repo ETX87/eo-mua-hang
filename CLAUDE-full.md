@@ -799,3 +799,7 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   (NgayHangVeModal) + Thêm đợt (PlanModal, chỉ khi tổng KH < SL đặt). Import KH Excel / Mẫu KH chuyển lên thanh công cụ tab Linh kiện (`CongCuKeHoach` tách từ TabKeHoach).
   Nút "⏰ n đợt KH quá ngày chưa thấy phiếu MISA" ở tab Hàng về → tab Linh kiện lọc (`locGd.k = "KH"`) + xổ sẵn các dòng đó.
 - `TabKeHoach` vẫn giữ trong `eoActions.tsx` (không còn màn nào dùng ở popup PO).
+
+## v0.166 — Tiêu đề popup: "Đặt LK: … của PO …", "Đơn PO: …" (30/11/2026)
+- Yêu cầu (nguyên văn): "1. sửa tên Đơn hàng xxxxx = Đặt LK: xxxxx của PO xxxxxx 2. UI PO: tô đậm mã PO "Đơn PO: xxxxx"."
+- `DongQuickView` tiêu đề: "Đặt LK:" + mã LK (chữ to) + "của PO" + mã PO (bấm mở popup PO; chưa ban hành thì mã EO-). `EoQuickView` tiêu đề: nhãn "Đơn PO:" + mã PO đậm 800.

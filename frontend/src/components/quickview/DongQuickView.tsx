@@ -104,8 +104,11 @@ export default function DongQuickView({ id, onClose, onCloseAll, coTruoc }: { id
             style={{ color: loiCho && !soLoiToi ? "var(--danger)" : undefined }}><I.edit width={13} height={13} /> {soLoiToi ? `Bạn cần giải trình (${soLoiToi})` : `Giải trình${loiCho ? ` (${loiCho})` : ""}`}</button>}
         </>}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "nowrap", whiteSpace: "nowrap", overflow: "hidden", minWidth: 0 }}>
-            <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Đơn hàng</span>
+            {/* v0.166 (chu he thong 30/11): tieu de "Đặt LK: <ma LK> của PO <ma PO>" thay "Đơn hàng <ma LK>" */}
+            <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>Đặt LK:</span>
             <span style={{ fontSize: 22, fontWeight: 700, color: "var(--brand-ink)" }}>{it.part_code}</span>
+            <span className="muted" style={{ fontSize: 13, fontWeight: 700 }}>của PO</span>
+            <span style={{ fontSize: 18, fontWeight: 700 }}><EoLink id={it.eo_id}>{it.approval_code || it.eo_code}</EoLink></span>
             <button type="button" className="btn ghost sm" style={{ flexShrink: 0 }} title="Mở UI chung: mọi đơn đặt / PO của mã linh kiện này" onClick={() => qv.openPart(it.part_code)}>⇄ Tất cả đơn của mã này</button>
             <span style={{ fontSize: 15, fontWeight: 600, overflow: "hidden", textOverflow: "ellipsis", minWidth: 60 }} title={it.part_name}>{it.part_name}</span>
             {r.trang_thai_don_hang && <span className="badge nhap">{r.trang_thai_don_hang}</span>}

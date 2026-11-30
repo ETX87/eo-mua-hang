@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.166: Tiêu đề popup "Đặt LK: … của PO …" và "Đơn PO: …"
+
+- Yêu cầu (nguyên văn): "1. sửa tên Đơn hàng xxxxx = Đặt LK: xxxxx của PO xxxxxx 2. UI PO: tô đậm mã PO "Đơn PO: xxxxx"."
+- Đã làm: popup đơn đặt (1 dòng LK) đổi tiêu đề "Đơn hàng <mã LK>" → "Đặt LK: <mã LK> của PO <mã PO>" (mã PO bấm mở popup PO); popup PO thêm nhãn "Đơn PO:" trước mã PO, mã PO đậm hơn.
+- 5W1H: Who — mọi người mở popup. When — xem chi tiết đơn đặt / PO. Where — tiêu đề 2 popup. What — nhìn tiêu đề biết ngay đang xem đặt LK nào thuộc PO nào. Why — chữ "Đơn hàng" dễ nhầm với PO.
+  How — mở popup như cũ; bấm mã PO trên tiêu đề đơn đặt để mở PO.
+- Kiểm thử: typecheck; local 3TDO-000002 — popup PO "Đơn PO: 3TDO-000002", popup đơn đặt "Đặt LK: PIN-A52-3T của PO 3TDO-000002".
+
 ## 30/11/2026 — v0.165: Tách kế hoạch và hàng về trong popup PO
 
 - Yêu cầu (nguyên văn): "1. tách kế hoạch và hàng về ra. Tab linh kiện, thêm 1 nút sổ xuống bên cạnh nút "...". ấn sổ xuống để xem các kế hoạch về đang có, kết quả so với

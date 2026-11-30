@@ -41,6 +41,7 @@ Ai cũng xem được mọi dữ liệu; quyền chỉ áp lên thao tác.
 - **Popup xem nhanh 95% màn hình** (mọi lớp, v0.131): EO, đơn hàng (1 dòng LK), mã linh kiện — mở chồng nhau, Esc đóng popup trên cùng; thao tác trong popup dùng chung
   code với trang. Bố cục 2 khu: **Theo dõi chính** (trái: luồng tiến trình 8 giai đoạn 1 dòng + tab + bảng) và **Tiến độ · lịch sử** (phải: số liệu, cảnh báo, chờ duyệt,
   nhật ký — thu gọn được). Không có tab lặp lại nội dung nhật ký (PO: Linh kiện · Hàng về MISA · Lỗi & giải trình · Tài liệu).
+  **v0.166** — tiêu đề popup đơn đặt: "Đặt LK: <mã LK> của PO <mã PO>"; popup PO: "Đơn PO: <mã PO>" (mã PO tô đậm).
   **v0.165** — bỏ tab "Kế hoạch & hàng về": kế hoạch xem ở **nút ▾ cạnh ⋯** từng dòng tab Linh kiện (các đợt: ngày NM, ngày DK, SL, kết quả so MISA "đã về x/y · thiếu z",
   trạng thái MISA — khớp đủ / về một phần / quá ngày chưa thấy phiếu MISA / chưa tới ngày / đã hủy, phiếu MISA, ghi chú, ngày tạo, ngày sửa / hủy + người); tab **Hàng về MISA**
   = mọi phiếu MISA liên quan PO, hiện sẵn phiếu có vấn đề, ẩn phiếu khớp chuẩn (nút "Xem thêm"), lọc / sắp xếp kiểu Excel từng cột, tìm chung, tải Excel.

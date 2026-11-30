@@ -340,7 +340,8 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "nowrap", whiteSpace: "nowrap", overflow: "hidden", minWidth: 0 }}>
             {/* v0.159 (chu he thong 30/11 "uu tien hien noi bat ma PO, ID PO he thong tu sinh chi la thong tin phu"): ma PO (3TDO) chu to,
                 ma EO- nho, mo - chi de tra cuu. Chua ban hanh (chua co ma PO) -> ma EO- chu to + nhan "Chưa ban hành". */}
-            <span style={{ fontSize: 22, fontWeight: 700, color: "var(--brand-ink)" }}>{eo.approval_code || eo.eo_code}</span>
+            {/* v0.166 (chu he thong 30/11): tieu de "Đơn PO: <ma PO>" - ma PO to dam */}
+            <span style={{ fontSize: 22, fontWeight: 800, color: "var(--brand-ink)" }}><span style={{ fontSize: 15, fontWeight: 700, color: "var(--text-muted)", marginRight: 6 }}>Đơn PO:</span>{eo.approval_code || eo.eo_code}</span>
             {eo.approval_code ? <span className="muted" title="ID hệ thống tự sinh — để tra cứu" style={{ fontSize: 12 }}>{eo.eo_code}</span> : <span className="badge nhap">Chưa ban hành</span>}
             {dongCeo.size > 0 && <button type="button" onClick={xemCeo} title="Bấm: lọc các dòng cấp CEO (cột CEO ghi lý do từng dòng)"
               style={{ border: 0, cursor: "pointer", fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "3px 12px", background: "#ff3b30", color: "#fff", flexShrink: 0 }}>
