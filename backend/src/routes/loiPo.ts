@@ -29,8 +29,9 @@ function phamViXem(u: AppVariables["user"]) {
  *  man Loi theo PO + so dem menu CHI tinh loi co MOC (han, khong co thi luc ghi) tu ngay dao tao 20/11/2026. Loi truoc moc (ke ca da giai trinh / tu khac phuc) khong hien. */
 export { LOI_TINH_TU }; // v0.148: dinh nghia goc o lib/theoDoi
 const tinhLoi = (l: any) => l.tu_dong !== "CU" && String(l.han ?? l.created_at) >= LOI_TINH_TU;
-// v0.165 (chu he thong 30/11 "3 mau"): CHO = con han (cam) · QUA_HAN = qua han GT, chua chot - van CHO_GIAI_TRINH (do) · VI_PHAM = da chot tinh vi pham (tim)
-const ttLoi = (l: any) => (l.vi_pham ? (l.trang_thai === "CHO_GIAI_TRINH" ? "QUA_HAN" : "VI_PHAM") : l.trang_thai === "CHO_GIAI_TRINH" ? "CHO" : l.tu_dong ? "KHAC_PHUC" : "DA_GT");
+// v0.170 (chu he thong 30/11 "chia cam va do thanh 2 moc bang nhau theo gio LV, moc do khong qua 8h"): CHO = con han, con nhieu (cam) ·
+// QUA_HAN = SAP HET HAN (con <= min(nua han, 8h LV), do) · VI_PHAM = da qua han / da chot (tim). Ten khoa QUA_HAN giu tu v0.169 de khong vo link.
+const ttLoi = (l: any) => (l.vi_pham ? "VI_PHAM" : l.trang_thai === "CHO_GIAI_TRINH" ? (l.sap_het ? "QUA_HAN" : "CHO") : l.tu_dong ? "KHAC_PHUC" : "DA_GT");
 
 /**
  * GET /dem (v0.142, chu he thong 2026-11-27 "loi theo PO cung chia theo cac menu phu"): SO PO co loi (v0.162, truoc la so lan) cho so dem menu phu / cap 2 (FE lib/nav.ts khoa "loi:...").

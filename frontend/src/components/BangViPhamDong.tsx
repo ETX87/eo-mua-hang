@@ -17,11 +17,11 @@ const THU_TU = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"];
 // v0.165: 3 mau - Chua chot / con han (cam) · Qua han GT sap chot (do) · Tinh vi pham da chot (tim)
 type Chot = "VI_PHAM" | "QUA" | "CHUA" | "KHONG";
 const NHAN_CHOT: Record<Chot, { l: string; n: string; cls: string }> = {
-  VI_PHAM: { l: "Tính vi phạm (đã chốt)", n: "Tính VP", cls: "tim" }, QUA: { l: "Quá hạn GT · sắp chốt vi phạm", n: "Quá hạn", cls: "reject" },
+  VI_PHAM: { l: "Tính vi phạm (đã chốt)", n: "Tính VP", cls: "tim" }, QUA: { l: "Sắp hết hạn GT · còn ≤ 8h làm việc", n: "Sắp hết hạn", cls: "reject" },
   CHUA: { l: "Chưa chốt · còn hạn GT", n: "Chưa chốt", cls: "final" }, KHONG: { l: "Không vi phạm", n: "Không VP", cls: "issued" },
 };
 const MUC_TT: TrangThaiGt[] = ["VI_PHAM", "QUA_HAN", "CAN_GT", "DA_GT", "KHAC_PHUC", "TAY", "BO_QUA"]; // nang -> nhe
-const TT_NGAN: Record<TrangThaiGt, string> = { CAN_GT: "Cần GT", QUA_HAN: "Quá hạn GT", DA_GT: "Đã GT", KHAC_PHUC: "Đã khắc phục", VI_PHAM: "Tính VP", BO_QUA: "Bỏ qua", TAY: "Ghi khi GT" };
+const TT_NGAN: Record<TrangThaiGt, string> = { CAN_GT: "Cần GT", QUA_HAN: "Sắp hết hạn", DA_GT: "Đã GT", KHAC_PHUC: "Đã khắc phục", VI_PHAM: "Tính VP", BO_QUA: "Bỏ qua", TAY: "Ghi khi GT" };
 /** dd/mm HH:mm (nam hien o title) */
 const ngan = (v: string | null | undefined) => (v ? `${v.slice(8, 10)}/${v.slice(5, 7)}${v.length > 10 ? ` ${v.slice(11, 16)}` : ""}` : "—");
 const chotCua = (tt: TrangThaiGt): Chot => (tt === "VI_PHAM" ? "VI_PHAM" : tt === "QUA_HAN" ? "QUA" : tt === "CAN_GT" ? "CHUA" : "KHONG");

@@ -827,3 +827,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - Backend: loiPo `ttLoi` QUA_HAN (vi_pham && CHO_GIAI_TRINH) / VI_PHAM (vi_pham && đã đóng); dieuHanh VpPo `qua_han`, `chot`; eo CHIP_EO po_cho_gt / po_qua_han / po_tinh_vp.
 - Màn ViPham: `quaHan` / `daChot`, KPI + TT_DEF thêm `qua_han`; `tt=vi_pham` giờ = đã chốt.
 - Tự chốt: `theoDoi.ts` (AUTO:QUA_HAN) chạy khi hanGiaiTrinh(moc) <= now ở lần quét kế tiếp → QUA_HAN thường ≤ 1 giờ.
+
+## v0.170 — Mốc cam / đỏ theo giờ làm việc (30/11/2026)
+
+- **Luật mốc màu lỗi** (chủ hệ thống, thay nghĩa đỏ của v0.169): CHO còn hạn — `con_gio_gt > nguongDo(moc)` CAM; `<= nguongDo` ĐỎ "Sắp hết hạn GT"; quá hạn (vi_pham, kể cả chưa chốt) TÍM.
+  `nguongDo = min(gioHanGt(moc)/2, 8)` — backend `lib/theoDoi.ts`, FE `lib/giaiTrinh.tsx` (phải khớp). Khoá kỹ thuật `QUA_HAN` / `qua_han` / chip `po_qua_han` giữ tên cũ nhưng nghĩa = SẮP HẾT HẠN.
+- `baoCaoLoi.dsLoiDayDu` row `sap_het`; `loiPo.ttLoi`; `dieuHanh` VpPo `qua_han` (trong `cho`), `chot` = `vi_pham`; `eo.ts` po_cho_gt = cho − qua_han.

@@ -66,8 +66,8 @@ const CHIP: { k: string; l: string; mau?: string; title?: string }[] = [
   // v0.084 bang dieu hanh (../QUAN_TRI_DIEU_HANH.md): muc DO / im lang / loi cho giai trinh theo dong LK dang mo
   // v0.165: 3 nhom theo trang thai loi + "PO cần chú ý" (cach tinh dong do cu)
   { k: "po_cho_gt", l: "PO chờ giải trình", mau: "#c26400", title: "PO có lỗi đang chờ giải trình, còn hạn" },
-  { k: "po_qua_han", l: "PO quá hạn giải trình", mau: "#d70015", title: "PO có lỗi đã quá hạn giải trình, hệ thống chưa chốt — giải trình ngay" },
-  { k: "po_tinh_vp", l: "PO tính vi phạm", mau: "#8e2fb8", title: "PO có lỗi đã chốt tính vi phạm (hết hạn mà không giải trình)" },
+  { k: "po_qua_han", l: "PO sắp hết hạn GT", mau: "#d70015", title: "PO có lỗi còn ≤ 8 giờ làm việc tới hạn giải trình (nửa sau của hạn) — giải trình ngay" },
+  { k: "po_tinh_vp", l: "PO tính vi phạm", mau: "#8e2fb8", title: "PO có lỗi đã hết hạn giải trình mà không giải trình — tính vi phạm" },
   { k: "po_do", l: "PO cần chú ý", mau: "#6e6e73", title: "Có dòng: cấp CEO / quá ngày DK / trễ hạn chưa có ngày DK / lỗi chờ giải trình ≥ 12h làm việc / im lặng ≥ 7 ngày" },
   { k: "po_im_lang", l: "PO im lặng ≥ 7 ngày", title: "Có dòng đang mở 7 ngày không ai tác động (cập nhật kế hoạch, push, mail NCC, gọi/Zalo, giải trình)" },
   { k: "po_loi_cho", l: "PO có lỗi chờ giải trình" },

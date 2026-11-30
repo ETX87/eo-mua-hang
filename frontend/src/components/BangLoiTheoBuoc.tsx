@@ -4,7 +4,7 @@ import { useDanhMuc } from "../pages/theodoi/shared";
 import { GD_CHINH } from "../lib/giaiDoan";
 import { ngay, ngayGio, ten } from "../lib/format";
 import { gioTxt } from "../lib/giaiDoan";
-import { GIO_HAN_GT, NHAN_GT, congGioLV, demGioLV, gioHanGt, mocLoi, nowVN, viSaoLoi } from "../lib/giaiTrinh";
+import { GIO_HAN_GT, NHAN_GT, congGioLV, demGioLV, gioHanGt, mocLoi, nguongDo, nowVN, viSaoLoi } from "../lib/giaiTrinh";
 
 /**
  * BANG MA LOI TUNG BUOC + GIAI TRINH (v0.091, yeu cau lanh dao "trong tung don hang phai co bang ma loi tung buoc - giai trinh").
@@ -58,7 +58,10 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
       const choDs = dsl.filter((l) => l.trang_thai === "CHO_GIAI_TRINH");
       // con cho nhung da qua han giai trinh (cron chua chot) -> da la vi pham
       const hanGtCho = choDs.length ? choDs.map((l) => { const m = mocLoi(l) ?? now; return congGioLV(m, gioHanGt(m)); }).sort()[0] : null;
-      const tt: TT = choDs.length ? (hanGtCho && hanGtCho <= now && choDs[0].quy_tac !== "TAY" ? "QUA" : "CHO") : that ? "DA_GT" : gts.some((g: any) => g.nhom === "AUTO:QUA_HAN") ? "TU_QH" : gts.length && gts.every((g: any) => g.nhom === "AUTO:CU") ? "TU_CU" : "TU_KP";
+      // v0.170: qua han -> TU_QH (tim, tinh vi pham) · con <= nguongDo -> QUA (do, sap het han) · con lai -> CHO (cam)
+      const mocCho = choDs.length ? choDs.map((l) => mocLoi(l) ?? now).sort()[0] : now;
+      const sapHet = !!hanGtCho && hanGtCho > now && demGioLV(now, hanGtCho) <= nguongDo(mocCho);
+      const tt: TT = choDs.length ? (hanGtCho && hanGtCho <= now && choDs[0].quy_tac !== "TAY" ? "TU_QH" : sapHet && choDs[0].quy_tac !== "TAY" ? "QUA" : "CHO") : that ? "DA_GT" : gts.some((g: any) => g.nhom === "AUTO:QUA_HAN") ? "TU_QH" : gts.length && gts.every((g: any) => g.nhom === "AUTO:CU") ? "TU_CU" : "TU_KP";
       const g = that ?? auto ?? null;
       const l0 = choDs[0] ?? dsl[0];
       const x = lk(dsl.map((l) => l.eo_item_id), dsl.map((l) => l.part_code ?? lkBy.get(l.eo_item_id) ?? ""));

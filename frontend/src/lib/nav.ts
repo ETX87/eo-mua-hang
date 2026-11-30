@@ -88,7 +88,7 @@ export const NAV: NavItem[] = [
     { to: "/loi-po?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", dem: "loi:NOI_BO", con: maLoiCua("NOI_BO") },
     // v0.169 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim")
     { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", mau: "cam", con: GD_LOI_CHO },
-    { to: "/loi-po?tt=QUA_HAN", label: "Quá hạn giải trình", icon: "clock", dem: "loi:QUA_HAN", mau: "do" },
+    { to: "/loi-po?tt=QUA_HAN", label: "Sắp hết hạn GT", icon: "clock", dem: "loi:QUA_HAN", mau: "do" },
     { to: "/loi-po?tt=VI_PHAM", label: "Tính vi phạm", icon: "x", dem: "loi:VI_PHAM", mau: "tim" },
     // v0.164 (chu he thong 30/11 "gop Vi pham & GT vao Loi theo PO"): bo menu goc "Vi phạm & GT"; muc trung (can GT, vi pham, doi tac / noi bo, tong hop ma)
     // dung ban Loi theo PO; phan chi man /vi-pham co (giai trinh hang loat, nhac, muc do, chot vi pham, da xu ly) + Bang ma loi chuyen vao day.
@@ -112,7 +112,7 @@ export const NAV: NavItem[] = [
     // v0.165 (chu he thong 30/11): 3 nhom PO theo trang thai loi (cam / do / tim) thay "Lỗi đối tác / nội bộ" (da co o Lỗi theo PO);
     // cach tinh "dong do" cu (qua ngay DK, tre nhap ngay DK, im lang, CEO...) doi ten "PO cần chú ý" - canh bao, chua chac co loi
     { to: "/eo?chip=po_cho_gt", label: "PO chờ giải trình", icon: "edit", dem: "po_cho_gt", mau: "cam", con: mocCua("po_cho_gt", true) },
-    { to: "/eo?chip=po_qua_han", label: "PO quá hạn giải trình", icon: "clock", dem: "po_qua_han", mau: "do", con: mocCua("po_qua_han", true) },
+    { to: "/eo?chip=po_qua_han", label: "PO sắp hết hạn GT", icon: "clock", dem: "po_qua_han", mau: "do", con: mocCua("po_qua_han", true) },
     { to: "/eo?chip=po_tinh_vp", label: "PO tính vi phạm", icon: "x", dem: "po_tinh_vp", mau: "tim", con: mocCua("po_tinh_vp", true) },
     { to: "/eo?chip=po_do", label: "PO cần chú ý", icon: "bell", dem: "po_do", con: mocCua("po_do", true) },
   ] },

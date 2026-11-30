@@ -29,7 +29,7 @@ export const GD_TEN: Record<string, string> = { ...Object.fromEntries(GD), XONG:
 export const THU_TU_GD = [...GD.map(([k]) => k), "XONG", "HUY", ""];
 export const TT: Record<Loi["tt"], { l: string; mau: string; nen: string }> = {
   // v0.165: 3 mau - cam can GT (con han) · do qua han GT (chua chot) · tim tinh vi pham (da chot)
-  CHO: { l: "Cần giải trình", mau: "#c26400", nen: "#fff1dc" }, QUA_HAN: { l: "Quá hạn giải trình", mau: "#d70015", nen: "#ffe7e5" },
+  CHO: { l: "Cần giải trình", mau: "#c26400", nen: "#fff1dc" }, QUA_HAN: { l: "Sắp hết hạn giải trình", mau: "#d70015", nen: "#ffe7e5" },
   VI_PHAM: { l: "Tính vi phạm", mau: "#8e2fb8", nen: "#f4e8fb" },
   DA_GT: { l: "Đã giải trình", mau: "#1d8a3c", nen: "#e2f6e7" }, KHAC_PHUC: { l: "Tự khắc phục", mau: "#6e6e73", nen: "rgba(0,0,0,.05)" },
 };

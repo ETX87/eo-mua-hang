@@ -231,7 +231,7 @@ export interface GdPo { dem: Record<string, number>; tre: Record<string, number>
 export interface VpPo { tt: "CEO" | "CHO" | "VI_PHAM" | "DA_XL" | "KHONG"; tong: number; cho: number; vi_pham: number; da_gt: number; tu_dong: number; ceo: number; cao: number;
   /** v0.129: so vi pham gop theo BEN chiu (lib/maLoi benLoi): ncc / nb = moi trang thai; ncc_mo / nb_mo = chua xu ly (can giai trinh + vi pham het han) */
   ncc: number; nb: number; ncc_mo: number; nb_mo: number;
-  /** v0.165: vi_pham tach 2 - qua_han = qua han GT nhung chua chot (con CHO_GIAI_TRINH) · chot = da chot tinh vi pham (AUTO:QUA_HAN) */
+  /** v0.170: qua_han = so vi pham gop dang cho ma SAP HET HAN (do, nam trong cho) · chot = da qua han / tinh vi pham (tim, = vi_pham) */
   qua_han: number; chot: number }
 export const VP_TT_TEN: Record<VpPo["tt"], string> = { CEO: "Cấp CEO", CHO: "Cần giải trình", VI_PHAM: "Có vi phạm", DA_XL: "Đã xử lý trong hạn", KHONG: "Không có lỗi" };
 export interface TomTatPo { dh: Map<number, DhPo>; gd: Map<number, GdPo>; vp: Map<number, VpPo> }
@@ -286,8 +286,8 @@ async function viPhamTheoPo(env: Env): Promise<Map<number, VpPo>> {
     const x = lay(ds[0].eo_id);
     x.tong += 1;
     const t = trangThaiViPham(ds);
-    if (t === "CHO") { x.cho += 1; if (ds.some((l) => l.trang_thai === "CHO_GIAI_TRINH" && (l.muc === "CAO" || l.muc === "CEO"))) x.cao += 1; }
-    else if (t === "TU_QUA_HAN") { x.vi_pham += 1; if (ds.some((l) => l.vi_pham && l.trang_thai === "CHO_GIAI_TRINH")) x.qua_han += 1; else x.chot += 1; }
+    if (t === "CHO") { x.cho += 1; if (ds.some((l) => l.sap_het)) x.qua_han += 1; if (ds.some((l) => l.trang_thai === "CHO_GIAI_TRINH" && (l.muc === "CAO" || l.muc === "CEO"))) x.cao += 1; }
+    else if (t === "TU_QUA_HAN") { x.vi_pham += 1; x.chot += 1; }
     else if (t === "DA_GT") x.da_gt += 1; else x.tu_dong += 1;
     // ben cua vi pham gop = ben cua dong dai dien (dong con cho, khong co thi dong moi nhat)
     const dd = ds.find((l) => l.trang_thai === "CHO_GIAI_TRINH") ?? ds[ds.length - 1];

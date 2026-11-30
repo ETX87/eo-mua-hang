@@ -1,7 +1,7 @@
 import type { Env } from "../types";
 import { todayVN, nowVN } from "./vnTime";
 import { demGioLV } from "./gioLamViec";
-import { hanGiaiTrinh, LOI_TINH_TU } from "./theoDoi";
+import { hanGiaiTrinh, LOI_TINH_TU, nguongDo } from "./theoDoi";
 import { layDongTheoDoi } from "./theoDoi";
 import { layBangMaLoi, maCuaLoi, maCeo, khoaViPham, benLoi, type BangMaLoi } from "./maLoi";
 
@@ -77,7 +77,9 @@ export async function dsLoiDayDu(env: Env): Promise<{ rows: any[]; bang: BangMaL
     const m = maCuaLoi(bang, l, l.doi_tac);
     rows.push({
       ...l, nguoi_vp: (l.ai_email || l.nguoi_dat) as string | null, vp_khoa: khoaViPham(l), ma_loi: m.ma, ten_ma: m.ten, buoc: m.buoc,
-      so_lan: soLan, so_lan_xau: soLanXau, vi_pham: vpBy.get(l.id) ?? false, han_gt: hanGt, con_gio_gt: cho && hanGt && hanGt > now ? demGioLV(now, hanGt) : 0, lan_thu: ds.indexOf(l) + 1, tuoi_ngay: tuoi, tuoi_gio: tuoiGio, qua_lau: cho && tuoiGio >= QUA_LAU_GIO, muc,
+      so_lan: soLan, so_lan_xau: soLanXau, vi_pham: vpBy.get(l.id) ?? false, han_gt: hanGt, con_gio_gt: cho && hanGt && hanGt > now ? demGioLV(now, hanGt) : 0,
+      // v0.170: sap het han = con cho, chua qua han, con <= nguongDo(moc) gio LV (DO); qua han = vi_pham (TIM)
+      sap_het: cho && !!hanGt && hanGt > now && demGioLV(now, hanGt) <= nguongDo(moc), lan_thu: ds.indexOf(l) + 1, tuoi_ngay: tuoi, tuoi_gio: tuoiGio, qua_lau: cho && tuoiGio >= QUA_LAU_GIO, muc,
       gt_noi_dung: gt?.noi_dung ?? null, gt_luc: gt?.created_at ?? null, gt_boi: gt?.created_by ?? null, gt_pham_vi: gt?.pham_vi ?? null, gt_co_anh: !!gt?.co_anh,
       gt_ai_ma: gt?.ai_ma ?? null, gt_ai_email: gt?.ai_email ?? null, gt_loi_ma: gt?.loi_ma ?? null,
       /** v0.129: ben chiu NCC / NOI_BO (lib/maLoi benLoi = BEN_SQL) - menu "Lỗi đối tác / Lỗi nội bộ" */

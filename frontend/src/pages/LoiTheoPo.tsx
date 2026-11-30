@@ -104,7 +104,7 @@ export default function LoiTheoPo() {
   const datAll = dongHien.reduce((t, x) => t + x.dat, 0), veAll = dongHien.reduce((t, x) => t + Math.min(x.ve, x.dat), 0);
 
   // v0.169: uu tien qua han (do) > dang cho (cam) > tinh vi pham (tim)
-  const gtCua = (r: { cho: number; qh?: number; vp: number; dagt: number }) => r.qh ? { l: "Quá hạn GT", n: r.qh, mau: TT.QUA_HAN.mau, nen: TT.QUA_HAN.nen }
+  const gtCua = (r: { cho: number; qh?: number; vp: number; dagt: number }) => r.qh ? { l: "Sắp hết hạn GT", n: r.qh, mau: TT.QUA_HAN.mau, nen: TT.QUA_HAN.nen }
     : r.cho ? { l: "Đang chờ", n: r.cho, mau: "#c26400", nen: "#fff1dc" }
     : r.vp ? { l: "Tính vi phạm", n: r.vp, mau: TT.VI_PHAM.mau, nen: TT.VI_PHAM.nen } : r.dagt ? { l: "Đã giải trình", n: 0, mau: "#1d8a3c", nen: "#e2f6e7" }
     : { l: "Không cần", n: 0, mau: "#6e6e73", nen: "rgba(0,0,0,.05)" };
@@ -218,9 +218,9 @@ export default function LoiTheoPo() {
           on={fBen.length === 1 && fBen[0] === "NCC"} onClick={() => bat("ben", fBen, "NCC")} />
         <Tile l="Lỗi nội bộ" v={soLuong(tBen.nb_n)} sub={tBen.tong ? `${Math.round((tBen.nb_n / tBen.tong) * 100)}% — bấm để lọc` : undefined} mau={BEN.NOI_BO.mau}
           on={fBen.length === 1 && fBen[0] === "NOI_BO"} onClick={() => bat("ben", fBen, "NOI_BO")} />
-        <Tile l="Cần giải trình" v={soLuong(tTt.cho)} sub="còn hạn 16 giờ LV" mau={TT.CHO.mau} on={fTt.length === 1 && fTt[0] === "CHO"} onClick={() => bat("tt", fTt, "CHO")} />
-        <Tile l="Quá hạn giải trình" v={soLuong(tTt.qh)} sub="chưa chốt — giải trình ngay" mau={TT.QUA_HAN.mau} on={fTt.length === 1 && fTt[0] === "QUA_HAN"} onClick={() => bat("tt", fTt, "QUA_HAN")} />
-        <Tile l="Tính vi phạm" v={soLuong(tTt.vp)} sub="đã chốt — hết hạn không GT" mau={TT.VI_PHAM.mau} on={fTt.length === 1 && fTt[0] === "VI_PHAM"} onClick={() => bat("tt", fTt, "VI_PHAM")} />
+        <Tile l="Cần giải trình" v={soLuong(tTt.cho)} sub="còn hạn — chưa tới mốc đỏ" mau={TT.CHO.mau} on={fTt.length === 1 && fTt[0] === "CHO"} onClick={() => bat("tt", fTt, "CHO")} />
+        <Tile l="Sắp hết hạn GT" v={soLuong(tTt.qh)} sub="còn ≤ 8 giờ LV — giải trình ngay" mau={TT.QUA_HAN.mau} on={fTt.length === 1 && fTt[0] === "QUA_HAN"} onClick={() => bat("tt", fTt, "QUA_HAN")} />
+        <Tile l="Tính vi phạm" v={soLuong(tTt.vp)} sub="hết hạn không giải trình" mau={TT.VI_PHAM.mau} on={fTt.length === 1 && fTt[0] === "VI_PHAM"} onClick={() => bat("tt", fTt, "VI_PHAM")} />
         <Tile l="Tỷ lệ đáp ứng" v={pt(veAll, datAll) == null ? "—" : `${pt(veAll, datAll)}%`} sub={`về ${soLuong(veAll)} / đặt ${soLuong(datAll)} · thiếu ${soLuong(datAll - veAll)}`} mau="#1d8a3c" />
       </div></Card>
       {/* v0.158 (chu he thong 28/11 "bo cho nay vi da filter o menu roi"): bo dai bieu do "Loi theo giai doan" - loc giai doan bang menu cap 2 G1-G8 / o loc Moi giai doan */}

@@ -4,6 +4,21 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.170: Mốc cam / đỏ theo giờ làm việc — đỏ = nửa sau của hạn, tối đa 8 giờ; tím = quá hạn
+
+- Yêu cầu (nguyên văn): "tính theo giờ làm việc, chia cam và đỏ thành 2 mốc bằng nhau, nhưng mốc đỏ ko quá 8h. (chỉ cảnh báo trước tối đa 1 ngày)"
+- Đã làm: lỗi chờ giải trình chia theo giờ làm việc còn lại tới hạn: còn > min(½ hạn, 8 giờ LV) = **cam "Cần giải trình"**; còn ≤ mốc đó = **đỏ "Sắp hết hạn GT"**;
+  đã quá hạn (kể cả lúc hệ thống chưa kịp chốt) = **tím "Tính vi phạm"**. Hạn 16 giờ → đỏ khi còn ≤ 8 giờ; hạn 56 giờ (lỗi trước 24/11) → đỏ khi còn ≤ 8 giờ.
+  Backend `nguongDo(moc)` (lib/theoDoi), `dsLoiDayDu` thêm `sap_het`; `ttLoi` QUA_HAN = sắp hết hạn; VpPo `qua_han` = vi phạm gộp đang chờ có lỗi sắp hết hạn, `chot` = mọi quá hạn;
+  chip po_cho_gt = còn chờ mà chưa tới mốc đỏ. FE `nguongDo` (lib/giaiTrinh) + trangThaiGt; BangLoiTheoBuoc, ViPham (`sap_het`), tên menu / ô số / chip: "Sắp hết hạn GT",
+  "PO sắp hết hạn GT". Bấm dòng cam / đỏ mở giải trình (tím đã chốt thì không).
+- 5W1H: Who — người giải trình, quản lý. When — trong hạn giải trình. Where — bảng lỗi các popup, màn Giải trình & nhắc, menu Lỗi theo PO / Đơn PO. What — đỏ là cảnh báo
+  trước hạn tối đa 1 ngày làm việc (8 giờ); cam là còn thong thả; tím là đã quá hạn. Why — bản trước đỏ = "quá hạn chưa chốt" chỉ tồn tại ≤ 1 giờ nên vô nghĩa.
+  How — thấy đỏ thì giải trình ngay trong ngày; bấm dòng để mở giải trình.
+- Kiểm thử: typecheck; local thêm tạm 2 lỗi R3 (mốc vừa xong → cam; mốc 13:00 thứ 6 → còn < 8 giờ LV → đỏ): /api/loi-po/dem CHO 1, QUA_HAN 1, VI_PHAM 6; ô số Cần GT 1 cam,
+  Sắp hết hạn GT 1 đỏ, Tính vi phạm 10 tím; popup đơn hàng CAM-A52-TRUOC: dòng G4 đỏ "Sắp hết hạn", G3 / G6 tím. Đã xoá 2 lỗi thử. Số menu Đơn PO dùng bộ đệm tóm tắt PO
+  (làm mới khi có thao tác ghi) nên chưa kiểm được trên local bằng dữ liệu chèn tay.
+
 ## 30/11/2026 — v0.169: Ba màu trạng thái lỗi — cam chờ giải trình · đỏ quá hạn giải trình · tím tính vi phạm
 
 - Yêu cầu (nguyên văn): "vậy thì đổi thành 3 màu: chờ giải trình: cam, quá hạn giải trình: đỏ. tính vi phạm: tím" — chốt áp ở menu Đơn PO, trạng thái trong bảng lỗi, menu Lỗi theo PO.

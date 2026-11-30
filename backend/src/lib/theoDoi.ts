@@ -644,6 +644,9 @@ export const HAN_GT_16_TU = "2026-11-24 00:00:00";
 export const gioHanGt = (moc: string) => (moc >= HAN_GT_16_TU ? GIO_TU_DONG : GIO_TU_DONG_CU);
 /** Han giai trinh cua 1 loi tu moc (COALESCE(han, created_at)). */
 export const hanGiaiTrinh = (moc: string) => congGioLV(moc, gioHanGt(moc));
+/** v0.170 (chu he thong 30/11 "tinh theo gio lam viec, chia cam va do thanh 2 moc bang nhau, moc do khong qua 8h"):
+ *  loi CHO con han: con <= nguong -> DO (sap het han), con lai -> CAM. nguong = min(nua han, 8 gio LV). Qua han -> TIM (tinh vi pham). Khop FE lib/giaiTrinh nguongDo. */
+export const nguongDo = (moc: string) => Math.min(gioHanGt(moc) / 2, 8);
 /** nhan hien thi */
 export const HAN_GT_TXT = `${GIO_TU_DONG} giờ làm việc`;
 async function tuGiaiTrinh(env: Env, now: string): Promise<number> {

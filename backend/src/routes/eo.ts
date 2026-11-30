@@ -102,8 +102,8 @@ const CHIP_EO: Record<string, (r: DongEo, n: NguCanh) => boolean> = {
   loi_doi_tac: (r) => (r.vp?.ncc_mo ?? 0) > 0,
   loi_noi_bo: (r) => (r.vp?.nb_mo ?? 0) > 0,
   // v0.169 (chu he thong 30/11 "3 mau"): PO co loi CON HAN giai trinh (cam) / QUA HAN chua chot (do) / DA CHOT tinh vi pham (tim)
-  po_cho_gt: (r) => (r.vp?.cho ?? 0) > 0,
-  po_qua_han: (r) => (r.vp?.qua_han ?? 0) > 0,
+  po_cho_gt: (r) => (r.vp?.cho ?? 0) - (r.vp?.qua_han ?? 0) > 0, // v0.170: con han, chua toi moc do
+  po_qua_han: (r) => (r.vp?.qua_han ?? 0) > 0, // v0.170: co loi SAP HET HAN (do)
   po_tinh_vp: (r) => (r.vp?.chot ?? 0) > 0,
 };
 /**

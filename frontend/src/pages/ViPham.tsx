@@ -54,10 +54,11 @@ const tuDong = (l: L) => !!l.tu_dong;
 const vp = (l: L) => !!l.vi_pham;
 // v0.169 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim"): vi_pham tach 2 -
 // qua han nhung chua chot (van CHO_GIAI_TRINH, giai trinh duoc) = DO · da chot (AUTO:QUA_HAN) = TIM
-const quaHan = (l: L) => !!l.vi_pham && l.trang_thai === "CHO_GIAI_TRINH";
-const daChot = (l: L) => !!l.vi_pham && l.trang_thai !== "CHO_GIAI_TRINH";
+// v0.170: DO = con cho, sap het han (con <= min(nua han, 8h LV) - backend sap_het) · TIM = moi loi da qua han (vi_pham)
+const quaHan = (l: L) => !!(l as any).sap_het && !l.vi_pham;
+const daChot = (l: L) => !!l.vi_pham;
 const TrangThai = ({ l }: { l: L }) => quaHan(l)
-  ? <span className="badge reject" style={{ background: "#ff3b30", color: "#fff" }} title={`Đã quá hạn giải trình ${ngayGio(l.han_gt)} — chưa chốt, giải trình ngay trước khi hệ thống chốt tính vi phạm`}>Quá hạn GT</span>
+  ? <span className="badge reject" style={{ background: "#ff3b30", color: "#fff" }} title={`Sắp hết hạn giải trình ${ngayGio(l.han_gt)} — còn ${(l as any).con_gio_gt ?? "?"} giờ làm việc. Giải trình ngay, quá hạn sẽ tính vi phạm`}>Sắp hết hạn GT</span>
   : daChot(l)
   ? <span className="badge tim" style={{ background: "#af52de", color: "#fff" }} title={`Hết hạn giải trình ${ngayGio(l.han_gt)} mà không giải trình → đã chốt tính vi phạm`}>Tính vi phạm</span>
   : l.trang_thai === "CHO_GIAI_TRINH"
@@ -84,8 +85,8 @@ const soVp = (ds: L[]) => new Set(ds.map((l) => l.vp_khoa ?? l.id)).size;
 const soDong = (ds: L[]) => new Set(ds.map((l) => l.eo_item_id)).size;
 
 const KPI_DEF: { k: string; l: string; sub: string; mau: string; loc: (l: L, d: Data) => boolean }[] = [
-  { k: "cho", l: "Cần giải trình", sub: "còn trong hạn 16h LV — chưa là vi phạm", mau: "#c26400", loc: cho },
-  { k: "qua_han", l: "Quá hạn GT", sub: "quá hạn, chưa chốt — giải trình ngay", mau: "#d70015", loc: quaHan },
+  { k: "cho", l: "Cần giải trình", sub: "còn hạn — chưa tới mốc đỏ", mau: "#c26400", loc: (l) => cho(l) && !quaHan(l) },
+  { k: "qua_han", l: "Sắp hết hạn GT", sub: "còn ≤ 8 giờ LV — giải trình ngay", mau: "#d70015", loc: quaHan },
   { k: "vi_pham", l: "Tính vi phạm", sub: "đã chốt — hết hạn không giải trình", mau: "#8e2fb8", loc: daChot },
   { k: "qua_lau", l: "Quá lâu", sub: "chờ ≥ 8h làm việc (hạn 16h)", mau: "#c26400", loc: (l) => l.qua_lau },
   { k: "lap", l: "Lặp liên tiếp", sub: "cùng lỗi ≥ 2 lần, chưa xử lý", mau: "#ff6b00", loc: (l) => cho(l) && (l.so_lan_xau ?? l.so_lan) >= 2 },
@@ -97,7 +98,7 @@ const KPI_DEF: { k: string; l: string; sub: string; mau: string; loc: (l: L, d: 
 /** v0.129: nhom trang thai (menu phu "Vi phạm & GT" + o chon tren thanh loc) - tt tren URL. mo = can GT + vi pham; xl = da GT + da khac phuc. */
 const TT_DEF: { k: string; l: string; f: (l: L) => boolean }[] = [
   { k: "cho", l: "Cần giải trình (còn hạn)", f: cho },
-  { k: "qua_han", l: "Quá hạn GT (chưa chốt)", f: quaHan },
+  { k: "qua_han", l: "Sắp hết hạn GT (còn ≤ 8h LV)", f: quaHan },
   { k: "vi_pham", l: "Tính vi phạm (đã chốt)", f: daChot },
   { k: "mo", l: "Chưa xử lý (cần GT + vi phạm)", f: (l) => cho(l) || vp(l) },
   { k: "xl", l: "Đã xử lý (giải trình / khắc phục)", f: (l) => !cho(l) && !vp(l) },
