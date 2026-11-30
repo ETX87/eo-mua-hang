@@ -138,6 +138,7 @@ export default function LoiTheoPo() {
     { key: "lk", header: "Linh kiện", loc: "chu", gt: (r) => `${r.lk} ${r.ten_lk}`, wrap: true, maxW: 240,
       render: (r) => <><b>{r.lk}</b><div className="muted" style={{ fontSize: 11 }}>{r.ten_lk}</div></> },
     { key: "ncc", header: "NCC", loc: "chon", gt: (r) => r.ncc, render: (r) => r.ncc || <span className="muted">—</span> },
+    { key: "ly", header: "Lý do PS", loc: "chon", gt: (r) => (r as any).ly || "", render: (r) => (r as any).ly || <span className="muted">—</span> },
     { key: "gd", header: "Giai đoạn", loc: "chon", gt: (r) => `${r.gd} · ${GD_TEN[r.gd] ?? r.gd}`, render: (r) => `${r.gd} · ${GD_TEN[r.gd] ?? r.gd}` },
     ...cotSl<DongLk>(), ...cotLoi<DongLk>(),
   ];

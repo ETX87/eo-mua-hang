@@ -51,10 +51,13 @@ app.get("/dem", async (c) => {
 app.get("/", async (c) => {
   const u = c.get("user");
   await danhGiaQuyTac(c.env).catch((e) => console.error("danhGiaQuyTac", e));
-  const [{ rows: loiAll }, dongAll, gd, users] = await Promise.all([
+  const [{ rows: loiAll }, dongAll, gd, users, lyDo] = await Promise.all([
     dsLoiDayDu(c.env), layDongTheoDoi(c.env, "tat_ca"), layGiaiDoan(c.env),
     c.env.DB.prepare("SELECT email, ho_ten FROM users").all<{ email: string; ho_ten: string }>(),
+    // v0.159: ly do phat sinh cua dong (cot "Lý do PS" o cach xem Theo linh kien)
+    c.env.DB.prepare("SELECT id, reason FROM eo_item WHERE reason IS NOT NULL AND reason <> ''").all<{ id: number; reason: string }>(),
   ]);
+  const lyDoBy = new Map(lyDo.results.map((x) => [x.id, x.reason]));
   const { tatCa, thay } = phamViXem(u);
   const tenBy = new Map(users.results.map((x) => [x.email.toLowerCase(), x.ho_ten || x.email]));
   const ten = (e: string | null) => (e ? tenBy.get(e.toLowerCase()) ?? e : "");
@@ -72,7 +75,7 @@ app.get("/", async (c) => {
   const dong: Record<string, unknown>[] = dongAll.filter((d) => coLoi.has(d.item_id) || thay(d.nguoi_dat, null, d.kho)).map((d) => {
     const g = gd.map.get(d.item_id);
     return {
-      i: d.item_id, e: d.eo_id, po: d.ma_phe_duyet || d.eo_code, lk: d.part_code, ten_lk: d.part_name, kho: d.kho, ncc: d.doi_tac ?? "",
+      i: d.item_id, e: d.eo_id, po: d.ma_phe_duyet || d.eo_code, lk: d.part_code, ten_lk: d.part_name, kho: d.kho, ncc: d.doi_tac ?? "", ly: lyDoBy.get(d.item_id) ?? "",
       nguoi_dat: ten(d.nguoi_dat), ngay_bh: (d.ngay_ban_hanh ?? "").slice(0, 10), gd: g?.gd_hien_tai ?? "", gd_ten: g?.gd_hien_tai_ten ?? "",
       dat: d.so_luong_dat ?? 0, ve: d.sl_nhap_amis ?? 0, thieu: d.so_luong_con_thieu ?? 0,
       // v0.146: dong dang ton QUA HAN (tre han giai doan hien tai / qua ngay DK / tre nhap ngay DK) -> to mau cam

@@ -136,18 +136,18 @@ app.get("/linh-kien", async (c) => {
   const [nhap, log, loi, gia] = await Promise.all([
     db.prepare(
       `SELECT r.id, r.doc_no, r.doc_date, r.warehouse_name, r.part_name, r.qty_in, r.approval_code_raw, r.match_status, r.voided_at,
-              e.id eo_id, e.eo_code
+              e.id eo_id, e.eo_code, e.approval_code
        FROM amis_receipt r LEFT JOIN eo_item i ON i.id = r.matched_eo_item_id LEFT JOIN eo e ON e.id = i.eo_id
        WHERE UPPER(r.part_code) = ? ORDER BY r.doc_date DESC, r.id DESC LIMIT 500`,
     ).bind(up).all<any>(),
     db.prepare(
-      `SELECT l.id, l.entity_id, l.eo_id, l.event_type, l.before_json, l.after_json, l.metadata_json, l.user_email, l.created_at, e.eo_code
+      `SELECT l.id, l.entity_id, l.eo_id, l.event_type, l.before_json, l.after_json, l.metadata_json, l.user_email, l.created_at, e.eo_code, e.approval_code
        FROM event_log l LEFT JOIN eo e ON e.id = l.eo_id
        WHERE (l.entity_type = 'eo_item' AND l.entity_id IN (SELECT value FROM json_each(?)))
           OR (l.event_type IN ('ADD_PLAN','UPDATE_PLAN','DELETE_PLAN') AND CAST(json_extract(l.metadata_json,'$.eo_item_id') AS INTEGER) IN (SELECT value FROM json_each(?)))
        ORDER BY l.created_at DESC, l.id DESC LIMIT 400`,
     ).bind(ids, ids).all<any>(),
-    db.prepare("SELECT l.*, e.eo_code FROM tl_loi l JOIN eo e ON e.id = l.eo_id WHERE l.eo_item_id IN (SELECT value FROM json_each(?)) ORDER BY l.id DESC").bind(ids).all<any>(),
+    db.prepare("SELECT l.*, e.eo_code, e.approval_code FROM tl_loi l JOIN eo e ON e.id = l.eo_id WHERE l.eo_item_id IN (SELECT value FROM json_each(?)) ORDER BY l.id DESC").bind(ids).all<any>(),
     db.prepare("SELECT don_gia_du_kien g, created_at FROM eo_item WHERE id IN (SELECT value FROM json_each(?)) AND don_gia_du_kien IS NOT NULL ORDER BY created_at DESC LIMIT 1").bind(ids).first<any>(),
   ]);
   const td = dong.filter((r) => r.theo_doi).map((r) => ({ ...r, co_ngay_du_kien: !!r.ngay_du_kien_gan_nhat }));

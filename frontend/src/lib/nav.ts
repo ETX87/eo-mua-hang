@@ -90,8 +90,9 @@ export const NAV: NavItem[] = [
     { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", demDo: true, con: mocCua("cho_toi_duyet", true) },
     // Ca ton CEO (v0.091) -> doi ten "PO tồn CEO" (v0.129); cap 2 = 3 ma CEO
     { to: "/ca-ceo", label: "PO tồn CEO", icon: "shield", dem: "po_ceo", demDo: true, con: [
-      { to: "/ca-ceo?ma=ER.MH-201", label: "201 · Lùi ngày DK ≥ 3 lần" }, { to: "/ca-ceo?ma=ER.MH-202", label: "202 · Ngày DK ≥ 30 ngày" },
-      { to: "/ca-ceo?ma=ER.MH-203", label: "203 · ≥ 3 lỗi" },
+      // v0.159: so ca dang mo theo ma (GET /eo/dem theo_moc.ceo_ma)
+      { to: "/ca-ceo?ma=ER.MH-201", label: "201 · Lùi ngày DK ≥ 3 lần", dem: "ceo_ma:ER.MH-201" }, { to: "/ca-ceo?ma=ER.MH-202", label: "202 · Ngày DK ≥ 30 ngày", dem: "ceo_ma:ER.MH-202" },
+      { to: "/ca-ceo?ma=ER.MH-203", label: "203 · ≥ 3 lỗi", dem: "ceo_ma:ER.MH-203" },
     ] },
     { to: "/eo?chip=po_do", label: "PO cảnh báo", icon: "bell", dem: "po_do", demDo: true, con: mocCua("po_do", true) },
     { to: "/eo?chip=loi_doi_tac", label: "Lỗi đối tác", icon: "user", dem: "loi_doi_tac", con: mocCua("loi_doi_tac", true) },

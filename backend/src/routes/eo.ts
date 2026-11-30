@@ -12,6 +12,7 @@ import { cachedReport } from "../lib/reportCache";
 import { layBoChuan, chuanHoaDong } from "../lib/chuanHoa";
 import { tomTatTheoPo, IM_LANG_DO, VP_TT_TEN, type DhPo, type GdPo, type VpPo } from "../lib/dieuHanh";
 import { CHO_DUYET_SAU_BH_SQL } from "../lib/choDuyetSauBh";
+import { dsCaCeoXuLy, gomCaCeo } from "../lib/caCeo";
 
 /** Doi tac / ly do PS khong nam trong danh muc chuan (migration 0020) -> 400 kem gia tri sai de FE bao ro. */
 const loiChuan = (loi: { loai: string; gia_tri: string }[]) => ({ error: "GIA_TRI_KHONG_CHUAN", loi });
@@ -199,6 +200,14 @@ app.get("/dem", async (c) => {
     for (const r of ok) cong(k, r);
   }
   out.theo_moc = theoMoc;
+  // v0.159 (chu he thong 30/11 "hien thi thieu so phieu sau" - menu PO tồn CEO › 201/202/203): so CA dang mo (chua DA_XONG) theo ma CEO,
+  // khop tab "Đang xử lý" + loc ?ma= cua man Ca ton CEO (lib/caCeo gomCaCeo). Khoa "ceo_ma:ER.MH-201".
+  try {
+    const caCeo = gomCaCeo(await dsCaCeoXuLy(c.env)).filter((x) => x.muc !== "DA_XONG");
+    const theoMa: Record<string, number> = {};
+    for (const x of caCeo) theoMa[x.ma] = (theoMa[x.ma] ?? 0) + 1;
+    theoMoc.ceo_ma = theoMa;
+  } catch (e) { console.error("dem ceo_ma", e); }
   return c.json(out);
 });
 

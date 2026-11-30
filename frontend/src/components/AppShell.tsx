@@ -170,7 +170,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   // vi nhieu man da invalidate key nay sau khi duyet / sua.
   const viec = useQuery({
     queryKey: ["inbox-count"],
-    queryFn: () => api.get<{ items: { to: string; count: number }[]; tong: number }>("/viec-can-lam"),
+    queryFn: () => api.get<{ items: { to: string; count: number; label?: string }[]; tong: number }>("/viec-can-lam"),
     refetchInterval: 60000,
     refetchIntervalInBackground: false,
   });
@@ -209,7 +209,12 @@ export function AppShell({ children }: { children: ReactNode }) {
   // nhom dang xo: mac dinh xo nhom dang dung; bam mui ten de xo / thu (nho tren may)
   const [xo, setXo] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem("nav-xo") ?? "{}"); } catch { return {}; } });
   const doiXo = (k: string, v: boolean) => setXo((s) => { const n = { ...s, [k]: v }; localStorage.setItem("nav-xo", JSON.stringify(n)); return n; });
-  const badgeGoc = (n: NavItem) => [...new Set([n.to, ...(n.children ?? []).map((c) => c.to.split("?")[0])])].reduce((s, t) => s + badgeOf(t), 0);
+  const duongGoc = (n: NavItem) => [...new Set([n.to, ...(n.children ?? []).map((c) => c.to.split("?")[0])])];
+  const badgeGoc = (n: NavItem) => duongGoc(n).reduce((s, t) => s + badgeOf(t), 0);
+  // v0.159 (chu he thong 30/11 "sao tren dem 22, ben duoi lai dem so khac?"): so do menu goc = VIEC CAN LAM cua ban (khac so dem menu con) ->
+  // ghi ro thanh phan khi re chuot; nhom dang xo thi an (menu con da co so rieng).
+  const chiTietGoc = (n: NavItem) => (viec.data?.items ?? []).filter((x) => duongGoc(n).includes(x.to.split("?")[0]) && x.count > 0)
+    .map((x) => `${x.label}: ${x.count}`).join(" · ");
   const SoDem = ({ v, doDam, tren }: { v: number | null; doDam?: boolean; tren?: boolean }) => v == null ? null : (
     <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 600, borderRadius: 999, padding: "0 7px", lineHeight: "17px", flexShrink: 0, fontVariantNumeric: "tabular-nums",
       background: doDam && v > 0 ? "#ff3b30" : tren ? "rgba(255,255,255,.25)" : "rgba(0,0,0,.06)", color: doDam && v > 0 || tren ? "#fff" : "var(--text-muted)" }}>{v > 999 ? "999+" : v}</span>);
@@ -262,8 +267,9 @@ export function AppShell({ children }: { children: ReactNode }) {
                     }}>
                     <Icon width={20} height={20} strokeWidth={1.8} style={{ flexShrink: 0, color: on && (!coCon || !open) ? "#fff" : "var(--ocean-600)" }} />
                     {open && <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.label}</span>}
-                    {open && bd > 0 && (
-                      <span title="Việc cần xử lý" style={{ background: "#ff3b30", color: "#fff", borderRadius: 999, fontSize: 11.5, fontWeight: 700, padding: "1px 8px", lineHeight: 1.4, fontVariantNumeric: "tabular-nums" }}>{bd > 999 ? "999+" : bd}</span>
+                    {open && bd > 0 && !dangXo && (
+                      <span title={`Việc cần bạn xử lý (không phải tổng các menu con):
+${chiTietGoc(n)}`} style={{ background: "#ff3b30", color: "#fff", borderRadius: 999, fontSize: 11.5, fontWeight: 700, padding: "1px 8px", lineHeight: 1.4, fontVariantNumeric: "tabular-nums" }}>{bd > 999 ? "999+" : bd}</span>
                     )}
                     {!open && bd > 0 && <span style={{ position: "absolute", top: 7, right: 7, width: 8, height: 8, borderRadius: 4, background: "#ff3b30" }} />}
                   </Link>

@@ -300,3 +300,11 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 ## Cửa sổ thông tin eOffice (popup Giám đốc)
 
 `GET /api/cua-so` (không cần đăng nhập) → Worker gọi `csApi` eOffice bằng secret `CUA_SO_KHOA`, đệm 60 giây, kèm tranh SVG. Frontend `CuaSoThongTin` hiện mỗi lần mở app (và khi quay lại sau ≥ 10 phút ẩn), nút "Vào app" khoá theo `khoaNutGiay`. Lỗi / chậm / chưa có khoá → không hiện, vào app bình thường. Cùng 1 bộ mã ở mọi app hệ DVBH (bản gốc ở linh-kien-app).
+
+## Hiển thị mã PO & số đếm menu (v0.159)
+
+- Mã PO 3TDO (`approval_code`) là định danh chính trên mọi màn; mã EO- (ID hệ thống tự sinh) là thông tin phụ để tra cứu. PO chưa ban hành chưa có 3TDO → hiện EO-.
+- Số đỏ ở menu gốc = việc cần chính người xem làm (EO nháp chờ gửi, phiếu chờ duyệt, ca PO tồn CEO) — ẩn khi nhóm đang xổ. Số xám ở menu con = số PO / ca theo nhóm.
+- Menu Đơn PO (PO cảnh báo, PO tồn CEO, Lỗi đối tác / nội bộ) đếm toàn hệ thống; "Việc của tôi" chỉ đếm dòng của người xem. Xử lý hết "Việc của tôi" không làm mất
+  cảnh báo của PO người khác, và không làm mất cấp CEO (ngưỡng lịch sử: lùi ≥ 3 lần, ngày DK ≥ 30 ngày sau ngày đặt, ≥ 3 lỗi kể cả đã giải trình) — CEO chỉ hết khi dòng
+  về đủ / kết thúc sớm / hủy. PO cảnh báo (dòng ĐỎ) hết khi: có ngày DK, cập nhật ngày DK mới sau khi quá hạn, giải trình lỗi, có thao tác thúc NCC (hết "im lặng").

@@ -143,8 +143,8 @@ export default function PartQuickView({ ma, po, onClose, onCloseAll, coTruoc }: 
     { key: "chon", header: "", width: "30px", render: (r) => (chonDuoc(r) ? <input type="checkbox" checked={chon.has(r.item_id)} onClick={(e) => e.stopPropagation()}
       onChange={() => setChon((s) => { const n = new Set(s); if (n.has(r.item_id)) n.delete(r.item_id); else n.add(r.item_id); return n; })} /> : null) },
     { key: "tao", header: "Ngày tạo", width: "70px", loc: "ngay", gt: (r) => String(r.ngay_tao ?? "").slice(0, 10), render: (r) => <span title={ngay(r.ngay_tao)}>{ngayNgan(r.ngay_tao)}</span> },
-    { key: "eo", header: "EO · 3TDO", width: "9%", loc: "chu", gt: (r) => `${r.eo_code} ${r.ma_phe_duyet ?? ""}`, gtSap: (r) => r.eo_code,
-      render: (r) => <span title={`${r.eo_code} · ${r.ma_phe_duyet || "chưa ban hành"}${r.part_code_goc ? ` · ${r.part_code_goc} → ${r.part_code}` : ""}`}><EoLink id={r.eo_id}>{r.eo_code}</EoLink> <span className="muted" style={{ fontSize: 11 }}>{r.ma_phe_duyet || "chưa BH"}</span></span> },
+    { key: "eo", header: "Mã PO · ID EO", width: "9%", loc: "chu", gt: (r) => `${r.ma_phe_duyet ?? ""} ${r.eo_code}`, gtSap: (r) => r.ma_phe_duyet || r.eo_code,
+      render: (r) => <span title={`${r.eo_code} · ${r.ma_phe_duyet || "chưa ban hành"}${r.part_code_goc ? ` · ${r.part_code_goc} → ${r.part_code}` : ""}`}><EoLink id={r.eo_id}>{r.ma_phe_duyet || r.eo_code}</EoLink> <span className="muted" style={{ fontSize: 11 }}>{r.ma_phe_duyet ? r.eo_code : "chưa BH"}</span></span> },
     { key: "ma", header: "Mã LK trong PO", width: "8%", loc: "chu", gt: (r) => r.part_code, render: (r) => <span title={r.part_code}><DongLink id={r.item_id} ma={r.part_code} /></span> },
     { key: "tteo", header: "Trạng thái EO", width: "104px", loc: "chon", gt: (r) => r.trang_thai_eo ?? "", render: (r) => <StatusBadge status={r.trang_thai_eo} /> },
     { key: "kho", header: "Kho · Đối tác", width: "9%", loc: "chu", gt: (r) => `${r.kho ?? ""} ${r.doi_tac ?? ""}`,
@@ -162,8 +162,9 @@ export default function PartQuickView({ ma, po, onClose, onCloseAll, coTruoc }: 
       render: (r) => { const t = tdBy.get(r.item_id); return <TienTrinhGon r={d.giai_doan?.[r.item_id]} soLoi={t?.so_loi} loiCho={t?.so_loi_cho_gt} onClick={() => qv.openDong(r.item_id)} />; } },
     { key: "id", header: <span title="ID CRM = mã ca · ID đặt hàng bên app linh kiện">ID case · ID đặt hàng</span>, width: "7%", loc: "chu", gt: (r) => `${r.id_crm ?? ""} ${r.id_dat_hang ?? ""}`,
       render: (r) => (r.id_crm || r.id_dat_hang ? <span title={`Case ${r.id_crm || "—"} · ĐH ${r.id_dat_hang || "—"}`} style={{ fontSize: 12 }}>{[r.id_crm, r.id_dat_hang].filter(Boolean).join(" · ")}</span> : <span className="muted">—</span>) },
-    { key: "ly", header: "Lý do / ghi chú", width: "6.5%", loc: "chu", gt: (r) => [r.ly_do_ps, r.ghi_chu].filter(Boolean).join(" · "),
-      render: (r) => { const v = [r.ly_do_ps, r.ghi_chu].filter(Boolean).join(" · "); return <span title={v || undefined}>{v || "—"}</span>; } },
+    // v0.159: tach "Lý do PS" (eo_item.reason) khoi ghi chu
+    { key: "ly", header: "Lý do PS", width: "6%", loc: "chon", gt: (r) => r.ly_do_ps ?? "", render: (r) => r.ly_do_ps ? <span title={r.ly_do_ps}>{r.ly_do_ps}</span> : <span className="muted">—</span> },
+    { key: "gc", header: "Ghi chú", width: "6.5%", loc: "chu", gt: (r) => r.ghi_chu ?? "", render: (r) => <span title={r.ghi_chu || undefined}>{r.ghi_chu || "—"}</span> },
   ];
   const colsAmis: Col<any>[] = [
     { key: "ngay", header: "Ngày CT", width: "12%", loc: "ngay", gt: (r) => r.doc_date, render: (r) => <span style={{ opacity: r.voided_at ? 0.45 : 1 }}>{ngay(r.doc_date)}</span> },
@@ -172,7 +173,7 @@ export default function PartQuickView({ ma, po, onClose, onCloseAll, coTruoc }: 
     { key: "sl", header: "SL nhập", width: "9%", align: "right", loc: "so", gt: (r) => r.qty_in, render: (r) => soLuong(r.qty_in) },
     { key: "mpd", header: "Mã phê duyệt", width: "16%", loc: "chu", gt: (r) => r.approval_code_raw ?? "", render: (r) => <span title={r.approval_code_raw}>{r.approval_code_raw}</span> },
     { key: "khop", header: "Khớp EO", width: "25%", loc: "chon", gt: (r) => (r.voided_at ? "Đã hủy" : r.eo_id ? "Khớp EO" : r.match_status === "CODE_ONLY_NO_LINE" ? "Có mã, không khớp dòng" : "Không khớp"),
-      render: (r) => (r.voided_at ? <span className="badge nhap">Đã hủy</span> : r.eo_id ? <EoLink id={r.eo_id}>{r.eo_code}</EoLink>
+      render: (r) => (r.voided_at ? <span className="badge nhap">Đã hủy</span> : r.eo_id ? <EoLink id={r.eo_id}>{r.approval_code || r.eo_code}</EoLink>
         : <span className={`badge ${r.match_status === "CODE_ONLY_NO_LINE" ? "final" : "nhap"}`}>{r.match_status === "CODE_ONLY_NO_LINE" ? "Có mã, không khớp dòng" : "Không khớp"}</span>) },
   ];
   const colsLoi: Col<any>[] = [
@@ -180,7 +181,7 @@ export default function PartQuickView({ ma, po, onClose, onCloseAll, coTruoc }: 
       return r && quyen(r).canEditPlan && l.trang_thai === "CHO_GIAI_TRINH" ? <button className={`btn sm ${dongToi.has(l.eo_item_id) ? "nhac-gt" : "primary"}`} title={dongToi.has(l.eo_item_id) ? "Bạn là người cần giải trình lỗi này" : undefined} onClick={(e) => { e.stopPropagation(); setMd({ k: "gt", x: asDong(r) }); }}>Giải trình</button> : null; } },
     { key: "han", header: "Hạn", width: "15%", loc: "ngay", gt: ({ x: l }) => l.han,
       render: ({ x: l, ds }) => <span title={ds.length > 1 ? `Các lần: ${ds.map((y: any) => ngayGio(y.han)).join(", ")}` : ngayGio(l.han)}>{ngayGio(l.han)}</span> },
-    { key: "eo", header: "EO", width: "14%", loc: "chu", gt: ({ x: l }) => l.eo_code, render: ({ x: l }) => <EoLink id={l.eo_id}>{l.eo_code}</EoLink> },
+    { key: "eo", header: "PO", width: "14%", loc: "chu", gt: ({ x: l }) => `${l.approval_code ?? ""} ${l.eo_code}`, render: ({ x: l }) => <EoLink id={l.eo_id} title={l.eo_code}>{l.approval_code || l.eo_code}</EoLink> },
     { key: "qt", header: "Quy tắc", width: "13%", loc: "chon", gt: ({ x: l }) => l.quy_tac,
       render: ({ x: l, ds }) => <>{l.quy_tac}{ds.length > 1 && <span className="badge final" style={{ marginLeft: 4 }}>× {ds.length} lần</span>}</> },
     { key: "ai", header: "Ai", width: "22%", loc: "chon", gt: ({ x: l }) => `${l.ai_ma ?? ""}${l.ai_email ? ` (${ten(l.ai_email)})` : ""}`,
@@ -277,7 +278,7 @@ export default function PartQuickView({ ma, po, onClose, onCloseAll, coTruoc }: 
             <NhatKyGop nhom={gopLienTiep(log.filter(khopTim(timLog)), (e: any) => `${e.event_type}|${e.user_email ?? ""}|${e.eo_id ?? ""}`, (e: any) => e.created_at)}
               khoa={(e: any) => String(e.id)} luc={(e: any) => e.created_at}
               dot={(e: any) => (/PLAN/.test(e.event_type) ? "#10B981" : /QUANTITY|REPLACE|CANCEL/.test(e.event_type) ? "#ff9500" : "#0a84ff")}
-              ai={(e: any) => <>{e.user_email ? ten(e.user_email) : "Hệ thống"}{e.eo_id ? <> · <EoLink id={e.eo_id}>{e.eo_code}</EoLink></> : null}</>}
+              ai={(e: any) => <>{e.user_email ? ten(e.user_email) : "Hệ thống"}{e.eo_id ? <> · <EoLink id={e.eo_id}>{e.approval_code || e.eo_code}</EoLink></> : null}</>}
               tieu={(e: any) => <>{EVENT_LABEL[e.event_type] ?? e.event_type}{e.so_ban > 1 && <span className="muted" style={{ fontWeight: 400 }} title="Bản ghi giống hệt nhau (dữ liệu chuyển từ Google Sheet cũ)"> (×{e.so_ban})</span>}</>}
               moTa={(e: any) => moTaSuKien(e) || null} />
           </div>

@@ -54,7 +54,7 @@ export function quyenEo(eo: any, me: any) {
   };
 }
 
-const W_KH_GON: Record<string, string> = { act: "76px", pc: "22%", wh: "9%", sl: "7%", ps: "20%", kh: "7%", ve: "14%", thieu: "7%", tt: "14%" };
+const W_KH_GON: Record<string, string> = { act: "76px", pc: "22%", wh: "9%", ly: "8%", sl: "7%", ps: "20%", kh: "7%", ve: "14%", thieu: "7%", tt: "14%" };
 export function TabKeHoach({ eo, items, plans, issued, canEdit, onChanged, tim, gon }: any) {
   const [edit, setEdit] = useState<any>(null);
   const [bulk, setBulk] = useState(false);
@@ -106,6 +106,8 @@ export function TabKeHoach({ eo, items, plans, issued, canEdit, onChanged, tim, 
     },
     { key: "pc", header: "Linh kiện", maxW: 170, render: (r) => <><b>{r.part_code}</b>{r.part_code_goc && <span className="muted" style={{ fontSize: 10.5 }}> · thay từ {r.part_code_goc}</span>}<div className="muted" style={{ fontSize: 11.5 }}>{r.part_name}</div></> },
     { key: "wh", header: <Hoi k="KHO" nhan="Kho" />, maxW: 95, render: (r) => <Kho t={r.warehouse} /> },
+    // v0.159: cot Ly do phat sinh (eo_item.reason)
+    { key: "ly", header: <Hoi k="LY_DO_PS" />, maxW: 110, render: (r) => r.reason ? <span title={r.reason}>{r.reason}</span> : <span className="muted">—</span> },
     { key: "sl", header: <Hoi k="SL_DAT" />, align: "right", render: (r) => <b>{soLuong(r.current_qty)}</b> },
     {
       key: "ps", header: <span title="Mỗi dòng = 1 đợt: ngày nhà máy cam kết → ngày dự kiến · SL"><NhanNgay k="NM" ngan /> → <NhanNgay k="DK" ngan /> · SL</span>, wrap: true, render: (r) => r._ps.length === 0
@@ -148,7 +150,7 @@ export function TabKeHoach({ eo, items, plans, issued, canEdit, onChanged, tim, 
         <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 12 }}>
           <button className="btn sm primary" onClick={() => setBulk(true)}><I.calendar width={14} height={14} /> Cập nhật hàng loạt</button>
           <button className="btn sm" onClick={() => fileRef.current?.click()}><I.upload width={14} height={14} /> Import Excel</button>
-          <button className="btn sm ghost" onClick={() => dailyTemplate(lines, plans, `Ke_hoach_hang_ve_${eo.eo_code}.xlsx`)}><I.download width={14} height={14} /> Tải mẫu (các dòng của EO)</button>
+          <button className="btn sm ghost" onClick={() => dailyTemplate(lines, plans, `Ke_hoach_hang_ve_${eo.approval_code || eo.eo_code}.xlsx`)}><I.download width={14} height={14} /> Tải mẫu (các dòng của EO)</button>
           <button className="btn sm ghost" onClick={() => setEdit({})}><I.plus width={14} height={14} /> Thêm 1 đợt</button>
           <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} />
         </div>
@@ -609,7 +611,7 @@ export function CancelModal({ eo, onClose, onDone }: any) {
     }
   };
   return (
-    <Modal title={`Hủy EO — ${eo.eo_code}`} onClose={onClose}
+    <Modal title={`Hủy EO — ${eo.approval_code || eo.eo_code}`} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Đóng</button><button className="btn danger" disabled={busy} onClick={run}>Xác nhận hủy</button></>}>
       <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>Hành động này sẽ chuyển EO sang trạng thái "Đã hủy" và không thể hoàn tác.</div>
       <label className="field-label">Lý do hủy <span className="req">*</span></label>

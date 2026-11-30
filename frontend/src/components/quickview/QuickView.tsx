@@ -24,7 +24,7 @@ export function useQuickView(): Api {
 
 /** 1 lop popup xem nhanh - v0.127: z theo thu tu mo (lib/lop) -> mo tu trong Modal van nam TREN Modal; Esc chi dong khi day la lop tren cung
  *  (va khong dang mo bo loc cot / o chon nhieu). */
-function LopXemNhanh({ i, onPop, children }: { i: number; onPop: () => void; children: ReactNode }) {
+function LopXemNhanh({ i, onPop, children, nho }: { i: number; onPop: () => void; children: ReactNode; nho?: boolean }) {
   const { z, id } = useLop();
   useEffect(() => {
     const h = (e: KeyboardEvent) => { if (e.key === "Escape" && laTrenCung(id.current) && !document.querySelector(".hop-loc, [data-modal='']")) onPop(); };
@@ -33,7 +33,7 @@ function LopXemNhanh({ i, onPop, children }: { i: number; onPop: () => void; chi
   }, [onPop, id]);
   return (
     <div className="qv-overlay" style={{ zIndex: z, background: i ? "rgba(0,0,0,.3)" : undefined }} onMouseDown={(e) => { if (e.target === e.currentTarget) onPop(); }}>
-      <div className="qv-panel">{children}</div>
+      <div className={`qv-panel${nho ? " nho" : ""}`}>{children}</div>
     </div>
   );
 }
@@ -57,7 +57,8 @@ export function QuickViewProvider({ children }: { children: ReactNode }) {
     <Ctx.Provider value={api}>
       {children}
       {stack.map((it, i) => (
-        <LopXemNhanh key={i} i={i} onPop={pop}>
+        // v0.159 (chu he thong 30/11 "UI chi tiet linh kien trong PO => kich thuoc thu lai 95%"): popup don hang (1 dong LK) = 95% x 95%
+        <LopXemNhanh key={i} i={i} onPop={pop} nho={it.loai === "dong"}>
           <Suspense fallback={<Spinner />}>
             {it.loai === "eo" ? <EoQuickView id={it.id} locLoi={it.loi} moTaLoc={it.moTa} onClose={pop} onCloseAll={api.closeAll} coTruoc={i > 0} />
               : it.loai === "dong" ? <DongQuickView id={it.id} onClose={pop} onCloseAll={api.closeAll} coTruoc={i > 0} />

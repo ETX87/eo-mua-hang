@@ -223,7 +223,7 @@ function NhapAmis() {
           {(tomtat.data?.danh_sach_cho ?? []).length === 0 && <div className="muted" style={{ fontSize: 12.5, padding: "8px 0" }}>Tất cả dòng đã đối chiếu AMIS.</div>}
           {(tomtat.data?.danh_sach_cho ?? []).map((r: any) => (
             <div key={r.id} style={{ display: "flex", alignItems: "center", gap: 14, padding: "9px 0", borderBottom: "1px solid var(--border)" }}>
-              <span className="cell-link" style={{ minWidth: 110 }}>{r.eo_code}</span>
+              <span className="cell-link" style={{ minWidth: 110 }} title={r.eo_code}>{r.approval_code || r.eo_code}</span>
               <span className="muted" style={{ fontSize: 12.5, flex: 1 }}>{soLuong(r.so_dong_thieu)} dòng</span>
               <span className="muted" style={{ fontSize: 12.5 }}>{ngay(r.issued_at)}</span>
               <button className="btn primary sm" onClick={scrollUpload}>Nhập</button>

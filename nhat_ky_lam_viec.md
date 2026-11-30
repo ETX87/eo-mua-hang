@@ -4,6 +4,30 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.159: Mã PO nổi bật · popup LK 95% · cột Lý do PS · số đếm menu Đơn PO / PO tồn CEO
+
+- Yêu cầu (nguyên văn): "giao diện UI ưu tiên hiện nổi bật mã PO, ID PO hệ thống tự sinh chỉ là thông tin phụ để tra cứu, không cần quá nổi bật";
+  "2. UI chi tiết linh kiện trong PO => kích thước thu lại 95%"; "3. thêm cột lý do phát sinh ở các UI có table chi tiết";
+  "4. sang trên đếm 22, bên dưới lại đếm số khác?"; "5. hiện thị thiếu số phiếu sau" (menu PO tồn CEO › 201/202/203);
+  "6. xác định vấn đề, nếu xử lý hết việc của tôi, thì bên dưới sẽ không còn cảnh báo nữa, hay vẫn còn? tại sao?"
+- Đã làm:
+  1. Mã PO (3TDO) chữ to / in đậm, mã EO- nhỏ mờ: tiêu đề popup PO, danh sách EO (cột "Mã PO · ID EO", lọc / sắp theo mã PO), popup mã LK (tab Lịch sử EO,
+     Phiếu nhập AMIS, Lỗi theo dõi, nhật ký), danh sách chờ nhập AMIS, tiêu đề hộp Hủy EO, tên file mẫu kế hoạch. Chưa ban hành → vẫn hiện EO- + "chưa ban hành".
+     Backend `xemNhanh` (phiếu nhập / nhật ký / lỗi của mã) + `dashboard` danh sách chờ nhập trả thêm `approval_code`.
+  2. Popup đơn hàng (chi tiết 1 LK trong PO) 95vw × 95vh (`.qv-panel.nho`), popup PO giữ 98%; điện thoại vẫn toàn màn hình.
+  3. Cột "Lý do PS" (`eo_item.reason`, lọc chọn nhiều): popup PO tab Linh kiện + tab Kế hoạch & hàng về; popup mã LK tách riêng khỏi Ghi chú;
+     màn Lỗi theo PO cách xem Theo linh kiện (backend `loiPo` thêm `ly`).
+  4. Số đỏ ở menu gốc = VIỆC CẦN BẠN LÀM (EO nháp, phiếu chờ duyệt, ca PO tồn CEO) — không phải tổng menu con: nhóm đang xổ thì ẩn số đỏ (menu con đã có số riêng),
+     rê chuột vào số đỏ ghi rõ thành phần.
+  5. Menu PO tồn CEO › 201 / 202 / 203 có số = số ca đang mở theo mã (khớp tab "Đang theo dõi" màn PO tồn CEO); `GET /api/eo/dem` thêm `theo_moc.ceo_ma`.
+  6. Trả lời (không đổi code): menu Đơn PO (PO cảnh báo / PO tồn CEO / Lỗi…) đếm TOÀN HỆ THỐNG, "Việc của tôi" chỉ đếm dòng của mình; CEO là ngưỡng lịch sử
+     (lùi ≥ 3 lần, ngày DK cách ngày đặt ≥ 30 ngày, ≥ 3 lỗi — kể cả lỗi đã giải trình) nên chỉ hết khi dòng về đủ / kết thúc sớm / hủy.
+- 5W1H: Who — mọi người dùng app. When — mở popup / danh sách / menu. Where — popup PO, popup đơn hàng, popup mã LK, danh sách EO, menu Đơn PO.
+  What — nhận PO bằng mã 3TDO quen dùng; popup chồng thấy rõ lớp; biết lý do đặt từng dòng; số đếm menu không gây hiểu nhầm. Why — người dùng tra theo mã 3TDO,
+  mã EO- chỉ để tra cứu; số đỏ cha khác số con làm tưởng đếm sai. How — xem trực tiếp; rê chuột số đỏ menu gốc để biết gồm việc gì.
+- Kiểm thử: typecheck; local 1600×900: tiêu đề popup PO "3TDO-000001" to + "EO-000001" nhỏ; bảng LK có cột Lý do PS; popup đơn hàng 1520×855 (95%) trên popup PO 1568×882;
+  danh sách EO cột "Mã PO · ID EO"; menu Đơn PO xổ không còn số đỏ, 201/202/203 hiện số (local 0 ca); /api/eo/dem có `theo_moc.ceo_ma`.
+
 ## 28/11/2026 — v0.158: Bỏ dải biểu đồ "Lỗi theo giai đoạn"
 
 - Yêu cầu (nguyên văn): "bỏ chỗ này vì đã filter ở menu rồi" (chỉ khối "Lỗi theo giai đoạn" trên màn Lỗi theo PO → Theo giai đoạn).

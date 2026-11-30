@@ -168,6 +168,7 @@ table.tbl tbody tr { height: 40px; }
   width: 98vw; height: 98vh; background: var(--panel-2); border-radius: 22px; box-shadow: var(--shadow-lg); animation: ap-hien .2s ease-out; /* v0.144: chi hien dan, khong co gian -> luon dung 95% x 95% */
   display: flex; flex-direction: column; overflow-x: hidden; overflow-y: auto;
 }
+.qv-panel.nho { width: 95vw; height: 95vh; } /* v0.159: popup don hang (chi tiet 1 LK trong PO) nho hon popup PO -> thay ro dang mo chong */
 .qv-head { position: sticky; top: 0; z-index: 5; background: var(--glass); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid rgba(0,0,0,.06); padding: 10px 20px; }
 /* min-height: dau popup cao (KPI + duong tien trinh) tren man nho -> than van du cao, popup cuon */
 .qv-body { flex: 1 1 0; min-height: max(320px, 45vh); display: grid; grid-template-rows: minmax(0, 1fr); grid-template-columns: minmax(0, 1fr) clamp(320px, 27vw, 460px); gap: 12px; padding: 10px 14px 14px; }
@@ -304,7 +305,7 @@ table.tbl thead th.qv-act { background: #fafafc; z-index: 2; }
   [data-modal] > .card > div:nth-child(2) { max-height: none !important; flex: 1 1 auto; min-height: 0; }
   /* Popup xem nhanh: full man hinh */
   .qv-overlay { place-items: stretch; }
-  .qv-panel { width: 100vw; height: 100dvh; border-radius: 0; animation: ap-sheet .26s cubic-bezier(.2,.8,.2,1); }
+  .qv-panel, .qv-panel.nho { width: 100vw; height: 100dvh; border-radius: 0; animation: ap-sheet .26s cubic-bezier(.2,.8,.2,1); }
   .qv-head { padding: 10px 12px; }
   .qv-body { padding: 8px; gap: 8px; }
   .qv-kpis { gap: 5px; }

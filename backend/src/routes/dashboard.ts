@@ -174,7 +174,7 @@ app.get("/amis-tomtat", (c) =>
     const cho = (
       await c.env.DB.prepare(`
         WITH a AS (SELECT matched_eo_item_id id, SUM(qty_in) q FROM amis_receipt WHERE match_status='MATCHED_EO' GROUP BY matched_eo_item_id)
-        SELECT e.id, e.eo_code, e.issued_at, COUNT(*) so_dong_thieu
+        SELECT e.id, e.eo_code, e.approval_code, e.issued_at, COUNT(*) so_dong_thieu
         FROM eo_item i JOIN eo e ON e.id=i.eo_id LEFT JOIN a ON a.id=i.id
         WHERE e.trang_thai='ISSUED' AND i.line_status='ACTIVE' AND COALESCE(a.q,0) < i.current_qty
         GROUP BY e.id ORDER BY e.issued_at DESC LIMIT 8

@@ -159,7 +159,10 @@ export default function EoListInner({ compact, actions }: { compact?: boolean; a
   const rows = list.data?.rows ?? [];
 
   const cols: Col<EoRow>[] = [
-    { key: "eo_code", header: "Mã EO · 3TDO", loc: "chu", render: (r) => <><span className="cell-link">{r.eo_code}</span><div className="muted" style={{ fontSize: 11 }}>{r.approval_code || "chưa ban hành"}</div></> },
+    // v0.159: ma PO (3TDO) noi bat, ma EO- (ID he thong) dong phu nho
+    { key: "eo_code", header: "Mã PO · ID EO", loc: "chu", gt: (r) => `${r.approval_code ?? ""} ${r.eo_code}`, gtSap: (r) => r.approval_code || r.eo_code,
+      render: (r) => r.approval_code ? <><span className="cell-link" style={{ fontWeight: 600 }}>{r.approval_code}</span><div className="muted" style={{ fontSize: 11 }}>{r.eo_code}</div></>
+        : <><span className="cell-link">{r.eo_code}</span><div className="muted" style={{ fontSize: 11 }}>chưa ban hành</div></> },
     { key: "tieu_de", header: "Tiêu đề", loc: "chu", maxW: 190, render: (r) => r.tieu_de || "—" },
     { key: "loai_hinh", header: "Loại hình", loc: "chon", render: (r) => <TypeBadge loai={r.loai_hinh} /> },
     { key: "phong_ban", header: "Phòng ban", loc: "chon", maxW: 115, render: (r) => r.phong_ban || "" },

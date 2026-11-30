@@ -742,3 +742,13 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 
 - Chủ hệ thống: "bỏ chỗ này vì đã filter ở menu rồi". `pages/LoiTheoPo.tsx` bỏ Card biểu đồ + `theoGd` / `maxGd` / `loiGd` / `xemGd`; `?xem=gd` vẫn = bảng Theo PO.
   Đừng thêm lại biểu đồ giai đoạn ở màn này — lọc giai đoạn đi bằng menu cấp 2 (`GD_LOI`, `GD_LOI_CHO`).
+
+## v0.159 — Mã PO nổi bật, popup LK 95%, cột Lý do PS, số đếm menu (30/11/2026)
+
+- **Luật hiển thị** (chủ hệ thống): mã PO = `approval_code` (3TDO) là định danh CHÍNH (to / đậm / link); `eo_code` (EO-) chỉ là ID tra cứu (nhỏ, mờ). Chưa ban hành
+  mới dùng EO- làm chính. Màn / bảng mới theo mẫu `approval_code || eo_code` + dòng phụ EO-.
+- `QuickView` `LopXemNhanh nho` (loai dong) → `.qv-panel.nho` 95% (mobile vẫn 100%).
+- Cột "Lý do PS" = `eo_item.reason` (FE dong theo dõi: `ly_do_ps`; loiPo: `ly`). Thêm ở EoQuickView (W_LK ly 7%), TabKeHoach (W_KH_GON ly 8%), PartQuickView colsEo (tách khỏi gc), LoiTheoPo cotLk.
+- AppShell: số đỏ menu gốc = tổng `viec-can-lam` theo đường dẫn nhóm — ẩn khi nhóm đang xổ, title liệt kê `label: count`. Đừng đổi thành tổng menu con (khác nghĩa).
+- `/api/eo/dem` `theo_moc.ceo_ma[ma]` = số ca (eo_id + mã) chưa DA_XONG (lib/caCeo gomCaCeo); nav khoá `ceo_ma:ER.MH-20x`.
+- Phạm vi đếm: `/api/eo/dem` (menu Đơn PO) = toàn hệ thống; `viec-cua-toi` / `viec-can-lam` = phạm vi của người xem.

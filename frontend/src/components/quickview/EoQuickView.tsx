@@ -279,12 +279,14 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
       render: (x: any) => x.ve ? <span className="mono-num" title={ngay(x.ve)} style={{ color: x.r.da_dat >= x.r.current_qty ? "var(--ok-ink)" : undefined }}>{ngayNgan(x.ve)}</span> : <span className="muted">—</span> },
     { key: "kho", header: "Kho", loc: "chon", maxW: 90, gt: ({ r }: any) => r.warehouse, nhanChon: (v) => (khoGon(v) !== v ? `${khoGon(v)} — ${v}` : v), render: ({ r }: any) => <Kho t={r.warehouse} /> },
     { key: "ncc", header: "Đối tác", loc: "chon", gt: ({ r }: any) => r.supplier ?? "", maxW: 150, render: ({ r }: any) => <span title={r.supplier ?? ""}>{r.supplier || "—"}</span> },
+    // v0.159 (chu he thong 30/11 "them cot ly do phat sinh o cac UI co table chi tiet"): eo_item.reason
+    { key: "ly", header: <Hoi k="LY_DO_PS" />, loc: "chon", gt: ({ r }: any) => r.reason ?? "", render: ({ r }: any) => r.reason ? <span title={r.reason}>{r.reason}</span> : <span className="muted">—</span> },
     { key: "gc", header: "Ghi chú", loc: "chu", gt: ({ r }: any) => r.ghi_chu ?? "", maxW: 200, render: ({ r }: any) => <span title={r.ghi_chu ?? ""}>{r.ghi_chu || "—"}</span> },
   ];
 
   // v0.151 (chu he thong "text qua dai thi hien ... de hien du cot, han che keo trai keo phai"): bang LK co dinh theo % (.qv-gon), cot thao tac theo px
   const coNutDuyet = P.canApprovePostIssue && lkRows.some((x: any) => x.r.post_issue_status === "PENDING" && !dongKetThuc(x.r));
-  const W_LK: Record<string, string> = { act: coNutDuyet ? "212px" : coChon ? "62px" : "48px", gd: "10%", ma: "16%", vp: "54px", ceo: "4%", tl: "50px", sl: "86px", tao: "66px", nm: "66px", dk: "78px", ve: "66px", kho: "6%", ncc: "7%", gc: "12%" };
+  const W_LK: Record<string, string> = { act: coNutDuyet ? "212px" : coChon ? "62px" : "48px", gd: "10%", ma: "16%", vp: "54px", ceo: "4%", tl: "50px", sl: "86px", tao: "66px", nm: "66px", dk: "78px", ve: "66px", kho: "6%", ncc: "7%", ly: "7%", gc: "12%" };
   const lkColsGon = lkCols.map((c) => ({ ...c, width: W_LK[c.key] ?? c.width }));
 
   const guiBinhLuan = async () => {
@@ -321,9 +323,10 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
           {P.canCopy && <button className="btn sm" title="Tạo EO mới với thông tin phiếu giống EO này (không chép danh sách linh kiện)" onClick={() => { onCloseAll(); nav(`/eo/new?copy=${id}`); }}><I.copy width={13} height={13} /> Copy EO</button>}
         </>}>
           <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "nowrap", whiteSpace: "nowrap", overflow: "hidden", minWidth: 0 }}>
-            <span style={{ fontSize: 22, fontWeight: 700, color: "var(--brand-ink)" }}>{eo.eo_code}</span>
-            {/* v0.144 (chu he thong "tieu de bo hien thi thanh luong quy trinh"): luong chi con o khu chinh ben duoi */}
-            {eo.approval_code ? <span className="badge issued">{eo.approval_code}</span> : <span className="badge nhap">Chưa ban hành</span>}
+            {/* v0.159 (chu he thong 30/11 "uu tien hien noi bat ma PO, ID PO he thong tu sinh chi la thong tin phu"): ma PO (3TDO) chu to,
+                ma EO- nho, mo - chi de tra cuu. Chua ban hanh (chua co ma PO) -> ma EO- chu to + nhan "Chưa ban hành". */}
+            <span style={{ fontSize: 22, fontWeight: 700, color: "var(--brand-ink)" }}>{eo.approval_code || eo.eo_code}</span>
+            {eo.approval_code ? <span className="muted" title="ID hệ thống tự sinh — để tra cứu" style={{ fontSize: 12 }}>{eo.eo_code}</span> : <span className="badge nhap">Chưa ban hành</span>}
             {dongCeo.size > 0 && <button type="button" onClick={xemCeo} title="Bấm: lọc các dòng cấp CEO (cột CEO ghi lý do từng dòng)"
               style={{ border: 0, cursor: "pointer", fontSize: 12.5, fontWeight: 700, borderRadius: 999, padding: "3px 12px", background: "#ff3b30", color: "#fff", flexShrink: 0 }}>
               🚩 CEO · {dongCeo.size} dòng</button>}
