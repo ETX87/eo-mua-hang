@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { DataTable, type Col } from "./DataTable";
 import { useDanhMuc } from "../pages/theodoi/shared";
 import { GD_CHINH } from "../lib/giaiDoan";
@@ -38,6 +38,8 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
   /** v0.151: bang gon trong popup - cot theo % (.qv-gon cat "…"), 10 dong / trang, phan trang ghim day (cha boc .qv-bang) */
   gon?: boolean;
 }) {
+  const [xemXong, setXemXong] = useState(false);
+
   const dm = useDanhMuc();
   const tenDm = (loai: string, ma: string | null) => (dm.data ?? []).find((x) => x.loai === loai && x.ma === ma)?.ten ?? ma ?? "";
   const ds = useMemo<Muc[]>(() => {
@@ -115,6 +117,10 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
     ...(onGiaiTrinh ? [{ key: "act", header: "", render: (m: Muc) => (m.tt === "CHO" && m.item_id ? <button className={`btn sm${dongToi?.has(m.item_id!) ? " nhac-gt" : ""}`} title={dongToi?.has(m.item_id!) ? "Bạn là người cần giải trình lỗi này" : undefined} onClick={(e) => { e.stopPropagation(); onGiaiTrinh(m.item_id!, m.so_dong); }}>{m.so_dong > 1 ? "Giải trình chung" : "Giải trình"}</button> : null) }] : []),
   ];
   const colsDung = gon ? cols.map((c) => ({ ...c, width: W_GON[c.key] ?? c.width })) : cols;
+  // v0.161: mac dinh chi hien loi CON VUONG (can GT, vi pham het han, cap CEO, dang tre); da GT / tu khac phuc / bo cu / tre da xong gop lai
+  const conVuong = (m: Muc) => ["CHO", "TU_QH", "CEO", "TRE_DANG"].includes(m.tt);
+  const soXong = ds.filter((m) => !conVuong(m)).length;
+  const dsHien = xemXong ? ds : ds.filter(conVuong);
   return (
     <>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 8, fontSize: 12 }}>
@@ -125,10 +131,13 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
             {x.b || "Khác"}{x.n ? ` · ${x.n} lỗi` : ""}{x.cho ? ` (${x.cho} cần GT)` : ""}{x.tre ? ` · trễ hạn ${x.tre}` : ""}{x.ceo ? ` · CEO ${x.ceo}` : ""}
           </span>
         ))}
+        {soXong > 0 && <button type="button" className="btn ghost sm" style={{ textTransform: "none", letterSpacing: 0, fontWeight: 600 }} onClick={() => setXemXong((v) => !v)}
+          title="Lỗi đã giải trình / tự khắc phục / bỏ (trước 20/11) — gộp lại để tập trung vào lỗi còn vướng">{xemXong ? `▴ Ẩn ${soXong} lỗi đã xử lý` : `▾ Xem ${soXong} lỗi đã xử lý`}</button>}
         <span className="muted" style={{ marginLeft: "auto" }} title={`ER.MH-0xx / 1xx: chạm quy tắc → cần giải trình trong ${GIO_HAN_GT} giờ làm việc; hết hạn không giải trình → vi phạm.\nER.MH-2xx: cấp CEO, hệ thống tự tính theo số liệu, không có hạn giải trình.\nER.MH-3xx: trễ hạn bước, chỉ đo.`}>
           0xx/1xx: cần giải trình trong {GIO_HAN_GT}h LV, quá hạn → vi phạm · 2xx: cấp CEO tự tính · 3xx: chỉ đo ⓘ</span>
       </div>
-      <DataTable cols={colsDung} coSo={gon ? 1200 : undefined} rows={ds} keyOf={(m) => m.k} pageSize={gon ? 10 : 15} empty="Chưa có lỗi / cảnh báo nào." q={tim} />
+      <DataTable cols={colsDung} coSo={gon ? 1200 : undefined} rows={dsHien} keyOf={(m) => m.k} pageSize={gon ? 10 : 15} q={tim}
+        empty={soXong && !xemXong ? `Không còn lỗi vướng — ${soXong} lỗi đã xử lý (bấm "Xem" để mở).` : "Chưa có lỗi / cảnh báo nào."} />
     </>
   );
 }

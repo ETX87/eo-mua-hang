@@ -4,6 +4,26 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.161: Số trên mốc = lỗi chờ giải trình · bấm mốc lọc bảng · gộp lỗi đã xử lý · hộp Ngày hàng về gọn
+
+- Yêu cầu (nguyên văn): "trong luồng hiện số trên đầu này là cái gì vậy? tôi thấy nó báo đỏ, click vào thì chẳng hiểu báo đỏ cái gì, cần giải trình cái gì?" → "Có, sửa đi";
+  "các vi phạm đã bỏ, hoặc đã giải trình xong, gộp lại (cần thì người dùng mở rộng ra xem cho gọn => tập trung vào các vấn đề còn vướng mắc";
+  "sửa lại UI giao diện này: đơn giản hóa nó đi cho dễ nhìn và tập trung vào cái người dùng quan tâm. hiện tại khó tập trung vào cái tôi muốn biết tôi phải làm gì quá" (hộp Ngày hàng về).
+- Đã làm:
+  - Luồng quy trình (`TienTrinh` QuyTrinh): số đỏ trên mốc CHỈ đếm lỗi CHỜ giải trình (trước: tổng mọi lỗi kể cả đã GT / tự khắc phục / lỗi cũ trước 20/11 bị bỏ);
+    rê chuột ghi "n lỗi CHỜ GIẢI TRÌNH · m lỗi đã xử lý"; popup PO bấm mốc ưu tiên lọc dòng có lỗi chờ.
+  - Popup đơn hàng: bấm mốc → bảng Danh sách vi phạm lọc theo giai đoạn đó (chip "Giai đoạn Gx ×", bấm lại / × để bỏ), dòng Cần GT / Vi phạm tô cam.
+  - Bảng vi phạm (popup đơn hàng) + tab Lỗi & giải trình (popup PO): mặc định chỉ hiện lỗi CÒN VƯỚNG (cần GT, vi phạm hết hạn, cấp CEO, đang trễ);
+    lỗi đã GT / tự khắc phục / bỏ cũ / trễ đã xong gộp sau nút "▾ Xem n lỗi đã xử lý".
+  - Hộp Ngày hàng về (`NgayHangVeModal`): 1 dòng "bạn cần làm gì" (đỏ đã trễ / cam còn hạn + hạn / xanh không cần làm) → ô nhập ngay dưới (ẩn khi đủ kế hoạch,
+    QUÁ NGÀY DK thì mở sẵn ô sửa đúng đợt quá hạn "Nhập ngày dự kiến MỚI cho đợt n") → hàng tóm tắt 3 loại ngày (giải thích trong ⓘ) → bảng đợt (chỉ khi có)
+    → phiếu nhập AMIS gộp sau nút. Mail KRF: "NCC đã báo qua mail … — Dùng ngày này". Logic lưu / sửa / xoá không đổi.
+- 5W1H: Who — người đặt, người giải trình, người theo dõi. When — mở popup đơn hàng / PO, nhập ngày dự kiến. Where — luồng quy trình, Danh sách vi phạm, tab Lỗi & giải trình,
+  hộp Ngày hàng về. What — chỉ thấy cái còn phải làm, bấm mốc thấy đúng lỗi của bước, hộp ngày nói rõ việc + hạn. Why — số đỏ đếm cả lỗi đã xong, bấm không ra gì,
+  hộp ngày dàn trải 3 thẻ + 2 bảng rỗng khó biết phải làm gì. How — bấm mốc đỏ → xem lỗi Cần GT → Giải trình; mở hộp ngày → làm theo dòng màu → Lưu.
+- Kiểm thử: typecheck; local EO 9 / CAM-A52-TRUOC: mốc G3 1, G6 1 (lỗi đã xử lý không còn đếm); bảng vi phạm 2 dòng còn vướng + "Xem 1 lỗi đã xử lý"; bấm G6 → 1 dòng Cần GT
+  + chip "Giai đoạn G6 ×"; hộp ngày: dòng cam "Đã quá ngày dự kiến 27/10/2026…", ô "Nhập ngày dự kiến MỚI cho đợt 2 (cũ 27/10/2026)" mở sẵn.
+
 ## 30/11/2026 — v0.160: Hai màu nhắc việc — ĐỎ = đã thành lỗi, CAM = sắp thành lỗi
 
 - Yêu cầu (nguyên văn): "vậy thì cần có 2 màu, lỗi rồi cần giải trình (1) màu đỏ, đang chờ giải trình (1) màu cam". Chốt khi hỏi lại:

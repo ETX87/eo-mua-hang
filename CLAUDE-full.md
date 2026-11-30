@@ -759,3 +759,12 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - `viecCanLam.ts`: `Muc.loi` / `Muc.sap`; `MUC_DA_LOI` = vi_pham, ceo; theo_doi tách theo dòng (loiCho ∪ TRE_NDK = đỏ). Response thêm `loi`, `sap` tổng.
 - `AppShell` `loiSapOf(duongGoc(n))` → 2 huy hiệu; `ViecCuaToi` hằng `DO` / `CAM`, `daLoi = giai_trinh + tre`; theme `.btn.nhac-sap` (+ `.on`).
 - `EoQuickView` `dongSap` (td.ap_dung && nguoi_dat = me && CHO_NDK | QUA_HAN_NDK) + state `chiSap` lọc bảng LK; `DongQuickView` nút ngày DK theo tinh_trang dòng của mình.
+
+## v0.161 — Mốc chỉ đếm lỗi chờ GT, gộp lỗi đã xử lý, hộp Ngày hàng về gọn (30/11/2026)
+
+- `TienTrinh` QuyTrinh: `.ttq-loi` = `n.loiCho` (chỉ CHO_GIAI_TRINH); tieuDeMoc ghi chờ / đã xử lý; `chonCua` ưu tiên dòng có lỗi chờ.
+- `DongQuickView` state `locBuoc` + `onChonNut` → `BangViPhamDong locBuoc / onBoLoc` (lọc `m.buoc`), rowClass r-tre cho CAN_GT / VI_PHAM.
+- **Luật** (chủ hệ thống): bảng lỗi / vi phạm mặc định chỉ hiện lỗi CÒN VƯỚNG, lỗi đã xử lý gộp sau nút "Xem n lỗi đã xử lý". `BangViPhamDong` conVuong = CAN_GT | VI_PHAM;
+  `BangLoiTheoBuoc` conVuong = CHO | TU_QH | CEO | TRE_DANG. Bảng lỗi mới làm theo mẫu này.
+- `NgayHangVeModal` (pages/theodoi/shared.tsx): khối `viec` (do / cam / xanh theo tinh_trang + du hàng + tongKh), `hienForm`, `Tom` (3 loại ngày, mo_ta ở title), `moAmis`;
+  QUA_HAN_NDK + đủ kế hoạch → effect mở sẵn `moForm(dot qua han)` với dk rỗng. **Luật UI chi tiết**: dòng đầu tiên phải nói "bạn cần làm gì" + hạn, thao tác chính ngay dưới.

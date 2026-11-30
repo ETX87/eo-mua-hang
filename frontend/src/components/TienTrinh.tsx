@@ -85,7 +85,7 @@ export function TienTrinh({ defs, sla, rows, loi, onChonNut, nhung }: {
             m?.bd ? `Bắt đầu ${ngayGio(m.bd)}` : "", m?.kt ? `Kết thúc ${ngayGio(m.kt)}` : "", m?.han ? `Hạn ${ngayGio(m.han)}` : "",
             !mot && n.gioTb != null ? `Trung bình ${gioTxt(n.gioTb)} · chậm nhất ${gioTxt(n.gioMax)}` : "",
             !mot ? `${n.xong.length}/${rows.length} dòng xong · ${n.dang.length} đang ở · ${n.tre.length} trễ hạn` : "",
-            n.loi.length ? `${n.loi.length} lỗi theo dõi (${n.loiCho} chờ giải trình)` : "",
+            n.loiCho ? `${n.loiCho} lỗi CHỜ GIẢI TRÌNH${n.loi.length > n.loiCho ? ` · ${n.loi.length - n.loiCho} lỗi đã xử lý` : ""}` : n.loi.length ? `${n.loi.length} lỗi đã xử lý (không cần làm gì)` : "",
           ].filter(Boolean).join("\n");
           return (
             <div key={n.g.k} className="tt-nut" title={title} onClick={onChonNut ? () => onChonNut(n.g.k) : undefined} style={{ cursor: onChonNut ? "pointer" : undefined }}>
@@ -243,7 +243,7 @@ function tieuDeMoc(n: NutGd, mot: Row | null, rowsN: number) {
     m?.bd ? `Bắt đầu ${ngayGio(m.bd)}` : "", m?.kt ? `Kết thúc ${ngayGio(m.kt)}` : "", m?.han ? `Hạn ${ngayGio(m.han)}` : "",
     !mot && n.gioTb != null ? `Trung bình ${gioTxt(n.gioTb)} · chậm nhất ${gioTxt(n.gioMax)}` : "",
     !mot ? `${n.xong.length}/${rowsN} dòng xong · ${n.dang.length} đang ở · ${n.tre.length} trễ hạn` : "",
-    n.loi.length ? `${n.loi.length} lỗi theo dõi (${n.loiCho} chờ giải trình)` : "",
+    n.loiCho ? `${n.loiCho} lỗi CHỜ GIẢI TRÌNH${n.loi.length > n.loiCho ? ` · ${n.loi.length - n.loiCho} lỗi đã xử lý` : ""}` : n.loi.length ? `${n.loi.length} lỗi đã xử lý (không cần làm gì)` : "",
   ].filter(Boolean).join("\n");
 }
 
@@ -331,7 +331,9 @@ export function QuyTrinh({ defs, sla, rows, loi = [], phieuNhap, slDat, phuTrach
   // v0.145 (chu he thong "trong luong quy trinh hien so, an vao lai khong co gi"): bam moc -> dong DANG DUNG o buoc; khong co -> dong CO LOI o buoc; khong co -> dong DA QUA buoc
   const chonCua = (n: NutGd): { ids: number[]; kieu: "dang" | "loi" | "qua" } => {
     if (n.dang.length) return { ids: n.dang.map((r) => r.item_id), kieu: "dang" };
-    const loiIds = [...new Set(n.loi.map((l) => l.eo_item_id as number))];
+    // v0.161: uu tien dong co loi CHO giai trinh
+    const loiCho = [...new Set(n.loi.filter((l) => l.trang_thai === "CHO_GIAI_TRINH").map((l) => l.eo_item_id as number))];
+    const loiIds = loiCho.length ? loiCho : [...new Set(n.loi.map((l) => l.eo_item_id as number))];
     if (loiIds.length) return { ids: loiIds, kieu: "loi" };
     return { ids: n.xong.map((r) => r.item_id), kieu: "qua" };
   };
@@ -349,7 +351,9 @@ export function QuyTrinh({ defs, sla, rows, loi = [], phieuNhap, slDat, phuTrach
         {i > 0 && <div className="ttq-noi" style={{ background: nut[i - 1].tt === "xong" ? "#2fb350" : nut[i - 1].tt === "mot_phan" ? "#a6e3b4" : "#e3e3e8" }} />}
         <div className={`ttq-cham ap ${n.tt}${dang ? " on" : ""}`} style={{ borderStyle: PHU[n.g.k] ? "dashed" : undefined }}>
           {n.tt === "xong" ? "✓" : n.g.k.slice(1)}
-          {n.loi.length > 0 && <span className="ttq-loi" style={{ background: n.loiCho ? "#ff3b30" : "#86868b" }}>{n.loi.length > 99 ? "99+" : n.loi.length}</span>}
+          {/* v0.161 (chu he thong 30/11 "so tren dau moc la gi, bao do ma khong hieu can giai trinh gi"): CHI dem loi CHO GIAI TRINH (do);
+              loi da giai trinh / tu khac phuc / loi cu truoc 20/11 khong dem (xem o bang vi pham) */}
+          {n.loiCho > 0 && <span className="ttq-loi" style={{ background: "#ff3b30" }}>{n.loiCho > 99 ? "99+" : n.loiCho}</span>}
         </div>
         <div className="ttq-ten" style={{ fontWeight: dang ? 650 : 500, color: n.tt === "chua" ? "var(--text-muted)" : dang ? "#c26400" : undefined }}>{n.g.l}</div>
         {/* v0.145: so duoi moc noi ro nghia - "n đang ở" (bam = loc dong dang dung) / "x/y đã qua" (khong con dong nao dung o buoc) */}

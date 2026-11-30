@@ -71,6 +71,7 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
   const [note, setNote] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  const [moAmis, setMoAmis] = useState(false); // v0.161: phieu nhap AMIS gop, bam mo
   const d = q.data;
   const it = d?.item;
   const kh: any[] = d?.ke_hoach ?? [];
@@ -107,7 +108,13 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
     setNote(p?.ghi_chu ?? "");
   };
   // lan dau co du lieu -> mo san form "them dot"
-  useEffect(() => { if (d && sua === null && !qty && !dk) moForm(null); }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
+  // v0.161: dong QUA NGAY DK + da len du ke hoach -> mo san form SUA dung dot da qua han (nguoi dung chi can nhap ngay moi)
+  useEffect(() => {
+    if (!d || sua !== null || qty || dk) return;
+    const dotQua = dong.tinh_trang === "QUA_HAN_NDK" && slDat - tongKh <= 0
+      ? kh.filter((p) => p.loai !== "TUAN" && p.planned_date === dkGanNhat).pop() ?? kh.filter((p) => p.loai !== "TUAN").pop() : null;
+    if (dotQua) { moForm(dotQua); setDk(""); } else moForm(null);
+  }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   // nhap NM -> DK theo NM neu DK dang trong hoac dang bang NM cu
   const doiNm = (v: string) => { if (!dk || dk === nm) setDk(v); setNm(v); };
 
@@ -136,89 +143,115 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
   };
   const xong = () => (daDoi ? onSaved() : onClose());
 
-  const The = ({ k, v, sub }: { k: "VE" | "DK" | "NM"; v: string; sub: ReactNode }) => (
-    <div style={{ background: NGAY[k].nen, borderLeft: `3px solid ${NGAY[k].mau}`, borderRadius: 10, padding: "8px 12px" }} title={NGAY[k].mo_ta}>
-      <div style={{ fontSize: 11.5, fontWeight: 700, color: NGAY[k].mau }}>{NGAY[k].l}</div>
-      <div style={{ fontSize: 20, fontWeight: 700, margin: "2px 0" }}>{v}</div>
-      <div className="muted" style={{ fontSize: 11.5 }}>{sub}</div>
-      <div className="muted" style={{ fontSize: 11, marginTop: 4, lineHeight: 1.35 }}>{NGAY[k].mo_ta}</div>
+  // v0.161 (chu he thong 30/11 "don gian hoa, tap trung vao cai nguoi dung quan tam - toi phai lam gi"):
+  // 1 dong "Ban can lam gi" (do = da tre / da loi, cam = con han, xanh = khong can lam) -> form nhap ngay -> tom tat 3 loai ngay (giai thich trong title)
+  // -> bang cac dot (chi khi co) -> phieu nhap AMIS (gop, bam mo).
+  const du = slDat > 0 && daVe >= slDat;
+  const tt = dong.tinh_trang;
+  const viec: { mau: "do" | "cam" | "xanh"; tieu: string; phu?: string } = du ? { mau: "xanh", tieu: "Đã về đủ hàng — không cần làm gì." }
+    : tt === "TRE_NDK" ? { mau: "do", tieu: "Đã trễ hạn nhập ngày dự kiến — đã ghi lỗi. Nhập ngày dự kiến ngay bên dưới.", phu: dong.han_ngay_du_kien ? `Hạn là ${ngayGio(dong.han_ngay_du_kien)}` : undefined }
+    : tt === "QUA_HAN_NDK" ? { mau: "cam", tieu: `Đã quá ngày dự kiến ${dkGanNhat ? ngay(dkGanNhat) : ""} mà hàng chưa về đủ — nhập ngày dự kiến MỚI.`, phu: dong.han_cap_nhat_lai ? `Hạn cập nhật: ${ngayGio(dong.han_cap_nhat_lai)} — quá hạn sẽ thành lỗi` : undefined }
+    : !kh.length ? { mau: "cam", tieu: "Chưa có ngày dự kiến — hỏi NCC rồi nhập ngày bên dưới.", phu: dong.han_ngay_du_kien ? `Hạn: ${ngayGio(dong.han_ngay_du_kien)} — quá hạn sẽ thành lỗi` : undefined }
+    : tongKh < slDat ? { mau: "cam", tieu: `Mới lên kế hoạch ${soLuong(tongKh)} / ${soLuong(slDat)} — thêm đợt cho ${soLuong(slDat - tongKh)} còn lại.` }
+    : { mau: "xanh", tieu: `Đang chờ hàng về${dkGanNhat ? ` ngày ${ngay(dkGanNhat)}` : ""} — không cần làm gì, trừ khi NCC báo đổi ngày (bấm ✎ ở đợt để sửa).` };
+  const MAU_VIEC = { do: ["#ffe7e5", "#d70015", "#ff3b30"], cam: ["#fff3e3", "#b35900", "#ff9500"], xanh: ["#e9f8ee", "#1d7a3a", "#34c759"] }[viec.mau];
+  const hienForm = !du && (!!sua || conDuocLen > 0);
+  const Tom = ({ k, v, sub }: { k: "VE" | "DK" | "NM"; v: string; sub?: string }) => (
+    <div title={`${NGAY[k].l}: ${NGAY[k].mo_ta}`} style={{ flex: "1 1 0", minWidth: 0, borderLeft: `3px solid ${NGAY[k].mau}`, paddingLeft: 10 }}>
+      <div style={{ fontSize: 11.5, color: NGAY[k].mau, fontWeight: 700 }}>{NGAY[k].l} ⓘ</div>
+      <div style={{ fontSize: 15, fontWeight: 700 }}>{v}{sub && <span className="muted" style={{ fontSize: 11.5, fontWeight: 500, marginLeft: 6 }}>{sub}</span>}</div>
     </div>
   );
   const th = { padding: "6px 8px", fontSize: 12 } as const;
   return (
-    <Modal title={`Ngày hàng về · dự kiến · nhà máy cam kết — ${it?.part_code ?? dong.part_code ?? ""}`} onClose={xong} width={1000}
+    <Modal title={`Ngày hàng về — ${it?.part_code ?? dong.part_code ?? ""}`} onClose={xong} width={860}
       footer={<button className="btn primary" onClick={xong}>Xong</button>}>
       {q.isLoading || !d ? <Spinner /> : (
-        <div style={{ fontSize: 13 }}>
-          <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>
+        <div style={{ fontSize: 13, display: "flex", flexDirection: "column", gap: 12 }}>
+          <div className="muted" style={{ fontSize: 12.5 }}>
             <b style={{ color: "var(--text)" }}>{it?.approval_code || it?.eo_code}</b> · {it?.part_name} · <Kho t={it?.warehouse} /> · {it?.supplier || "—"} · SL đặt <b>{soLuong(slDat)}</b>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0,1fr))", gap: 10, marginBottom: 14 }}>
-            <The k="VE" v={ngayVe ? ngay(ngayVe) : "Chưa về"} sub={<>Đã về <b>{soLuong(daVe)}</b> / {soLuong(slDat)}{daVe >= slDat && slDat > 0 ? " — đủ hàng" : daVe > 0 ? ` — còn thiếu ${soLuong(slDat - daVe)}` : ""}</>} />
-            <The k="DK" v={dkGanNhat ? ngay(dkGanNhat) : "Chưa có"} sub={<>{kh.length} đợt · lên KH {soLuong(tongKh)} / {soLuong(slDat)}{dong.so_lan_lui ? ` · lùi ${dong.so_lan_lui} lần` : ""}</>} />
-            <The k="NM" v={nmGanNhat ? ngay(nmGanNhat) : "Chưa có"} sub={lech == null ? "—" : lech === 0 ? "Trùng ngày dự kiến" : `Ngày dự kiến ${lech > 0 ? "sau" : "trước"} ${Math.abs(lech)} ngày`} />
+
+          {/* 1. Ban can lam gi */}
+          <div style={{ background: MAU_VIEC[0], borderLeft: `4px solid ${MAU_VIEC[2]}`, borderRadius: 12, padding: "10px 14px" }}>
+            <div style={{ fontSize: 14.5, fontWeight: 700, color: MAU_VIEC[1] }}>{viec.mau === "do" ? "⚠ " : viec.mau === "cam" ? "⏳ " : "✓ "}{viec.tieu}</div>
+            {viec.phu && <div style={{ fontSize: 12.5, color: MAU_VIEC[1], marginTop: 2 }}>{viec.phu}</div>}
           </div>
 
-          {krf && (
-            <div style={{ display: "flex", gap: 10, alignItems: "center", background: NGAY.NM.nen, borderRadius: 12, padding: "8px 12px", marginBottom: 12, fontSize: 12.5 }}>
+          {krf && krf.ngay !== nmGanNhat && (
+            <div style={{ display: "flex", gap: 10, alignItems: "center", background: NGAY.NM.nen, borderRadius: 12, padding: "8px 12px", fontSize: 12.5 }}>
               <div style={{ flex: 1 }}>
-                <b>Mail KRF</b> {ngayGio(krf.thoi_gian)} ({krf.tu}): đáp ứng <b style={{ color: NGAY.NM.mau, fontSize: 14 }}>{ngay(krf.ngay)}</b>
+                <b>NCC đã báo qua mail</b> {ngayGio(krf.thoi_gian)}: đáp ứng <b style={{ color: NGAY.NM.mau, fontSize: 14 }}>{ngay(krf.ngay)}</b>
                 {krf.note && <span className="muted"> · {krf.note}</span>}
-                {krf.ngay === nmGanNhat && <span className="badge issued" style={{ marginLeft: 6 }}>Đã khớp {NGAY.NM.l.toLowerCase()}</span>}
               </div>
-              {krf.ngay !== nmGanNhat && <button className="btn sm" onClick={dienKrf} title={kh.length > 1 ? "Nhiều đợt: điền vào form thêm đợt — chọn Sửa ở đợt cần đổi nếu muốn sửa đợt cũ" : "Điền ngày KRF vào form bên dưới (chưa lưu)"}>Điền vào form</button>}
+              <button className="btn sm primary" onClick={dienKrf} title={kh.length > 1 ? "Nhiều đợt: điền vào form thêm đợt — chọn ✎ ở đợt cần đổi nếu muốn sửa đợt cũ" : "Điền ngày này vào ô bên dưới (chưa lưu)"}>Dùng ngày này</button>
             </div>
           )}
-          <div style={{ fontWeight: 700, marginBottom: 6 }}>Các đợt hàng về (kế hoạch)</div>
-          <div className="tbl-wrap">
-            <table className="tbl tbl-dense">
-              <thead><tr><th className="qv-act" style={th}>Thao tác</th><th style={th}>Đợt</th><th style={th}><NhanNgay k="NM" /></th><th style={th}><NhanNgay k="DK" /></th><th style={{ ...th, textAlign: "right" }}>SL</th><th style={th}>Ghi chú / nguồn</th><th style={th}>Cập nhật</th></tr></thead>
-              <tbody>
-                {kh.length === 0 && <tr><td colSpan={7} className="muted">Chưa có đợt nào — nhập ở khung bên dưới.</td></tr>}
-                {kh.map((p, i) => (
-                  <tr key={p.id} style={{ background: sua?.id === p.id ? "#fff6e8" : undefined }}><td className="qv-act">
-                      {p.loai !== "TUAN" && <button className="btn ghost sm" title="Sửa đợt này" onClick={() => moForm(p)}><I.edit width={14} height={14} /></button>}
-                      <button className="btn ghost sm danger" title="Xóa đợt" onClick={() => xoa(p)}><I.trash width={14} height={14} /></button>
-                    </td>
-                    <td>{i + 1}{p.loai === "TUAN" && <span className="badge final" style={{ marginLeft: 4 }}>Tuần {p.tuan}</span>}</td>
-                    <td style={{ color: NGAY.NM.mau, fontWeight: 600 }}>{ngay(p.factory_committed_date) || "—"}</td>
-                    <td style={{ color: NGAY.DK.mau, fontWeight: 700 }}>{ngay(p.planned_date)}</td>
-                    <td style={{ textAlign: "right" }}>{soLuong(p.planned_qty)}</td>
-                    <td>{p.ghi_chu || ""}</td>
-                    <td className="muted" style={{ fontSize: 11.5 }}>{ten(p.updated_by || p.created_by)} · {ngayGio(p.updated_at || p.created_at)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
 
-          <div style={{ borderRadius: 14, padding: 12, marginTop: 10, background: "var(--panel-2)" }}>
-            <div style={{ fontWeight: 700, marginBottom: 8 }}>{sua ? `Sửa đợt ${kh.findIndex((p) => p.id === sua.id) + 1}` : "Thêm đợt hàng về"} <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>— còn được lên kế hoạch {soLuong(Math.max(0, conDuocLen))}</span></div>
-            <div style={{ display: "grid", gridTemplateColumns: "160px 160px 110px 1fr auto", gap: 10, alignItems: "end" }}>
-              <div><label className="field-label"><NhanNgay k="NM" /></label><input className="input" type="date" value={nm} onChange={(e) => doiNm(e.target.value)} /></div>
-              <div><label className="field-label"><NhanNgay k="DK" req /></label><input className="input" type="date" value={dk} onChange={(e) => setDk(e.target.value)} /></div>
-              <div><label className="field-label">Số lượng <span className="req">*</span></label><input className="input" type="number" value={qty} onChange={(e) => setQty(e.target.value)} /></div>
-              <div><label className="field-label">Ghi chú / nguồn</label><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="vd: KRF xác nhận qua mail 21/10" /></div>
-              <div style={{ display: "flex", gap: 6 }}>
-                {sua && <button className="btn" onClick={() => moForm(null)}>Bỏ sửa</button>}
-                <button className="btn primary" disabled={busy} onClick={luu}>{busy ? "Đang lưu..." : sua ? "Lưu đợt" : "Thêm đợt"}</button>
+          {/* 2. Form nhap ngay - viec chinh */}
+          {hienForm && (
+            <div style={{ borderRadius: 14, padding: 12, background: "var(--panel-2)" }}>
+              <div style={{ fontWeight: 700, marginBottom: 8 }}>{sua ? (tt === "QUA_HAN_NDK" && sua.planned_date === dkGanNhat ? `Nhập ngày dự kiến MỚI cho đợt ${kh.findIndex((p) => p.id === sua.id) + 1} (cũ ${ngay(sua.planned_date)})` : `Sửa đợt ${kh.findIndex((p) => p.id === sua.id) + 1}`) : kh.length ? "Thêm đợt hàng về" : "Nhập ngày hàng về dự kiến"}
+                {!sua && kh.length > 0 && <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}> — còn {soLuong(Math.max(0, conDuocLen))} chưa lên kế hoạch</span>}</div>
+              <div style={{ display: "grid", gridTemplateColumns: "150px 150px 90px 1fr auto", gap: 10, alignItems: "end" }}>
+                <div title={`${NGAY.NM.mo_ta} Nhập ngày này thì ${NGAY.DK.l.toLowerCase()} tự điền theo.`}><label className="field-label"><NhanNgay k="NM" /></label><input className="input" type="date" value={nm} onChange={(e) => doiNm(e.target.value)} /></div>
+                <div title={NGAY.DK.mo_ta}><label className="field-label"><NhanNgay k="DK" req /></label><input className="input" type="date" value={dk} onChange={(e) => setDk(e.target.value)} /></div>
+                <div><label className="field-label">Số lượng <span className="req">*</span></label><input className="input" type="number" value={qty} onChange={(e) => setQty(e.target.value)} /></div>
+                <div><label className="field-label">Nguồn (tuỳ chọn)</label><input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="vd: NCC báo qua mail 21/10" /></div>
+                <div style={{ display: "flex", gap: 6 }}>
+                  {sua && <button className="btn" onClick={() => moForm(null)}>Bỏ sửa</button>}
+                  <button className="btn primary" disabled={busy} onClick={luu}>{busy ? "Đang lưu..." : sua ? "Lưu" : "Lưu ngày"}</button>
+                </div>
               </div>
+              {err && <div style={{ color: "var(--danger)", fontSize: 12.5, marginTop: 6 }}>{err}</div>}
             </div>
-            <div className="muted" style={{ fontSize: 11.5, marginTop: 6 }}>
-              Nhập {NGAY.NM.l.toLowerCase()} → {NGAY.DK.l.toLowerCase()} tự điền bằng ngày đó (thường 2 ngày trùng nhau). Chỉ sửa {NGAY.DK.l.toLowerCase()} khi có lý do ước tính khác.
-            </div>
-            {err && <div style={{ color: "var(--danger)", fontSize: 12.5, marginTop: 6 }}>{err}</div>}
+          )}
+
+          {/* 3. Tom tat 3 loai ngay (giai thich trong title) */}
+          <div style={{ display: "flex", gap: 14, padding: "4px 2px" }}>
+            <Tom k="DK" v={dkGanNhat ? ngay(dkGanNhat) : "Chưa có"} sub={kh.length ? `${kh.length} đợt · ${soLuong(tongKh)}/${soLuong(slDat)}${dong.so_lan_lui ? ` · lùi ${dong.so_lan_lui} lần` : ""}` : undefined} />
+            <Tom k="NM" v={nmGanNhat ? ngay(nmGanNhat) : "Chưa có"} sub={lech ? `DK ${lech > 0 ? "sau" : "trước"} ${Math.abs(lech)} ngày` : undefined} />
+            <Tom k="VE" v={ngayVe ? ngay(ngayVe) : "Chưa về"} sub={`đã về ${soLuong(daVe)}/${soLuong(slDat)}`} />
           </div>
 
-          <div style={{ fontWeight: 700, margin: "14px 0 6px" }}><NhanNgay k="VE" /> <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}>— phiếu nhập AMIS khớp dòng này (tự động, không nhập tay)</span></div>
-          <div className="tbl-wrap">
-            <table className="tbl tbl-dense">
-              <thead><tr><th style={th}>{NGAY.VE.l}</th><th style={th}>Số chứng từ</th><th style={th}>Kho</th><th style={{ ...th, textAlign: "right" }}>SL nhập</th></tr></thead>
-              <tbody>
-                {nhap.length === 0 && <tr><td colSpan={4} className="muted">Chưa có phiếu nhập.</td></tr>}
-                {nhap.map((r) => <tr key={r.id}><td style={{ color: NGAY.VE.mau, fontWeight: 700 }}>{ngay(r.doc_date)}</td><td>{r.doc_no}</td><td>{r.warehouse_name}</td><td style={{ textAlign: "right" }}>{soLuong(r.qty_in)}</td></tr>)}
-              </tbody>
-            </table>
+          {/* 4. Cac dot (chi khi co) */}
+          {kh.length > 0 && (
+            <div className="tbl-wrap">
+              <table className="tbl tbl-dense">
+                <thead><tr><th style={th}>Đợt</th><th style={th}><NhanNgay k="DK" /></th><th style={th}><NhanNgay k="NM" /></th><th style={{ ...th, textAlign: "right" }}>SL</th><th style={th}>Nguồn</th><th style={th}>Cập nhật</th><th className="qv-act" style={th}></th></tr></thead>
+                <tbody>
+                  {kh.map((p, i) => (
+                    <tr key={p.id} style={{ background: sua?.id === p.id ? "#fff6e8" : undefined }}>
+                      <td>{i + 1}{p.loai === "TUAN" && <span className="badge final" style={{ marginLeft: 4 }}>Tuần {p.tuan}</span>}</td>
+                      <td style={{ color: NGAY.DK.mau, fontWeight: 700 }}>{ngay(p.planned_date)}</td>
+                      <td style={{ color: NGAY.NM.mau }}>{ngay(p.factory_committed_date) || "—"}</td>
+                      <td style={{ textAlign: "right" }}>{soLuong(p.planned_qty)}</td>
+                      <td>{p.ghi_chu || ""}</td>
+                      <td className="muted" style={{ fontSize: 11.5 }}>{ten(p.updated_by || p.created_by)} · {ngayGio(p.updated_at || p.created_at)}</td>
+                      <td className="qv-act" style={{ whiteSpace: "nowrap" }}>
+                        {p.loai !== "TUAN" && <button className="btn ghost sm" title="Sửa đợt này (NCC báo đổi ngày)" onClick={() => moForm(p)}><I.edit width={14} height={14} /></button>}
+                        <button className="btn ghost sm danger" title="Xóa đợt" onClick={() => xoa(p)}><I.trash width={14} height={14} /></button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+          {!hienForm && err && <div style={{ color: "var(--danger)", fontSize: 12.5 }}>{err}</div>}
+
+          {/* 5. Phieu nhap AMIS - gop */}
+          <div>
+            <button type="button" className="btn ghost sm" onClick={() => setMoAmis((v) => !v)} disabled={!nhap.length} title="Ngày hàng về lấy tự động từ phiếu nhập AMIS khớp dòng này — không nhập tay">
+              {nhap.length ? `${moAmis ? "▴" : "▾"} Phiếu nhập AMIS (${nhap.length}) — đã về ${soLuong(daVe)}` : "Chưa có phiếu nhập AMIS (ngày hàng về tự lấy khi kho nhập)"}</button>
+            {moAmis && nhap.length > 0 && (
+              <div className="tbl-wrap" style={{ marginTop: 6 }}>
+                <table className="tbl tbl-dense">
+                  <thead><tr><th style={th}>{NGAY.VE.l}</th><th style={th}>Số chứng từ</th><th style={th}>Kho</th><th style={{ ...th, textAlign: "right" }}>SL nhập</th></tr></thead>
+                  <tbody>{nhap.map((r) => <tr key={r.id}><td style={{ color: NGAY.VE.mau, fontWeight: 700 }}>{ngay(r.doc_date)}</td><td>{r.doc_no}</td><td>{r.warehouse_name}</td><td style={{ textAlign: "right" }}>{soLuong(r.qty_in)}</td></tr>)}</tbody>
+                </table>
+              </div>
+            )}
           </div>
         </div>
       )}

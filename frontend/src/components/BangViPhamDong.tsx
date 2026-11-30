@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { DataTable, type Col } from "./DataTable";
 import { useDanhMuc } from "../pages/theodoi/shared";
 import { ngayGio, ten } from "../lib/format";
@@ -29,12 +29,16 @@ interface Muc {
   ngay_gt: string | null; tt: TrangThaiGt; dem_tt: [TrangThaiGt, number][]; so_vp: number; chot: Chot; gt_txt: string; gt_boi: string | null; vi_sao: string; ket_luan: string;
 }
 
-export function BangViPhamDong({ loi, giaiTrinh, doiTac, nguoiDat, onGiaiTrinh, nhac }: {
+export function BangViPhamDong({ loi, giaiTrinh, doiTac, nguoiDat, onGiaiTrinh, nhac, locBuoc, onBoLoc }: {
   loi: any[]; giaiTrinh: any[]; doiTac?: string | null; nguoiDat?: string | null; onGiaiTrinh?: () => void;
   /** v0.154: nguoi dang mo co loi cho giai trinh -> nut Giai trinh sang len */
   nhac?: boolean;
+  /** v0.161: bam moc luong quy trinh -> chi hien loi cua giai doan nay (G4, G5...) */
+  locBuoc?: string | null; onBoLoc?: () => void;
 }) {
   const dm = useDanhMuc();
+  // v0.161 (chu he thong 30/11 "vi pham da bo / da giai trinh xong gop lai, can thi mo rong - tap trung van de con vuong"): mac dinh chi hien loi CON VUONG
+  const [xemXong, setXemXong] = useState(false);
   const tenDm = (loai: string, ma: string | null) => (dm.data ?? []).find((x) => x.loai === loai && x.ma === ma)?.ten ?? ma ?? "";
   const { ds, boQua } = useMemo(() => {
     const gtBy = new Map<number, any>(giaiTrinh.map((g) => [g.id, g]));
@@ -106,16 +110,25 @@ ${m.ket_luan}`}>{NHAN_CHOT[m.chot].n}{m.so_vp > 1 ? ` ${m.so_vp}` : ""}</span> }
 — ${ten(m.gt_boi)}` : ""}`} style={{ fontSize: 12 }}>{m.gt_boi && <b>{ten(m.gt_boi)}: </b>}{m.gt_txt}</span>
         : m.tt === "CAN_GT" ? <span style={{ color: NHAN_GT.CAN_GT.mau, fontSize: 12 }} title="Chưa giải trình — còn trong hạn">Chưa GT — còn hạn</span> : <span className="muted">—</span> },
   ];
+  const conVuong = (m: Muc) => m.tt === "CAN_GT" || m.tt === "VI_PHAM";
+  const dsGd = locBuoc ? ds.filter((m) => m.buoc === locBuoc) : ds;
+  const soXong = dsGd.filter((m) => !conVuong(m)).length;
+  const dsHien = xemXong ? dsGd : dsGd.filter(conVuong);
   return (
     <div className="qv-don-vp">
       <div className="qv-sec" style={{ display: "flex", alignItems: "center", gap: 8, margin: "10px 6px 6px", flex: "none" }}>
         Danh sách vi phạm ({ds.length} loại · {ds.reduce((s, m) => s + m.so_lan, 0)} lần)
         {boQua > 0 && <span className="muted" style={{ textTransform: "none", letterSpacing: 0, fontWeight: 400 }} title="Lỗi có mốc trước 20/11/2026 — hệ thống tự bỏ, không tính vi phạm">· bỏ qua {boQua} lỗi cũ trước 20/11</span>}
+        {soXong > 0 && <button type="button" className="btn ghost sm" style={{ textTransform: "none", letterSpacing: 0, fontWeight: 600 }} onClick={() => setXemXong((v) => !v)}
+          title="Lỗi đã giải trình / tự khắc phục / bỏ (trước 20/11) — gộp lại để tập trung vào lỗi còn vướng">{xemXong ? `▴ Ẩn ${soXong} lỗi đã xử lý` : `▾ Xem ${soXong} lỗi đã xử lý`}</button>}
+        {locBuoc && <button type="button" className="btn sm" onClick={onBoLoc} title="Bấm để bỏ lọc giai đoạn"
+          style={{ textTransform: "none", letterSpacing: 0, background: "#fff", boxShadow: "0 0 0 2px var(--brand-yellow-btn)", fontWeight: 600 }}>Giai đoạn {locBuoc} ×</button>}
         {coCho && onGiaiTrinh && <button className={`btn sm${nhac ? " nhac-gt" : ""}`} title={nhac ? "Bạn là người cần giải trình" : undefined} style={{ marginLeft: "auto", textTransform: "none", letterSpacing: 0 }} onClick={onGiaiTrinh}>Giải trình</button>}
       </div>
       {/* qv-lk: bang cuon trong khung, thanh phan trang (10 dong / trang) ghim day - giong tab Linh kien popup PO */}
       <div className="qv-lk qv-gon">
-        <DataTable cols={cols} coSo={1200} rows={ds} keyOf={(m) => m.k} pageSize={10} timKiem={false} empty="Không có vi phạm." />
+        <DataTable cols={cols} coSo={1200} rows={dsHien} keyOf={(m) => m.k} pageSize={10} timKiem={false}
+          rowClass={(m) => (m.tt === "CAN_GT" || m.tt === "VI_PHAM" ? "r-tre" : undefined)} empty={soXong && !xemXong ? `Không còn lỗi vướng${locBuoc ? ` ở giai đoạn ${locBuoc}` : ""} — ${soXong} lỗi đã xử lý (bấm "Xem" để mở).` : locBuoc ? `Không có lỗi ở giai đoạn ${locBuoc}.` : "Không có vi phạm."} />
       </div>
     </div>
   );

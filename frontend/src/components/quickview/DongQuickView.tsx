@@ -31,6 +31,7 @@ export default function DongQuickView({ id, onClose, onCloseAll, coTruoc }: { id
     queryFn: () => api.get<{ giai_doan: GdDef[]; sla: Record<string, number>; rows: any[] }>(`/so-don-hang?eo_id=${eoId}`),
   });
   const [xemTq, setXemTq] = useState(false); // khu phu: false = Nhat ky, true = Tong quat (o so lieu)
+  const [locBuoc, setLocBuoc] = useState<string | null>(null); // v0.161: bam moc luong -> loc bang vi pham theo giai doan
   const qv = useQuickView();
   const [md, setMd] = useState<"ndk" | "gt" | "huy" | "kts" | "sua" | "lh" | "qty" | "thay" | "tuchoi" | null>(null);
   const [loiDuyet, setLoiDuyet] = useState("");
@@ -134,7 +135,8 @@ export default function DongQuickView({ id, onClose, onCloseAll, coTruoc }: { id
       <div className={`qv-body${anPhu ? " an-phu" : ""}`}>
         {/* KHU CHINH (v0.131): luong 8 giai doan + chi tiet giai doan / ke hoach & hang ve / loi & giai trinh */}
         <div className="qv-col">
-          {r.item_id ? <div className="qv-quytrinh"><QuyTrinh defs={defs} sla={sla} rows={[r]} loi={loi} phieuNhap={ls.data.phieu_nhap ?? []} slDat={r.so_luong_dat ?? it.current_qty}
+          {r.item_id ? <div className="qv-quytrinh"><QuyTrinh defs={defs} sla={sla} rows={[r]} loi={loi} chon={locBuoc ?? undefined}
+            onChonNut={(k) => { setLocBuoc((cu) => (cu === k ? null : k)); setTimeout(() => document.querySelector(".qv-panel.nho .qv-don-vp")?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 50); }} phieuNhap={ls.data.phieu_nhap ?? []} slDat={r.so_luong_dat ?? it.current_qty}
           phuTrach={{ G4: `NV đặt hàng — ${ten(r.nguoi_dat ?? it.created_by)}`, G5: `NV đặt hàng — ${ten(r.nguoi_dat ?? it.created_by)}`, G6: `NCC — ${it.supplier || "—"}`, G8: `NCC — ${it.supplier || "—"} + NV theo dõi` }}
           chiTiet={<>
             {(r.lui_ds ?? []).length > 0 && (
@@ -179,7 +181,7 @@ export default function DongQuickView({ id, onClose, onCloseAll, coTruoc }: { id
               </table>
             </div>
             </div>
-            <BangViPhamDong nhac={soLoiToi > 0} loi={loi} giaiTrinh={ls.data.giai_trinh ?? []} doiTac={it.supplier} nguoiDat={r.nguoi_dat ?? it.created_by} onGiaiTrinh={r.theo_doi ? () => setMd("gt") : undefined} />
+            <BangViPhamDong nhac={soLoiToi > 0} locBuoc={locBuoc} onBoLoc={() => setLocBuoc(null)} loi={loi} giaiTrinh={ls.data.giai_trinh ?? []} doiTac={it.supplier} nguoiDat={r.nguoi_dat ?? it.created_by} onGiaiTrinh={r.theo_doi ? () => setMd("gt") : undefined} />
           </div>
         </div>
         {/* KHU PHU (v0.131): so lieu + lich su theo doi (mail, push, goi / Zalo, giai trinh, ngay DK) */}
