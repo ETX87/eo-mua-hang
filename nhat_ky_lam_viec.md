@@ -4,6 +4,24 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.163: Menu — Tổng quan lên đầu, đếm đủ menu Lỗi theo PO, Đơn PO đổi tên PO tồn / LK tồn / PO đang vi phạm
+
+- Yêu cầu (nguyên văn): "1. lỗi theo PO sao không hiện đếm ca 2. Tổng quan đẩy lên trên cùng. 3. Theo PO => đơn PO => đổi tên "PO tồn (x13)" - "Theo lk" => "LK tồn (x24)"
+  => PO tồn CEO (x3) đếm theo PO. PO cảnh báo nghĩa là gì => PO đang vi phạm 4. Vi phạm và giải trình có phải đang trùng với ds trong Lỗi theo PO không?"
+- Đã làm:
+  1. Lỗi theo PO: menu gốc hiện số PO khi thu gọn; Theo giai đoạn = số PO, Theo linh kiện = số LK có lỗi, Theo mã lỗi = số mã lỗi, Theo ai lỗi = số người / NCC lỗi
+     (`/api/loi-po/dem` khoá `#lk`, `#ma`, `#ai`).
+  2. Menu Tổng quan lên trên cùng.
+  3. Đơn PO: "Theo PO" → **PO tồn** (số PO còn tồn), "Theo LK" → **LK tồn** (số dòng LK chưa về đủ của PO còn tồn, `/api/eo/dem` `lk_ton`); **PO tồn CEO** đếm số PO có ca CEO
+     đang mở (trước: PO có `vp.tt = CEO`; Việc cần làm trước đếm số ca = PO × loại lý do); "PO cảnh báo" → **PO đang vi phạm** (cùng định nghĩa: PO có dòng đỏ — quá ngày DK,
+     trễ nhập ngày DK, lỗi chờ giải trình quá lâu, im lặng ≥ 7 ngày, cấp CEO). Tiêu đề trang Đơn hàng → "Đơn PO · LK tồn".
+  4. Trả lời (không đổi code): Vi phạm & GT và Lỗi theo PO dùng chung dữ liệu lỗi (`tl_loi`) nên có trùng menu (Cần giải trình, Vi phạm, Lỗi đối tác / nội bộ).
+     Khác: Vi phạm & GT là nơi XỬ LÝ (giải trình hàng loạt, nhắc, mức độ, chốt vi phạm, mục Đã xử lý); Lỗi theo PO là nơi XEM / PHÂN TÍCH (theo PO, LK, mã, người, giai đoạn).
+- 5W1H: Who — mọi người dùng. When — mở menu. Where — menu trái. What — số đếm đủ cho từng mục, tên mục nói đúng nội dung (tồn / đang vi phạm), CEO đếm theo PO.
+  Why — mục không có số khó biết có gì; tên "Theo PO / PO cảnh báo" không rõ nghĩa; CEO đếm theo ca làm số lớn hơn số PO thật. How — đọc số cạnh menu, bấm để mở danh sách.
+- Kiểm thử: typecheck; local: menu Tổng quan đầu tiên; Lỗi theo PO 6 (thu gọn), Theo giai đoạn 6, Theo linh kiện 8, Theo mã lỗi 2, Theo ai lỗi 6;
+  Đơn PO: PO tồn 9, LK tồn 18, PO tồn CEO 0, PO đang vi phạm 2.
+
 ## 30/11/2026 — v0.162: Bấm dòng lỗi chờ → mở giải trình · menu Lỗi theo PO đếm số PO
 
 - Yêu cầu (nguyên văn): "1. dòng chưa lỗi cần giải trình, ấn vào mở UI giải trình luôn 2. Lỗi theo PO thì đếm PO, không đếm đơn đặt LK"

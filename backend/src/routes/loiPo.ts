@@ -39,12 +39,16 @@ app.get("/dem", async (c) => {
   const { thay } = phamViXem(c.get("user"));
   const { rows } = await dsLoiDayDu(c.env);
   // v0.162 (chu he thong 30/11 "loi theo PO thi dem PO, khong dem don dat LK"): moi khoa = so PO (eo_id khac nhau), khong con so lan loi
-  const po: Record<string, Set<number>> = {};
+  const po: Record<string, Set<number | string>> = {};
   for (const l of rows) {
     if (!tinhLoi(l) || !thay(l.nguoi_dat, l.nguoi_vp, l.kho)) continue;
     const tt = ttLoi(l);
     const keys = ["", l.ben, tt, `${l.ben}|${l.ma_loi}`, ...(l.buoc ? [`gd|${l.buoc}`, `${tt}|gd|${l.buoc}`] : [])];
     for (const k of keys) (po[k] ??= new Set()).add(l.eo_id as number);
+    // v0.163 (chu he thong 30/11 "loi theo PO sao khong hien dem"): menu phu Theo linh kien / Theo ma loi / Theo ai loi = so LK / so ma / so nguoi-NCC
+    (po["#lk"] ??= new Set()).add(l.eo_item_id as number);
+    (po["#ma"] ??= new Set()).add(l.ma_loi);
+    (po["#ai"] ??= new Set()).add(l.ben === "NCC" ? `NCC|${l.doi_tac ?? ""}` : String(l.nguoi_vp ?? ""));
   }
   return c.json(Object.fromEntries(Object.entries(po).map(([k, v]) => [k, v.size])));
 });

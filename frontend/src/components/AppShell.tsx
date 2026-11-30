@@ -278,6 +278,7 @@ ${chiTietGoc(n)}`} style={{ display: "inline-flex", gap: 3 }}>
                         {ls.sap > 0 && <span style={{ background: "#ff9500", color: "#fff", borderRadius: 999, fontSize: 11.5, fontWeight: 700, padding: "1px 7px", lineHeight: 1.4, fontVariantNumeric: "tabular-nums" }}>{ls.sap > 999 ? "999+" : ls.sap}</span>}
                       </span>
                     )}
+                    {open && bd === 0 && !dangXo && n.dem && (demCua(n.dem) ?? 0) > 0 && <SoDem v={demCua(n.dem)} tren={on && !coCon} />}
                     {!open && bd > 0 && <span style={{ position: "absolute", top: 7, right: 7, width: 8, height: 8, borderRadius: 4, background: ls.loi > 0 ? "#ff3b30" : "#ff9500" }} />}
                   </Link>
                   {open && coCon && (
@@ -380,7 +381,7 @@ function titleFor(path: string): string {
   if (/^\/eo\/\d+/.test(path)) return "Chi tiết EO";
   if (path.startsWith("/don-hang/ke-hoach-tuan")) return "Kế hoạch tuần KRF";
   if (path.startsWith("/ca-ceo")) return "PO tồn CEO";
-  if (path.startsWith("/don-hang")) return "Đơn PO · Theo LK";
+  if (path.startsWith("/don-hang")) return "Đơn PO · LK tồn";
   if (path.startsWith("/ma-loi")) return "Bảng mã lỗi";
   // khop dai nhat
   const hit = NAV.filter((n) => n.to !== "/" && path.startsWith(n.to)).sort((a, b) => b.to.length - a.to.length)[0];

@@ -200,6 +200,8 @@ app.get("/dem", async (c) => {
     for (const r of ok) cong(k, r);
   }
   out.theo_moc = theoMoc;
+  // v0.163 (chu he thong 30/11 "Theo LK => LK tồn (x24)"): so dong LK con ton (chua ve du) cua cac PO con ton
+  out.lk_ton = ds.filter(conTon).reduce((s, r) => s + (r.so_dong_chua_du ?? 0), 0);
   // v0.159 (chu he thong 30/11 "hien thi thieu so phieu sau" - menu PO tồn CEO › 201/202/203): so CA dang mo (chua DA_XONG) theo ma CEO,
   // khop tab "Đang xử lý" + loc ?ma= cua man Ca ton CEO (lib/caCeo gomCaCeo). Khoa "ceo_ma:ER.MH-201".
   try {
@@ -207,6 +209,8 @@ app.get("/dem", async (c) => {
     const theoMa: Record<string, number> = {};
     for (const x of caCeo) theoMa[x.ma] = (theoMa[x.ma] ?? 0) + 1;
     theoMoc.ceo_ma = theoMa;
+    // v0.163 (chu he thong "PO tồn CEO đếm theo PO"): so PO co ca CEO dang mo - khop man PO tồn CEO (truoc: vp.tt === "CEO")
+    out.po_ceo = new Set(caCeo.map((x) => x.eo_id)).size;
   } catch (e) { console.error("dem ceo_ma", e); }
   return c.json(out);
 });

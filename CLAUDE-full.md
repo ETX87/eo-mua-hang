@@ -773,3 +773,11 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 
 - `BangViPhamDong` / `BangLoiTheoBuoc` `onRowClick` → `onGiaiTrinh` khi dòng còn chờ (CAN_GT | VI_PHAM / CHO); BangLoiTheoBuoc rowClass r-tre cho CHO | TU_QH.
 - `routes/loiPo.ts` `/dem`: `Record<khoa, Set<eo_id>>` → size (số PO). **Luật**: số cạnh menu "Lỗi theo PO" = số PO, không phải số lần / số dòng LK.
+
+## v0.163 — Menu: Tổng quan đầu, đếm đủ Lỗi theo PO, PO tồn / LK tồn / PO đang vi phạm (30/11/2026)
+
+- `nav.ts`: Tổng quan đầu NAV; `NavItem.dem` (số xám menu gốc khi thu gọn, AppShell chỉ hiện khi không có số đỏ / cam); Lỗi theo PO dem `loi:` + menu phụ `loi:#lk|#ma|#ai`;
+  Đơn PO: "PO tồn" (con_ton), "LK tồn" (`lk_ton`), "PO đang vi phạm" (chip po_do, EoListInner nhãn chip cùng tên).
+- `/api/eo/dem`: `lk_ton` = Σ so_dong_chua_du của PO conTon; `po_ceo` = số eo_id có ca CEO chưa DA_XONG (ghi đè trong khối ceo_ma). `viec-can-lam` ceo count = số PO.
+- `/api/loi-po/dem`: thêm `#lk` (eo_item_id), `#ma` (ma_loi), `#ai` (NCC|doi_tac hoặc nguoi_vp).
+- Vi phạm & GT ↔ Lỗi theo PO: chung tl_loi, trùng một phần menu — chưa gộp (chờ chủ hệ thống quyết).

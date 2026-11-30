@@ -311,3 +311,6 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Hai màu nhắc việc** (v0.160): ĐỎ = đã thành lỗi (lỗi chờ giải trình của mình, dòng đã trễ hạn nhập ngày DK, ca PO tồn CEO); CAM = sắp thành lỗi (dòng còn hạn
   nhập / cập nhật ngày DK, cần push NCC, phiếu chờ duyệt, EO nháp, việc AMIS / cấu hình). Áp ở số menu gốc, Việc của tôi, nút trong popup PO / đơn hàng.
 - Bảng lỗi / vi phạm (popup PO, popup đơn hàng): bấm vào dòng lỗi đang chờ giải trình = mở hộp giải trình (v0.162).
+- Menu Đơn PO (v0.163): **PO tồn** = PO chưa xong (chưa ban hành, hoặc đã ban hành còn dòng chưa về đủ); **LK tồn** = số dòng LK chưa về đủ của các PO đó;
+  **PO tồn CEO** = số PO có ca CEO đang mở; **PO đang vi phạm** = PO có dòng đỏ (quá ngày DK, trễ hạn nhập ngày DK, lỗi chờ giải trình quá lâu, im lặng ≥ 7 ngày, cấp CEO).
+  Menu Lỗi theo PO: số PO; riêng Theo linh kiện = số LK, Theo mã lỗi = số mã, Theo ai lỗi = số người / NCC.

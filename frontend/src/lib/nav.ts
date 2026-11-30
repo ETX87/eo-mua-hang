@@ -12,6 +12,8 @@ export interface NavItem {
   badgeKey?: "approvals";
   /** backend chan bang requireAdmin -> an voi vai tro khac */
   adminOnly?: boolean;
+  /** v0.163: so dem xam cua menu goc (hien khi nhom thu gon), khoa nhu NavCon.dem */
+  dem?: string;
   /** menu phu cap 1 (menu goc = nhom; bam ten menu goc = mo trang dau + xo / thu nhom) */
   children?: NavCon[];
 }
@@ -51,23 +53,7 @@ const maLoiCua = (ben: "NCC" | "NOI_BO"): NavCap2[] =>
   MA_LOI_MENU.map(([ma, l]) => ({ to: `/loi-po?ben=${ben}&ma=${ma}`, label: l, dem: `loi:${ben}|${ma}`, anRong: true }));
 
 export const NAV: NavItem[] = [
-  // Viec cua toi (v0.104): nhan vien nhin 1 lan biet phai lam gi truoc han nao - backend routes/viecCuaToi.ts (so do = viecCanLam theo_doi)
-  { to: "/viec-cua-toi", label: "Việc của tôi", icon: "check" },
-  // v0.138 (Giam doc 2026-11-27 "1s phai biet ngay mac loi gi, loi doi tac / noi bo, loc theo ma loi"): 1 man duy nhat - PO / LK / ma loi / ai loi
-  // v0.142 (chu he thong 2026-11-27 "loi theo PO cung chia theo cac menu phu"): menu phu = cach xem / nhom loi, cap 2 = giai doan / ma loi.
-  // So dem = so PO co loi (v0.162; truoc la so lan) (GET /api/loi-po/dem, khoa "loi:..." - AppShell demCua). Bam = /loi-po?... (man tu loc theo URL).
-  { to: "/loi-po", label: "Lỗi theo PO", icon: "trend", children: [
-    { to: "/loi-po", label: "Theo PO", icon: "clipboard", dem: "loi:" },
-    // v0.155: bieu do "Loi theo giai doan" thanh menu phu rieng, cap 2 = G1..G8 (truoc nam duoi "Theo PO")
-    { to: "/loi-po?xem=gd", label: "Theo giai đoạn", icon: "trend", con: GD_LOI },
-    { to: "/loi-po?xem=lk", label: "Theo linh kiện", icon: "list" },
-    { to: "/loi-po?xem=ma", label: "Theo mã lỗi", icon: "tag" },
-    { to: "/loi-po?xem=ai", label: "Theo ai lỗi", icon: "users" },
-    { to: "/loi-po?ben=NCC", label: "Lỗi đối tác", icon: "user", dem: "loi:NCC", con: maLoiCua("NCC") },
-    { to: "/loi-po?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", dem: "loi:NOI_BO", con: maLoiCua("NOI_BO") },
-    { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", demDo: true, con: GD_LOI_CHO },
-    { to: "/loi-po?tt=VI_PHAM", label: "Vi phạm (hết hạn)", icon: "x", dem: "loi:VI_PHAM" },
-  ] },
+  // v0.163 (chu he thong 30/11 "Tong quan day len tren cung")
   // v0.133: Tong quan = 3 menu phu, moi menu 1 man rieng (chu he thong: "chon menu phu nhung bao cao khong thay doi -> tach rieng"):
   // Tong quan (viec cua ban + bang dieu khien + xu huong) · Dieu hanh (cap 2 = tab ?tab=, doi dung noi dung chinh) · Bao cao dat LK.
   { to: "/", label: "Tổng quan", icon: "home", children: [
@@ -83,10 +69,29 @@ export const NAV: NavItem[] = [
       { to: "/don-hang?tab=bao-cao&bc=luy-ke-nam", label: "Lũy kế năm" },
     ] },
   ] },
+  // Viec cua toi (v0.104): nhan vien nhin 1 lan biet phai lam gi truoc han nao - backend routes/viecCuaToi.ts (so do = viecCanLam theo_doi)
+  { to: "/viec-cua-toi", label: "Việc của tôi", icon: "check" },
+  // v0.138 (Giam doc 2026-11-27 "1s phai biet ngay mac loi gi, loi doi tac / noi bo, loc theo ma loi"): 1 man duy nhat - PO / LK / ma loi / ai loi
+  // v0.142 (chu he thong 2026-11-27 "loi theo PO cung chia theo cac menu phu"): menu phu = cach xem / nhom loi, cap 2 = giai doan / ma loi.
+  // So dem = so PO co loi (v0.162; truoc la so lan) (GET /api/loi-po/dem, khoa "loi:..." - AppShell demCua). Bam = /loi-po?... (man tu loc theo URL).
+  { to: "/loi-po", label: "Lỗi theo PO", icon: "trend", dem: "loi:", children: [
+    { to: "/loi-po", label: "Theo PO", icon: "clipboard", dem: "loi:" },
+    // v0.155: bieu do "Loi theo giai doan" thanh menu phu rieng, cap 2 = G1..G8 (truoc nam duoi "Theo PO")
+    // v0.163 (chu he thong "loi theo PO sao khong hien dem"): Theo giai doan = so PO; Theo LK = so LK; Theo ma = so ma loi; Theo ai = so nguoi / NCC loi
+    { to: "/loi-po?xem=gd", label: "Theo giai đoạn", icon: "trend", dem: "loi:", con: GD_LOI },
+    { to: "/loi-po?xem=lk", label: "Theo linh kiện", icon: "list", dem: "loi:#lk" },
+    { to: "/loi-po?xem=ma", label: "Theo mã lỗi", icon: "tag", dem: "loi:#ma" },
+    { to: "/loi-po?xem=ai", label: "Theo ai lỗi", icon: "users", dem: "loi:#ai" },
+    { to: "/loi-po?ben=NCC", label: "Lỗi đối tác", icon: "user", dem: "loi:NCC", con: maLoiCua("NCC") },
+    { to: "/loi-po?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", dem: "loi:NOI_BO", con: maLoiCua("NOI_BO") },
+    { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", demDo: true, con: GD_LOI_CHO },
+    { to: "/loi-po?tt=VI_PHAM", label: "Vi phạm (hết hạn)", icon: "x", dem: "loi:VI_PHAM" },
+  ] },
   // v0.129: "Đơn PO" = menu goc; menu phu = cach xem / nhom PO, cap 2 = giai doan. Gop menu "LK đặt" (Theo LK) + "Ca tồn CEO" (PO tồn CEO) vao day.
   { to: "/eo", label: "Đơn PO", icon: "clipboard", children: [
-    { to: "/eo", label: "Theo PO", icon: "clipboard", dem: "con_ton", con: mocCua("tat_ca", false) },
-    { to: "/don-hang", label: "Theo LK", icon: "list", con: GD_LK },
+    // v0.163 (chu he thong 30/11): "Theo PO" -> "PO tồn" (so PO con ton), "Theo LK" -> "LK tồn" (so dong LK chua ve du)
+    { to: "/eo", label: "PO tồn", icon: "clipboard", dem: "con_ton", con: mocCua("tat_ca", false) },
+    { to: "/don-hang", label: "LK tồn", icon: "list", dem: "lk_ton", con: GD_LK },
     { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", demDo: true, con: mocCua("cho_toi_duyet", true) },
     // Ca ton CEO (v0.091) -> doi ten "PO tồn CEO" (v0.129); cap 2 = 3 ma CEO
     { to: "/ca-ceo", label: "PO tồn CEO", icon: "shield", dem: "po_ceo", demDo: true, con: [
@@ -94,7 +99,8 @@ export const NAV: NavItem[] = [
       { to: "/ca-ceo?ma=ER.MH-201", label: "201 · Lùi ngày DK ≥ 3 lần", dem: "ceo_ma:ER.MH-201" }, { to: "/ca-ceo?ma=ER.MH-202", label: "202 · Ngày DK ≥ 30 ngày", dem: "ceo_ma:ER.MH-202" },
       { to: "/ca-ceo?ma=ER.MH-203", label: "203 · ≥ 3 lỗi", dem: "ceo_ma:ER.MH-203" },
     ] },
-    { to: "/eo?chip=po_do", label: "PO cảnh báo", icon: "bell", dem: "po_do", demDo: true, con: mocCua("po_do", true) },
+    // v0.163 (chu he thong "PO cảnh báo nghĩa là gì => PO đang vi phạm"): doi ten - PO co dong DO (qua ngay DK, tre nhap ngay DK, loi cho GT qua lau, im lang >= 7 ngay, cap CEO)
+    { to: "/eo?chip=po_do", label: "PO đang vi phạm", icon: "bell", dem: "po_do", demDo: true, con: mocCua("po_do", true) },
     { to: "/eo?chip=loi_doi_tac", label: "Lỗi đối tác", icon: "user", dem: "loi_doi_tac", con: mocCua("loi_doi_tac", true) },
     { to: "/eo?chip=loi_noi_bo", label: "Lỗi nội bộ", icon: "home", dem: "loi_noi_bo", con: mocCua("loi_noi_bo", true) },
   ] },

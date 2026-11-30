@@ -224,7 +224,7 @@ function DonHangTrang() {
   // v0.129: Danh sach = "Đơn PO › Theo LK", Bao cao = "Tổng quan › Báo cáo đặt LK" o sidebar (lib/nav.ts)
   return (
     <div>
-      <PageHeader title={tab === "ds" ? "Đơn PO · Theo LK" : "Báo cáo đặt LK"} />
+      <PageHeader title={tab === "ds" ? "Đơn PO · LK tồn" : "Báo cáo đặt LK"} />
       {tab === "ds" ? <DanhSach /> : (
         <div>
           <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
