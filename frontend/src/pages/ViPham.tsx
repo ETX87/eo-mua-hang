@@ -159,7 +159,7 @@ export default function ViPham() {
   }, [locChung, kpi, tt, d]);
   const nhom = useMemo(() => gomLoi(loc).sort((a, b) => (Number(cho(b.x)) - Number(cho(a.x))) || (MUC[b.x.muc].thu - MUC[a.x.muc].thu) || b.x.tuoi_ngay - a.x.tuoi_ngay), [loc]);
 
-  if (q.isLoading || !d) return <><PageHeader title="Vi phạm & giải trình" /><Spinner /></>;
+  if (q.isLoading || !d) return <><PageHeader title="Giải trình & nhắc lỗi" /><Spinner /></>;
   const dem = (k: string) => { const f = KPI_DEF.find((x) => x.k === k)!; return soVp(locChung.filter((l) => f.loc(l, d))); };
   const demTt = (k: string) => { const f = TT_DEF.find((x) => x.k === k); return soVp(f ? locChung.filter(f.f) : locChung); };
   const soCaCeo = (xem === "cua_toi" ? caCeoDang.filter((c) => c.dong.some((r) => r.nguoi_dat === d.me)) : caCeoDang).length;
@@ -317,7 +317,7 @@ export default function ViPham() {
 
   return (
     <>
-      <PageHeader title="Vi phạm & giải trình" />
+      <PageHeader title="Giải trình & nhắc lỗi" />
       <Card>
         {/* thanh thao tac gon (giong Don PO): pham vi · nhom · cach xem · tim · loc dang ap · so dong · thao tac */}
         <FilterBar>

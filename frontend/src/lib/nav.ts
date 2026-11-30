@@ -86,6 +86,11 @@ export const NAV: NavItem[] = [
     { to: "/loi-po?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", dem: "loi:NOI_BO", con: maLoiCua("NOI_BO") },
     { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", demDo: true, con: GD_LOI_CHO },
     { to: "/loi-po?tt=VI_PHAM", label: "Vi phạm (hết hạn)", icon: "x", dem: "loi:VI_PHAM" },
+    // v0.164 (chu he thong 30/11 "gop Vi pham & GT vao Loi theo PO"): bo menu goc "Vi phạm & GT"; muc trung (can GT, vi pham, doi tac / noi bo, tong hop ma)
+    // dung ban Loi theo PO; phan chi man /vi-pham co (giai trinh hang loat, nhac, muc do, chot vi pham, da xu ly) + Bang ma loi chuyen vao day.
+    { to: "/vi-pham", label: "Giải trình & nhắc", icon: "bell", con: qtCua("/vi-pham?tt=cho") },
+    { to: "/vi-pham?tt=xl", label: "Đã xử lý", icon: "check", con: qtCua("/vi-pham?tt=xl") },
+    { to: "/ma-loi", label: "Bảng mã lỗi", icon: "tag" },
   ] },
   // v0.129: "Đơn PO" = menu goc; menu phu = cach xem / nhom PO, cap 2 = giai doan. Gop menu "LK đặt" (Theo LK) + "Ca tồn CEO" (PO tồn CEO) vao day.
   { to: "/eo", label: "Đơn PO", icon: "clipboard", children: [
@@ -103,17 +108,6 @@ export const NAV: NavItem[] = [
     { to: "/eo?chip=po_do", label: "PO đang vi phạm", icon: "bell", dem: "po_do", demDo: true, con: mocCua("po_do", true) },
     { to: "/eo?chip=loi_doi_tac", label: "Lỗi đối tác", icon: "user", dem: "loi_doi_tac", con: mocCua("loi_doi_tac", true) },
     { to: "/eo?chip=loi_noi_bo", label: "Lỗi nội bộ", icon: "home", dem: "loi_noi_bo", con: mocCua("loi_noi_bo", true) },
-  ] },
-  // Vi pham & giai trinh (2026-11-04) - backend routes/viPham.ts. v0.129: menu phu = trang thai / ben chiu, cap 2 = buoc (loai loi)
-  { to: "/vi-pham", label: "Vi phạm & GT", icon: "bell", children: [
-    { to: "/vi-pham", label: "Cần giải trình", icon: "edit", con: qtCua("/vi-pham?tt=cho") },
-    { to: "/vi-pham?tt=vi_pham", label: "Vi phạm (hết hạn)", icon: "x", con: qtCua("/vi-pham?tt=vi_pham") },
-    { to: "/vi-pham?tt=xl", label: "Đã xử lý", icon: "check", con: qtCua("/vi-pham?tt=xl") },
-    { to: "/vi-pham?ben=NCC", label: "Lỗi đối tác", icon: "user", con: qtCua("/vi-pham?ben=NCC", ["R1", "R4", "TAY"]) },
-    { to: "/vi-pham?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", con: qtCua("/vi-pham?ben=NOI_BO", ["R5", "R3", "TAY"]) },
-    { to: "/vi-pham?kieu=ma", label: "Tổng hợp theo mã lỗi", icon: "trend" },
-    // Bang ma loi ER.MH (v0.092)
-    { to: "/ma-loi", label: "Bảng mã lỗi", icon: "tag" },
   ] },
   { to: "/amis", label: "Nhập AMIS", icon: "upload" },
 

@@ -60,7 +60,7 @@ export function NhacGiaiTrinhPopup() {
       footer={
         <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", flexWrap: "wrap" }}>
           <button className="btn ghost" onClick={an}>Để sau</button>
-          <button className="btn primary" onClick={() => { an(); nav("/vi-pham?xem=cua_toi&tt=cho"); }}>Mở Vi phạm & giải trình</button>
+          <button className="btn primary" onClick={() => { an(); nav("/vi-pham?xem=cua_toi&tt=cho"); }}>Mở danh sách giải trình</button>
         </div>
       }
     >
@@ -99,7 +99,7 @@ export function NhacGiaiTrinhPopup() {
               </div>
             </div>
           ))}
-          {rows.length > 30 && <div className="muted" style={{ textAlign: "center", fontSize: 12 }}>… và {rows.length - 30} dòng khác trong "Vi phạm & giải trình"</div>}
+          {rows.length > 30 && <div className="muted" style={{ textAlign: "center", fontSize: 12 }}>… và {rows.length - 30} dòng khác trong "Lỗi theo PO › Giải trình & nhắc"</div>}
         </div>
         {push.supported && push.checked && !push.subscribed && (
           <div style={{ display: "flex", gap: 8, alignItems: "center", background: "var(--panel-2, #f5f5f7)", borderRadius: 10, padding: "8px 12px", fontSize: 12.5 }}>

@@ -382,7 +382,8 @@ function titleFor(path: string): string {
   if (path.startsWith("/don-hang/ke-hoach-tuan")) return "Kế hoạch tuần KRF";
   if (path.startsWith("/ca-ceo")) return "PO tồn CEO";
   if (path.startsWith("/don-hang")) return "Đơn PO · LK tồn";
-  if (path.startsWith("/ma-loi")) return "Bảng mã lỗi";
+  if (path.startsWith("/ma-loi")) return "Lỗi theo PO · Bảng mã lỗi";
+  if (path.startsWith("/vi-pham")) return "Lỗi theo PO · Giải trình & nhắc"; // v0.164: menu Vi pham & GT gop vao Loi theo PO
   // khop dai nhat
   const hit = NAV.filter((n) => n.to !== "/" && path.startsWith(n.to)).sort((a, b) => b.to.length - a.to.length)[0];
   return hit?.label ?? "EO Mua hàng";

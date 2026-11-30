@@ -4,6 +4,19 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.164: Gộp menu "Vi phạm & GT" vào "Lỗi theo PO"
+
+- Yêu cầu (nguyên văn): "Có, gộp lại" (gộp menu Vi phạm & GT vào Lỗi theo PO).
+- Đã làm: bỏ menu gốc "Vi phạm & GT". Mục trùng (Cần giải trình, Vi phạm hết hạn, Lỗi đối tác / nội bộ, Tổng hợp theo mã lỗi) dùng bản của Lỗi theo PO.
+  Phần chỉ màn `/vi-pham` có chuyển vào Lỗi theo PO: **Giải trình & nhắc** (`/vi-pham` — giải trình hàng loạt, nhắc nhở, mức độ, chốt vi phạm; cấp 2 = loại lỗi),
+  **Đã xử lý** (`/vi-pham?tt=xl`), **Bảng mã lỗi** (`/ma-loi`). Trang `/vi-pham` đổi tiêu đề "Giải trình & nhắc lỗi"; popup nhắc giải trình nút "Mở danh sách giải trình".
+  Số đỏ "lỗi của bạn cần giải trình" giờ gắn vào menu gốc Lỗi theo PO. Không đổi dữ liệu / quyền / API.
+- 5W1H: Who — mọi người dùng. When — xem / xử lý lỗi. Where — menu trái › Lỗi theo PO. What — 1 chỗ duy nhất cho lỗi: xem theo PO / LK / mã / người / giai đoạn và
+  giải trình, nhắc, xem đã xử lý. Why — 2 menu cùng dữ liệu, trùng mục, người dùng không biết vào đâu. How — Lỗi theo PO › Giải trình & nhắc để giải trình hàng loạt / nhắc;
+  link cũ `/vi-pham…` vẫn mở được.
+- Kiểm thử: typecheck; local /vi-pham: menu không còn "Vi phạm & GT", Lỗi theo PO có Giải trình & nhắc (sáng, cấp 2 G2–G3 / G4 / G5 / G6 / Lỗi ghi tay), Đã xử lý, Bảng mã lỗi;
+  tiêu đề "Giải trình & nhắc lỗi".
+
 ## 30/11/2026 — v0.163: Menu — Tổng quan lên đầu, đếm đủ menu Lỗi theo PO, Đơn PO đổi tên PO tồn / LK tồn / PO đang vi phạm
 
 - Yêu cầu (nguyên văn): "1. lỗi theo PO sao không hiện đếm ca 2. Tổng quan đẩy lên trên cùng. 3. Theo PO => đơn PO => đổi tên "PO tồn (x13)" - "Theo lk" => "LK tồn (x24)"

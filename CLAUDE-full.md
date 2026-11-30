@@ -781,3 +781,9 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - `/api/eo/dem`: `lk_ton` = Σ so_dong_chua_du của PO conTon; `po_ceo` = số eo_id có ca CEO chưa DA_XONG (ghi đè trong khối ceo_ma). `viec-can-lam` ceo count = số PO.
 - `/api/loi-po/dem`: thêm `#lk` (eo_item_id), `#ma` (ma_loi), `#ai` (NCC|doi_tac hoặc nguoi_vp).
 - Vi phạm & GT ↔ Lỗi theo PO: chung tl_loi, trùng một phần menu — chưa gộp (chờ chủ hệ thống quyết).
+
+## v0.164 — Gộp menu Vi phạm & GT vào Lỗi theo PO (30/11/2026)
+
+- `nav.ts`: xoá nhóm `/vi-pham`; Lỗi theo PO thêm "Giải trình & nhắc" (`/vi-pham`, con qtCua tt=cho), "Đã xử lý" (`/vi-pham?tt=xl`), "Bảng mã lỗi" (`/ma-loi`).
+  Route `/vi-pham`, API `/api/vi-pham/*` giữ nguyên. AppShell titleFor `/vi-pham` → "Lỗi theo PO · Giải trình & nhắc". Badge `vi_pham` (viec-can-lam) gắn menu gốc Lỗi theo PO qua duongGoc.
+- **Luật**: lỗi / vi phạm chỉ có 1 menu gốc "Lỗi theo PO" — mục mới về lỗi thêm vào đây, không tạo menu gốc riêng.
