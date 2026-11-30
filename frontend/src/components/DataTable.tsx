@@ -100,7 +100,7 @@ export function locVaSap<T>(rows: T[], cols: Col<T>[], loc?: LocCot, sap?: SapCo
  */
 export function DataTable<T>({
   cols: colsIn, rows: rowsIn, keyOf, totalRow: totalRowIn, empty = "Không có dữ liệu", onRowClick, minWidth, pageSize, timKiem = true,
-  loc: locNgoai, onLoc, sap: sapNgoai, onSap, ngoai, tuyChon, rowsGoc, tongGoc, tongSauLoc, nhom, khungCao, q: qNgoai, luuSoDong, thanhTren, congCu, rowClass, coSo,
+  loc: locNgoai, onLoc, sap: sapNgoai, onSap, ngoai, tuyChon, rowsGoc, tongGoc, tongSauLoc, nhom, khungCao, q: qNgoai, luuSoDong, thanhTren, congCu, rowClass, coSo, moRong,
 }: {
   cols: Col<T>[];
   rows: T[];
@@ -147,6 +147,8 @@ export function DataTable<T>({
    *  be rong CO SO (px) cho bang `table-layout: fixed` (.qv-gon). Cot "x%" -> toi thieu x% * coSo px; bang toi thieu = tong px moi cot.
    *  Khung rong hon -> cot gian theo ty le; khung hep hon -> keo ngang (khong bop cot). */
   coSo?: number;
+  /** v0.165: noi dung XO XUONG duoi dong (vd cac dot ke hoach cua dong LK) - tra null = dong dang dong. Hien 1 hang rong het bang. */
+  moRong?: (row: T) => ReactNode | null;
 }) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const tren = useRef<HTMLDivElement>(null);
@@ -233,7 +235,9 @@ export function DataTable<T>({
     return [...s].sort((a, b) => soSanh(a || null, b || null));
   };
   const cotMo = moLoc ? colsIn.find((c) => c.key === moLoc.k) : null;
-  const dongBang = (row: T, i: number, tienTo = "") => (
+  const dongBang = (row: T, i: number, tienTo = "") => {
+    const xo = moRong?.(row);
+    const tr = (
     <tr key={tienTo + keyOf(row, i)} className={rowClass?.(row)} onClick={onRowClick ? () => onRowClick(row) : undefined} style={{ cursor: onRowClick ? "pointer" : undefined }}>
       {cols.map((c) => (
         <td key={c.key} style={{ textAlign: c.align ?? "left",
@@ -244,7 +248,10 @@ export function DataTable<T>({
         </td>
       ))}
     </tr>
-  );
+    );
+    if (xo == null) return tr;
+    return [tr, <tr key={`${tienTo}${keyOf(row, i)}:xo`} className="dong-xo"><td colSpan={cols.length} style={{ padding: 0, background: "#fafafc" }}>{xo}</td></tr>];
+  };
 
   return (
     <>

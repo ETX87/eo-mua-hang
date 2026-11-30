@@ -41,6 +41,12 @@ duyệt cuối → `ISSUED` (cấp mã `3TDO-NNNNNN`). Từ chối → về ngư
 
 - `item_plan`: `NGAY` (ngày về cụ thể) hoặc `TUAN` (đơn KH tháng KRF theo tuần). Tổng SL kế hoạch ≤ SL đặt. Import Excel tất cả-hoặc-không.
 - **Ngày đặt hàng** của 1 dòng = ngày PO được duyệt mua (ban hành); dòng thêm sau ban hành = ngày dòng đó được duyệt. Có trong file Excel danh sách linh kiện (popup PO, LK đặt).
+- **Đối chiếu kế hoạch ↔ MISA** (v0.165, `frontend/src/lib/keHoachMisa.ts`): phiếu nhập AMIS khớp dòng (MATCHED_EO, chưa hủy) xếp theo ngày CT, đổ lần lượt (FIFO)
+  vào các đợt kế hoạch còn hiệu lực xếp theo ngày dự kiến; 1 phiếu có thể chia nhiều đợt; phần vượt tổng SL kế hoạch = "về ngoài kế hoạch". Trạng thái đợt: về đủ ·
+  về một phần · quá ngày chưa thấy phiếu MISA (ngày DK < hôm nay, chưa về gì) · chưa tới ngày · đã hủy (đợt xoá mềm, chỉ tra cứu).
+  Trạng thái phiếu (tab Hàng về MISA của popup PO): khớp chuẩn · về ngoài kế hoạch · về vượt SL đặt (luỹ kế theo ngày CT vượt SL đặt) · dòng đã hủy vẫn nhập ·
+  không khớp dòng (mang mã PO nhưng kho / mã lệch, hoặc chưa khớp) · đã hủy đồng bộ. Mọi trạng thái khác "khớp chuẩn" = có vấn đề, hiện sẵn.
+  Nguồn: `GET /api/xem/eo/:id/bo-sung` → `phieu_amis` (phiếu khớp dòng của PO + phiếu mang mã PO, kể cả đã hủy) và `ke_hoach_huy`.
 - 3 loại ngày của 1 dòng: **Ngày hàng về** (thực tế, chỉ từ phiếu AMIS — không có đường nhập tay), **Ngày dự kiến** (ước tính, dùng
   cho quy tắc vi phạm), **Ngày nhà máy cam kết** (NCC xác nhận; trống thì lấy theo ngày dự kiến).
 - **Ngày KRF từ mail**: app Thư ký mua hàng đọc mail NCC theo mã 3TDO + mã LK, gửi sự kiện sang; dòng khớp chắc (đúng 1 dòng mang

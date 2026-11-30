@@ -16,7 +16,7 @@ import { GdBadge } from "../../lib/giaiDoan";
 import { BangLoiTheoBuoc } from "../BangLoiTheoBuoc";
 import { TienTrinhPo } from "../TienTrinhPo";
 import {
-  quyenEo, TabKeHoach, TabTaiLieu, QtyModal, CancelModal, ReopenModal, RecallModal, ReplacePartModal, AddItemModal, BulkPlanModal,
+  quyenEo, TabTaiLieu, CongCuKeHoach, PlanModal, QtyModal, CancelModal, ReopenModal, RecallModal, ReplacePartModal, AddItemModal, BulkPlanModal,
   actionsFor, ApprovalActionModal, NhanSauBH, TuChoiDongModal, HuyDongModal, KetThucSomModal, SuaThongTinDongModal, KetThucSomPoModal, xuatDongEo,
 } from "../../pages/eo/eoActions";
 import { gopTrung, gopLienTiep, khoaMail, lietKe } from "../../lib/gopTrung";
@@ -27,6 +27,8 @@ import { GiaiTrinhPoModal } from "../../pages/theodoi/GiaiTrinhPo";
 import { Kho, khoGon } from "../../lib/kho";
 import { DataTable, type Col } from "../DataTable";
 import { MenuXo } from "../MenuXo";
+import { XoKeHoach, TabHangVe } from "./KeHoachMisa";
+import { phanLoaiPhieu } from "../../lib/keHoachMisa";
 
 /**
  * Popup xem nhanh 1 EO (95% man hinh). Du lieu: GET /eo/:id (goc) + GET /xem/eo/:id/bo-sung (theo doi, loi, giai trinh,
@@ -52,7 +54,8 @@ const nhomCua = (t: string): Nhom =>
     : /PLAN/.test(t) ? "kehoach" : /GIAI_TRINH/.test(t) ? "loi" : "capnhat";
 
 // v0.131: bo tab "Quy trình duyệt" + "Mail & push" (trung nhat ky: nhom Duyệt / Mail & push) - phieu dang cho duyet hien o khu phu
-type Tab = "lk" | "kh" | "file" | "loi";
+// v0.165 (chu he thong 30/11): bo tab "Kế hoạch & hàng về" -> ke hoach xo xuong tung dong LK (nut ▾), tab "Hàng về" = phieu MISA cua PO
+type Tab = "lk" | "hv" | "file" | "loi";
 /** Dong cua EO nhan 1 thu: backend (xemNhanh) da gom 1 thu = 1 ban ghi kem item_ids "1,2,3"; ban ghi tung dong (cu) dung eo_item_id. */
 const idsThu = (ds: any[]): number[] => ds.flatMap((y) => String(y.item_ids ?? y.eo_item_id ?? "").split(",").filter(Boolean).map(Number));
 
@@ -89,6 +92,8 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
   const [tim, setTim] = useState(""); // tim nhanh trong tab dang mo
   const [timTl, setTimTl] = useState(""); // tim trong nhat ky
   const [xemHuy, setXemHuy] = useState(false); // #29: mac dinh an dong huy / tu choi
+  const [moKh, setMoKh] = useState<Set<number>>(new Set()); // v0.165: dong LK dang xo ke hoach
+  const [msgKh, setMsgKh] = useState("");
   const [anPhu, setAnPhu] = useAnPhu(); // v0.131: thu gon khu phu (tien do, lich su)
 
   const d = goc.data;
@@ -245,6 +250,10 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
           { l: "Hủy đơn đặt", icon: <I.trash {...ic} />, nguy: true, onClick: () => setMd({ k: "huy", x: r }), title: "Không đặt nữa, SL đã về không tính — bắt buộc lý do",
             an: !(P.canCancelLine && r.line_status === "ACTIVE" && r.post_issue_status !== "PENDING") },
         ]} />
+        {(() => { const n = d.plans.filter((p: any) => p.eo_item_id === r.id).length; const mo = moKh.has(r.id); return (
+          <button className={`btn ghost sm xo-nut${mo ? " on" : ""}`} title={mo ? "Thu gọn kế hoạch" : `Xem ${n} đợt kế hoạch hàng về + đối chiếu MISA`}
+            onClick={() => setMoKh((s) => { const x = new Set(s); if (x.has(r.id)) x.delete(r.id); else x.add(r.id); return x; })}>
+            {mo ? "▴" : "▾"}<span style={{ fontSize: 10.5, marginLeft: 2, color: n ? undefined : "var(--danger-ink)" }}>{n}</span></button>); })()}
         {P.canApprovePostIssue && r.post_issue_status === "PENDING" && !ketThuc && <><button className="btn sm primary" onClick={() => duyetDong(r)}>Duyệt</button><button className="btn sm danger" onClick={() => setMd({ k: "tuchoi", x: r })}>Từ chối</button></>}
       </span>); } },
     // v0.144 (chu he thong 2026-11-27): cot = Giai doan · Ma LK + ten · SL vi pham · ve / thieu / dat · ngay tao · ngay NM · ngay DK · ngay hang ve · kho · doi tac · ghi chu;
@@ -289,7 +298,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
 
   // v0.151 (chu he thong "text qua dai thi hien ... de hien du cot, han che keo trai keo phai"): bang LK co dinh theo % (.qv-gon), cot thao tac theo px
   const coNutDuyet = P.canApprovePostIssue && lkRows.some((x: any) => x.r.post_issue_status === "PENDING" && !dongKetThuc(x.r));
-  const W_LK: Record<string, string> = { act: coNutDuyet ? "212px" : coChon ? "62px" : "48px", gd: "10%", ma: "16%", vp: "54px", ceo: "4%", tl: "50px", sl: "86px", tao: "66px", nm: "66px", dk: "78px", ve: "66px", kho: "6%", ncc: "7%", ly: "7%", gc: "12%" };
+  const W_LK: Record<string, string> = { act: coNutDuyet ? "250px" : coChon ? "100px" : "86px", gd: "10%", ma: "16%", vp: "54px", ceo: "4%", tl: "50px", sl: "86px", tao: "66px", nm: "66px", dk: "78px", ve: "66px", kho: "6%", ncc: "7%", ly: "7%", gc: "12%" };
   const lkColsGon = lkCols.map((c) => ({ ...c, width: W_LK[c.key] ?? c.width }));
 
   const guiBinhLuan = async () => {
@@ -299,9 +308,10 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
     finally { setBusy(false); }
   };
 
+  const soVanDeHv = b?.phieu_amis ? phanLoaiPhieu(b.phieu_amis, d.items, d.plans).filter((x) => x.tt !== "KHOP").length : 0;
   const tabs: { k: Tab; l: string }[] = [
     { k: "lk", l: `Linh kiện (${d.items.length})` },
-    { k: "kh", l: `Kế hoạch & hàng về (${d.plans.length} · ${(b?.phieu_nhap ?? []).length})` },
+    { k: "hv", l: `Hàng về MISA (${soVanDeHv ? `${soVanDeHv} vấn đề · ` : ""}${(b?.phieu_amis ?? []).length})` },
     { k: "loi", l: `Lỗi & giải trình (${new Set((b?.loi ?? []).map((l: any) => l.vp_khoa ?? l.id)).size})` },
     { k: "file", l: `Tài liệu (${d.files.length})` },
   ];
@@ -362,7 +372,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
           <div className="qv-tabs">{tabs.map((t) => <button key={t.k} className={`qv-tab ${tab === t.k ? "on" : ""}`} onClick={() => setTab(t.k)}>{t.l}</button>)}
             {/* 2026-11-23: 1 o tim CHUNG cho moi tab (giu chu khi doi tab) */}
             <O_TIM tim={tim} setTim={setTim} /></div>
-          <div className={`qv-scroll${tab === "lk" || tab === "kh" || tab === "loi" ? " lk-mode" : ""}`}>
+          <div className={`qv-scroll${tab === "lk" || tab === "hv" || tab === "loi" ? " lk-mode" : ""}`}>
             {tab === "lk" && (
               <div className="qv-toolbar">
                 <span className="muted" style={{ fontSize: 12.5, whiteSpace: "nowrap" }}><b style={{ color: "var(--text)" }}>{lkRows.length}</b>/{d.items.length} LK · còn tồn xếp trước (tồn lâu, rồi thiếu nhiều)</span>
@@ -373,11 +383,13 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
                   <button className="btn sm" disabled={!chon.size} onClick={() => setLh([...chon])} title="Đã nhắc đối tác bằng gọi điện / Zalo / tin nhắn — tính như đã push (R3)">📞 Đã nhắc đối tác</button>
                   <button className="btn sm" onClick={() => setMd({ k: "bulk" })}><I.calendar width={13} height={13} /> Lập kế hoạch hàng loạt</button>
                 </>}
+                {P.issued && coChon && <CongCuKeHoach eo={eo} items={d.items} plans={d.plans} onChanged={() => qc.invalidateQueries()} onMsg={setMsgKh} />}
                 {P.issued && P.canManage && <button className="btn sm" onClick={() => setMd({ k: "add" })}><I.plus width={13} height={13} /> Thêm dòng (duyệt sau BH)</button>}
                 <span className="muted" style={{ cursor: "help", fontSize: 13 }} title="Bấm mốc quy trình: lọc LK đang dừng / có lỗi / đã qua bước đó · bấm dòng: chi tiết đơn đặt · nút ⋯: ngày DK, giải trình, lịch sử, sửa, thay mã, kết thúc / hủy · rê chuột Mã LK: ID case / ID đặt hàng · rê SL vi phạm: lỗi gì / ai lỗi">ⓘ</span>
               </div>
             )}
             {err && <div style={{ color: "var(--danger)", fontSize: 12.5, padding: "6px 12px" }}>{err}</div>}
+            {msgKh && tab === "lk" && <div style={{ background: "#e2f6e7", fontSize: 12.5, padding: "6px 12px" }} onClick={() => setMsgKh("")}>{msgKh} <span className="muted">(bấm để ẩn)</span></div>}
             {tab === "lk" && (
               // #29 (2026-11-08): bang dung chung DataTable - loc / sap xep kieu Excel tren tieu de; mac dinh AN don huy / tu choi
               // (tick "Xem cả đơn hủy"); thu tu mac dinh: dong con thieu len dau, thieu nhieu xep truoc. Loc tren may nguoi dung.
@@ -387,7 +399,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
                   <aside className="qv-loc">
                     <div className="qv-loc-tieu">Lọc</div>
                     {locGd && <button className="btn sm" onClick={() => setLocGd(null)} title="Bấm để bỏ lọc bước" style={{ background: "#fff", boxShadow: "0 0 0 2px var(--brand-yellow-btn)", fontWeight: 600 }}>
-                      <span className="qv-loc-t">Bước {locGd.k} · {(sdh.data?.giai_doan ?? []).find((g: any) => g.k === locGd.k)?.l ?? ""} — {KIEU_TXT[locGd.kieu]} ({locGd.ids.size})</span><span className="qv-loc-x">×</span></button>}
+                      <span className="qv-loc-t">{locGd.k === "KH" ? `Đợt KH quá ngày chưa thấy MISA (${locGd.ids.size})` : <>Bước {locGd.k} · {(sdh.data?.giai_doan ?? []).find((g: any) => g.k === locGd.k)?.l ?? ""} — {KIEU_TXT[locGd.kieu]} ({locGd.ids.size})</>}</span><span className="qv-loc-x">×</span></button>}
                     {dongCoLoi.size > 0 && <button className="btn sm" onClick={() => setChiLoi(!chiLoi)} title="Chỉ hiện các dòng linh kiện có lỗi (tính từ 20/11/2026)" style={chiLoi ? { background: "#fff", boxShadow: "0 0 0 2px var(--brand-yellow-btn)", fontWeight: 600 } : undefined}>
                       <span className="qv-loc-t">⚠ {dsLocVao ? `LK dính lỗi đang xem (${dsLocVao.size})` : `Chỉ LK có lỗi (${dongCoLoi.size})`}</span>{chiLoi && <span className="qv-loc-x">×</span>}</button>}
                     <button className="btn sm" onClick={() => setXemHuy(!xemHuy)} title="Hiện cả dòng đã hủy / bị từ chối" style={xemHuy ? { background: "#fff", boxShadow: "0 0 0 2px var(--brand-yellow-btn)", fontWeight: 600 } : undefined}>
@@ -398,25 +410,17 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
                     {(locGd || chiLoi || xemHuy || chiCeo || chiSap) && <button className="btn ghost sm" onClick={() => { setLocGd(null); setChiLoi(false); setXemHuy(false); setChiCeo(false); setChiSap(false); }}>Xoá lọc</button>}
                     <div className="qv-loc-goi">Bấm mốc trên luồng quy trình để lọc LK theo bước.</div>
                   </aside>
-                  <div className="qv-lk qv-gon"><DataTable timKiem={false} coSo={1500} cols={lkColsGon} rows={lkRows} keyOf={(x: any) => x.r.id} onRowClick={(x: any) => qv.openDong(x.r.id)} empty="Không có dòng linh kiện khớp bộ lọc" pageSize={10} /></div>
+                  <div className="qv-lk qv-gon"><DataTable timKiem={false} coSo={1500} cols={lkColsGon} rows={lkRows} keyOf={(x: any) => x.r.id} onRowClick={(x: any) => qv.openDong(x.r.id)} empty="Không có dòng linh kiện khớp bộ lọc" pageSize={10}
+                    moRong={(x: any) => moKh.has(x.r.id) ? <XoKeHoach item={x.r} plans={d.plans} huy={b?.ke_hoach_huy ?? []} phieu={b?.phieu_amis ?? []}
+                      coSua={P.issued && P.canEditPlan && !huy(x.r)} onSua={() => setMd({ k: "ndk", x: asDong(x.r) })} onThem={() => setMd({ k: "plan", x: x.r })} /> : null} /></div>
                 </div>
               </>
             )}
-            {tab === "kh" && (
-              <>
-                <div className="qv-bang qv-gon">
-                  <TabKeHoach eo={eo} items={d.items} plans={d.plans} issued={P.issued} canEdit={P.canEditPlan} onChanged={() => qc.invalidateQueries()} tim={tim} gon />
-                {(b?.phieu_khong_khop ?? []).length > 0 && (
-                  <>
-                    <div className="qv-sec" style={{ color: "var(--warn-ink)" }}>Phiếu AMIS có mã {eo.approval_code} nhưng KHÔNG khớp dòng</div>
-                    <table className="tbl tbl-dense">
-                      <thead><tr><th>Ngày CT</th><th>Số CT</th><th>Kho</th><th>Mã hàng</th><th>Tên hàng</th><th style={{ textAlign: "right" }}>SL</th></tr></thead>
-                      <tbody>{b.phieu_khong_khop.filter(k).map((r: any) => <tr key={r.id}><td>{ngay(r.doc_date)}</td><td>{r.doc_no}</td><td><Clip w={180}>{r.warehouse_name}</Clip></td><td><PartLink ma={r.part_code} /></td><td><Clip w={190}>{r.part_name}</Clip></td><td style={{ textAlign: "right" }}>{soLuong(r.qty_in)}</td></tr>)}</tbody>
-                    </table>
-                  </>
-                )}
-                </div>
-              </>
+            {tab === "hv" && (
+              <div className="qv-bang qv-gon">
+                <TabHangVe eo={eo} items={d.items} plans={d.plans} phieu={b?.phieu_amis ?? []} tim={tim} onMoDong={(itemId) => qv.openDong(itemId)}
+                  onXemKh={(ids) => { setMoKh(new Set(ids)); setLocGd({ k: "KH", ids: new Set(ids), kieu: "qua" }); setTab("lk"); }} />
+              </div>
             )}
             {tab === "file" && (
               <div className="qv-pad">
@@ -495,6 +499,8 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
       {md?.k === "thay" && <ReplacePartModal item={md.x} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "add" && <AddItemModal eoId={String(id)} phongBan={eo.phong_ban} nguoiDuyet={eo.final_approver_email} meEmail={me.data?.email} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "bulk" && <BulkPlanModal po={eo.approval_code || eo.eo_code} items={activeItems} plans={d.plans} onClose={() => setMd(null)} onSaved={xong} />}
+      {md?.k === "plan" && <PlanModal plan={{ eo_item_id: md.x.id }} items={activeItems} po={eo.approval_code || eo.eo_code}
+        plannedOf={(itemId: number) => d.plans.filter((p: any) => p.eo_item_id === itemId).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0)} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "ndk" && <NgayHangVeModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "gt-po" && <GiaiTrinhPoModal eoId={id} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "gt" && <GiaiTrinhModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}

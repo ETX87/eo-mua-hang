@@ -449,3 +449,16 @@ table.tbl tbody tr.r-huy:hover > td, table.tbl tbody tr.r-xong:hover > td, table
 .btn.nhac-sap.on { box-shadow: 0 0 0 3px rgba(255,149,0,.35); }
 .btn.nhac-sap svg { color: #fff; }
 @media (prefers-reduced-motion: reduce) { .btn.nhac-gt { animation: none; } }
+
+/* v0.165: nut ▾ canh "⋯" (tab Linh kien popup PO) + khung xo ke hoach hang ve / doi chieu MISA */
+.xo-nut { padding: 2px 7px; min-width: 34px; border-radius: 999px; font-weight: 700; color: var(--text-muted); }
+.xo-nut.on { background: #0071e3; color: #fff; }
+.xo-nut.on span { color: #fff !important; }
+.xo-kh { position: sticky; left: 0; max-width: min(100%, calc(95vw - 80px)); margin: 6px 10px 10px; background: #fff; border-radius: 14px;
+  box-shadow: 0 1px 3px rgba(0,0,0,.06), 0 6px 18px rgba(0,0,0,.06); overflow: auto; cursor: default; }
+.xo-kh-dau { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; padding: 9px 14px; font-size: 12.5px; border-bottom: 1px solid var(--border); }
+.xo-kh-dau .sp { margin-left: auto; }
+.xo-kh-bang { margin: 0; width: 100%; table-layout: auto !important; }
+.xo-kh-bang th, .xo-kh-bang td { white-space: nowrap; font-size: 12px; }
+.qv-gon table.tbl tbody tr.dong-xo { height: auto; }
+.qv-gon table.tbl tbody tr.dong-xo > td { overflow: visible; white-space: normal; padding: 0; }

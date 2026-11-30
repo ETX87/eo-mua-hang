@@ -184,6 +184,29 @@ export function TabKeHoach({ eo, items, plans, issued, canEdit, onChanged, tim, 
   );
 }
 
+/** v0.165: nut Import Excel / Tai mau ke hoach (tach tu TabKeHoach) - dat o thanh cong cu tab Linh kien popup PO sau khi bo tab Ke hoach. */
+export function CongCuKeHoach({ eo, items, plans, onChanged, onMsg }: { eo: any; items: any[]; plans: any[]; onChanged: () => void; onMsg: (s: string) => void }) {
+  const [imp, setImp] = useState<{ name: string; parsed: Parsed } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const activeItems = items.filter((i: any) => i.line_status !== "CANCELLED_LINE");
+  const lines = activeItems.map((i: any) => ({ ...i, eo_code: eo.eo_code, approval_code: eo.approval_code,
+    da_len_kh: plans.filter((p: any) => p.eo_item_id === i.id).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0), da_len_kh_loai: 0, da_ve: i.da_dat }));
+  const onFile = async (f: File) => {
+    try { setImp({ name: f.name, parsed: await parseDailyFile(f) }); } catch { onMsg("Không đọc được file Excel."); }
+  };
+  return (
+    <>
+      <button className="btn sm" title="Nhập kế hoạch hàng về từ file Excel (theo mẫu)" onClick={() => fileRef.current?.click()}><I.upload width={13} height={13} /> Import KH Excel</button>
+      <button className="btn sm ghost" title="Tải mẫu Excel kế hoạch gồm các dòng của PO" onClick={() => dailyTemplate(lines, plans, `Ke_hoach_hang_ve_${eo.approval_code || eo.eo_code}.xlsx`)}><I.download width={13} height={13} /> Mẫu KH</button>
+      <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} />
+      {imp && (
+        <PlanImportModal loai="NGAY" fileName={imp.name} parsed={imp.parsed} onClose={() => setImp(null)}
+          onDone={(sm) => { setImp(null); onMsg(`Import xong: ${sm.so_ghi} mốc kế hoạch cho ${sm.so_dong_lk} linh kiện${sm.so_ke_hoach_cu_thay ? `, thay ${sm.so_ke_hoach_cu_thay} mốc cũ` : ""}.`); onChanged(); }} />
+      )}
+    </>
+  );
+}
+
 const lineLabel = (po: string, i: any) => `${po} · ${i.part_code}${i.part_name ? ` · ${i.part_name}` : ""} · ${i.warehouse}`;
 
 export function PlanModal({ plan, items, po, plannedOf, onClose, onSaved }: any) {

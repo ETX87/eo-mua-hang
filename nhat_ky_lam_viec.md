@@ -4,6 +4,24 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.165: Tách kế hoạch và hàng về trong popup PO
+
+- Yêu cầu (nguyên văn): "1. tách kế hoạch và hàng về ra. Tab linh kiện, thêm 1 nút sổ xuống bên cạnh nút "...". ấn sổ xuống để xem các kế hoạch về đang có, kết quả so với
+  misa, trạng thái misa khớp, đã về x/y thiếu z. chưa thấy đơn misa. đã hủy, ghi chú, ngày tạo, ngày sửa. 2. bỏ tab kế hoạch. tab hàng về hiện danh sách misa liên quan đến PO
+  này. hiện sẵn ds có vấn đề. ẩn ds chuẩn có khớp. muốn xem thì ấn xem thêm. đầy đủ công cụ filter, tìm kiến. lọc..."
+- Đã làm:
+  1. Tab Linh kiện: nút **▾ (số đợt)** cạnh ⋯ mỗi dòng → xổ bảng các đợt kế hoạch: ngày NM, ngày dự kiến, SL KH, kết quả so MISA "đã về x/y · thiếu z",
+     trạng thái MISA (khớp đủ / về một phần / quá ngày chưa thấy phiếu MISA / chưa tới ngày / đã hủy), phiếu MISA tính cho đợt, ghi chú, ngày tạo, ngày sửa / hủy + người;
+     dòng "Về ngoài kế hoạch" nếu về vượt tổng KH; nút Sửa ngày / đợt, Thêm đợt. Import KH Excel / Mẫu KH lên thanh công cụ tab Linh kiện.
+  2. Bỏ tab "Kế hoạch & hàng về" → tab **Hàng về MISA**: mọi phiếu MISA liên quan PO, hiện sẵn phiếu có vấn đề (ngoài kế hoạch, vượt SL đặt, dòng đã hủy vẫn nhập,
+     không khớp dòng, đã hủy đồng bộ), ẩn phiếu khớp chuẩn (nút "Xem thêm n phiếu khớp chuẩn"); lọc / sắp xếp kiểu Excel từng cột, ô tìm chung, tải Excel;
+     nút "⏰ n đợt KH quá ngày chưa thấy phiếu MISA" mở tab Linh kiện lọc + xổ sẵn các dòng đó.
+- 5W1H: Who — NV đặt hàng, theo dõi tiến độ, kho, kế toán, lãnh đạo xem PO. When — theo dõi hàng về sau ban hành. Where — popup PO › tab Linh kiện (nút ▾) và tab Hàng về MISA.
+  What — xem kế hoạch từng dòng đối chiếu MISA ngay tại dòng; danh sách phiếu MISA lọc sẵn phiếu lỗi. Why — tab cũ trộn kế hoạch với hàng về, khó thấy đợt nào chưa về /
+  phiếu nào sai. How — bấm ▾ ở dòng LK; vào tab Hàng về MISA xem phiếu có vấn đề, bấm "Xem thêm" để thấy phiếu chuẩn, lọc cột bằng icon phễu.
+- Kiểm thử: typecheck; local PO 3TDO-000001 (4 phiếu: 1 không khớp dòng, 3 khớp; 6 đợt quá ngày chưa thấy MISA → bấm lọc 4 dòng, xổ sẵn) và 3TDO-000002
+  (dòng có 2 đợt đã hủy hiện mờ "Hủy dd/mm · người"; đợt chia phiếu FIFO đúng); không lỗi console.
+
 ## 30/11/2026 — v0.164: Gộp menu "Vi phạm & GT" vào "Lỗi theo PO"
 
 - Yêu cầu (nguyên văn): "Có, gộp lại" (gộp menu Vi phạm & GT vào Lỗi theo PO).

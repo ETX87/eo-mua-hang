@@ -40,7 +40,10 @@ Ai cũng xem được mọi dữ liệu; quyền chỉ áp lên thao tác.
 
 - **Popup xem nhanh 95% màn hình** (mọi lớp, v0.131): EO, đơn hàng (1 dòng LK), mã linh kiện — mở chồng nhau, Esc đóng popup trên cùng; thao tác trong popup dùng chung
   code với trang. Bố cục 2 khu: **Theo dõi chính** (trái: luồng tiến trình 8 giai đoạn 1 dòng + tab + bảng) và **Tiến độ · lịch sử** (phải: số liệu, cảnh báo, chờ duyệt,
-  nhật ký — thu gọn được). Không có tab lặp lại nội dung nhật ký (PO: Linh kiện · Kế hoạch & hàng về · Lỗi & giải trình · Tài liệu).
+  nhật ký — thu gọn được). Không có tab lặp lại nội dung nhật ký (PO: Linh kiện · Hàng về MISA · Lỗi & giải trình · Tài liệu).
+  **v0.165** — bỏ tab "Kế hoạch & hàng về": kế hoạch xem ở **nút ▾ cạnh ⋯** từng dòng tab Linh kiện (các đợt: ngày NM, ngày DK, SL, kết quả so MISA "đã về x/y · thiếu z",
+  trạng thái MISA — khớp đủ / về một phần / quá ngày chưa thấy phiếu MISA / chưa tới ngày / đã hủy, phiếu MISA, ghi chú, ngày tạo, ngày sửa / hủy + người); tab **Hàng về MISA**
+  = mọi phiếu MISA liên quan PO, hiện sẵn phiếu có vấn đề, ẩn phiếu khớp chuẩn (nút "Xem thêm"), lọc / sắp xếp kiểu Excel từng cột, tìm chung, tải Excel.
   Đơn hàng (v0.149): KHÔNG tab — kế hoạch hàng về + phiếu nhập luôn thấy; bảng "Danh sách vi phạm" (cột: giai đoạn lỗi, loại lỗi, số lần lỗi, người vi phạm, ngày ghi nhận,
   ngày giải trình, trạng thái giải trình, chốt vi phạm, thông tin giải trình; gộp lỗi giống nhau 1 dòng; không lỗi thì không hiện); khu phụ "Nhật ký xử lý" gọn như popup PO.
   Bảng trong popup đơn hàng (v0.150): vừa khung (cột theo %), chữ dài cắt "…" (rê chuột xem đủ), không kéo ngang; tối đa 10 dòng/trang, thanh phân trang ghim đáy.

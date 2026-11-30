@@ -69,6 +69,23 @@ app.get("/eo/:id/bo-sung", async (c) => {
     db.prepare(`SELECT COUNT(*) n FROM eo_item i WHERE i.eo_id = ? AND ${CHO_DUYET_SAU_BH_SQL("i")}`).bind(id).first<{ n: number }>(),
     db.prepare("SELECT status, note FROM eo_submission WHERE eo_id = ? ORDER BY version DESC LIMIT 1").bind(id).first<{ status: string; note: string | null }>(),
   ]);
+  // v0.165 (chu he thong 30/11 "tach ke hoach va hang ve"): tab Hang ve = MOI phieu AMIS lien quan PO (khop dong + mang ma PO nhung khong khop
+  // + da huy dong bo), dropdown ke hoach o tab Linh kien can ca dot ke hoach DA HUY (xoa mem) -> 2 truy van rieng
+  const [amisAll, khHuy] = await Promise.all([
+    db.prepare(
+      `SELECT r.id, r.matched_eo_item_id, r.match_status, r.doc_no, r.doc_date, r.posting_date, r.warehouse_name, r.part_code, r.part_name, r.qty_in,
+              r.description, r.approval_code_raw, r.created_at, r.voided_at, r.void_reason
+       FROM amis_receipt r WHERE r.matched_eo_item_id IN (SELECT id FROM eo_item WHERE eo_id = ?1)
+       UNION
+       SELECT r.id, r.matched_eo_item_id, r.match_status, r.doc_no, r.doc_date, r.posting_date, r.warehouse_name, r.part_code, r.part_name, r.qty_in,
+              r.description, r.approval_code_raw, r.created_at, r.voided_at, r.void_reason
+       FROM amis_receipt r WHERE ?2 IS NOT NULL AND r.approval_code_raw = ?2
+       ORDER BY doc_date DESC, id DESC LIMIT 2000`,
+    ).bind(id, eo.approval_code).all<any>(),
+    db.prepare(
+      `SELECT p.* FROM item_plan p JOIN eo_item i ON i.id = p.eo_item_id WHERE i.eo_id = ? AND p.deleted_at IS NOT NULL ORDER BY p.eo_item_id, p.planned_date`,
+    ).bind(id).all<any>(),
+  ]);
 
   // theo doi tung dong (chi EO da ban hanh; dong dat truoc moc bo qua se khong co)
   // 2026-11-08 (#25/#27): doc cache theo dong (lib/dongCache) cua dung PO nay thay vi giai nen blob theo doi toan he thong
@@ -122,6 +139,7 @@ app.get("/eo/:id/bo-sung", async (c) => {
         tinh: g?.nhom !== "AUTO:CU" && String(l.han ?? l.created_at) >= LOI_TINH_TU };
     }), giai_trinh: gt.results, push: push.results, mail: mail.results,
     phieu_nhap: nhap.results, phieu_khong_khop: khongKhop.results, cho_duyet: choDuyet.results, canh_bao: cb,
+    phieu_amis: amisAll.results, ke_hoach_huy: khHuy.results,
   });
 });
 

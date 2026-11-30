@@ -787,3 +787,15 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
 - `nav.ts`: xoá nhóm `/vi-pham`; Lỗi theo PO thêm "Giải trình & nhắc" (`/vi-pham`, con qtCua tt=cho), "Đã xử lý" (`/vi-pham?tt=xl`), "Bảng mã lỗi" (`/ma-loi`).
   Route `/vi-pham`, API `/api/vi-pham/*` giữ nguyên. AppShell titleFor `/vi-pham` → "Lỗi theo PO · Giải trình & nhắc". Badge `vi_pham` (viec-can-lam) gắn menu gốc Lỗi theo PO qua duongGoc.
 - **Luật**: lỗi / vi phạm chỉ có 1 menu gốc "Lỗi theo PO" — mục mới về lỗi thêm vào đây, không tạo menu gốc riêng.
+
+## v0.165 — Tách kế hoạch và hàng về trong popup PO (30/11/2026)
+- Yêu cầu (nguyên văn): "1. tách kế hoạch và hàng về ra. Tab linh kiện, thêm 1 nút sổ xuống bên cạnh nút "...". ấn sổ xuống để xem các kế hoạch về đang có, kết quả so với
+  misa, trạng thái misa khớp, đã về x/y thiếu z. chưa thấy đơn misa. đã hủy, ghi chú, ngày tạo, ngày sửa. 2. bỏ tab kế hoạch. tab hàng về hiện danh sách misa liên quan đến PO
+  này. hiện sẵn ds có vấn đề. ẩn ds chuẩn có khớp. muốn xem thì ấn xem thêm. đầy đủ công cụ filter, tìm kiến. lọc..."
+- BE `routes/xemNhanh.ts` `/eo/:id/bo-sung` thêm `phieu_amis` (UNION phiếu `matched_eo_item_id` thuộc PO + phiếu `approval_code_raw` = mã PO, kể cả `voided_at`, tối đa 2000)
+  và `ke_hoach_huy` (`item_plan.deleted_at IS NOT NULL`). Giữ nguyên `phieu_nhap` / `phieu_khong_khop` (QuyTrinh, xuất Excel còn dùng).
+- FE: `lib/keHoachMisa.ts` (`doiChieuDong` FIFO, `phanLoaiPhieu`) là nguồn duy nhất; `components/quickview/KeHoachMisa.tsx` (`XoKeHoach`, `TabHangVe`).
+  `DataTable` thêm prop `moRong(row)` = hàng xổ dưới dòng (class `dong-xo`). Popup PO: tab `kh` → `hv`; nút ▾ (số đợt, đỏ khi 0) cạnh ⋯; dropdown có nút Sửa ngày / đợt
+  (NgayHangVeModal) + Thêm đợt (PlanModal, chỉ khi tổng KH < SL đặt). Import KH Excel / Mẫu KH chuyển lên thanh công cụ tab Linh kiện (`CongCuKeHoach` tách từ TabKeHoach).
+  Nút "⏰ n đợt KH quá ngày chưa thấy phiếu MISA" ở tab Hàng về → tab Linh kiện lọc (`locGd.k = "KH"`) + xổ sẵn các dòng đó.
+- `TabKeHoach` vẫn giữ trong `eoActions.tsx` (không còn màn nào dùng ở popup PO).
