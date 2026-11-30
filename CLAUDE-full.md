@@ -768,3 +768,8 @@ Phân vân giữa hai làn → chọn làn CAO hơn (an toàn hơn).
   `BangLoiTheoBuoc` conVuong = CHO | TU_QH | CEO | TRE_DANG. Bảng lỗi mới làm theo mẫu này.
 - `NgayHangVeModal` (pages/theodoi/shared.tsx): khối `viec` (do / cam / xanh theo tinh_trang + du hàng + tongKh), `hienForm`, `Tom` (3 loại ngày, mo_ta ở title), `moAmis`;
   QUA_HAN_NDK + đủ kế hoạch → effect mở sẵn `moForm(dot qua han)` với dk rỗng. **Luật UI chi tiết**: dòng đầu tiên phải nói "bạn cần làm gì" + hạn, thao tác chính ngay dưới.
+
+## v0.162 — Bấm dòng lỗi chờ mở giải trình, menu Lỗi theo PO đếm số PO (30/11/2026)
+
+- `BangViPhamDong` / `BangLoiTheoBuoc` `onRowClick` → `onGiaiTrinh` khi dòng còn chờ (CAN_GT | VI_PHAM / CHO); BangLoiTheoBuoc rowClass r-tre cho CHO | TU_QH.
+- `routes/loiPo.ts` `/dem`: `Record<khoa, Set<eo_id>>` → size (số PO). **Luật**: số cạnh menu "Lỗi theo PO" = số PO, không phải số lần / số dòng LK.

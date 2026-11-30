@@ -32,20 +32,21 @@ const tinhLoi = (l: any) => l.tu_dong !== "CU" && String(l.han ?? l.created_at) 
 const ttLoi = (l: any) => (l.vi_pham ? "VI_PHAM" : l.trang_thai === "CHO_GIAI_TRINH" ? "CHO" : l.tu_dong ? "KHAC_PHUC" : "DA_GT");
 
 /**
- * GET /dem (v0.142, chu he thong 2026-11-27 "loi theo PO cung chia theo cac menu phu"): so LAN loi cho so dem menu phu / cap 2 (FE lib/nav.ts khoa "loi:...").
+ * GET /dem (v0.142, chu he thong 2026-11-27 "loi theo PO cung chia theo cac menu phu"): SO PO co loi (v0.162, truoc la so lan) cho so dem menu phu / cap 2 (FE lib/nav.ts khoa "loi:...").
  * Khoa: "" tong · NCC / NOI_BO · CHO / VI_PHAM · "gd|G5" · "CHO|gd|G5" (v0.156, theo trang thai + giai doan) · "NCC|ER.MH-004" / "NOI_BO|ER.MH-003". Cung pham vi + cung bo "vi pham cu" (AUTO:CU) voi GET /.
  */
 app.get("/dem", async (c) => {
   const { thay } = phamViXem(c.get("user"));
   const { rows } = await dsLoiDayDu(c.env);
-  const out: Record<string, number> = {};
-  const cong = (k: string) => { out[k] = (out[k] ?? 0) + 1; };
+  // v0.162 (chu he thong 30/11 "loi theo PO thi dem PO, khong dem don dat LK"): moi khoa = so PO (eo_id khac nhau), khong con so lan loi
+  const po: Record<string, Set<number>> = {};
   for (const l of rows) {
     if (!tinhLoi(l) || !thay(l.nguoi_dat, l.nguoi_vp, l.kho)) continue;
     const tt = ttLoi(l);
-    cong(""); cong(l.ben); cong(tt); if (l.buoc) { cong(`gd|${l.buoc}`); cong(`${tt}|gd|${l.buoc}`); } cong(`${l.ben}|${l.ma_loi}`);
+    const keys = ["", l.ben, tt, `${l.ben}|${l.ma_loi}`, ...(l.buoc ? [`gd|${l.buoc}`, `${tt}|gd|${l.buoc}`] : [])];
+    for (const k of keys) (po[k] ??= new Set()).add(l.eo_id as number);
   }
-  return c.json(out);
+  return c.json(Object.fromEntries(Object.entries(po).map(([k, v]) => [k, v.size])));
 });
 
 app.get("/", async (c) => {

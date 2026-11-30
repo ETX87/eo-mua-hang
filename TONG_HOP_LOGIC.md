@@ -132,8 +132,8 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 
 - Menu gốc **Lỗi theo PO** (`/loi-po`, ngay dưới Việc của tôi), API `GET /api/loi-po` (`routes/loiPo.ts`): danh sách phẳng dòng LK + từng LẦN lỗi; màn tự lọc / gom.
 - **Menu phụ** (v0.142): Theo PO (cấp 2 = giai đoạn phát sinh lỗi G1–G8) · Theo linh kiện · Theo mã lỗi · Theo ai lỗi · Lỗi đối tác (cấp 2 = mã lỗi bên NCC) ·
-  Lỗi nội bộ (cấp 2 = mã lỗi bên nội bộ) · Cần giải trình · Vi phạm (hết hạn). Bấm = `/loi-po?xem|ben|ma|gd|tt=…` (màn tự lọc theo URL). Số cạnh menu = số LẦN lỗi
-  (`GET /api/loi-po/dem`, cùng phạm vi xem); cấp 2 bằng 0 thì ẩn.
+  Lỗi nội bộ (cấp 2 = mã lỗi bên nội bộ) · Cần giải trình · Vi phạm (hết hạn). Bấm = `/loi-po?xem|ben|ma|gd|tt=…` (màn tự lọc theo URL). Số cạnh menu = **số PO** có lỗi
+  khớp nhóm đó (v0.162, trước là số lần; `GET /api/loi-po/dem`, cùng phạm vi xem); cấp 2 bằng 0 thì ẩn. Ô số và bảng trên màn vẫn đếm số lần lỗi.
 - **Đếm theo số lần lỗi**: mỗi bản ghi `tl_loi` = 1 lần (khác màn Vi phạm đếm "vi phạm gộp"). Bỏ lỗi "vi phạm cũ" đã tự bỏ (AUTO:CU).
 - Mỗi lần lỗi có: mã ER.MH, **giai đoạn** của mã (buoc), **bên** (`benLoi`: đối tác / nội bộ), **ai lỗi** (bên đối tác = tên NCC, nội bộ = người phải giải trình — `ai_email`,
   mặc định người đặt; R5 = người duyệt), **trạng thái**: Cần giải trình (còn hạn) · Vi phạm (hết hạn không giải trình) · Đã giải trình · Tự khắc phục.
@@ -310,3 +310,4 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   về đủ / kết thúc sớm / hủy. PO cảnh báo (dòng ĐỎ) hết khi: có ngày DK, cập nhật ngày DK mới sau khi quá hạn, giải trình lỗi, có thao tác thúc NCC (hết "im lặng").
 - **Hai màu nhắc việc** (v0.160): ĐỎ = đã thành lỗi (lỗi chờ giải trình của mình, dòng đã trễ hạn nhập ngày DK, ca PO tồn CEO); CAM = sắp thành lỗi (dòng còn hạn
   nhập / cập nhật ngày DK, cần push NCC, phiếu chờ duyệt, EO nháp, việc AMIS / cấu hình). Áp ở số menu gốc, Việc của tôi, nút trong popup PO / đơn hàng.
+- Bảng lỗi / vi phạm (popup PO, popup đơn hàng): bấm vào dòng lỗi đang chờ giải trình = mở hộp giải trình (v0.162).

@@ -127,7 +127,9 @@ ${m.ket_luan}`}>{NHAN_CHOT[m.chot].n}{m.so_vp > 1 ? ` ${m.so_vp}` : ""}</span> }
       </div>
       {/* qv-lk: bang cuon trong khung, thanh phan trang (10 dong / trang) ghim day - giong tab Linh kien popup PO */}
       <div className="qv-lk qv-gon">
+        {/* v0.162 (chu he thong 30/11 "dong chua loi can giai trinh, an vao mo UI giai trinh luon") */}
         <DataTable cols={cols} coSo={1200} rows={dsHien} keyOf={(m) => m.k} pageSize={10} timKiem={false}
+          onRowClick={onGiaiTrinh ? (m) => { if (m.tt === "CAN_GT" || m.tt === "VI_PHAM") onGiaiTrinh(); } : undefined}
           rowClass={(m) => (m.tt === "CAN_GT" || m.tt === "VI_PHAM" ? "r-tre" : undefined)} empty={soXong && !xemXong ? `Không còn lỗi vướng${locBuoc ? ` ở giai đoạn ${locBuoc}` : ""} — ${soXong} lỗi đã xử lý (bấm "Xem" để mở).` : locBuoc ? `Không có lỗi ở giai đoạn ${locBuoc}.` : "Không có vi phạm."} />
       </div>
     </div>

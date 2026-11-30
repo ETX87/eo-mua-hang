@@ -55,7 +55,7 @@ export const NAV: NavItem[] = [
   { to: "/viec-cua-toi", label: "Việc của tôi", icon: "check" },
   // v0.138 (Giam doc 2026-11-27 "1s phai biet ngay mac loi gi, loi doi tac / noi bo, loc theo ma loi"): 1 man duy nhat - PO / LK / ma loi / ai loi
   // v0.142 (chu he thong 2026-11-27 "loi theo PO cung chia theo cac menu phu"): menu phu = cach xem / nhom loi, cap 2 = giai doan / ma loi.
-  // So dem = so LAN loi (GET /api/loi-po/dem, khoa "loi:..." - AppShell demCua). Bam = /loi-po?... (man tu loc theo URL).
+  // So dem = so PO co loi (v0.162; truoc la so lan) (GET /api/loi-po/dem, khoa "loi:..." - AppShell demCua). Bam = /loi-po?... (man tu loc theo URL).
   { to: "/loi-po", label: "Lỗi theo PO", icon: "trend", children: [
     { to: "/loi-po", label: "Theo PO", icon: "clipboard", dem: "loi:" },
     // v0.155: bieu do "Loi theo giai doan" thanh menu phu rieng, cap 2 = G1..G8 (truoc nam duoi "Theo PO")

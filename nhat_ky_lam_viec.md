@@ -4,6 +4,18 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 30/11/2026 — v0.162: Bấm dòng lỗi chờ → mở giải trình · menu Lỗi theo PO đếm số PO
+
+- Yêu cầu (nguyên văn): "1. dòng chưa lỗi cần giải trình, ấn vào mở UI giải trình luôn 2. Lỗi theo PO thì đếm PO, không đếm đơn đặt LK"
+- Đã làm: (1) Bảng Danh sách vi phạm (popup đơn hàng) + tab Lỗi & giải trình (popup PO): bấm dòng Cần GT / vi phạm hết hạn → mở hộp giải trình ngay
+  (popup PO: lỗi nhiều dòng → giải trình chung cả PO); dòng chờ tô cam. (2) `GET /api/loi-po/dem` đếm SỐ PO khác nhau cho mọi khoá menu (tổng, đối tác / nội bộ,
+  mã lỗi, giai đoạn, Cần giải trình, Vi phạm) — trước đếm số lần lỗi. Ô số trên màn Lỗi theo PO vẫn là số lần (kèm số PO).
+- 5W1H: Who — người phải giải trình; người xem menu Lỗi theo PO. When — thấy lỗi cần giải trình; nhìn menu để biết bao nhiêu PO vướng. Where — popup đơn hàng / PO; menu trái
+  Lỗi theo PO. What — 1 cú bấm vào dòng là giải trình; số menu = số PO, khớp tên "Lỗi theo PO". Why — phải tìm nút Giải trình ở góc; số menu trước đếm từng lần lỗi của
+  từng dòng LK nên rất lớn (498) và không khớp số PO. How — bấm dòng tô cam → nhập giải trình → Lưu.
+- Kiểm thử: typecheck; local: /api/loi-po/dem tổng 6 (= 6 PO, ô trên màn "10 lần · 6 PO"), CHO 6, CHO|gd|G6 2; EO 9 › CAM-A52-TRUOC bấm dòng Cần GT → mở
+  "Giải trình — CAM-A52-TRUOC (3TDO-000002)".
+
 ## 30/11/2026 — v0.161: Số trên mốc = lỗi chờ giải trình · bấm mốc lọc bảng · gộp lỗi đã xử lý · hộp Ngày hàng về gọn
 
 - Yêu cầu (nguyên văn): "trong luồng hiện số trên đầu này là cái gì vậy? tôi thấy nó báo đỏ, click vào thì chẳng hiểu báo đỏ cái gì, cần giải trình cái gì?" → "Có, sửa đi";

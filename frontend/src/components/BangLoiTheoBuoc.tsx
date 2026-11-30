@@ -136,7 +136,10 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
         <span className="muted" style={{ marginLeft: "auto" }} title={`ER.MH-0xx / 1xx: chạm quy tắc → cần giải trình trong ${GIO_HAN_GT} giờ làm việc; hết hạn không giải trình → vi phạm.\nER.MH-2xx: cấp CEO, hệ thống tự tính theo số liệu, không có hạn giải trình.\nER.MH-3xx: trễ hạn bước, chỉ đo.`}>
           0xx/1xx: cần giải trình trong {GIO_HAN_GT}h LV, quá hạn → vi phạm · 2xx: cấp CEO tự tính · 3xx: chỉ đo ⓘ</span>
       </div>
+      {/* v0.162: bam dong loi CHO giai trinh -> mo giai trinh luon (giong nut Giai trinh cuoi dong) */}
       <DataTable cols={colsDung} coSo={gon ? 1200 : undefined} rows={dsHien} keyOf={(m) => m.k} pageSize={gon ? 10 : 15} q={tim}
+        onRowClick={onGiaiTrinh ? (m) => { if (m.tt === "CHO" && m.item_id) onGiaiTrinh(m.item_id, m.so_dong); } : undefined}
+        rowClass={(m) => (m.tt === "CHO" || m.tt === "TU_QH" ? "r-tre" : undefined)}
         empty={soXong && !xemXong ? `Không còn lỗi vướng — ${soXong} lỗi đã xử lý (bấm "Xem" để mở).` : "Chưa có lỗi / cảnh báo nào."} />
     </>
   );
