@@ -5,6 +5,7 @@ import * as XLSX from "xlsx";
 import { docSheetAmis } from "../../lib/amisSheet";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
+import { ThanhViec } from "../../components/ThanhViec";
 import { PageHeader, Card, StatTile, Modal } from "../../components/ui";
 import { DataTable, PAGE_SIZE, type Col } from "../../components/DataTable";
 import { I } from "../../lib/icons";
@@ -208,8 +209,31 @@ function NhapAmis() {
 
   const scrollUpload = () => document.getElementById("amis-upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
 
+  // v0.176 (giai doan 4): luong 3 buoc + THANH VIEC GHIM DAY (nut chinh doi theo buoc)
+  const buoc = result ? 3 : rows ? 2 : 1;
+  const chonFile = () => fileRef.current?.click();
+  const tv = buoc === 1
+    ? { b: "Bước 1 · Tải file", m: "Kéo file Excel MISA (Sổ chi tiết vật tư hàng hóa) hoặc file mẫu vào ô tải file", c: canEdit ? { label: "Chọn file ›", onClick: chonFile } : null }
+    : buoc === 2
+      ? { b: "Bước 2 · Xem trước & kiểm tra", m: err ? <span style={{ color: "var(--danger-ink)" }}>{err}</span> : `${filename} · ${soLuong(seNhap)} dòng sẽ nhập · ${soLuong(rows!.length - seNhap)} bỏ qua${mode === "SYNC" ? " · chế độ đồng bộ lại kỳ" : ""}`,
+        c: !canEdit ? null : mode === "APPEND" ? { label: busy ? "Đang nhập…" : "Nhập dữ liệu ›", onClick: doImport, tat: busy || seNhap === 0 }
+          : !check ? { label: busy ? "Đang kiểm tra…" : "Kiểm tra thay đổi ›", onClick: doCheck, tat: busy || seNhap === 0 }
+          : { label: "Xác nhận đồng bộ ›", onClick: doImport, tat: busy } }
+      : { b: "Bước 3 · Đã ghi nhận", m: `Đã nhập xong ${filename} — hàng về đã khớp vào các dòng EO`, c: canEdit ? { label: "Nhập file khác ›", onClick: chonFile } : null };
   return (
-    <div>
+    <div className="co-thanh-viec">
+      <ThanhViec buoc={tv.b} vaiTro={canEdit ? "Kế toán" : "Chỉ xem"} moTa={tv.m} chinh={tv.c}
+        phu={[{ label: "↓ Tải file mẫu", onClick: taiFileMau }, ...(rows ? [{ label: "Chọn file khác", onClick: chonFile }] : [])]} />
+      <div className="card card-pad" style={{ marginBottom: 16 }}>
+        <div className="yc-luong">
+          {["Tải file MISA", "Xem trước & kiểm tra", "Ghi nhận hàng về"].map((l, i) => (
+            <div key={l} className={`yc-moc ${i + 1 < buoc ? "xong" : i + 1 === buoc ? (buoc === 3 ? "xong" : "dang") : "chua"}`}>
+              <span className="yc-cham">{i + 1 < buoc || buoc === 3 ? "✓" : i + 1}</span><b>{l}</b>
+              <span className="muted">{i === 0 && filename ? filename : i === 1 && rows ? `${soLuong(seNhap)} dòng sẽ nhập` : ""}</span>
+            </div>
+          ))}
+        </div>
+      </div>
 
       {/* Tong quan doi chieu */}
       <Card style={{ marginBottom: 16 }}>

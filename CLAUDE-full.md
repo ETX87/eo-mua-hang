@@ -894,3 +894,11 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - FE `components/SoGiaiTrinh.tsx`: `GiaiTrinhChiTiet`, `NutMoGiaiTrinh` (tự giữ trạng thái — đặt được ở mọi bảng / popup), `BangSoGiaiTrinh`; `pages/SoGiaiTrinh.tsx`.
   Gắn nút ở `BangLoiTheoBuoc` (`gt_id`), `BangViPhamDong` (`gt_id`), `ViPham.tsx` (`gt_id`).
 
+## 01/12/2026 — v0.176: Giai đoạn 4 — thanh việc ở form EO, Nhập AMIS, Việc của tôi
+
+- `pages/eo/EoForm.tsx`: bỏ actions ở PageHeader → `ThanhViec` (chinh = submit(true), phu = Lưu nháp / Hủy); `thieu[]` kiểm nhanh (khớp điều kiện trong `submit`); `err` hiện ở moTa.
+- `pages/amis/AmisImport.tsx` (`NhapAmis`): `buoc` = result ? 3 : rows ? 2 : 1; luồng 3 mốc dùng lại CSS `.yc-luong/.yc-moc`; nút chính theo bước / chế độ APPEND|SYNC
+  (doImport / doCheck), `canEdit` false → không nút chính. Nút cũ trong thẻ vẫn giữ (song song).
+- `pages/ViecCuaToi.tsx`: `gap` chọn theo thứ tự ưu tiên; `diToi` = nút cuộn tới id mục (`m-ndk`, `m-push`, `m-ngay-moi`, `m-gt`, `m-cho-ncc`).
+- `components/ThanhViec.tsx`: `chinh.tat` (disabled). Trang có ThanhViec phải bọc `.co-thanh-viec` (chừa đáy).
+

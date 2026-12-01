@@ -4,6 +4,20 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.176: Giai đoạn 4 — form EO, Nhập AMIS, Việc của tôi có thanh việc ghim đáy
+
+- Yêu cầu (nguyên văn): "Làm giai đoạn 4" (phương án C: form tạo / sửa EO, Nhập AMIS, Việc của tôi chuyển sang khung mới có thanh việc ghim đáy).
+- **Form tạo / sửa EO**: nút Lưu nháp / Gửi trình / Hủy chuyển xuống thanh việc (bước "G1 · Lập EO", vai "Người lập"); thanh ghi luôn **còn thiếu gì để gửi trình**
+  (tiêu đề, dòng LK, người duyệt mua, loại hình, phòng ban, nội dung) và hiện lỗi lưu ngay trên thanh.
+- **Nhập AMIS**: thêm luồng ngang 3 bước (Tải file → Xem trước & kiểm tra → Ghi nhận hàng về); thanh việc đổi nút chính theo bước: Chọn file › / Nhập dữ liệu ›
+  (hoặc Kiểm tra thay đổi › → Xác nhận đồng bộ › khi đồng bộ lại kỳ) / Nhập file khác ›; người không có quyền nhập thấy "Chỉ xem", không có nút chính.
+- **Việc của tôi**: thanh việc = việc gấp nhất (giải trình lỗi → việc đã trễ → nhập ngày DK → quá ngày DK → push NCC hôm nay), bấm "Làm ngay" mở đúng việc
+  (1 lỗi → form giải trình, nhiều → cuộn tới mục; dòng gấp nhất → form ngày dự kiến); nút / ⋯ nhảy tới từng mục ①–④, ⏳.
+- `components/ThanhViec.tsx`: nút chính có trạng thái tắt (`tat`).
+- Kiểm thử (local): typecheck + build; form EO trống → thanh liệt kê đủ 6 mục thiếu, bấm Gửi trình → lỗi hiện trên thanh; AMIS bước 1 + luồng 3 bước, tài khoản
+  không có quyền nhập → không nút chính (đã sửa); Việc của tôi: không việc → "✓ Không có việc gấp"; giả lập dữ liệu (chỉ trong trình duyệt) 2 lỗi + 1 dòng trễ →
+  thanh chọn "④ Giải trình lỗi", nút nhảy "① Nhập ngày DK (2)", "② Push NCC (1)".
+
 ## 01/12/2026 — v0.175: Giai đoạn 3 — dải giai đoạn ngang thay cấp 2 menu + Sổ giải trình
 
 - Yêu cầu (nguyên văn): "Làm giai đoạn 3" — theo phương án đã chốt: cấp 2 (giai đoạn / mã lỗi) ra khỏi menu thành dải ngang đầu nội dung; "Các thông tin giải trình,

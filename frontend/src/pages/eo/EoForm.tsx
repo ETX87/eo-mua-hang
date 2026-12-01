@@ -4,6 +4,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { PageHeader, Spinner } from "../../components/ui";
+import { ThanhViec } from "../../components/ThanhViec";
 import { type Col } from "../../components/DataTable";
 import { I } from "../../lib/icons";
 import { soLuong, ten, loiChuanTxt } from "../../lib/format";
@@ -368,17 +369,20 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
   if (mode === "edit" && (!loaded || eoQ.isLoading)) return <Spinner />;
   if (mode === "edit" && eoQ.isError) return <div className="muted">Không tìm thấy EO.</div>;
 
+  // v0.176 (giai doan 4): nut Luu nhap / Gui trinh vao THANH VIEC GHIM DAY + kiem nhanh con thieu gi truoc khi gui trinh
+  const thieu = [!tieuDe.trim() && "tiêu đề", payloadItems().length === 0 && "dòng linh kiện", !finalApprover && "người duyệt mua",
+    !loaiHinh && "loại hình", !phongBan && "phòng ban", !noiDung.trim() && "nội dung trình"].filter(Boolean) as string[];
   return (
-    <div>
+    <div className="co-thanh-viec">
       <PageHeader
         title={mode === "create" ? "Tạo mới EO" : "Sửa EO"} back={() => nav(-1)}
         breadcrumb={["Danh sách EO", mode === "create" ? "Tạo mới EO" : "Sửa EO"]}
-        actions={<>
-          <button className="btn" disabled={busy} onClick={() => submit(false)}>Lưu nháp</button>
-          <button className="btn primary" disabled={busy} onClick={() => submit(true)}><I.refresh width={14} height={14} /> Gửi trình duyệt</button>
-          <button className="btn" onClick={() => nav(-1)}>Hủy</button>
-        </>}
       />
+      <ThanhViec buoc="G1 · Lập EO" vaiTro="Người lập"
+        moTa={busy ? "Đang lưu…" : err ? <span style={{ color: "var(--danger-ink)" }}>{err}</span>
+          : thieu.length ? `Còn thiếu để gửi trình: ${thieu.join(", ")}` : "Đủ thông tin — gửi trình để chuyển thẩm định / duyệt mua"}
+        chinh={{ label: busy ? "Đang lưu…" : "Gửi trình duyệt ›", onClick: () => submit(true), tat: busy }}
+        phu={[{ label: "Lưu nháp", onClick: () => submit(false) }, { label: "Hủy", onClick: () => nav(-1) }]} />
 
       {copyId && (
         <div style={{ background: "#e8f1fc", borderRadius: 12, padding: "10px 14px", fontSize: 13, marginBottom: 12, color: "#003e7e" }}>

@@ -9,7 +9,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 export interface ViecPhu { label: ReactNode; onClick: () => void; nguyHiem?: boolean; title?: string }
 export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 2 }: {
   buoc: ReactNode; vaiTro?: ReactNode; moTa?: ReactNode;
-  chinh?: { label: ReactNode; onClick: () => void; title?: string } | null;
+  chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean } | null;
   phu?: ViecPhu[];
   /** so thao tac phu hien thang tren may tinh (con lai vao ⋯) */
   hienPhu?: number;
@@ -29,7 +29,7 @@ export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 2 }: 
         <div className="tv-dong"><span className="tv-buoc">{buoc}</span>{vaiTro && <span className="tv-vai">{vaiTro}</span>}</div>
         {moTa && <span className="tv-mota">{moTa}</span>}
       </div>
-      {chinh && <button className="btn primary tv-chinh" onClick={chinh.onClick} title={chinh.title}>{chinh.label}</button>}
+      {chinh && <button className="btn primary tv-chinh" disabled={chinh.tat} onClick={chinh.onClick} title={chinh.title}>{chinh.label}</button>}
       <div className="tv-sp" />
       <div className="tv-phu">
         {thang.map((x, i) => <button key={i} className={`btn sm${x.nguyHiem ? " danger" : ""}`} title={x.title} onClick={x.onClick}>{x.label}</button>)}

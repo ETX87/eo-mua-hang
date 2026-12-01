@@ -2,6 +2,7 @@ import { useMemo, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { Card, PageHeader, Spinner } from "../components/ui";
+import { ThanhViec, type ViecPhu } from "../components/ThanhViec";
 import { EoLink, DongLink } from "../components/quickview/QuickView";
 import { soLuong, ten } from "../lib/format";
 import { gioTxt } from "../lib/giaiDoan";
@@ -242,9 +243,28 @@ export default function ViecCuaToi() {
   const haiNut = (v: V, l?: string) => <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap", justifyContent: "flex-end" }}>{nutNgay(v, l)}{nutChoNcc(v)}</span>;
   const choNcc = d.cho_ncc ?? [];
 
+  // v0.176 (giai doan 4): THANH VIEC GHIM DAY = viec GAP NHAT (giai trinh loi -> viec da tre -> nhap ngay DK -> ngay moi -> push NCC); ⋯ = nhay toi tung muc
+  const toi = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+  const treDs = [...d.ndk, ...d.ngay_moi].filter((v) => (v.con_gio ?? 0) < 0);
+  const gap: { b: string; vai: string; m: string; c: { label: string; onClick: () => void } } | null =
+    d.giai_trinh.length ? { b: "④ Giải trình lỗi", vai: "Đã thành lỗi", m: `${d.giai_trinh.length} lỗi chờ giải trình — quá hạn không giải trình sẽ tính vi phạm`,
+      c: { label: "Giải trình ›", onClick: () => (d.giai_trinh.length === 1 ? setGt(d.giai_trinh[0]) : toi("m-gt")) } }
+    : treDs.length ? { b: "Việc đã trễ hạn", vai: "Đã thành lỗi", m: `${treDs.length} dòng quá hạn nhập ngày dự kiến — ${treDs[0].part_code} (${treDs[0].ma_phe_duyet || treDs[0].eo_code}) trước`,
+      c: { label: "Nhập ngày DK ›", onClick: () => setNgay(treDs[0]) } }
+    : d.ndk.length ? { b: "① Nhập ngày dự kiến", vai: "Sắp thành lỗi", m: `${d.ndk.length} dòng — ${d.ndk[0].part_code} (${d.ndk[0].ma_phe_duyet || d.ndk[0].eo_code}) gấp nhất`,
+      c: { label: "Nhập ngày DK ›", onClick: () => setNgay(d.ndk[0]) } }
+    : d.ngay_moi.length ? { b: "③ Quá ngày DK", vai: "Sắp thành lỗi", m: `${d.ngay_moi.length} dòng cần ngày giao mới`, c: { label: "Nhập ngày mới ›", onClick: () => setNgay(d.ngay_moi[0]) } }
+    : d.push.length && d.ngay_push ? { b: "② Push NCC hôm nay", vai: "Trước 23:59", m: `${d.push.length} dòng / ${theoNcc.length} nhà cung cấp cần nhắc hôm nay`, c: { label: "Push NCC ›", onClick: () => toi("m-push") } }
+    : null;
+  const diToi: ViecPhu[] = ([["m-ndk", "① Nhập ngày DK", d.ndk.length], ["m-push", "② Push NCC", d.push.length], ["m-ngay-moi", "③ Ngày mới", d.ngay_moi.length],
+    ["m-gt", "④ Giải trình", d.giai_trinh.length], ["m-cho-ncc", "⏳ Chờ NCC", choNcc.length]] as [string, string, number][])
+    .filter(([, , n]) => n > 0).map(([id, l, n]) => ({ label: `${l} (${n})`, onClick: () => toi(id) }));
+
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+    <div className="co-thanh-viec" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <PageHeader title="Việc của tôi" />
+      <ThanhViec buoc={gap ? gap.b : "✓ Không có việc gấp"} vaiTro={gap?.vai} moTa={gap ? gap.m : `Hôm nay ${thuNgay(d.hom_nay)} bạn không có việc gấp.`}
+        chinh={gap?.c} phu={diToi} hienPhu={2} />
       <Card>
         <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
           <div style={{ fontSize: 15 }}>
