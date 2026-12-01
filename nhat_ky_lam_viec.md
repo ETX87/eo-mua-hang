@@ -4,6 +4,20 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.175: Giai đoạn 3 — dải giai đoạn ngang thay cấp 2 menu + Sổ giải trình
+
+- Yêu cầu (nguyên văn): "Làm giai đoạn 3" — theo phương án đã chốt: cấp 2 (giai đoạn / mã lỗi) ra khỏi menu thành dải ngang đầu nội dung; "Các thông tin giải trình,
+  tôi cũng cần có giao diện để mở được".
+- **Dải giai đoạn** (`AppShell` `DaiGiaiDoan`): cấp 2 của mục menu đang chọn hiện thành dải ngang đầu trang (máy tính + điện thoại), cột 2 / hàng viên thuốc không còn cấp 2.
+  Mốc giai đoạn (G1…G8, ✓ Đủ hàng, Từ chối, Đã hủy) = luồng có đường nối, hiện cả mốc 0 (xám), mốc có số vàng nhạt, mốc đang lọc vàng đậm; mã lỗi / mã CEO /
+  quy tắc / tab Điều hành / báo cáo = hàng chip (ẩn mục 0 như cũ). Bấm = lọc, bấm lại = bỏ lọc; đường dẫn + số đếm giữ nguyên menu cũ.
+- **Sổ giải trình** (`/so-giai-trinh`, menu Lỗi PO › Xử lý; API `GET /vi-pham/so-giai-trinh`, `/so-giai-trinh/:id`): mỗi dòng = 1 lần giải trình (gom bản ghi cùng nhóm:
+  cả PO / nhiều lỗi / nhiều dòng), từ mốc 20/11/2026, bỏ hệ thống tự đóng; cột thời điểm, người, phạm vi, PO, Do ai, Lỗi gì, mã lỗi đã đóng, số lỗi, nội dung,
+  ảnh, sớm / trễ so với hạn (giờ LV). Mở 1 lần: nội dung đầy đủ, ảnh bằng chứng, bảng các lỗi / PO / LK được đóng. Nút "Mở giải trình ›" ở tab Lỗi trang PO,
+  bảng vi phạm popup dòng, màn Giải trình & nhắc (mở được cả lần giải trình trước mốc).
+- Kiểm thử (local): typecheck + build; dải giai đoạn ở Đơn PO (lọc G6 / G3, bỏ lọc), Lỗi theo giai đoạn (G1…G8), Lỗi nội bộ (chip mã lỗi); Sổ giải trình gom 3 bản ghi
+  cùng nhóm thành 1 lần (2 PO, 3 lỗi, có ảnh); mở từ tab Lỗi trang PO; điện thoại 390px không tràn. (Dữ liệu local: tạm đưa 3 giải trình thử về hôm nay để kiểm.)
+
 ## 01/12/2026 — (không đổi code) Chốt: "Sửa mã LK / kho / đối tác" giữ sửa trực tiếp
 
 - Câu hỏi sau v0.174: nút "Sửa mã LK / kho / đối tác" (kế toán sửa nhập sai) có phải qua phiếu duyệt không. Chủ hệ thống (nguyên văn): "Giữ sửa trực tiếp".

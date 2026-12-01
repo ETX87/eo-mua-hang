@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { DataTable, type Col } from "./DataTable";
 import { AnhGt } from "./AnhGt";
+import { NutMoGiaiTrinh } from "./SoGiaiTrinh";
 import { useDanhMuc } from "../pages/theodoi/shared";
 import { ngayGio, ten } from "../lib/format";
 import { AI_MAC_DINH, NHAN_GT, ketLuanGt, trangThaiGt, viSaoLoi, mocLoi, nowVN, type TrangThaiGt } from "../lib/giaiTrinh";
@@ -29,7 +30,7 @@ const chotCua = (tt: TrangThaiGt): Chot => (tt === "VI_PHAM" ? "VI_PHAM" : tt ==
 
 interface Muc {
   k: string; buoc: string; ma: string; ten: string; so_lan: number; nguoi: string; ghi_nhan: string | null; ghi_nhan_cuoi: string | null;
-  ngay_gt: string | null; tt: TrangThaiGt; dem_tt: [TrangThaiGt, number][]; so_vp: number; chot: Chot; gt_txt: string; gt_boi: string | null; gt_anh?: unknown; vi_sao: string; ket_luan: string;
+  ngay_gt: string | null; tt: TrangThaiGt; dem_tt: [TrangThaiGt, number][]; so_vp: number; chot: Chot; gt_txt: string; gt_boi: string | null; gt_anh?: unknown; gt_id?: number | null; vi_sao: string; ket_luan: string;
 }
 
 export function BangViPhamDong({ loi, giaiTrinh, doiTac, nguoiDat, onGiaiTrinh, nhac, locBuoc, onBoLoc }: {
@@ -76,7 +77,7 @@ export function BangViPhamDong({ loi, giaiTrinh, doiTac, nguoiDat, onGiaiTrinh, 
         k: key, buoc: x0.l.buoc ?? "", ma: x0.l.ma_loi ?? x0.l.quy_tac, ten: x0.l.ten_ma ?? x0.l.quy_tac,
         so_lan: new Set(xs.map((x) => x.l.vp_khoa ?? `l${x.l.id}`)).size, nguoi: x0.nguoi,
         ghi_nhan: moc[0] ?? null, ghi_nhan_cuoi: moc.length > 1 ? moc[moc.length - 1] : null,
-        ngay_gt: g?.created_at ?? null, tt: x0.k.tt, dem_tt: demTt, so_vp: demTt.find(([t]) => t === "VI_PHAM")?.[1] ?? 0, chot: chotCua(x0.k.tt), gt_txt: gtTxt, gt_boi: g && g.pham_vi !== "AUTO" ? g.created_by : null, gt_anh: g && g.pham_vi !== "AUTO" ? g.hinh_anh : null,
+        ngay_gt: g?.created_at ?? null, tt: x0.k.tt, dem_tt: demTt, so_vp: demTt.find(([t]) => t === "VI_PHAM")?.[1] ?? 0, chot: chotCua(x0.k.tt), gt_txt: gtTxt, gt_boi: g && g.pham_vi !== "AUTO" ? g.created_by : null, gt_anh: g && g.pham_vi !== "AUTO" ? g.hinh_anh : null, gt_id: g && g.pham_vi !== "AUTO" ? g.id : null,
         vi_sao: viSaoLoi(x0.l), ket_luan: ketLuanGt(x0.k),
       });
     }
@@ -110,7 +111,7 @@ ${m.ket_luan}`}>{m.dem_tt.map(([t, n]) => (
 ${m.ket_luan}`}>{NHAN_CHOT[m.chot].n}{m.so_vp > 1 ? ` ${m.so_vp}` : ""}</span> },
     { key: "gt", header: "Thông tin giải trình", width: "14%", loc: "chu", gt: (m) => m.gt_txt,
       render: (m) => m.gt_txt ? <span title={`${m.gt_txt}${m.gt_boi ? `
-— ${ten(m.gt_boi)}` : ""}`} style={{ fontSize: 12 }}>{m.gt_boi && <b>{ten(m.gt_boi)}: </b>}{m.gt_txt}<AnhGt v={m.gt_anh} size={32} max={3} /></span>
+— ${ten(m.gt_boi)}` : ""}`} style={{ fontSize: 12 }}>{m.gt_boi && <b>{ten(m.gt_boi)}: </b>}{m.gt_txt}<AnhGt v={m.gt_anh} size={32} max={3} /><div><NutMoGiaiTrinh id={m.gt_id} /></div></span>
         : m.tt === "CAN_GT" ? <span style={{ color: NHAN_GT.CAN_GT.mau, fontSize: 12 }} title="Chưa giải trình — còn trong hạn">Chưa GT — còn hạn</span> : <span className="muted">—</span> },
   ];
   const conVuong = (m: Muc) => m.tt === "CAN_GT" || m.tt === "QUA_HAN" || m.tt === "VI_PHAM";

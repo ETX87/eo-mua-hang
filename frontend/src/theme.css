@@ -656,3 +656,47 @@ table.tbl tbody tr.r-vp td:first-child { box-shadow: inset 3px 0 0 #af52de; }
   .co-thanh-viec { padding-bottom: 104px; }
   .eo-trang .qv-panel.trang { width: auto; height: auto; min-height: 70dvh; border-radius: 16px; animation: none; }
 }
+
+/* v0.175 DAI GIAI DOAN NGANG (AppShell DaiGiaiDoan) - thay cap 2 trong menu */
+.dai-gd { background: #fff; border-radius: 18px; box-shadow: var(--shadow); padding: 12px 16px 10px; margin-bottom: 14px; }
+.dai-hd { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; font-size: 13px; }
+.dai-hd > b { font-size: 14px; font-weight: 650; }
+.dai-tt { color: var(--text-muted); font-size: 12.5px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dai-tt b { color: var(--brand-dk); }
+.dai-bo { font-size: 12.5px; font-weight: 600; color: var(--brand-dk); padding: 3px 10px; border-radius: 99px; white-space: nowrap; }
+.dai-bo:hover { background: var(--brand-soft); text-decoration: none; }
+.dai-ds { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: thin; padding-bottom: 2px; }
+.dai-gd.luong .dai-ds { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(74px, 1fr); gap: 0; }
+.dai-moc { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 0 3px 2px; color: var(--text); text-decoration: none; border-radius: 12px; }
+.dai-moc:hover { text-decoration: none; background: rgba(0,0,0,.03); }
+.dai-moc + .dai-moc::before { content: ""; position: absolute; top: 15px; left: -50%; right: 50%; height: 3px; background: var(--rail); z-index: 0; }
+.dai-cham { position: relative; z-index: 1; min-width: 30px; height: 30px; padding: 0 6px; border-radius: 99px; display: grid; place-items: center; font-size: 12px; font-weight: 700;
+  font-variant-numeric: tabular-nums; background: #fff; border: 2px solid #d1d1d6; color: #c7c7cc; }
+.dai-moc.co .dai-cham { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-dk); }
+.dai-moc.on .dai-cham { background: var(--brand); border-color: var(--brand); color: var(--brand-ink); box-shadow: 0 0 0 4px var(--brand-ring); }
+.dai-k { font-size: 11.5px; font-weight: 700; margin-top: 4px; white-space: nowrap; }
+.dai-ten { font-size: 11px; color: var(--text-muted); line-height: 1.2; max-width: 110px; }
+.dai-moc.on .dai-k, .dai-moc.on .dai-ten { color: var(--brand-dk); }
+.dai-moc.khong .dai-k { color: var(--text-faint); }
+.dai-chip { flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px; padding: 5px 12px; border-radius: 99px; background: rgba(0,0,0,.05); font-size: 12.5px; font-weight: 500;
+  color: var(--text); text-decoration: none; white-space: nowrap; }
+.dai-chip:hover { background: rgba(0,0,0,.08); text-decoration: none; }
+.dai-chip.on { background: var(--brand); color: var(--brand-ink); font-weight: 650; }
+.dai-n { font-size: 11px; font-weight: 700; background: rgba(0,0,0,.07); border-radius: 99px; padding: 0 6px; line-height: 17px; font-variant-numeric: tabular-nums; }
+.dai-chip.on .dai-n { background: rgba(255,255,255,.55); }
+@media (max-width: 767px) {
+  .dai-gd { border-radius: 14px; padding: 10px 10px 8px; margin-bottom: 10px; }
+  .dai-gd.luong .dai-ds { grid-auto-columns: 58px; }
+  .dai-ten { display: none; }
+}
+
+/* v0.175 SO GIAI TRINH (components/SoGiaiTrinh.tsx) */
+.sgt-kpi { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sgt-kpi > div { background: var(--panel-2); border-radius: 14px; padding: 10px 14px; }
+.sgt-kpi span { display: block; font-size: 11px; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: var(--text-faint); }
+.sgt-kpi b { font-size: 24px; font-weight: 700; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.sgt-kpi .ok b { color: var(--ok-ink); } .sgt-kpi .tre b { color: var(--danger-ink); }
+.sgt-nd { background: var(--panel-2); border-radius: 12px; padding: 12px 14px; font-size: 14px; line-height: 1.55; white-space: pre-wrap; }
+.sgt-mo { font-size: 12px; font-weight: 600; color: var(--brand-dk); }
+@media (max-width: 767px) { .sgt-kpi { grid-template-columns: 1fr 1fr; } }
+

@@ -4,7 +4,7 @@ import { nowVN, todayVN } from "../lib/vnTime";
 import { bumpVersions } from "../lib/dataVersions";
 import { eventStmt } from "../lib/audit";
 import { canEditPlan, duocGiaiTrinh, isViewOnly, xemToanBoTheoDoi } from "../lib/eoAccess";
-import { danhGiaQuyTac, layDongTheoDoi, GIO_TU_DONG, GIO_NHAC_HET_HAN, hanGiaiTrinh, kiemBangChung } from "../lib/theoDoi";
+import { danhGiaQuyTac, layDongTheoDoi, GIO_TU_DONG, GIO_NHAC_HET_HAN, hanGiaiTrinh, kiemBangChung, LOI_TINH_TU } from "../lib/theoDoi";
 import { congGioLV, demGioLV } from "../lib/gioLamViec";
 import { dsLoiDayDu, tongHopTheoMa, dsCaCeo, QUA_LAU_GIO, RAT_LAU_GIO } from "../lib/baoCaoLoi";
 import { layDongDieuHanh, thongKeGiaiDoan } from "../lib/dieuHanh";
@@ -379,6 +379,69 @@ app.post("/giai-trinh-dong", async (c) => {
   ]);
   await bumpVersions(db, ["theo_doi"]);
   return c.json({ ok: true, so_dong: res[0].meta.changes ?? 0, so_loi: res[1].meta.changes ?? 0, so_po: res[2].meta.changes ?? 0 });
+});
+
+// ------------------------------------------------------------------ SO GIAI TRINH (v0.175)
+// Chu he thong 01/12/2026 "Cac thong tin giai trinh, toi cung can co giao dien de mo duoc" (giai doan 3 chuyen giao dien).
+// 1 LAN giai trinh = cac ban ghi tl_giai_trinh cung `nhom` (giai trinh ca PO / nhieu loi / nhieu dong ghi 1 dong / LK) hoac 1 ban ghi le.
+// Bo giai trinh he thong (pham_vi AUTO); chi tu moc tinh loi LOI_TINH_TU. som_gio = gio LV giai trinh SOM hon han GT som nhat cua cac loi (am = tre).
+type LanGt = { id: number; khoa: string; luc: string; nguoi: string; ai_ma: string; ai_email: string | null; loi_ma: string; noi_dung: string; hinh_anh: string | null;
+  pham_vi: string; ids: number[]; po: Map<number, string>; dong: Set<number>; loi: any[] };
+async function gomLanGt(env: Env, chiKhoa?: string): Promise<LanGt[]> {
+  const db = env.DB;
+  const gts = (await db.prepare(
+    `SELECT g.id, g.eo_item_id, g.eo_id, g.ai_ma, g.ai_email, g.loi_ma, g.noi_dung, g.hinh_anh, g.created_by, g.created_at, g.pham_vi, g.nhom, e.eo_code, e.approval_code
+     FROM tl_giai_trinh g JOIN eo e ON e.id = g.eo_id
+     WHERE COALESCE(g.pham_vi, '') <> 'AUTO' AND (?2 = 1 OR substr(g.created_at, 1, 10) >= ?1) ORDER BY g.id DESC LIMIT 6000`,
+  ).bind(LOI_TINH_TU, chiKhoa ? 1 : 0).all<any>()).results; // mo 1 lan cu the: khong gioi han moc (lan giai trinh cu van mo duoc)
+  const { rows } = await dsLoiDayDu(env);
+  const loiBy = new Map<number, any[]>();
+  for (const l of rows) if (l.giai_trinh_id) loiBy.set(l.giai_trinh_id, [...(loiBy.get(l.giai_trinh_id) ?? []), l]);
+  const map = new Map<string, LanGt>();
+  for (const g of gts) {
+    const k = g.nhom || `G${g.id}`;
+    if (chiKhoa && k !== chiKhoa) continue;
+    if (!map.has(k)) map.set(k, { id: g.id, khoa: k, luc: g.created_at, nguoi: g.created_by, ai_ma: g.ai_ma, ai_email: g.ai_email, loi_ma: g.loi_ma, noi_dung: g.noi_dung,
+      hinh_anh: g.hinh_anh, pham_vi: g.pham_vi || "DONG", ids: [], po: new Map(), dong: new Set(), loi: [] });
+    const x = map.get(k)!;
+    x.ids.push(g.id); x.po.set(g.eo_id, g.approval_code || g.eo_code); x.dong.add(g.eo_item_id);
+    if (!x.hinh_anh && g.hinh_anh) x.hinh_anh = g.hinh_anh;
+    x.loi.push(...(loiBy.get(g.id) ?? []));
+  }
+  return [...map.values()];
+}
+const somGio = (luc: string, loi: any[]) => {
+  const han = loi.map((l) => l.han_gt).filter(Boolean).sort()[0] as string | undefined;
+  if (!han) return null;
+  return Math.round(luc <= han ? demGioLV(luc, han) : -demGioLV(han, luc));
+};
+const loaiLan = (x: LanGt) => (x.po.size > 1 ? "NHIEU_PO" : x.pham_vi === "PO" ? "PO" : x.dong.size > 1 ? "NHIEU_DONG" : "DONG");
+const coAnh = (v: string | null) => !!v && v !== "[]";
+
+app.get("/so-giai-trinh", async (c) => {
+  const ds = await gomLanGt(c.env);
+  return c.json({ tu_ngay: LOI_TINH_TU, rows: ds.map((x) => ({
+    id: x.id, khoa: x.khoa, luc: x.luc, nguoi: x.nguoi, ai_ma: x.ai_ma, ai_email: x.ai_email, loi_ma: x.loi_ma, noi_dung: (x.noi_dung ?? "").slice(0, 300),
+    hinh_anh: coAnh(x.hinh_anh) ? x.hinh_anh : null, loai: loaiLan(x), so_po: x.po.size, po: [...x.po.entries()].map(([id, ma]) => ({ id, ma })),
+    so_dong: x.dong.size, so_loi: x.loi.length, ma_loi: [...new Set(x.loi.map((l) => l.ma_loi).filter(Boolean))], ben: [...new Set(x.loi.map((l) => l.ben).filter(Boolean))],
+    som_gio: somGio(x.luc, x.loi),
+  })) });
+});
+
+// GET /so-giai-trinh/:id - 1 lan giai trinh (id = bat ky ban ghi tl_giai_trinh cua lan do): noi dung day du, anh, moi loi / PO / LK duoc dong
+app.get("/so-giai-trinh/:id", async (c) => {
+  const id = Number(c.req.param("id"));
+  const g = await c.env.DB.prepare("SELECT id, nhom, pham_vi FROM tl_giai_trinh WHERE id = ?").bind(id).first<{ id: number; nhom: string | null; pham_vi: string | null }>();
+  if (!g) return c.json({ error: "NOT_FOUND" }, 404);
+  if (g.pham_vi === "AUTO") return c.json({ error: "HE_THONG" }, 404);
+  const [x] = await gomLanGt(c.env, g.nhom || `G${g.id}`);
+  if (!x) return c.json({ error: "NOT_FOUND" }, 404);
+  return c.json({
+    id: x.id, khoa: x.khoa, luc: x.luc, nguoi: x.nguoi, ai_ma: x.ai_ma, ai_email: x.ai_email, loi_ma: x.loi_ma, noi_dung: x.noi_dung, hinh_anh: coAnh(x.hinh_anh) ? x.hinh_anh : null,
+    loai: loaiLan(x), som_gio: somGio(x.luc, x.loi), po: [...x.po.entries()].map(([pid, ma]) => ({ id: pid, ma })), so_dong: x.dong.size,
+    loi: x.loi.map((l) => ({ id: l.id, eo_id: l.eo_id, po: l.approval_code || l.eo_code, eo_item_id: l.eo_item_id, part_code: l.part_code, part_name: l.part_name,
+      ma_loi: l.ma_loi, ten_ma: l.ten_ma, buoc: l.buoc, ben: l.ben, moc: l.han ?? l.created_at, han_gt: l.han_gt, nguoi_vp: l.nguoi_vp })),
+  });
 });
 
 export default app;

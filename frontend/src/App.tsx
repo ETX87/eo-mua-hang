@@ -26,6 +26,7 @@ const DanhMuc = lazy(() => import("./pages/admin/DanhMuc"));
 const SysConfig = lazy(() => import("./pages/admin/SysConfig"));
 const YeuCau = lazy(() => import("./pages/YeuCau"));
 const EoChiTiet = lazy(() => import("./pages/eo/EoChiTiet"));
+const SoGiaiTrinh = lazy(() => import("./pages/SoGiaiTrinh"));
 import Pending from "./pages/Pending";
 import { datTenHienThi } from "./lib/format";
 import { datKho } from "./lib/kho";
@@ -93,6 +94,8 @@ export default function App() {
         <Route path="/vi-pham" element={<ViPham />} />
         {/* v0.174 phieu yeu cau thay doi don (huy / doi ma / giam SL) */}
         <Route path="/yeu-cau" element={<YeuCau />} />
+        {/* v0.175 so giai trinh */}
+        <Route path="/so-giai-trinh" element={<SoGiaiTrinh />} />
         <Route path="/amis" element={<AmisImport />} />
         <Route path="/reports/amis-khong-eo" element={<ChuyenHuong to="/amis" them="tab=chua-khop" />} />
         <Route path="/admin/users" element={<Users />} />

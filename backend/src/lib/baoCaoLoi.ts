@@ -80,6 +80,7 @@ export async function dsLoiDayDu(env: Env): Promise<{ rows: any[]; bang: BangMaL
       so_lan: soLan, so_lan_xau: soLanXau, vi_pham: vpBy.get(l.id) ?? false, han_gt: hanGt, con_gio_gt: cho && hanGt && hanGt > now ? demGioLV(now, hanGt) : 0,
       // v0.170: sap het han = con cho, chua qua han, con <= nguongDo(moc) gio LV (DO); qua han = vi_pham (TIM)
       sap_het: cho && !!hanGt && hanGt > now && demGioLV(now, hanGt) <= nguongDo(moc), lan_thu: ds.indexOf(l) + 1, tuoi_ngay: tuoi, tuoi_gio: tuoiGio, qua_lau: cho && tuoiGio >= QUA_LAU_GIO, muc,
+      gt_id: gt && gt.pham_vi !== "AUTO" ? gt.id : null, // v0.175: mo So giai trinh tu nhan "Da giai trinh"
       gt_noi_dung: gt?.noi_dung ?? null, gt_luc: gt?.created_at ?? null, gt_boi: gt?.created_by ?? null, gt_pham_vi: gt?.pham_vi ?? null, gt_co_anh: !!gt?.co_anh,
       // v0.172: danh sach anh bang chung (JSON [{name, drive_file_id, url}]) - truoc chi tra co co_anh nen man Vi pham khong hien duoc anh
       gt_hinh_anh: gt?.co_anh ? gt.hinh_anh : null,

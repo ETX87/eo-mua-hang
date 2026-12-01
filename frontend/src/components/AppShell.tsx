@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient, useIsFetching } from "@tanstack/react-query";
 import { xoaCacheTrinhDuyet } from "../lib/cacheTrinhDuyet";
 import { api } from "../api/client";
-import { NAV, type NavItem } from "../lib/nav";
+import { NAV, type NavItem, type NavCon, type NavCap2 } from "../lib/nav";
 import { I } from "../lib/icons";
 import { Avatar, PageTitleCtx } from "./ui";
 import { NutGiaiThich } from "../lib/thuatNgu";
@@ -252,6 +252,9 @@ export function AppShell({ children }: { children: ReactNode }) {
     return { c, on, cap2 };
   });
   const cap2Dang = mucCon.find((m) => m.on)?.cap2 ?? [];
+  // v0.175 (giai doan 3): cap 2 cua menu ra khoi cot 2 -> DAI GIAI DOAN NGANG dau noi dung (cung duong dan / so dem nhu menu cu)
+  const mucDang = mucCon.find((m) => m.on)?.c;
+  const dai = mucDang?.con?.length ? <DaiGiaiDoan cha={mucDang} ds={mucDang.con} demCua={demCua} khopCon={khopCon} /> : null;
   const tieuDe = pageTitle ?? titleFor(loc.pathname);
 
   if (mobile) {
@@ -273,14 +276,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             ))}
           </nav>
         )}
-        {cap2Dang.length > 0 && (
-          <nav className="m-pills cap2" aria-label="Giai đoạn">
-            {cap2Dang.map((x) => { const xOn = khopCon(x.to); const cha = mucCon.find((m) => m.on)!.c; return (
-              <Link key={x.to} to={xOn ? cha.to : x.to} className={`m-pill sm${xOn ? " on" : ""}`}>{x.label}<SoDem v={demCua(x.dem)} /></Link>); })}
-          </nav>
-        )}
         <div className="m-title"><span>{tieuDe}</span><NutTaiLai /><NutGiaiThich /></div>
         <main className="app-main" style={{ padding: 10, minWidth: 0 }}>
+          {dai}
           <PageTitleCtx.Provider value={setPageTitle}>{children}</PageTitleCtx.Provider>
         </main>
         {luoi && <div className="nav-backdrop" onClick={() => setLuoi(false)} />}
@@ -321,7 +319,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {coC2 && !c2An && (
         <aside className="c2" aria-label={`Menu ${goc.label}`}>
           <div className="c2-hd"><b>{goc.label}</b><button className="c2-thu" onClick={doiC2} title="Thu gọn cột menu (rộng chỗ cho bảng)" aria-label="Thu gọn cột menu">«</button></div>
-          {mucCon.map(({ c, on, cap2 }, i) => {
+          {mucCon.map(({ c, on }, i) => {
             const CIcon = I[c.icon];
             const nhomMoi = c.nhom && c.nhom !== conCua[i - 1]?.nhom;
             return (
@@ -331,14 +329,6 @@ export function AppShell({ children }: { children: ReactNode }) {
                   <CIcon width={15} height={15} strokeWidth={1.8} /><span className="c2-l">{c.label}</span>
                   <SoDem v={demCua(c.dem)} doDam={c.demDo} tren={on} mau={c.mau} />
                 </Link>
-                {cap2.length > 0 && (
-                  <div className="c2-cap2">
-                    {cap2.map((x) => { const xOn = khopCon(x.to); return (
-                      <Link key={x.to} to={xOn ? c.to : x.to} title={xOn ? "Bấm lần nữa để bỏ lọc giai đoạn" : `Lọc: ${x.label}`} className={`c2-cap2-it${xOn ? " on" : ""}`}>
-                        <span className="c2-cham" /><span className="c2-l">{x.label}</span><SoDem v={demCua(x.dem)} />
-                      </Link>); })}
-                  </div>
-                )}
               </div>
             );
           })}
@@ -354,8 +344,47 @@ export function AppShell({ children }: { children: ReactNode }) {
           <NutGiaiThich />
         </header>
         <main className="app-main" style={{ flex: 1, padding: 24, maxWidth: 1640, width: "100%", margin: "0 auto", minWidth: 0 }}>
+          {dai}
           <PageTitleCtx.Provider value={setPageTitle}>{children}</PageTitleCtx.Provider>
         </main>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * v0.175 DAI GIAI DOAN NGANG (giai doan 3, phuong an C muc 3.3): cap 2 cua muc menu dang chon (NavCap2 - moc PO G1..G8, giai doan LK, giai doan loi,
+ * ma loi, ma CEO, quy tac, tab Dieu hanh / bao cao) hien thanh 1 dai ngang dau noi dung. Bam 1 moc = mo duong dan loc (nhu menu cu), bam lai = bo loc.
+ * Moc giai doan (nhan bat dau G1.. / ✓ / Tu choi / Da huy) -> LUONG co duong noi, hien ca moc 0 (xam); con lai -> hang chip (an muc anRong = 0).
+ */
+function DaiGiaiDoan({ cha, ds, demCua, khopCon }: { cha: NavCon; ds: NavCap2[]; demCua: (k?: string) => number | null; khopCon: (to: string) => boolean }) {
+  const laLuong = ds.every((x) => /^(G\d|✓|Từ chối|Đã hủy)/.test(x.label));
+  const dang = ds.find((x) => khopCon(x.to));
+  const tach = (l: string) => { const i = l.indexOf(" · "); return i > 0 ? [l.slice(0, i), l.slice(i + 3)] : [l, ""]; };
+  const hien = laLuong ? ds : ds.filter((x) => !x.anRong || (demCua(x.dem) ?? 0) > 0 || khopCon(x.to));
+  if (!hien.length) return null;
+  return (
+    <div className={`dai-gd${laLuong ? " luong" : ""}`}>
+      <div className="dai-hd">
+        <b>{laLuong ? "Theo giai đoạn" : "Lọc nhanh"}</b>
+        <span className="dai-tt">{dang ? <>Đang lọc: <b>{dang.label}</b></> : "Bấm 1 mục để lọc"}</span>
+        {dang && <Link to={cha.to} className="dai-bo">Bỏ lọc ×</Link>}
+      </div>
+      <div className="dai-ds">
+        {hien.map((x) => {
+          const on = khopCon(x.to);
+          const n = demCua(x.dem);
+          const [k, ten] = tach(x.label);
+          return laLuong ? (
+            <Link key={x.to} to={on ? cha.to : x.to} className={`dai-moc${on ? " on" : n ? " co" : " khong"}`} title={on ? "Bấm lần nữa để bỏ lọc" : `Lọc: ${x.label}`}>
+              <span className="dai-cham">{n ?? "–"}</span><span className="dai-k">{k}</span>{ten && <span className="dai-ten">{ten}</span>}
+            </Link>
+          ) : (
+            <Link key={x.to} to={on ? cha.to : x.to} className={`dai-chip${on ? " on" : ""}`} title={on ? "Bấm lần nữa để bỏ lọc" : `Lọc: ${x.label}`}>
+              {x.label}{n != null && <span className="dai-n">{n}</span>}
+            </Link>
+          );
+        })}
       </div>
     </div>
   );
@@ -371,6 +400,7 @@ function titleFor(path: string): string {
   if (path.startsWith("/ca-ceo")) return "PO tồn CEO";
   if (path.startsWith("/don-hang")) return "Đơn PO · LK tồn";
   if (path.startsWith("/ma-loi")) return "Lỗi theo PO · Bảng mã lỗi";
+  if (path.startsWith("/so-giai-trinh")) return "Lỗi theo PO · Sổ giải trình";
   if (path.startsWith("/vi-pham")) return "Lỗi theo PO · Giải trình & nhắc"; // v0.164: menu Vi pham & GT gop vao Loi theo PO
   // khop dai nhat
   const con = NAV.flatMap((n) => n.children ?? []).find((c) => c.to.split("?")[0] === path);

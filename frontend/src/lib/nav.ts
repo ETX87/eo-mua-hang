@@ -97,6 +97,8 @@ export const NAV: NavItem[] = [
     // dung ban Loi theo PO; phan chi man /vi-pham co (giai trinh hang loat, nhac, muc do, chot vi pham, da xu ly) + Bang ma loi chuyen vao day.
     { to: "/vi-pham", label: "Giải trình & nhắc", icon: "bell", con: qtCua("/vi-pham?tt=cho"), nhom: "Xử lý" },
     { to: "/vi-pham?tt=xl", label: "Đã xử lý", icon: "check", con: qtCua("/vi-pham?tt=xl"), nhom: "Xử lý" },
+    // v0.175 (chu he thong "cac thong tin giai trinh, toi cung can co giao dien de mo duoc")
+    { to: "/so-giai-trinh", label: "Sổ giải trình", icon: "file", nhom: "Xử lý" },
     { to: "/ma-loi", label: "Bảng mã lỗi", icon: "tag", nhom: "Xử lý" },
   ] },
   // v0.129: "Đơn PO" = menu goc; menu phu = cach xem / nhom PO, cap 2 = giai doan. Gop menu "LK đặt" (Theo LK) + "Ca tồn CEO" (PO tồn CEO) vao day.

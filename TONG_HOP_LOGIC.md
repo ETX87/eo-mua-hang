@@ -139,6 +139,10 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Dải giai đoạn (v0.175)**: cấp 2 không còn nằm trong menu — hiện thành dải ngang đầu nội dung (mốc giai đoạn = luồng có số, mã lỗi / CEO / quy tắc / tab = chip);
+  bấm = mở cùng đường dẫn lọc như menu cấp 2 cũ, bấm lại = bỏ lọc.
+- **Sổ giải trình (v0.175)** `/so-giai-trinh`: 1 dòng = 1 lần giải trình (bản ghi cùng `nhom`), từ mốc tính lỗi 20/11/2026, không gồm AUTO; sớm / trễ = giờ LV so với hạn GT
+  sớm nhất của các lỗi được đóng. Mở 1 lần (cả lần trước mốc) từ sổ hoặc nút "Mở giải trình ›" ở các bảng lỗi.
 
 - Menu gốc → menu phụ → cấp 2 (giai đoạn / nhóm con), định nghĩa ở `frontend/src/lib/nav.ts`. Bấm menu = mở danh sách đã lọc theo URL:
   Đơn PO `/eo?chip=<nhóm>&moc=<giai đoạn>` (lọc cột Tiến trình), Theo LK `/don-hang?gd=G…`, PO tồn CEO `/ca-ceo?ma=ER.MH-20x`, Điều hành `/dieu-hanh?tab=…`,

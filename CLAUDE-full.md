@@ -883,3 +883,14 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - **Chốt 01/12/2026 ("Giữ sửa trực tiếp")**: `POST /eo/items/:id/sua-thong-tin` (sửa nhập sai mã / kho / đối tác, `canSuaThongTinDong`) KHÔNG chặn `CAN_PHIEU` —
   đừng thêm chặn khi sửa luồng phiếu. Chỉ `replace-part` (mã tương đương, giữ mã gốc) mới bắt qua phiếu `DOI_MA`.
 
+## 01/12/2026 — v0.175: Giai đoạn 3 — dải giai đoạn ngang + Sổ giải trình
+
+- `components/AppShell.tsx` `DaiGiaiDoan({ cha, ds, demCua, khopCon })`: render ở đầu `main` (máy tính + điện thoại) cho `mucDang.con`; `laLuong` = mọi nhãn khớp
+  `/^(G\d|✓|Từ chối|Đã hủy)/` → luồng (hiện cả mốc 0), còn lại chip (lọc `anRong`). Đã bỏ `.c2-cap2` ở cột 2 và `.m-pills.cap2`. CSS `.dai-*` cuối theme.css.
+  Thêm cấp 2 mới trong `nav.ts` → tự hiện ở dải; nhãn giai đoạn phải bắt đầu "Gx ·" để vẽ dạng luồng.
+- API `routes/viPham.ts`: `gomLanGt(env, chiKhoa?)` gom `tl_giai_trinh` (không AUTO) theo `nhom` (lẻ: `G<id>`), ghép lỗi từ `dsLoiDayDu` theo `giai_trinh_id`;
+  `GET /vi-pham/so-giai-trinh` (từ `LOI_TINH_TU`), `GET /vi-pham/so-giai-trinh/:id` (id bản ghi bất kỳ của lần đó, không giới hạn mốc). `som_gio` = Math.round(demGioLV) (âm = trễ).
+  `baoCaoLoi.dsLoiDayDu` thêm `gt_id` (không AUTO).
+- FE `components/SoGiaiTrinh.tsx`: `GiaiTrinhChiTiet`, `NutMoGiaiTrinh` (tự giữ trạng thái — đặt được ở mọi bảng / popup), `BangSoGiaiTrinh`; `pages/SoGiaiTrinh.tsx`.
+  Gắn nút ở `BangLoiTheoBuoc` (`gt_id`), `BangViPhamDong` (`gt_id`), `ViPham.tsx` (`gt_id`).
+
