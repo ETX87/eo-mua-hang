@@ -25,6 +25,7 @@ import loiPoRoutes from "./routes/loiPo";
 import dieuHanhRoutes from "./routes/dieuHanh";
 import caCeoRoutes from "./routes/caCeo";
 import pushRoutes from "./routes/push";
+import yeuCauRoutes from "./routes/yeuCau";
 import { danhGiaQuyTac } from "./lib/theoDoi";
 import { dvbhEnabled, maybeSyncDvbh } from "./lib/dvbhSync";
 import congNhiemVuRoutes from "./routes/congNhiemVu";
@@ -94,6 +95,7 @@ app.route("/api/dieu-hanh", dieuHanhRoutes);
 app.route("/api/ca-ceo", caCeoRoutes);
 app.route("/api/push", pushRoutes);
 app.route("/api/cong-nhiem-vu", congNhiemVuRoutes);
+app.route("/api/yeu-cau", yeuCauRoutes); // v0.174 phieu yeu cau thay doi don
 
 app.get("/api/health", (c) => c.json({ ok: true, ts: Date.now() }));
 

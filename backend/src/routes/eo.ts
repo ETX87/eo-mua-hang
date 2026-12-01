@@ -13,6 +13,7 @@ import { layBoChuan, chuanHoaDong } from "../lib/chuanHoa";
 import { tomTatTheoPo, IM_LANG_DO, VP_TT_TEN, type DhPo, type GdPo, type VpPo } from "../lib/dieuHanh";
 import { CHO_DUYET_SAU_BH_SQL } from "../lib/choDuyetSauBh";
 import { dsCaCeoXuLy, gomCaCeo } from "../lib/caCeo";
+import { apDoiMa, apHuyDong, apHuyEo, catKeHoach } from "../lib/thayDoiDon";
 
 /** Doi tac / ly do PS khong nam trong danh muc chuan (migration 0020) -> 400 kem gia tri sai de FE bao ro. */
 const loiChuan = (loi: { loai: string; gia_tri: string }[]) => ({ error: "GIA_TRI_KHONG_CHUAN", loi });
@@ -206,6 +207,14 @@ app.get("/dem", async (c) => {
   out.theo_moc = theoMoc;
   // v0.163 (chu he thong 30/11 "Theo LK => LK tồn (x24)"): so dong LK con ton (chua ve du) cua cac PO con ton
   out.lk_ton = ds.filter(conTon).reduce((s, r) => s + (r.so_dong_chua_du ?? 0), 0);
+  // v0.174: so phieu yeu cau thay doi don CHO TOI duyet (menu Don PO › Yeu cau thay doi) - khop GET /yeu-cau/dem
+  {
+    const u = c.get("user");
+    const r = await c.env.DB.prepare(
+      `SELECT COUNT(*) n FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND (${u.vai_tro === "Admin" ? "nguoi_duyet IS NULL OR " : ""}(LOWER(nguoi_duyet) = LOWER(?1) AND LOWER(nguoi_tao) <> LOWER(?1)))`,
+    ).bind(u.email).first<{ n: number }>();
+    out.yc_cho_toi = r?.n ?? 0;
+  }
   // v0.159 (chu he thong 30/11 "hien thi thieu so phieu sau" - menu PO tồn CEO › 201/202/203): so CA dang mo (chua DA_XONG) theo ma CEO,
   // khop tab "Đang xử lý" + loc ?ma= cua man Ca ton CEO (lib/caCeo gomCaCeo). Khoa "ceo_ma:ER.MH-201".
   try {
@@ -488,35 +497,7 @@ app.post("/:id/items", async (c) => {
   return c.json({ id: ins!.id, post_issue_status: afterIssue ? (tuDuyet ? "APPROVED" : "PENDING") : null });
 });
 
-/**
- * Giam tong ke hoach song cua 1 dong di `du`: giam / xoa mem cac dot tu dot XA NHAT (co log). Tra ve cac statement de chay chung batch.
- * Dung khi giam SL dat (PATCH cat_ke_hoach) va ket thuc som.
- */
-async function catKeHoach(db: D1Database, itemId: number, eoId: number, du: number, u: string, now: string, lyDo: string) {
-  const stmts: D1PreparedStatement[] = [];
-  const pls = await db.prepare(
-    "SELECT id, planned_date, planned_qty, tuan, loai FROM item_plan WHERE eo_item_id = ? AND deleted_at IS NULL ORDER BY planned_date DESC, id DESC",
-  ).bind(itemId).all<any>();
-  for (const p of pls.results) {
-    if (du <= 1e-9) break;
-    const meta = { eo_item_id: itemId, plan_id: p.id, ly_do: lyDo };
-    if (p.planned_qty <= du + 1e-9) {
-      du -= p.planned_qty;
-      stmts.push(
-        db.prepare("UPDATE item_plan SET deleted_at = ?, deleted_by = ? WHERE id = ?").bind(now, u, p.id),
-        eventStmt(db, { entity_type: "eo_item", entity_id: itemId, eo_id: eoId, event_type: "DELETE_PLAN", user_email: u, at: now, before: { planned_date: p.planned_date, planned_qty: p.planned_qty, tuan: p.tuan }, metadata: meta }),
-      );
-    } else {
-      const q = round3(p.planned_qty - du);
-      stmts.push(
-        db.prepare("UPDATE item_plan SET planned_qty = ?, updated_by = ?, updated_at = ? WHERE id = ?").bind(q, u, now, p.id),
-        eventStmt(db, { entity_type: "eo_item", entity_id: itemId, eo_id: eoId, event_type: "UPDATE_PLAN", user_email: u, at: now, before: { planned_date: p.planned_date, planned_qty: p.planned_qty }, after: { planned_date: p.planned_date, planned_qty: q }, metadata: meta }),
-      );
-      du = 0;
-    }
-  }
-  return stmts;
-}
+// catKeHoach: chuyen sang lib/thayDoiDon.ts (v0.174, dung chung voi phieu yeu cau giam SL)
 
 // ------------------------------------------------------------------ PATCH /items/:itemId (qty / fields)
 app.patch("/items/:itemId", async (c) => {
@@ -538,6 +519,8 @@ app.patch("/items/:itemId", async (c) => {
     // ly do bat buoc khi EO da ban hanh (EO nhap: form sua EO xoa dong = SL 0 khong kem ly do; hop sua SL o FE tu bat buoc khi SL = 0)
     b.reason = String(b.reason ?? "").trim() || undefined;
     if (row.eo_status === "ISSUED" && !b.reason) return c.json({ error: "REASON_REQUIRED" }, 400);
+    // v0.174: GIAM SL dong cua EO da ban hanh -> phieu yeu cau DOI_SL (nguoi duyet mua duyet); Admin van sua truc tiep. Tang SL giu nhu cu.
+    if (row.eo_status === "ISSUED" && b.current_qty < row.current_qty && c.get("user").vai_tro !== "Admin") return c.json({ error: "CAN_PHIEU", loai: "DOI_SL" }, 409);
     // rang buoc: current_qty moi >= tong planned_qty song
     const sump = await c.env.DB.prepare(
       "SELECT COALESCE(SUM(planned_qty),0) s FROM item_plan WHERE eo_item_id = ? AND deleted_at IS NULL",
@@ -670,10 +653,12 @@ app.post("/:id/cancel", async (c) => {
   if (!eo) return c.json({ error: "NOT_FOUND" }, 404);
   const u = c.get("user");
   const preIssue = ["DRAFT", "IN_REVIEW", "WAITING_FINAL_APPROVAL"].includes(eo.trang_thai);
-  if (preIssue) {
+  // v0.174 (chu he thong 01/12/2026 "huy PO / huy LK can them buoc duyet cua nguoi phe duyet", chot: tu khi GUI TRINH):
+  // EO nhap -> nguoi tao huy ngay nhu cu; da gui trinh / da ban hanh -> gui PHIEU (POST /yeu-cau loai HUY_PO); Admin van huy truc tiep (xu ly khan).
+  if (eo.trang_thai === "DRAFT") {
     if (!canManageEo(u, eo)) return c.json({ error: "FORBIDDEN" }, 403);
-  } else if (eo.trang_thai === "ISSUED") {
-    if (u.vai_tro !== "Admin") return c.json({ error: "ADMIN_ONLY_AFTER_ISSUE" }, 403);
+  } else if (["IN_REVIEW", "WAITING_FINAL_APPROVAL", "ISSUED"].includes(eo.trang_thai)) {
+    if (u.vai_tro !== "Admin") return c.json({ error: "CAN_PHIEU", loai: "HUY_PO" }, 409);
   } else {
     return c.json({ error: "BAD_STATE" }, 409);
   }
@@ -682,14 +667,11 @@ app.post("/:id/cancel", async (c) => {
   const reason = String(b.reason ?? "").trim();
   if (!reason) return c.json({ error: "REASON_REQUIRED" }, 400);
   const now = nowVN();
-  await c.env.DB.batch([
-    c.env.DB.prepare("UPDATE eo SET trang_thai = 'CANCELLED', cancelled_by = ?, cancelled_at = ?, cancel_reason = ? WHERE id = ?")
-      .bind(u.email, now, reason, id),
-    c.env.DB.prepare("UPDATE eo_submission SET status = 'CANCELLED', closed_at = ? WHERE eo_id = ? AND status IN ('PENDING','REQUEST_UPDATE')").bind(now, id),
-    eventStmt(c.env.DB, { entity_type: "eo", entity_id: id, eo_id: id, event_type: "CANCEL_EO", user_email: u.email, at: now, metadata: { reason, after_issue: !preIssue } }),
-  ]);
+  const ap = apHuyEo(c.env.DB, eo, u.email, reason, now, { truc_tiep: true });
+  if (ap.loi) return c.json({ error: ap.loi }, 409);
+  await c.env.DB.batch(ap.stmts);
   // huy sau ban hanh: dong AMIS chi khop ma (CODE_ONLY_NO_LINE) cua EO nay khong con tinh nua
-  if (!preIssue && eo.approval_code) await recomputeMatch(c.env.DB, [eo.approval_code]);
+  if (ap.recompute) await recomputeMatch(c.env.DB, [eo.approval_code]);
   await bumpVersions(c.env.DB, preIssue ? ["eo"] : ["eo", "amis"]);
   return c.json({ ok: true });
 });
@@ -859,33 +841,21 @@ app.post("/items/:itemId/replace-part", async (c) => {
   const u = c.get("user");
   if (!canManageEo(u, { created_by: row.eo_created_by })) return c.json({ error: "FORBIDDEN" }, 403);
   if (row.eo_status !== "ISSUED") return c.json({ error: "ONLY_ISSUED" }, 409);
+  // v0.174: doi ma tuong duong -> phieu yeu cau (nguoi duyet mua duyet, co ly do + anh); Admin van doi truc tiep (xu ly khan)
+  if (u.vai_tro !== "Admin") return c.json({ error: "CAN_PHIEU", loai: "DOI_MA" }, 409);
 
   const b = (await c.req.json()) as { part_code?: string; part_name?: string; reason?: string };
   const newCode = b.part_code?.trim() ?? "";
   const reason = b.reason?.trim() ?? "";
   if (!newCode) return c.json({ error: "PART_REQUIRED" }, 400);
   if (!reason) return c.json({ error: "REASON_REQUIRED" }, 400);
-  if (newCode === row.part_code) return c.json({ error: "SAME_PART" }, 400);
-  const dup = await c.env.DB.prepare(
-    "SELECT id FROM eo_item WHERE eo_id = ? AND id <> ? AND warehouse = ? AND part_code = ? AND line_status = 'ACTIVE'",
-  ).bind(row.eo_id, itemId, row.warehouse, newCode).first();
-  if (dup) return c.json({ error: "DUPLICATE_LINE" }, 409);
-
-  const goc = row.part_code_goc ?? row.part_code;
-  const tenGoc = row.part_code_goc ? row.part_name_goc : row.part_name;
-  const revert = newCode === goc;
-  const newName = b.part_name?.trim() || (revert ? tenGoc : row.part_name) || "";
   const now = nowVN();
-  await c.env.DB.batch([
-    c.env.DB.prepare(
-      "UPDATE eo_item SET part_code = ?, part_name = ?, part_code_goc = ?, part_name_goc = ?, updated_by = ?, updated_at = ? WHERE id = ?",
-    ).bind(newCode, newName, revert ? null : goc, revert ? null : tenGoc, u.email, now, itemId),
-    eventStmt(c.env.DB, { entity_type: "eo_item", entity_id: itemId, eo_id: row.eo_id, event_type: "REPLACE_PART", user_email: u.email, at: now,
-      before: { part_code: row.part_code, part_name: row.part_name }, after: { part_code: newCode, part_name: newName },
-      metadata: { reason, part_code_goc: revert ? null : goc, warehouse: row.warehouse } }),
-  ]);
+  const ap = await apDoiMa(c.env.DB, { ...row, eo_status: row.eo_status }, newCode, b.part_name, reason, u.email, now, { truc_tiep: true });
+  if (ap.loi) return c.json({ error: ap.loi }, ap.loi === "SAME_PART" ? 400 : 409);
+  await c.env.DB.batch(ap.stmts);
   if (row.approval_code) await recomputeMatch(c.env.DB, [row.approval_code]);
   await bumpVersions(c.env.DB, ["eo", "amis"]);
+  const goc = row.part_code_goc ?? row.part_code, revert = newCode === goc;
   return c.json({ ok: true, part_code: newCode, part_code_goc: revert ? null : goc });
 });
 
@@ -988,15 +958,13 @@ app.post("/items/:itemId/cancel-line", async (c) => {
   if (!row) return c.json({ error: "NOT_FOUND" }, 404);
   const u = c.get("user");
   if (!canManageEo(u, { created_by: row.eo_created_by }) && u.email !== row.final_approver_email) return c.json({ error: "FORBIDDEN" }, 403);
-  if (row.eo_status !== "ISSUED") return c.json({ error: "ONLY_ISSUED" }, 409);
-  if (row.line_status !== "ACTIVE") return c.json({ error: "ALREADY_CANCELLED" }, 409);
-  if (row.post_issue_status === "PENDING") return c.json({ error: "USE_REJECT" }, 409);
+  // v0.174: huy dong -> phieu yeu cau (nguoi duyet mua duyet); Admin van huy truc tiep (xu ly khan)
+  if (u.vai_tro !== "Admin" && row.eo_status === "ISSUED" && row.line_status === "ACTIVE" && row.post_issue_status !== "PENDING")
+    return c.json({ error: "CAN_PHIEU", loai: "HUY_DONG" }, 409);
   const now = nowVN();
-  await c.env.DB.batch([
-    c.env.DB.prepare("UPDATE eo_item SET line_status = 'CANCELLED_LINE', current_qty = 0, updated_by = ?, updated_at = ? WHERE id = ?").bind(u.email, now, itemId),
-    c.env.DB.prepare("UPDATE item_plan SET deleted_at = ?, deleted_by = ? WHERE eo_item_id = ? AND deleted_at IS NULL").bind(now, u.email, itemId),
-    eventStmt(c.env.DB, { entity_type: "eo_item", entity_id: itemId, eo_id: row.eo_id, event_type: "CANCEL_LINE", user_email: u.email, at: now, before: { qty: row.current_qty }, after: { qty: 0 }, metadata: { reason } }),
-  ]);
+  const ap = apHuyDong(c.env.DB, row, u.email, reason, now, { truc_tiep: true });
+  if (ap.loi) return c.json({ error: ap.loi }, 409);
+  await c.env.DB.batch(ap.stmts);
   if (row.approval_code) await recomputeMatch(c.env.DB, [row.approval_code]);
   await bumpVersions(c.env.DB, ["eo", "amis"]);
   return c.json({ ok: true });

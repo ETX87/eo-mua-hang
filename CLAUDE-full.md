@@ -864,3 +864,20 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   `.btn.primary` vàng chữ mực (KHÔNG chữ trắng trên vàng — 1.8:1), `.btn.ghost` chữ `--brand-dk`, focus / checkbox / `.xo-nut.on` / `.qv-loc-nhanh.on` vàng. Khối CSS khung ở cuối file.
 - Màn mới / sửa giao diện: dùng `--brand*` cho nút / điều khiển, giữ màu trạng thái (xanh lá / cam / đỏ / tím). Màu xanh inline trong từng màn đổi dần theo giai đoạn 2–4.
 
+## 01/12/2026 — v0.174: Giai đoạn 2 — phiếu yêu cầu thay đổi đơn + trang chi tiết PO + thanh việc ghim đáy
+
+- **DB** `migrations/0030_yeu_cau_thay_doi.sql`: `eo_yeu_cau` (ma `YC-00001` gán sau INSERT, loai HUY_PO|HUY_DONG|DOI_MA|DOI_SL, trang_thai CHO_DUYET|DA_DUYET|TU_CHOI|DA_RUT|LOI_AP_DUNG,
+  item_ids JSON, du_lieu JSON {truoc[], ma_moi, ten_moi, sl_moi}, ly_do_ma, ly_do, hinh_anh JSON, nguoi_tao, tao_luc, nguoi_duyet (NULL = Admin), xu_ly_boi/luc, y_kien, loi_ap_dung).
+- **API** `routes/yeuCau.ts` (`/api/yeu-cau`): GET `?eo_id&xem=toi|cho_toi|tat_ca` (kèm `dong`, `co_the_duyet`, `co_the_rut`), GET `/dem`, POST `/` (kiểm quyền canManageEo | canSuaThongTinDong,
+  EO nháp → `DUNG_TRUC_TIEP`, HUY_PO cần IN_REVIEW/WAITING/ISSUED, loại khác cần ISSUED, DOI_MA/DOI_SL đúng 1 dòng, trùng phiếu chờ → `DANG_CO_PHIEU`),
+  POST `/:id/duyet|tu-choi|rut` — mỗi action giữ chỗ bằng `UPDATE … WHERE trang_thai = 'CHO_DUYET'` (changes 0 → `DA_XU_LY`). Duyệt: người gửi ≠ người duyệt (`KHONG_TU_DUYET`), Admin luôn duyệt được.
+  Event: `YEU_CAU_TAO / _DUYET / _TU_CHOI / _RUT / _LOI_AP_DUNG` + event gốc (CANCEL_EO / CANCEL_LINE / REPLACE_PART / UPDATE_QUANTITY) có metadata `yeu_cau`.
+- **Áp dụng** `lib/thayDoiDon.ts` (nơi duy nhất): `apHuyEo`, `apHuyDong`, `apDoiMa`, `apGiamSl`, `catKeHoach` (chuyển từ routes/eo.ts). Route cũ `/eo/:id/cancel`,
+  `/eo/items/:id/cancel-line`, `/replace-part`, PATCH `/eo/items/:id` (giảm SL khi ISSUED) → người không phải Admin nhận 409 `CAN_PHIEU {loai}`; FE `eoActions` mở `YeuCauTuEo`.
+- **Lỗi** `lib/theoDoi.ts`: `tamDung(item, han)` theo mọi phiếu (khoảng tao_luc → COALESCE(xu_ly_luc, now)) chặn trong `add()` (R1/R3/R4); R5 phiếu khoá `R5:Y:<id>`
+  (hạn G3, người duyệt hoặc BOOTSTRAP_ADMIN_EMAIL), `tuGiaiTrinh` tự đóng khi phiếu ≠ CHO_DUYET.
+- **Việc / cổng / đếm**: `viecCanLam` mục `yeu_cau` (to `/yeu-cau`, loi = quá 8h LV); `congNhiemVu` loại `YC`; `/eo/dem` `yc_cho_toi` (menu Đơn PO › Yêu cầu thay đổi).
+- **FE**: `components/YeuCau.tsx` (`YeuCauModal`, `YeuCauTuEo`, `YeuCauChiTiet`, `BangYeuCau`), `pages/YeuCau.tsx` (`/yeu-cau`), tab "Yêu cầu thay đổi" ở `EoQuickView`.
+  Trang PO `pages/eo/EoChiTiet.tsx` (`/eo/:id`) dùng `EoQuickView trang` (tiêu đề = mã PO, thao tác phụ vào ⋯); `QuickViewProvider.openEo` = đóng popup + `navigate(/eo/:id, { state: { loi, moTa } })`.
+  `components/ThanhViec.tsx` (fixed, left = `--dl` do AppShell đặt theo cột 2). CSS cuối `theme.css`.
+

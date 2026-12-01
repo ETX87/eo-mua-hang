@@ -6,6 +6,8 @@ export const EVENT_LABEL: Record<string, string> = {
   ISSUE_EO: "Ban hành EO", CANCEL_EO: "Hủy EO", REOPEN_EO: "Mở lại EO đã hủy", ADD_ITEM: "Thêm dòng linh kiện", UPDATE_ITEM: "Sửa dòng linh kiện",
   UPDATE_QUANTITY: "Sửa số lượng", CANCEL_LINE: "Hủy đơn đặt (dòng)", APPROVE_POST_ISSUE_ITEM: "Duyệt dòng thêm sau ban hành", REJECT_POST_ISSUE_ITEM: "Từ chối dòng thêm sau ban hành",
   ADD_PLAN: "Thêm kế hoạch", UPDATE_PLAN: "Sửa kế hoạch", DELETE_PLAN: "Xóa kế hoạch", IMPORT_AMIS: "Import AMIS",
+  YEU_CAU_TAO: "Gửi phiếu yêu cầu thay đổi", YEU_CAU_DUYET: "Duyệt phiếu yêu cầu — đã áp dụng", YEU_CAU_TU_CHOI: "Từ chối phiếu yêu cầu",
+  YEU_CAU_RUT: "Rút phiếu yêu cầu", YEU_CAU_LOI_AP_DUNG: "Phiếu đã duyệt nhưng không áp dụng được",
   UPLOAD_FILE: "Đính kèm tài liệu", REPLACE_PART: "Thay mã linh kiện tương đương", BULK_PLAN: "Cập nhật kế hoạch hàng loạt",
   IMPORT_ITEMS: "Import dòng linh kiện từ Excel", DELETE_FILE: "Xóa tài liệu đính kèm", RECALL_EO: "Rút về nháp để sửa",
   GIAI_TRINH_THEO_DOI: "Giải trình theo dõi", AUTO_GIAI_TRINH: "Hệ thống tự giải trình vi phạm", BO_VI_PHAM_CU: "Bỏ vi phạm cũ (lỗi trước 01/11 / chốt trước đào tạo 20/11/2026)", BO_LOI_TRUOC_20_11: "Tự bỏ lỗi trước đào tạo 20/11/2026 (tính đã giải trình)", NHAC_NHO_VI_PHAM: "Nhắc giải trình vi phạm", XOA_LOI_THEO_DOI: "Bỏ lỗi theo dõi", LIEN_HE_DOI_TAC: "Nhắc đối tác (gọi điện / tin nhắn)", KET_THUC_SOM: "Kết thúc sớm đơn đặt", KET_THUC_SOM_PO: "Kết thúc sớm cả PO", SUA_THONG_TIN_DONG: "Sửa mã LK / kho / đối tác",

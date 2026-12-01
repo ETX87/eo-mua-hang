@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useContext, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
-import { Spinner, StatusBadge } from "../ui";
+import { Spinner, StatusBadge, PageTitleCtx } from "../ui";
+import { ThanhViec, type ViecPhu } from "../ThanhViec";
 import { Clip } from "../Clip";
 import { soLuong, tien, ngay, ngayGio, ngayNgan, ten } from "../../lib/format";
 import { EVENT_LABEL, moTaSuKien } from "../../lib/eventLabels";
@@ -29,6 +30,7 @@ import { DataTable, type Col } from "../DataTable";
 import { MenuXo } from "../MenuXo";
 import { XoKeHoach, TabHangVe } from "./KeHoachMisa";
 import { phanLoaiPhieu, doiChieuDong, homNayVN } from "../../lib/keHoachMisa";
+import { BangYeuCau, YeuCauTuEo } from "../YeuCau";
 
 /**
  * Popup xem nhanh 1 EO (95% man hinh). Du lieu: GET /eo/:id (goc) + GET /xem/eo/:id/bo-sung (theo doi, loi, giai trinh,
@@ -55,19 +57,26 @@ const nhomCua = (t: string): Nhom =>
 
 // v0.131: bo tab "Quy trình duyệt" + "Mail & push" (trung nhat ky: nhom Duyệt / Mail & push) - phieu dang cho duyet hien o khu phu
 // v0.165 (chu he thong 30/11): bo tab "Kế hoạch & hàng về" -> ke hoach xo xuong tung dong LK (nut ▾), tab "Hàng về" = phieu MISA cua PO
-type Tab = "lk" | "hv" | "file" | "loi";
+type Tab = "lk" | "hv" | "file" | "loi" | "yc";
 /** Dong cua EO nhan 1 thu: backend (xemNhanh) da gom 1 thu = 1 ban ghi kem item_ids "1,2,3"; ban ghi tung dong (cu) dung eo_item_id. */
 const idsThu = (ds: any[]): number[] => ds.flatMap((y) => String(y.item_ids ?? y.eo_item_id ?? "").split(",").filter(Boolean).map(Number));
 
-export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, coTruoc }: { id: number; locLoi?: boolean | number[]; moTaLoc?: string; onClose: () => void; onCloseAll: () => void; coTruoc: boolean }) {
+/** v0.174 trang = chi tiet PO la TRANG /eo/:id (pages/eo/EoChiTiet): khong nut dong, thao tac phu vao ⋯ cua THANH VIEC GHIM DAY (viec gap nhat cua ban). */
+export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, coTruoc, trang }: { id: number; locLoi?: boolean | number[]; moTaLoc?: string; onClose: () => void; onCloseAll: () => void; coTruoc: boolean; trang?: boolean }) {
   const nav = useNavigate();
   const qc = useQueryClient();
   const goc = useQuery({ queryKey: ["eo", String(id)], queryFn: () => api.get<any>(`/eo/${id}`) });
+  // v0.174: trang chi tiet -> tieu de thanh tren = ma PO
+  const setTitle = useContext(PageTitleCtx);
+  useEffect(() => { if (!trang) return; const e = goc.data?.eo; if (e) setTitle(`Đơn PO: ${e.approval_code || e.eo_code}`); return () => setTitle(null); }, [trang, goc.data, setTitle]);
   const bs = useQuery({ queryKey: ["eo-bo-sung", id], queryFn: () => api.get<any>(`/xem/eo/${id}/bo-sung`) });
   // giai doan tung dong (cung nguon Quan ly don hang) -> duong tien trinh EO + cot giai doan
   const sdh = useQuery({ queryKey: ["so-don-hang", "eo", id], queryFn: () => api.get<{ giai_doan: GdDef[]; sla: Record<string, number>; rows: any[] }>(`/so-don-hang?eo_id=${id}`) });
   const qv = useQuickView();
   const [tab, setTab] = useState<Tab>("lk");
+  // v0.174: phieu yeu cau thay doi don cua PO (cung khoa cache voi BangYeuCau) + form gui phieu moi
+  const ycQ = useQuery({ queryKey: ["yeu-cau", Number(id), ""], queryFn: () => api.get<{ rows: any[] }>(`/yeu-cau?eo_id=${id}&xem=tat_ca`) });
+  const [moYc, setMoYc] = useState(false);
   // v0.141 (chu he thong 2026-11-27 "danh sach loi, an vao se filter san cac lk co loi trong PO do"): chi hien dong LK co loi
   // (bat san khi mo tu cot loi / danh sach loi; bam o "Lỗi chờ GT", canh bao loi, tab Loi -> nut "Xem các LK có lỗi")
   const [chiCeo, setChiCeo] = useState(false);
@@ -340,15 +349,47 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
     { k: "lk", l: `Linh kiện (${d.items.length})` },
     { k: "hv", l: `Hàng về MISA (${soVanDeHv ? `${soVanDeHv} vấn đề · ` : ""}${(b?.phieu_amis ?? []).length})` },
     { k: "loi", l: `Lỗi & giải trình (${new Set((b?.loi ?? []).map((l: any) => l.vp_khoa ?? l.id)).size})` },
+    { k: "yc", l: `Yêu cầu thay đổi (${(ycQ.data?.rows ?? []).length}${(ycQ.data?.rows ?? []).some((y) => y.trang_thai === "CHO_DUYET") ? " · chờ duyệt" : ""})` },
     { k: "file", l: `Tài liệu (${d.files.length})` },
   ];
   // phieu duyet dang cho (lan trinh dang mo) - thay tab "Quy trinh duyet" cu; lich su duyet day du = nhat ky nhom "Duyệt"
   const choDuyet = d.approvals.filter((a: any) => a.status === "PENDING" && d.submissions.find((x: any) => x.id === a.submission_id)?.status === "PENDING");
 
+  // ---- v0.174 THANH VIEC GHIM DAY (chi o trang): viec GAP NHAT cua ban o PO nay; thao tac phu (nut dau popup cu) vao ⋯ ----
+  const ycToi = (ycQ.data?.rows ?? []).filter((y: any) => y.co_the_duyet);
+  const BUOC_TT: Record<string, string> = { DRAFT: "G1 · Lập EO", IN_REVIEW: "G2 · Thẩm định", WAITING_FINAL_APPROVAL: "G3 · Duyệt mua", ISSUED: "Đã ban hành · theo dõi hàng về",
+    DONE: "✓ Đủ hàng", REJECTED: "Từ chối", CANCELLED: "Đã hủy" };
+  const viecPhu: ViecPhu[] = [];
+  let viec: { vai?: string; moTa: string; chinh?: { label: string; onClick: () => void } } = { moTa: "Không có việc của bạn ở PO này." };
+  if (myApr) {
+    const acts = actionsFor(myApr.step_type);
+    const chinh = acts.find((a) => a.key === "approve") ?? acts[0];
+    viec = { vai: myApr.step_type === "FINAL" ? "Bạn — người duyệt mua" : "Bạn — người thẩm định", moTa: "PO đang chờ bạn xử lý — quá 8 giờ làm việc thành lỗi chậm duyệt (005)",
+      chinh: { label: `${chinh.label} ›`, onClick: () => setMd({ k: "duyet", x: { row: { id: myApr.id, eo_code: eo.eo_code }, action: chinh.key } }) } };
+    for (const a of acts) if (a !== chinh) viecPhu.push({ label: a.label, onClick: () => setMd({ k: "duyet", x: { row: { id: myApr.id, eo_code: eo.eo_code }, action: a.key } }), nguyHiem: a.key === "reject" });
+  } else if (ycToi.length) {
+    viec = { vai: "Bạn — người duyệt mua", moTa: `${ycToi.length} phiếu yêu cầu thay đổi chờ bạn duyệt: ${ycToi.map((y: any) => y.ma).join(", ")}`, chinh: { label: "Mở phiếu ›", onClick: () => setTab("yc") } };
+  } else if (soLoiToi > 0) {
+    viec = { vai: "Bạn cần giải trình", moTa: `${soLoiToi} lỗi chờ giải trình — 1 nội dung cho mọi linh kiện có lỗi`, chinh: { label: "Giải trình ›", onClick: () => setMd({ k: "gt-po" }) } };
+  } else if (dongSap.size > 0) {
+    viec = { vai: "Người đặt — bạn", moTa: `${dongSap.size} dòng cần nhập / cập nhật ngày dự kiến trước khi thành lỗi`, chinh: { label: "Xem dòng ›", onClick: () => { setTab("lk"); setChiSap(true); } } };
+  } else if (P.canEditDraft) {
+    viec = { vai: "Người lập", moTa: "EO nháp / bị trả về — sửa rồi gửi trình", chinh: { label: "Sửa / gửi trình ›", onClick: () => nav(`/eo/${id}/edit`) } };
+  }
+  if (loiCho > 0 && !(soLoiToi > 0)) viecPhu.push({ label: `Giải trình cả PO (${loiCho})`, onClick: () => setMd({ k: "gt-po" }) });
+  if (P.canEditDraft && !viec.chinh?.label.startsWith("Sửa")) viecPhu.push({ label: "Sửa / gửi trình", onClick: () => nav(`/eo/${id}/edit`) });
+  if (!["DRAFT", "CANCELLED"].includes(eo.trang_thai)) viecPhu.push({ label: "Gửi yêu cầu thay đổi (hủy / đổi mã / giảm SL)", onClick: () => { setTab("yc"); setMoYc(true); } });
+  if (P.canCopy) viecPhu.push({ label: "Copy EO", onClick: () => nav(`/eo/new?copy=${id}`), title: "Tạo EO mới với thông tin phiếu giống EO này" });
+  if (P.canRecall) viecPhu.push({ label: "Rút về & sửa", onClick: () => setMd({ k: "recall" }) });
+  if (P.canKetThucSomPo && !poDone) viecPhu.push({ label: "Kết thúc sớm PO", onClick: () => setMd({ k: "kts-po" }) });
+  if (P.canReopen) viecPhu.push({ label: "Mở lại EO (Admin)", onClick: () => setMd({ k: "reopen" }) });
+  if (P.canCancel) viecPhu.push({ label: eo.trang_thai === "DRAFT" || me.data?.vai_tro === "Admin" ? "Hủy EO" : "Yêu cầu hủy PO", onClick: () => setMd({ k: "cancel" }), nguyHiem: true });
+
   return (
     <>
+      {trang && <ThanhViec buoc={BUOC_TT[eo.trang_thai] ?? eo.trang_thai} vaiTro={viec.vai} moTa={viec.moTa} chinh={viec.chinh} phu={viecPhu} />}
       <div className="qv-head po">
-        <QvHeader coTruoc={coTruoc} onClose={onClose} onCloseAll={onCloseAll} actions={<>
+        <QvHeader trang={trang} coTruoc={coTruoc} onClose={onClose} onCloseAll={onCloseAll} actions={trang ? null : <>
           {myApr && actionsFor(myApr.step_type).map((a) => (
             <button key={a.key} className={`btn sm ${a.cls || ""}`} onClick={() => setMd({ k: "duyet", x: { row: { id: myApr.id, eo_code: eo.eo_code }, action: a.key } })}>
               {a.key === "approve" && <I.check width={13} height={13} />} {a.label}
@@ -454,6 +495,16 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
               <div className="qv-bang qv-gon">
                 <TabHangVe eo={eo} items={d.items} plans={d.plans} phieu={b?.phieu_amis ?? []} tim={tim} onMoDong={(itemId) => qv.openDong(itemId)}
                   onXemKh={(ids) => { setMoKh(new Set(ids)); setLocGd({ k: "KH", ids: new Set(ids), kieu: "qua" }); setTab("lk"); }} />
+              </div>
+            )}
+            {tab === "yc" && (
+              <div className="qv-bang qv-gon">
+                <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 2px 10px", flexWrap: "wrap" }}>
+                  <span className="muted" style={{ fontSize: 12.5, flex: 1 }}>Từ khi PO gửi trình: hủy PO / hủy dòng / đổi mã tương đương / giảm SL phải gửi phiếu cho người duyệt mua duyệt. Trong lúc chờ, dòng tạm dừng tính lỗi.</span>
+                  {eo.trang_thai !== "DRAFT" && eo.trang_thai !== "CANCELLED" && <button className="btn sm primary" onClick={() => setMoYc(true)}>+ Gửi yêu cầu</button>}
+                </div>
+                <BangYeuCau eoId={Number(id)} gon />
+                {moYc && <YeuCauTuEo eoId={Number(id)} loai={eo.trang_thai === "ISSUED" ? "DOI_MA" : "HUY_PO"} onClose={() => setMoYc(false)} />}
               </div>
             )}
             {tab === "file" && (

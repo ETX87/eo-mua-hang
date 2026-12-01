@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { createContext, lazy, Suspense, useContext, useEffect, useState, type ReactNode } from "react";
 import { Spinner } from "../ui";
 import { useLop, laTrenCung } from "../../lib/lop";
@@ -40,8 +41,10 @@ function LopXemNhanh({ i, onPop, children, nho }: { i: number; onPop: () => void
 
 export function QuickViewProvider({ children }: { children: ReactNode }) {
   const [stack, setStack] = useState<Item[]>([]);
+  const nav = useNavigate();
   const api: Api = {
-    openEo: (id, tuy) => setStack((s) => [...s, { loai: "eo", id, loi: Array.isArray(tuy?.loi) ? tuy!.loi : !!tuy?.loi, moTa: tuy?.moTa }]),
+    // v0.174 (giai doan 2): chi tiet PO = TRANG /eo/:id (pages/eo/EoChiTiet) -> dong moi popup dang mo roi chuyen trang; loc loi truyen qua location.state
+    openEo: (id, tuy) => { setStack([]); nav(`/eo/${id}`, { state: { loi: Array.isArray(tuy?.loi) ? tuy!.loi : !!tuy?.loi, moTa: tuy?.moTa } }); },
     openDong: (id) => setStack((s) => [...s, { loai: "dong", id }]),
     openPart: (ma, po) => ma.trim() && setStack((s) => [...s, { loai: "lk", ma: ma.trim(), po: po?.trim() || undefined }]),
     closeAll: () => setStack([]),
@@ -85,8 +88,8 @@ export function PartLink({ ma, children }: { ma: string | null | undefined; chil
 }
 
 /** Khung tieu de chung cua 2 popup. */
-export function QvHeader({ coTruoc, onClose, onCloseAll, children, actions }: {
-  coTruoc: boolean; onClose: () => void; onCloseAll: () => void; children: ReactNode; actions?: ReactNode;
+export function QvHeader({ coTruoc, onClose, onCloseAll, children, actions, trang }: {
+  coTruoc: boolean; onClose: () => void; onCloseAll: () => void; children: ReactNode; actions?: ReactNode; trang?: boolean;
 }) {
   return (
     <div style={{ display: "flex", alignItems: "flex-start", gap: 12 }}>
@@ -95,7 +98,8 @@ export function QvHeader({ coTruoc, onClose, onCloseAll, children, actions }: {
       <div style={{ display: "flex", gap: 6, flexShrink: 0 }}>
         {actions}
         {coTruoc && <button className="btn sm ghost" onClick={onCloseAll} title="Đóng tất cả">Đóng hết</button>}
-        <button className="btn sm" onClick={onClose} title="Đóng (Esc)">✕</button>
+        {trang ? <button className="btn sm" onClick={onClose} title="Quay lại danh sách">‹ Quay lại</button>
+          : <button className="btn sm" onClick={onClose} title="Đóng (Esc)">✕</button>}
       </div>
     </div>
   );

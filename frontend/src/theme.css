@@ -589,3 +589,70 @@ table.tbl tbody tr.r-vp td:first-child { box-shadow: inset 3px 0 0 #af52de; }
 .m-grid-a.on .m-grid-ic { background: linear-gradient(160deg, #FFD43B, #F5B400); box-shadow: 0 3px 8px rgba(200,160,0,.35); }
 .m-grid-ic .rail-bd { top: -5px; right: -6px; box-shadow: 0 0 0 2px #fff; }
 @keyframes sheetup { from { transform: translateY(40px); opacity: .6; } to { transform: none; opacity: 1; } }
+
+/* v0.174 PHIEU YEU CAU THAY DOI DON (components/YeuCau.tsx) */
+.seg-yc { display: inline-flex; flex-wrap: wrap; background: rgba(118,118,128,.12); border-radius: 9px; padding: 2px; gap: 2px; }
+.seg-yc button { border: 0; background: none; padding: 5px 12px; font-size: 12.5px; font-weight: 500; color: var(--text); border-radius: 7px; cursor: pointer; white-space: nowrap; font-family: inherit; }
+.seg-yc button.on { background: #fff; font-weight: 650; box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+.yc-dongs { max-height: 220px; overflow: auto; background: var(--panel-2); border-radius: 12px; padding: 4px; }
+.yc-dong { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 9px; font-size: 13px; cursor: pointer; min-width: 0; }
+.yc-dong:hover { background: rgba(0,0,0,.04); }
+.yc-dong.on { background: var(--brand-soft); }
+.yc-dong input { accent-color: var(--brand-h); }
+.yc-2c { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 14px; }
+.yc-luong { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; position: relative; }
+.yc-moc { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 2px; font-size: 12.5px; position: relative; }
+.yc-moc + .yc-moc::before { content: ""; position: absolute; top: 13px; right: 50%; width: 100%; height: 3px; background: var(--rail); z-index: 0; }
+.yc-moc.xong + .yc-moc::before, .yc-moc.xong + .yc-moc.xong::before { background: var(--ok); }
+.yc-cham { position: relative; z-index: 1; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; background: #fff; border: 2px solid #d1d1d6; color: var(--text-faint); }
+.yc-moc.xong .yc-cham { background: var(--ok); border-color: var(--ok); color: #fff; }
+.yc-moc.dang .yc-cham { background: var(--warn); border-color: var(--warn); color: #fff; box-shadow: 0 0 0 4px rgba(255,149,0,.2); }
+.yc-moc.loi .yc-cham { background: var(--danger); border-color: var(--danger); color: #fff; }
+.yc-moc.bo .yc-cham { border-style: dashed; }
+.yc-ss { display: flex; align-items: center; gap: 10px; }
+.yc-ss > span { color: var(--text-faint); font-size: 18px; }
+.yc-cu, .yc-moi { flex: 1; border-radius: 12px; padding: 10px 12px; font-size: 13px; }
+.yc-cu { background: var(--panel-2); color: var(--text-muted); text-decoration: line-through; }
+.yc-moi { background: var(--brand-soft); color: var(--brand-dk); font-weight: 650; }
+.yc-row { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+@media (max-width: 767px) { .yc-2c { grid-template-columns: 1fr; } }
+
+/* v0.174 CHI TIET PO LA TRANG + THANH VIEC GHIM DAY (pages/eo/EoChiTiet, components/ThanhViec) */
+.eo-trang .qv-panel.trang { width: 100%; height: calc(100dvh - 57px - 48px - 70px); min-height: 520px; border-radius: 20px; box-shadow: var(--shadow); animation: none; }
+.co-thanh-viec { padding-bottom: 70px; }
+.thanh-viec { position: fixed; left: var(--dl, 76px); right: 0; bottom: 0; z-index: 60; transform: translateZ(0); display: flex; align-items: center; gap: 12px;
+  padding: 11px 24px calc(11px + env(safe-area-inset-bottom)); background: rgba(251,251,253,.9); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  border-top: 1px solid rgba(0,0,0,.07); }
+.tv-info { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.tv-dong { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+.tv-buoc { background: #1d1d1f; color: #fff; font-size: 12px; font-weight: 650; padding: 4px 12px; border-radius: 99px; white-space: nowrap; }
+.tv-vai { display: inline-flex; align-items: center; gap: 6px; background: var(--warn-bg); color: var(--warn-ink); font-size: 12px; font-weight: 650; padding: 4px 11px; border-radius: 99px; white-space: nowrap; }
+.tv-vai::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
+.tv-mota { font-size: 13px; color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tv-chinh { flex-shrink: 0; }
+.tv-sp { flex: 1; }
+.tv-phu { display: flex; gap: 8px; flex-shrink: 0; }
+.tv-them { position: relative; flex-shrink: 0; }
+.tv-them.chi-dt { display: none; }
+.tv-ba-cham { width: 36px; height: 36px; border-radius: 50%; border: 0; background: rgba(0,0,0,.06); font-size: 18px; font-weight: 700; line-height: 1; cursor: pointer; color: var(--text); }
+.tv-ba-cham:hover { background: rgba(0,0,0,.1); }
+.tv-menu { position: absolute; right: 0; bottom: 46px; min-width: 250px; max-height: 60vh; overflow: auto; display: flex; flex-direction: column; padding: 6px;
+  background: rgba(255,255,255,.97); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); border-radius: 14px;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.12), 0 18px 44px rgba(0,0,0,.18); }
+.tv-menu-it { border: 0; background: none; text-align: left; padding: 9px 12px; border-radius: 9px; font: inherit; font-size: 13.5px; cursor: pointer; color: var(--text); }
+.tv-menu-it:hover { background: rgba(0,0,0,.05); }
+.tv-menu-it.nguy { color: var(--danger-ink); }
+.tv-menu-it.chi-dt { display: none; }
+@media (max-width: 1100px) { .eo-trang .qv-panel.trang { height: auto; min-height: calc(100dvh - 57px - 48px - 70px); } }
+@media (max-width: 767px) {
+  .thanh-viec { left: 0; padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); gap: 10px; }
+  .tv-info { flex-direction: column; align-items: flex-start; gap: 3px; flex: 1; }
+  .tv-mota { font-size: 12px; max-width: 100%; }
+  .tv-phu, .tv-sp { display: none; }
+  .tv-them.chi-dt { display: block; }
+  .tv-menu-it.chi-dt { display: block; }
+  .tv-chinh { min-height: 42px; }
+  .tv-ba-cham { width: 42px; height: 42px; }
+  .co-thanh-viec { padding-bottom: 104px; }
+  .eo-trang .qv-panel.trang { width: auto; height: auto; min-height: 70dvh; border-radius: 16px; animation: none; }
+}

@@ -122,6 +122,16 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   đã bắt đầu). PO đã qua nháp thì G1 luôn đóng: mốc = lần gửi trình đầu sau khi tạo dòng, không có thì lần trình đầu của PO, không có trình nào
   (PO chuyển từ hệ cũ) thì ngày ban hành.
 
+## 7a. Phiếu yêu cầu thay đổi đơn (v0.174)
+
+- Từ khi EO **gửi trình**: hủy PO; từ khi **ban hành**: hủy dòng / đổi mã tương đương / giảm SL → phải gửi phiếu (`POST /api/yeu-cau`), **người duyệt mua của PO** duyệt
+  (người gửi chính là người duyệt mua / PO chưa có người duyệt → Admin). EO nháp: người tạo sửa / hủy ngay. Tăng SL: như cũ. Admin vẫn làm trực tiếp (xử lý khẩn).
+- Phiếu: lý do chọn sẵn + mô tả bắt buộc, ảnh ≤ 5; 1 dòng chỉ 1 phiếu chờ; trạng thái Chờ duyệt → Đã duyệt (tự áp dụng, cùng hàm `lib/thayDoiDon.ts`) /
+  Từ chối (bắt buộc ý kiến) / Rút / Lỗi áp dụng (dòng đã đổi trong lúc chờ → báo người gửi).
+- Trong lúc chờ: lỗi R1 / R3 / R4 của các dòng trong phiếu có hạn rơi vào [gửi, xử lý] **không ghi**; quá 8h LV chưa duyệt → lỗi R5 (chậm duyệt) cho người duyệt,
+  tự đóng khi phiếu được xử lý. Việc cần làm, Cổng nhiệm vụ eOffice, thông báo đẩy như các bước duyệt khác.
+- Chi tiết PO là trang `/eo/:id` có thanh việc ghim đáy (việc gấp nhất của người đang xem).
+
 ## 7b. Menu (v0.129) — 3 cấp, bấm là lọc
 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;

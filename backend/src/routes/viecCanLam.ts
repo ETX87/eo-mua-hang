@@ -7,6 +7,7 @@ import { kyR3Tu, layDongTheoDoi, type DongTheoDoi } from "../lib/theoDoi";
 import { canImportAmis, canEditPlan, isViewOnly, xemToanBoTheoDoi } from "../lib/eoAccess";
 import { dvbhEnabled } from "../lib/dvbhSync";
 import { CHO_DUYET_SAU_BH_SQL } from "../lib/choDuyetSauBh";
+import { congGioLV } from "../lib/gioLamViec";
 
 /**
  * GET /api/viec-can-lam - "viec can xu ly" theo vai tro: so dem hien sau ten menu (sidebar) + khung tong hop o Tong quan.
@@ -66,6 +67,18 @@ app.get("/", async (c) => {
   ]);
   if ((pa?.n ?? 0) + (pi?.n ?? 0) > 0) out.push({ key: "duyet", to: "/eo?chip=cho_toi_duyet", label: "Phiếu chờ bạn duyệt", count: (pa?.n ?? 0) + (pi?.n ?? 0),
     chi_tiet: [{ label: "Thẩm định / duyệt mua", count: pa?.n ?? 0 }, { label: "Dòng thêm sau ban hành", count: pi?.n ?? 0 }] });
+
+  // 2b. v0.174 phieu yeu cau thay doi don (huy / doi ma / giam SL) cho toi duyet - qua 8h LV = da thanh loi R5 (do)
+  const yc = (await db.prepare(
+    `SELECT loai, tao_luc FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND (${u.vai_tro === "Admin" ? "nguoi_duyet IS NULL OR " : ""}(LOWER(nguoi_duyet) = LOWER(?1) AND LOWER(nguoi_tao) <> LOWER(?1)))`,
+  ).bind(u.email).all<{ loai: string; tao_luc: string }>()).results;
+  if (yc.length) {
+    const tre = yc.filter((y) => congGioLV(y.tao_luc, 8) < nowVN()).length;
+    out.push({ key: "yeu_cau", to: "/yeu-cau", label: "Phiếu yêu cầu thay đổi chờ bạn duyệt", count: yc.length, loi: tre, sap: yc.length - tre,
+      chi_tiet: [{ label: "Hủy PO / hủy dòng", count: yc.filter((y) => y.loai === "HUY_PO" || y.loai === "HUY_DONG").length },
+        { label: "Đổi mã tương đương", count: yc.filter((y) => y.loai === "DOI_MA").length }, { label: "Giảm SL", count: yc.filter((y) => y.loai === "DOI_SL").length },
+        { label: "Quá 8h làm việc (đã thành lỗi)", count: tre }].filter((x) => x.count > 0) });
+  }
 
   // 3 + 4. Theo doi linh kien dat / Canh bao CEO (chi dong ap dung quy tac)
   if (canEditPlan(u) || TOAN_BO(u)) {

@@ -352,8 +352,17 @@ export async function danhGiaQuyTac(env: Env, force = false): Promise<number> {
     for (const x of choNccRs) choNccBy.set(x.eo_item_id, [...(choNccBy.get(x.eo_item_id) ?? []), x]);
     const dangChoNcc = (id: number, ngay: string) => (choNccBy.get(id) ?? []).some((k) => k.tu <= ngay && ngay <= k.den);
     const loi: unknown[][] = [];
+    // v0.174 (chu he thong 01/12/2026 chot "trong luc cho duyet tam dung tinh loi"): dong co PHIEU YEU CAU thay doi don (huy / doi ma / giam SL)
+    // -> moi loi R1/R3/R4 co han roi vao khoang [gui phieu, xu ly phieu | bay gio] KHONG ghi. Phieu bi tu choi / rut -> tinh lai tu luc xu ly.
+    const tamDungBy = new Map<number, { tu: string; den: string }[]>();
+    for (const y of (await db.prepare("SELECT item_ids, tao_luc, COALESCE(xu_ly_luc, ?) den FROM eo_yeu_cau").bind(now).all<{ item_ids: string; tao_luc: string; den: string }>()).results) {
+      let ids: number[] = [];
+      try { ids = JSON.parse(y.item_ids || "[]"); } catch { /* bo */ }
+      for (const id of ids) tamDungBy.set(id, [...(tamDungBy.get(id) ?? []), { tu: y.tao_luc, den: y.den }]);
+    }
+    const tamDung = (id: number, han: string) => (tamDungBy.get(id) ?? []).some((k) => k.tu <= han && han <= k.den);
     const add = (r: DongTheoDoi, quyTac: string, khoa: string, han: string, ngayTc: string | null, loiMa: string) =>
-      loi.push([r.item_id, r.eo_id, quyTac, khoa, han, ngayTc, AI_MAC_DINH[quyTac] ?? "NGUOI_DAT", r.nguoi_dat, loiMa]); // v0.121 Do ai mac dinh theo giai doan; ai_email = nguoi phai giai trinh
+      tamDung(r.item_id, han) ? 0 : loi.push([r.item_id, r.eo_id, quyTac, khoa, han, ngayTc, AI_MAC_DINH[quyTac] ?? "NGUOI_DAT", r.nguoi_dat, loiMa]); // v0.121 Do ai mac dinh theo giai doan; ai_email = nguoi phai giai trinh
     // Hang DA VE (lan dau, theo ngay chung tu AMIS) truoc / dung moc -> moi loi tu moc do bo qua (2026-11-08: "hang da ve nhung van bat loi")
     const daVe = (r: DongTheoDoi, moc: string) => !!r.ngay_ve_dau && r.ngay_ve_dau <= moc.slice(0, 10);
     // R1 vi pham? (hang da ve truoc han theo ngay chung tu -> khong loi)
@@ -435,6 +444,10 @@ export async function danhGiaQuyTac(env: Env, force = false): Promise<number> {
       };
       for (const a of buoc.results) ghiR5(`R5:A:${a.id}`, a.item, a.eo_id, a.tu, a.step_type === "REVIEW" ? sla.G2 : sla.G3, a.ai);
       for (const x of sauBh.results) ghiR5(`R5:S:${x.item}`, x.item, x.eo_id, x.tu, sla.G3, x.ai);
+      // v0.174: phieu yeu cau thay doi don cho nguoi duyet mua qua han G3 (mac dinh 8h LV tu luc gui) -> loi cham duyet; khong co nguoi duyet -> Admin
+      const yc = (await db.prepare("SELECT id, json_extract(item_ids, '$[0]') item, eo_id, tao_luc tu, nguoi_duyet ai FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET'")
+        .all<{ id: number; item: number | null; eo_id: number; tu: string; ai: string | null }>()).results;
+      for (const y of yc) { const ai = y.ai ?? env.BOOTSTRAP_ADMIN_EMAIL; if (ai) ghiR5(`R5:Y:${y.id}`, y.item, y.eo_id, y.tu, sla.G3, ai); }
     }
     // v0.120 (chu he thong 2026-11-26, noi tiep v0.115 "ton thi van tiep tuc day giai trinh vi pham"): dong cua PO ban hanh TRUOC moc ap dung
     // (theo_doi_ap_dung_tu, nhung >= theo_doi_bo_qua_truoc) van ton + qua ngay DK -> R4 TU NAY (khong ghi hoi to): qua ngay DK truoc
@@ -665,6 +678,9 @@ async function tuGiaiTrinh(env: Env, now: string): Promise<number> {
               -- v0.125 R5: buoc duyet khong con cho (da duyet / tu choi / lan trinh doi) | dong sau BH khong con cho duyet
               WHEN l.quy_tac = 'R5' AND l.khoa LIKE 'R5:A:%' THEN (SELECT substr(COALESCE(a.action_at, ?1), 1, 10) FROM eo_approval a JOIN eo_submission s ON s.id = a.submission_id
                    WHERE a.id = CAST(substr(l.khoa, 6) AS INTEGER) AND NOT (a.status = 'PENDING' AND s.status = 'PENDING'))
+              -- v0.174 R5 phieu yeu cau: phieu khong con cho duyet
+              WHEN l.quy_tac = 'R5' AND l.khoa LIKE 'R5:Y:%' THEN (SELECT substr(COALESCE(y.xu_ly_luc, ?1), 1, 10) FROM eo_yeu_cau y
+                   WHERE y.id = CAST(substr(l.khoa, 6) AS INTEGER) AND y.trang_thai <> 'CHO_DUYET')
               WHEN l.quy_tac = 'R5' THEN (SELECT substr(COALESCE(i.post_issue_approved_at, i.post_issue_rejected_at, ?1), 1, 10) FROM eo_item i
                    WHERE i.id = l.eo_item_id AND NOT ${CHO_DUYET_SAU_BH_SQL("i")})
          END khac_phuc,

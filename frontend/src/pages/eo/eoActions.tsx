@@ -16,6 +16,7 @@ import { TN, Hoi, type KhoaTN } from "../../lib/thuatNgu";
 import { NgayHangVeModal } from "../theodoi/shared";
 import { DL, GoiYDatalists, useGoiYDong, tenKhiDoiMa, ChonLyDo } from "../../lib/goiY";
 import { Kho } from "../../lib/kho";
+import { YeuCauTuEo } from "../../components/YeuCau";
 
 /**
  * Cac thao tac xu ly EO dung chung cho trang Chi tiet EO va popup xem nhanh (components/quickview):
@@ -392,12 +393,15 @@ export function BulkPlanModal({ po, items, plans, onClose, onSaved }: any) {
 }
 
 export function ReplacePartModal({ item, onClose, onSaved }: any) {
+  // v0.174: doi ma tuong duong -> phieu yeu cau (nguoi duyet mua duyet); Admin van doi truc tiep (xu ly khan)
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
   const [code, setCode] = useState("");
   const [name, setName] = useState("");
   const [reason, setReason] = useState("NCC giao mã tương đương");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const goc = item.part_code_goc;
+  if (me.data && me.data.vai_tro !== "Admin") return <YeuCauTuEo eoId={item.eo_id} loai="DOI_MA" chon={[item.id]} onClose={onClose} onDone={onSaved} />;
   const save = async () => {
     setErr("");
     if (!code.trim()) return setErr("Nhập mã linh kiện mới.");
@@ -509,6 +513,8 @@ export function TabTaiLieu({ eoId, files: filesIn, onUploaded, canDelete, myEmai
  */
 export function QtyModal({ item, issued, onClose, onSaved }: any) {
   const ctx = useQuery({ queryKey: ["tl-dong", item.id], queryFn: () => api.get<any>(`/theo-doi/dong/${item.id}`) });
+  // v0.174: GIAM SL dong cua EO da ban hanh -> phieu yeu cau DOI_SL (server tra CAN_PHIEU) -> mo form phieu dien san SL moi
+  const [phieuSl, setPhieuSl] = useState<number | null>(null);
   const [qty, setQty] = useState(String(item.current_qty));
   const [reason, setReason] = useState("");
   const [note, setNote] = useState(item.ghi_chu ?? "");
@@ -553,6 +559,7 @@ export function QtyModal({ item, issued, onClose, onSaved }: any) {
       await api.patch(`/eo/items/${item.id}`, body);
       onSaved();
     } catch (e: any) {
+      if (e?.body?.error === "CAN_PHIEU") { setPhieuSl(moi); setBusy(false); return; }
       setErr(e?.body?.error === "REASON_REQUIRED" ? "Cần nhập lý do." :
         e?.body?.error === "QTY_BELOW_PLANNED_SUM" ? `SL mới nhỏ hơn tổng kế hoạch (${soLuong(e.body.planned_sum)}).` : e?.body?.error === "FORBIDDEN" ? "Bạn không có quyền sửa dòng này." : "Lỗi lưu.");
       setBusy(false);
@@ -564,6 +571,7 @@ export function QtyModal({ item, issued, onClose, onSaved }: any) {
       <div style={{ fontSize: 17, fontWeight: 700, color: tone }}>{soLuong(v)}</div>
     </div>
   );
+  if (phieuSl != null) return <YeuCauTuEo eoId={item.eo_id} loai="DOI_SL" chon={[item.id]} slMoi={phieuSl} onClose={onClose} onDone={onSaved} />;
   return (
     <Modal title={`Sửa SL đặt / thông tin dòng — ${item.part_code}`} onClose={onClose} width={620}
       footer={<><button className="btn" onClick={onClose}>Hủy</button><button className="btn primary" disabled={busy} onClick={save}>{busy ? "Đang lưu..." : "Lưu"}</button></>}>
@@ -619,6 +627,9 @@ export function CancelModal({ eo, onClose, onDone }: any) {
   const [reason, setReason] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  // v0.174: EO da gui trinh / da ban hanh -> phieu "Huy PO" cho nguoi duyet mua duyet; Admin van huy truc tiep; EO nhap huy ngay nhu cu
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
+  if (me.data && me.data.vai_tro !== "Admin" && eo.trang_thai !== "DRAFT") return <YeuCauTuEo eoId={eo.id} loai="HUY_PO" onClose={onClose} onDone={onDone} />;
   const run = async () => {
     setErr("");
     if (!reason.trim()) return setErr("Cần nhập lý do hủy EO (ghi vào lịch sử).");
@@ -871,6 +882,9 @@ export function HuyDongModal({ item, onClose, onDone }: { item: any; onClose: ()
   const [reason, setReason] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
+  // v0.174: huy dong -> phieu yeu cau (nguoi duyet mua duyet); Admin van huy truc tiep
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
+  if (me.data && me.data.vai_tro !== "Admin") return <YeuCauTuEo eoId={item.eo_id} loai="HUY_DONG" chon={[item.id]} onClose={onClose} onDone={onDone} />;
   const run = async () => {
     if (!reason.trim()) return setErr("Cần nhập lý do hủy dòng (ghi vào lịch sử EO).");
     setErr(""); setBusy(true);

@@ -4,6 +4,30 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.174: Giai đoạn 2 — phiếu yêu cầu thay đổi đơn + chi tiết PO thành trang + thanh việc ghim đáy
+
+- Yêu cầu (nguyên văn): "Làm giai đoạn 2"; luật đã chốt trước đó: "Giờ đơn hủy PO hoặc hủy LK cần phải thêm bước duyệt của người phê duyệt",
+  "Cho phép người tạo đơn LK đổi mã tương đương … yêu cầu thay đổi, hủy... cần lý do, ảnh minh họa nếu có", "Chốt theo đề xuất" (duyệt từ khi gửi trình,
+  làm thêm Giảm SL, chờ duyệt thì tạm dừng tính lỗi).
+- **Phiếu yêu cầu thay đổi đơn** (migration `0030_yeu_cau_thay_doi.sql`, bảng `eo_yeu_cau`; `routes/yeuCau.ts`; logic áp dụng duy nhất `lib/thayDoiDon.ts`):
+  4 loại Hủy PO · Hủy dòng · Đổi mã tương đương · Giảm SL; lý do chọn sẵn + mô tả bắt buộc, ảnh minh họa ≤ 5 (Google Drive); người duyệt = người duyệt mua
+  của PO (tự duyệt / chưa có → Admin). Duyệt → hệ thống tự áp dụng; từ chối bắt buộc ý kiến; người gửi rút được khi còn chờ; 1 dòng chỉ 1 phiếu chờ.
+  Đường cũ (hủy EO đã gửi trình, hủy dòng, thay mã, giảm SL sau ban hành) chỉ còn cho Admin xử lý khẩn — người khác nhận `CAN_PHIEU` và giao diện tự mở form phiếu.
+  EO nháp vẫn sửa / hủy ngay như cũ; tăng SL giữ như cũ.
+- **Tạm dừng tính lỗi**: lỗi R1 / R3 / R4 có hạn rơi vào khoảng [gửi phiếu, xử lý phiếu] không ghi; phiếu chờ quá 8h LV → lỗi R5 cho người duyệt (khoá `R5:Y:<id>`),
+  phiếu xử lý xong thì lỗi tự đóng như các lỗi chậm duyệt khác.
+- **Báo việc**: Việc của tôi / số đỏ menu ("Phiếu yêu cầu thay đổi chờ bạn duyệt", đỏ khi quá 8h), Cổng nhiệm vụ eOffice (loại YC), thông báo + thông báo đẩy
+  cho người duyệt khi gửi và cho người gửi khi duyệt / từ chối.
+- **Giao diện**: menu Đơn PO › Yêu cầu thay đổi (`/yeu-cau`: Chờ tôi duyệt / Liên quan tôi / Tất cả); chi tiết phiếu có luồng Gửi → Người duyệt mua → Áp dụng,
+  trước → sau, lý do, ảnh; tab "Yêu cầu thay đổi" trong chi tiết PO.
+- **Chi tiết PO thành trang** `/eo/:id` (`pages/eo/EoChiTiet.tsx`, nội dung giữ `EoQuickView`): mọi chỗ mở PO chuyển sang trang (không còn popup đè danh sách);
+  **thanh việc ghim đáy** (`components/ThanhViec.tsx`): bước hiện tại + việc gấp nhất của bạn (duyệt → phiếu chờ duyệt → giải trình → nhập ngày DK → sửa nháp)
+  + nút chính vàng; thao tác phụ (Gửi yêu cầu, Copy, Rút về, Kết thúc sớm, Mở lại, Hủy) vào ⋯.
+- Kiểm thử (local): typecheck + build; migration local; API: hủy dòng / thay mã / giảm SL trực tiếp → `CAN_PHIEU`; gửi phiếu, trùng dòng → `DANG_CO_PHIEU`,
+  thiếu lý do → chặn, tự duyệt → `KHONG_TU_DUYET`; (tạm đổi vai trò local Admin) duyệt đổi mã → mã đổi + giữ mã gốc + nhật ký `YEU_CAU_DUYET` / `REPLACE_PART`,
+  duyệt lần 2 → `DA_XU_LY`, từ chối cần ý kiến, rút phiếu; phiếu lùi 3 ngày → lỗi `R5:Y:4` cho người duyệt, rút phiếu → lỗi tự đóng `AUTO:KHAC_PHUC`;
+  giao diện 1440 / 1280 / 390px: trang PO, tab phiếu, form phiếu, trang danh sách, thanh việc đúng vị trí, điện thoại không tràn ngang. Trả lại vai trò local.
+
 ## 01/12/2026 — v0.173: Giai đoạn 1 chuyển giao diện — khung 3 cột vàng thương hiệu
 
 - Yêu cầu (nguyên văn): "triển khai giai đoạn 1" — theo phương án C đã chốt (`../PHUONG_AN_GIAO_DIEN_3_COT.md`, demo `../demo-full-eo-mua-hang.html`):

@@ -17,6 +17,8 @@ Ai cũng xem được mọi dữ liệu; quyền chỉ áp lên thao tác.
 
 > **Khung (v0.173)**: 3 cột kiểu Đối soát B2B — thanh icon vàng thương hiệu (menu gốc) · cột menu phụ chia nhóm (thu gọn được) · nội dung; nút chính vàng `#F5B400` chữ mực.
 > Điện thoại: thanh ứng dụng vàng + hàng viên thuốc menu phụ / giai đoạn + bảng lưới chuyển mục. Chi tiết: `../PHUONG_AN_GIAO_DIEN_3_COT.md`.
+> **v0.174**: chi tiết PO là trang riêng + thanh việc ghim đáy; **phiếu yêu cầu thay đổi đơn** (Hủy PO / Hủy dòng / Đổi mã tương đương / Giảm SL) — người tạo /
+> KH cung ứng gửi (lý do + ảnh), người duyệt mua duyệt, hệ thống tự áp dụng; chờ duyệt tạm dừng tính lỗi; menu Đơn PO › Yêu cầu thay đổi.
 
 (menu v0.129: Việc của tôi · Tổng quan › [Tổng quan · Điều hành · Báo cáo đặt LK] · Đơn PO › [Theo PO · Theo LK · PO chờ tôi · PO tồn CEO · PO cảnh báo · Lỗi đối tác · Lỗi nội bộ] · Vi phạm & GT › [Cần giải trình · Vi phạm · Đã xử lý · Lỗi đối tác · Lỗi nội bộ · Tổng hợp theo mã lỗi · Bảng mã lỗi] · Nhập AMIS · Cài đặt)
 

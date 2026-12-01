@@ -26,7 +26,7 @@ const KHOA_LOCK = "cong_nv_lock";
 const LOCK_MS = 2 * 60 * 1000;
 
 export interface ViecCong { id: string; title: string; tag?: string; link?: string; han?: string; khan?: boolean; count?: number; gd?: boolean }
-type Loai = "REVIEW" | "FINAL" | "POST";
+type Loai = "REVIEW" | "FINAL" | "POST" | "YC";
 export interface KetQuaCong {
   ok: boolean; nguoi: number; viec: number; theo_loai: Record<Loai, number>;
   viecMoi?: number; boChoGD?: number; khongRo?: unknown[]; loi?: string; luc: string;
@@ -65,7 +65,7 @@ export async function gomViecChoDuyet(env: Env): Promise<{ ds: { nguoi: { maNS: 
 
   const now = nowVN();
   const base = (env.FRONTEND_URL || "https://muahang.dichvu3t.workers.dev").replace(/\/+$/, "");
-  const theo_loai: Record<Loai, number> = { REVIEW: 0, FINAL: 0, POST: 0 };
+  const theo_loai: Record<Loai, number> = { REVIEW: 0, FINAL: 0, POST: 0, YC: 0 };
   const map = new Map<string, { nguoi: { maNS: string } | { email: string }; items: ViecCong[] }>();
   const them = (ma: string | null, email: string, v: ViecCong) => {
     const k = ma ? `ns:${ma}` : `em:${email}`;
@@ -99,6 +99,22 @@ export async function gomViecChoDuyet(env: Env): Promise<{ ds: { nguoi: { maNS: 
       title: cat(`${t.approval_code || t.eo_code} · ${t.n} dòng thêm sau ban hành chờ duyệt · ${t.tieu_de || ""}`.replace(/ · $/, ""), 200),
       link: `${base}/eo/${t.eo_id}`,
       han, khan, count: t.n, gd: true,
+    });
+  }
+  // v0.174 phieu yeu cau thay doi don (huy PO / huy dong / doi ma / giam SL) cho nguoi duyet mua (phieu Admin duyet khong day)
+  const yc = (await db.prepare(
+    `SELECT y.id, y.ma, y.loai, y.tao_luc, y.eo_id, e.eo_code, e.approval_code, LOWER(y.nguoi_duyet) email, u.ma_nhan_su
+     FROM eo_yeu_cau y JOIN eo e ON e.id = y.eo_id LEFT JOIN users u ON u.email = y.nguoi_duyet
+     WHERE y.trang_thai = 'CHO_DUYET' AND y.nguoi_duyet IS NOT NULL`,
+  ).all<{ id: number; ma: string; loai: string; tao_luc: string; eo_id: number; eo_code: string; approval_code: string | null; email: string; ma_nhan_su: string | null }>()).results;
+  const TEN_YC: Record<string, string> = { HUY_PO: "Hủy PO", HUY_DONG: "Hủy dòng LK", DOI_MA: "Đổi mã tương đương", DOI_SL: "Giảm SL" };
+  for (const y of yc) {
+    const { han, khan } = hanTu(y.tao_luc, sla.G3);
+    theo_loai.YC++;
+    them(y.ma_nhan_su, y.email, {
+      id: `YC${y.id}`, tag: "Duyệt phiếu thay đổi",
+      title: cat(`${y.ma} · ${TEN_YC[y.loai] ?? y.loai} · ${y.approval_code || y.eo_code}`, 200),
+      link: `${base}/eo/${y.eo_id}`, han, khan, gd: true,
     });
   }
   // khan len dau, roi han som nhat (cong giu toi da 20 dong / nguoi, uu tien dong khan)
@@ -167,7 +183,7 @@ export async function dayCongNhiemVu(env: Env, opts: { force?: boolean } = {}): 
       khongRo: Array.isArray(r.khongRo) && r.khongRo.length ? r.khongRo : undefined, luc: nowVN(),
     };
   } catch (err) {
-    kq = { ok: false, nguoi: 0, viec: 0, theo_loai: { REVIEW: 0, FINAL: 0, POST: 0 }, loi: (err instanceof Error ? err.message : String(err)).slice(0, 300), luc: nowVN() };
+    kq = { ok: false, nguoi: 0, viec: 0, theo_loai: { REVIEW: 0, FINAL: 0, POST: 0, YC: 0 }, loi: (err instanceof Error ? err.message : String(err)).slice(0, 300), luc: nowVN() };
     tagLuu = null; // loi -> request ke tiep thu lai
     console.error("cong nhiem vu", kq.loi);
   }

@@ -24,6 +24,8 @@ const Users = lazy(() => import("./pages/admin/Users"));
 const Roles = lazy(() => import("./pages/admin/Roles"));
 const DanhMuc = lazy(() => import("./pages/admin/DanhMuc"));
 const SysConfig = lazy(() => import("./pages/admin/SysConfig"));
+const YeuCau = lazy(() => import("./pages/YeuCau"));
+const EoChiTiet = lazy(() => import("./pages/eo/EoChiTiet"));
 import Pending from "./pages/Pending";
 import { datTenHienThi } from "./lib/format";
 import { datKho } from "./lib/kho";
@@ -72,7 +74,8 @@ export default function App() {
         <Route path="/eo" element={<EoList />} />
         <Route path="/eo/new" element={<EoForm key="create" mode="create" />} />
         {/* chi tiet EO = popup tren man Quan ly EO; /approvals -> chip "Cho toi duyet" (v0.051) */}
-        <Route path="/eo/:id" element={<EoList />} />
+        {/* v0.174 (giai doan 2): chi tiet PO = trang rieng + thanh viec ghim day (truoc: popup tren man Quan ly EO) */}
+        <Route path="/eo/:id" element={<EoChiTiet />} />
         <Route path="/eo/:id/edit" element={<EoForm key="edit" mode="edit" />} />
         <Route path="/approvals" element={<ChuyenHuong to="/eo" them="chip=cho_toi_duyet" />} />
         {/* Quan ly don hang (v0.050) gop Theo doi / So don hang / Canh bao CEO / Ke hoach / 3 bao cao - duong dan cu chuyen huong */}
@@ -88,6 +91,8 @@ export default function App() {
         <Route path="/reports/tien-do-tuan" element={<ChuyenHuong to="/don-hang" them="tab=bao-cao&bc=tien-do-tuan" />} />
         <Route path="/reports/luy-ke-nam" element={<ChuyenHuong to="/don-hang" them="tab=bao-cao&bc=luy-ke-nam" />} />
         <Route path="/vi-pham" element={<ViPham />} />
+        {/* v0.174 phieu yeu cau thay doi don (huy / doi ma / giam SL) */}
+        <Route path="/yeu-cau" element={<YeuCau />} />
         <Route path="/amis" element={<AmisImport />} />
         <Route path="/reports/amis-khong-eo" element={<ChuyenHuong to="/amis" them="tab=chua-khop" />} />
         <Route path="/admin/users" element={<Users />} />

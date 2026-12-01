@@ -105,6 +105,8 @@ export const NAV: NavItem[] = [
     { to: "/eo", label: "PO tồn", icon: "clipboard", dem: "con_ton", con: mocCua("tat_ca", false), nhom: "Theo dõi" },
     { to: "/don-hang", label: "LK tồn", icon: "list", dem: "lk_ton", con: GD_LK, nhom: "Theo dõi" },
     { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", demDo: true, con: mocCua("cho_toi_duyet", true), nhom: "Theo dõi" },
+    // v0.174 phieu yeu cau thay doi don - so do = phieu CHO TOI duyet (GET /eo/dem yc_cho_toi)
+    { to: "/yeu-cau", label: "Yêu cầu thay đổi", icon: "edit", dem: "yc_cho_toi", demDo: true, nhom: "Theo dõi" },
     // Ca ton CEO (v0.091) -> doi ten "PO tồn CEO" (v0.129); cap 2 = 3 ma CEO
     { to: "/ca-ceo", label: "PO tồn CEO", icon: "shield", dem: "po_ceo", demDo: true, nhom: "Cảnh báo", con: [
       // v0.159: so ca dang mo theo ma (GET /eo/dem theo_moc.ceo_ma)

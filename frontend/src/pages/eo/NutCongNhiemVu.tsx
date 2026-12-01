@@ -9,11 +9,11 @@ import { ngayGio, soLuong } from "../../lib/format";
  * len App Nhiem vu eOffice - moi nguoi duyet thay viec cua minh kem link mo dung PO. Backend lib/congNhiemVu.ts.
  * He thong cung tu gui sau moi thay doi PO + moi gio; nut nay de gui ngay / kiem tra.
  */
-type TheoLoai = { REVIEW: number; FINAL: number; POST: number };
+type TheoLoai = { REVIEW: number; FINAL: number; POST: number; YC?: number };
 interface KetQua { ok: boolean; nguoi: number; viec: number; theo_loai: TheoLoai; viecMoi?: number; boChoGD?: number; khongRo?: unknown[]; loi?: string; luc: string }
 interface TrangThai { bat: boolean; lan_cuoi: KetQua | null; hien_tai: { nguoi: number; viec: number; theo_loai: TheoLoai } }
 
-const loaiTxt = (t: TheoLoai) => [t.REVIEW && `${t.REVIEW} thẩm định`, t.FINAL && `${t.FINAL} duyệt mua`, t.POST && `${t.POST} PO có dòng thêm sau BH`].filter(Boolean).join(" · ") || "không có";
+const loaiTxt = (t: TheoLoai) => [t.REVIEW && `${t.REVIEW} thẩm định`, t.FINAL && `${t.FINAL} duyệt mua`, t.POST && `${t.POST} PO có dòng thêm sau BH`, t.YC && `${t.YC} phiếu yêu cầu thay đổi`].filter(Boolean).join(" · ") || "không có";
 
 export function NutCongNhiemVu() {
   const qc = useQueryClient();

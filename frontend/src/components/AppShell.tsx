@@ -302,7 +302,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="shell3">
+    <div className="shell3" style={{ ["--dl" as string]: coC2 && !c2An ? "304px" : "76px" } as React.CSSProperties}>
       {/* ---------------- Cot 1: thanh icon vang ---------------- */}
       <nav className="rail" aria-label="Menu chính">
         <Link to="/" className="rail-logo" title="EO Mua hàng 3T — Hệ thống đặt mua hàng nội bộ"><CartLogo size={46} /></Link>
