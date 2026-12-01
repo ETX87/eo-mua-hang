@@ -4,6 +4,19 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.172: Hiện ảnh bằng chứng giải trình ở mọi chỗ có giải trình
+
+- Yêu cầu (nguyên văn): "giải trình vi phạm, tôi nhớ là có cả ảnh bằng chứng, sao không thấy hiện ở đâu cả?" → "Sửa ngay"
+- Nguyên nhân: ảnh vẫn được tải lên Google Drive và lưu ở cột `hinh_anh` (`tl_giai_trinh`, `tl_lien_he`), nhưng giao diện gần như không hiện:
+  chỉ có link chữ nhỏ "📷 tên tệp" trong lịch sử của popup dòng (phải mở rộng mới thấy); màn Vi phạm & giải trình chỉ có ký hiệu "· 📷" không bấm được
+  (server chỉ trả cờ `co_anh`); bảng lỗi trong popup PO và bảng vi phạm của popup dòng không hiện ảnh.
+- Đã làm: component dùng chung `frontend/src/components/AnhGt.tsx` — ô ảnh thu nhỏ (ảnh Drive công khai qua `drive.google.com/thumbnail`), bấm mở ảnh gốc
+  tab mới, nhiều ảnh thì "+N", ảnh không tải được thì giữ ô 📷 bấm được; không làm mở dòng khi bấm trong bảng. `lib/baoCaoLoi.ts` trả thêm `gt_hinh_anh`.
+  Gắn vào: Vi phạm & giải trình (cột "Giải trình / lý do", ô thông tin dòng, bảng các lần lỗi) · popup PO tab "Lỗi & giải trình" · popup dòng bảng vi phạm
+  · lịch sử dòng (giải trình + liên hệ NCC, thay link chữ).
+- Kiểm thử: typecheck + build qua; chạy local (D1 local có 3 giải trình kèm ảnh): API `/api/vi-pham` trả `gt_hinh_anh`, ô ảnh hiện ở màn Đã xử lý và
+  tab Lỗi & giải trình của popup PO, thay ảnh thật vào ô hiển thị đúng. Chưa xem được trên dữ liệu thật (cần đăng nhập) — người dùng kiểm sau deploy.
+
 ## 30/11/2026 — v0.171: Kết quả đổi khoá VAPID trên production
 
 - Thứ tự đã chạy: khoá bí mật mới vào kho etx87-khoa (`dat-khoa --chi-kho`) → commit + đẩy origin/etx87 → deploy (khoá công khai mới) → cài

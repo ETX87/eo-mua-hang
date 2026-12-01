@@ -250,6 +250,8 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   (chọn khác gợi ý thì hiện nhắc ghi rõ lý do). Lỗi hệ thống mới ghi sẵn Do ai theo gợi ý này; người phải giải trình vẫn là người đặt. **Ảnh / thư bằng chứng không
   bắt buộc** với mọi lỗi; tick "kèm thư NCC" mà dòng không có thư nào thì vẫn báo `THIEU_THU`. Báo cáo bên chịu: có giải trình thật → theo Do ai đã chọn;
   chưa giải trình / hệ thống tự đóng → theo giai đoạn (R1/R4 NCC, R3 nội bộ).
+- **Hiện ảnh bằng chứng (v0.172)**: ảnh giải trình / liên hệ NCC (cột `hinh_anh`, Google Drive công khai theo link) hiện thành ô ảnh thu nhỏ, bấm mở ảnh gốc,
+  ở mọi chỗ có nội dung giải trình: Vi phạm & giải trình (bảng + chi tiết dòng), popup PO tab Lỗi & giải trình, popup dòng (bảng vi phạm + lịch sử).
 - **Bằng chứng R1/R4 bằng thư (v0.114; từ v0.121 bằng chứng là tuỳ chọn)**: 4 API giải trình (`/theo-doi/giai-trinh`, `/vi-pham/giai-trinh-po|nhieu|dong`) nhận `dung_mail: true` thay ảnh — server kiểm
   MỖI dòng có lỗi R1/R4 phải có ≥ 1 thư đã đồng bộ (theo dòng / theo đợt push) hoặc 1 ghi nhận liên hệ NCC; thiếu → 400 `THIEU_THU` (phải thêm ảnh). (`kiemBangChung`, lib/theoDoi.ts)
 - **Việc của tôi › ④ Giải trình (v0.114)**: xem Theo PO (mặc định) / Theo mã LK / Từng dòng; tick dòng / cả nhóm → "Giải trình chung" (1 nội dung đóng mọi lỗi chờ của các dòng,

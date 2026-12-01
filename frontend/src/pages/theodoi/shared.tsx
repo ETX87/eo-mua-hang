@@ -9,6 +9,7 @@ import { bookBase64, normKey, writeBook } from "../../lib/excel";
 import { NGAY, NhanNgay } from "../../lib/ngay";
 import { krfMoiNhat } from "./KrfGoiY";
 import { Kho } from "../../lib/kho";
+import { AnhGt } from "../../components/AnhGt";
 import { KENH_LIEN_HE } from "../../lib/eventLabels";
 import { gioTxt } from "../../lib/giaiDoan";
 import { ChonDoAi, aiGoiY, GIO_HAN_GT, NHAN_GT, demGt, ketLuanGt, mocLoi, nowVN, trangThaiGt, viSaoLoi, type TrangThaiGt } from "../../lib/giaiTrinh";
@@ -549,7 +550,8 @@ function DongGon({ luc, icon, chinh, phu, chiTiet, mo, onMo }: { luc?: string; i
   );
 }
 
-const anhGt = (json: string | null) => { try { return (JSON.parse(json || "[]") as any[]).map((a) => <a key={a.drive_file_id} href={a.url} target="_blank" rel="noopener" style={{ marginRight: 8 }}>📷 {a.name}</a>); } catch { return null; } };
+// v0.172: link chu "📷 ten tep" -> o anh thu nho bam mo anh goc (components/AnhGt)
+const anhGt = (json: string | null) => <AnhGt v={json} size={56} />;
 const THU_TU_TT: TrangThaiGt[] = ["VI_PHAM", "QUA_HAN", "CAN_GT", "DA_GT", "KHAC_PHUC", "BO_QUA", "TAY"];
 
 /**

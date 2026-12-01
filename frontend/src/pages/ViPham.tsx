@@ -15,6 +15,7 @@ import { GiaiTrinhModal, LichSuDong, NgayHangVeModal, QUY_TAC, TINH_TRANG, useDa
 import { GiaiTrinhNhieuModal, GiaiTrinhPoModal } from "./theodoi/GiaiTrinhPo";
 import { khoGon } from "../lib/kho";
 import { gomCa, useCaCeo } from "../lib/caCeo";
+import { AnhGt } from "../components/AnhGt";
 
 /**
  * "Vi phạm & giải trình" (/vi-pham) - theo doi rieng mang loi (backend routes/viPham.ts, migrations/0016).
@@ -219,7 +220,7 @@ export default function ViPham() {
       ? <b title={`Đã chờ ${n.x.tuoi_ngay} ngày lịch`} style={{ color: n.x.tuoi_gio >= d.rat_lau_gio ? "var(--danger-ink)" : n.x.tuoi_gio >= d.qua_lau_gio ? "#c26400" : undefined }}>{n.x.tuoi_gio}h LV</b>
       : <span className="muted" title="Số ngày từ hạn đến lúc giải trình">sau {n.x.tuoi_ngay} ngày</span> },
     { key: "nhac", header: "Nhắc", loc: "so", gt: (n) => n.x.so_nhac, align: "center", render: (n) => n.x.so_nhac ? <span title={`${n.x.so_nhac} lần nhắc trên dòng (${n.x.so_nhac_tay} nhắc tay) · gần nhất ${ngayGio(n.x.nhac_gan_nhat)}`}>{n.x.so_nhac}</span> : <span className="muted">0</span> },
-    { key: "gt", header: "Giải trình / lý do", loc: "chu", gt: (n) => n.x.gt_noi_dung ?? "", maxW: 260, render: (n) => n.x.gt_noi_dung ? <span title={`${ten(n.x.gt_boi)} · ${ngayGio(n.x.gt_luc)}\n${n.x.gt_noi_dung}`}>{n.x.gt_noi_dung}</span> : <span className="muted">—</span> },
+    { key: "gt", header: "Giải trình / lý do", loc: "chu", gt: (n) => n.x.gt_noi_dung ?? "", maxW: 260, render: (n) => n.x.gt_noi_dung ? <span title={`${ten(n.x.gt_boi)} · ${ngayGio(n.x.gt_luc)}\n${n.x.gt_noi_dung}`}>{n.x.gt_noi_dung}<AnhGt v={n.x.gt_hinh_anh} size={30} max={3} /></span> : <span className="muted">—</span> },
     { key: "ceo", header: "Cấp CEO vì", loc: "chu", gt: (n) => (n.x.ceo_ly_do ?? []).join(" "), maxW: 220, render: (n) => n.x.ceo ? <span style={{ color: "#8a0010", fontSize: 12 }} title={n.x.ceo_ly_do.join("\n")}>{n.x.ceo_ly_do.join(" · ")}</span> : <span className="muted">—</span> },
   ];
 
@@ -536,7 +537,7 @@ function ChiTietViPham({ n, d, tenDm, onClose, onGt, onPo, onNdk, onNhac, onDong
                 <Tt k="Người chịu lỗi" v={`${ten(x.nguoi_vp)}${x.ai_ma ? ` (${tenDm("AI", x.ai_ma)})` : ""}`} />
                 <Tt k="Người đặt" v={ten(x.nguoi_dat)} />
                 <Tt k="Bên chịu" v={ben?.l} />
-                <Tt k="Giải trình" v={x.gt_noi_dung ? `${x.gt_noi_dung} — ${ten(x.gt_boi)}` : ""} />
+                <Tt k="Giải trình" v={x.gt_noi_dung ? <>{x.gt_noi_dung} — {ten(x.gt_boi)}<AnhGt v={x.gt_hinh_anh} size={44} /></> : ""} />
               </div>
 
               <div style={{ marginTop: 14 }}>
@@ -549,7 +550,7 @@ function ChiTietViPham({ n, d, tenDm, onClose, onGt, onPo, onNdk, onNhac, onDong
                   <tbody>{[...n.ds].reverse().map((l) => (
                     <tr key={l.id}><td>{l.lan_thu}/{l.so_lan}</td><td>{ngay(l.ngay_tham_chieu ?? l.han)}</td><td>{ngayGio(l.han)}</td><td>{l.han_gt ? ngayGio(l.han_gt) : "—"}</td><td><TrangThai l={l} /></td>
                       <td>{cho(l) ? `${l.tuoi_gio}h LV` : `sau ${l.tuoi_ngay} ngày`}</td>
-                      <td style={{ fontSize: 12 }}>{l.gt_noi_dung ? <>{l.gt_noi_dung} <span className="muted">— {ten(l.gt_boi)} {ngayGio(l.gt_luc)}{l.gt_co_anh ? " · 📷" : ""}</span></> : "—"}</td></tr>
+                      <td style={{ fontSize: 12 }}>{l.gt_noi_dung ? <>{l.gt_noi_dung} <span className="muted">— {ten(l.gt_boi)} {ngayGio(l.gt_luc)}</span><AnhGt v={l.gt_hinh_anh} size={40} /></> : "—"}</td></tr>
                   ))}</tbody>
                 </table></div>
                 {cungDong.length > n.ds.length && <>

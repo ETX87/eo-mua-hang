@@ -840,3 +840,13 @@ Yêu cầu: "Làm, đổi cả 4 app" + "sửa code để các app liên quan t�
 `components/BatLaiThongBao.tsx` (gắn 1 lần ở khung app) nhắc người dùng bật lại. Khoá bí mật mới: bản gốc kho etx87-khoa trước, Cloudflare sau.
 Muốn đổi khoá lần sau: sinh cặp mới → `dat-khoa <app> VAPID_SERVER_PRIVATE_KEY --chi-kho` → sửa `VAPID_SERVER_PUBLIC_KEY` trong `wrangler.jsonc`
 → commit → deploy → cài secret từ kho → xoá dòng đăng ký cũ (id ≤ id lớn nhất trước deploy). Người dùng mở app là tự đăng ký lại.
+
+## 01/12/2026 — v0.172: Ảnh bằng chứng giải trình hiện ở mọi chỗ có giải trình
+
+Yêu cầu: "giải trình vi phạm… có cả ảnh bằng chứng, sao không thấy hiện ở đâu cả?" → "Sửa ngay". Ảnh vẫn lưu đủ (`tl_giai_trinh.hinh_anh`, `tl_lien_he.hinh_anh`,
+JSON `[{name, drive_file_id, url}]`, upload `POST /theo-doi/upload`, Drive chia sẻ công khai) nhưng FE chỉ hiện link chữ trong lịch sử dòng.
+- `frontend/src/components/AnhGt.tsx`: `docAnh(v)` đọc chuỗi JSON / mảng; `<AnhGt v size max nhan />` ô thu nhỏ `drive.google.com/thumbnail?id=…&sz=w…`
+  (lỗi tải → ẩn ảnh, giữ ô 📷), bấm mở `url`; chặn click lan (ô trong DataTable không mở dòng). CSS `.anh-gt` cuối `theme.css`.
+- `lib/baoCaoLoi.dsLoiDayDu`: SELECT thêm `hinh_anh`, row thêm `gt_hinh_anh` (chỉ khi `co_anh`) — dùng ở `/vi-pham`, `/loi-po`.
+- Gắn: `ViPham.tsx` (cột gt, `Tt` Giải trình, bảng các lần), `BangLoiTheoBuoc.tsx` (`gt_anh`), `BangViPhamDong.tsx` (`gt_anh`), `theodoi/shared.tsx` (`anhGt` → `AnhGt`).
+- Màn mới có hiện nội dung giải trình phải dùng `AnhGt` cho ảnh (không viết lại link chữ).

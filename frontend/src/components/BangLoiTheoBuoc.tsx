@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { DataTable, type Col } from "./DataTable";
+import { AnhGt } from "./AnhGt";
 import { useDanhMuc } from "../pages/theodoi/shared";
 import { GD_CHINH } from "../lib/giaiDoan";
 import { ngay, ngayGio, ten } from "../lib/format";
@@ -27,7 +28,7 @@ const NHAN_TT: Record<TT, { l: string; cls: string }> = {
   TRE_DANG: { l: "Đang trễ hạn (chỉ đo)", cls: "final" }, TRE_XONG: { l: "Xong · trễ hạn (chỉ đo)", cls: "nhap" },
 };
 interface Muc { k: string; buoc: string; ma: string; ten: string; ma_lk: string; so_dong: number; ds_lk: string[]; item_id: number | null; han: string | null; han_gt: string | null; vi_sao: string; tt: TT; chi_tiet: string;
-  gt_ai: string; gt_loi: string; gt_nd: string; gt_boi: string | null; gt_luc: string | null }
+  gt_ai: string; gt_loi: string; gt_nd: string; gt_boi: string | null; gt_luc: string | null; gt_anh?: unknown }
 
 const W_GON: Record<string, string> = { buoc: "11%", ma: "9%", ten: "19%", ma_lk: "10%", han: "10%", han_gt: "10%", tt: "11%", gt: "20%", act: "92px" };
 export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, tim, gon, dongToi }: {
@@ -68,7 +69,8 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
       out.push({ k, buoc: l0.buoc ?? "", ma: l0.ma_loi ?? l0.quy_tac, ten: l0.ten_ma ?? l0.quy_tac, ...x, item_id: l0.eo_item_id,
         han: l0.han ?? null, han_gt: l0.quy_tac === "TAY" || !mocLoi(l0) ? null : (hanGtCho ?? congGioLV(mocLoi(l0)!, gioHanGt(mocLoi(l0)!))), vi_sao: viSaoLoi(l0), tt, chi_tiet: `${l0.ngay_tham_chieu ? `ngày kiểm tra / mốc ${ngay(l0.ngay_tham_chieu)}` : ""}${x.so_dong > 1 ? ` · ${x.so_dong} dòng${choDs.length && choDs.length < dsl.length ? ` (${new Set(choDs.map((l) => l.eo_item_id)).size} còn chờ)` : ""}` : ""}`,
         gt_ai: g ? (g.pham_vi !== "AUTO" ? tenDm("AI", g.ai_ma) : "Hệ thống") : "", gt_loi: g ? (g.pham_vi !== "AUTO" ? tenDm("LOI", g.loi_ma) : "Tự giải trình") : "",
-        gt_nd: g?.noi_dung ?? "", gt_boi: g && g.pham_vi !== "AUTO" ? g.created_by : null, gt_luc: g?.created_at ?? null });
+        gt_nd: g?.noi_dung ?? "", gt_boi: g && g.pham_vi !== "AUTO" ? g.created_by : null, gt_luc: g?.created_at ?? null,
+        gt_anh: g && g.pham_vi !== "AUTO" ? g.hinh_anh : null });
     }
     // canh bao CEO (2xx) gop theo ma, tre han buoc (3xx) gop theo buoc - kem so dong
     const ceo = new Map<string, any[]>(), tre = new Map<string, any[]>();
@@ -116,7 +118,7 @@ export function BangLoiTheoBuoc({ loi, giaiTrinh, rows, nhieuDong, onGiaiTrinh, 
     { key: "tt", header: "Trạng thái", loc: "chon", gt: (m) => m.tt, nhanChon: (v) => NHAN_TT[v as TT]?.l ?? v, render: (m) => <span className={`badge ${NHAN_TT[m.tt].cls}`} title={m.vi_sao}>{NHAN_TT[m.tt].l}</span> },
     { key: "gt", header: "Giải trình (Ai · Lỗi gì · nội dung)", loc: "chu", gt: (m) => `${m.gt_ai} ${m.gt_loi} ${m.gt_nd}`, maxW: 340,
       render: (m) => m.gt_nd ? <span title={m.gt_nd}><span style={{ fontSize: 11.5, fontWeight: 700 }}>{m.gt_ai} · {m.gt_loi}</span><div style={{ fontSize: 12 }}>{m.gt_nd}</div>
-        <div className="muted" style={{ fontSize: 11 }}>{ten(m.gt_boi)} · {ngayGio(m.gt_luc)}</div></span>
+        <div className="muted" style={{ fontSize: 11 }}>{ten(m.gt_boi)} · {ngayGio(m.gt_luc)}</div><AnhGt v={m.gt_anh} size={36} max={4} /></span>
         : m.tt === "CHO" ? <span style={{ color: NHAN_GT.CAN_GT.mau, fontSize: 12 }}>Chưa giải trình — còn trong hạn</span> : <span className="muted">—</span> },
     ...(onGiaiTrinh ? [{ key: "act", header: "", render: (m: Muc) => (m.tt === "CHO" && m.item_id ? <button className={`btn sm${dongToi?.has(m.item_id!) ? " nhac-gt" : ""}`} title={dongToi?.has(m.item_id!) ? "Bạn là người cần giải trình lỗi này" : undefined} onClick={(e) => { e.stopPropagation(); onGiaiTrinh(m.item_id!, m.so_dong); }}>{m.so_dong > 1 ? "Giải trình chung" : "Giải trình"}</button> : null) }] : []),
   ];

@@ -27,7 +27,7 @@ export async function dsLoiDayDu(env: Env): Promise<{ rows: any[]; bang: BangMaL
        FROM tl_loi l JOIN eo_item i ON i.id = l.eo_item_id JOIN eo e ON e.id = l.eo_id ORDER BY l.id`,
     ).all<any>(),
     db.prepare(
-      `SELECT id, substr(noi_dung, 1, 400) noi_dung, pham_vi, nhom, ai_ma, ai_email, loi_ma, created_by, created_at, hinh_anh IS NOT NULL AND hinh_anh <> '[]' co_anh
+      `SELECT id, substr(noi_dung, 1, 400) noi_dung, pham_vi, nhom, ai_ma, ai_email, loi_ma, created_by, created_at, hinh_anh IS NOT NULL AND hinh_anh <> '[]' co_anh, hinh_anh
        FROM tl_giai_trinh WHERE id IN (SELECT giai_trinh_id FROM tl_loi WHERE giai_trinh_id IS NOT NULL)`,
     ).all<any>(),
     db.prepare("SELECT eo_item_id, COUNT(*) n, SUM(kenh = 'TAY') tay, MAX(created_at) moi FROM tl_nhac_nho GROUP BY eo_item_id").all<any>(),
@@ -81,6 +81,8 @@ export async function dsLoiDayDu(env: Env): Promise<{ rows: any[]; bang: BangMaL
       // v0.170: sap het han = con cho, chua qua han, con <= nguongDo(moc) gio LV (DO); qua han = vi_pham (TIM)
       sap_het: cho && !!hanGt && hanGt > now && demGioLV(now, hanGt) <= nguongDo(moc), lan_thu: ds.indexOf(l) + 1, tuoi_ngay: tuoi, tuoi_gio: tuoiGio, qua_lau: cho && tuoiGio >= QUA_LAU_GIO, muc,
       gt_noi_dung: gt?.noi_dung ?? null, gt_luc: gt?.created_at ?? null, gt_boi: gt?.created_by ?? null, gt_pham_vi: gt?.pham_vi ?? null, gt_co_anh: !!gt?.co_anh,
+      // v0.172: danh sach anh bang chung (JSON [{name, drive_file_id, url}]) - truoc chi tra co co_anh nen man Vi pham khong hien duoc anh
+      gt_hinh_anh: gt?.co_anh ? gt.hinh_anh : null,
       gt_ai_ma: gt?.ai_ma ?? null, gt_ai_email: gt?.ai_email ?? null, gt_loi_ma: gt?.loi_ma ?? null,
       /** v0.129: ben chiu NCC / NOI_BO (lib/maLoi benLoi = BEN_SQL) - menu "Lỗi đối tác / Lỗi nội bộ" */
       ben: benLoi({ quy_tac: l.quy_tac, ai_ma: l.ai_ma, giai_trinh_id: l.giai_trinh_id, gt_pham_vi: gt?.pham_vi ?? null }),

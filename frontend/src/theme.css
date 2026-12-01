@@ -499,3 +499,12 @@ table.tbl tbody tr.r-qua td { background: #fff0ef; }
 table.tbl tbody tr.r-qua td:first-child { box-shadow: inset 3px 0 0 #ff3b30; }
 table.tbl tbody tr.r-vp td { background: #f8f0fc; }
 table.tbl tbody tr.r-vp td:first-child { box-shadow: inset 3px 0 0 #af52de; }
+
+/* v0.172: anh bang chung giai trinh / lien he (components/AnhGt) - o anh thu nho bam mo anh goc */
+.anh-gt { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 6px; vertical-align: middle; max-width: 100%; }
+.anh-gt a { position: relative; display: grid; place-items: center; flex-shrink: 0; border-radius: 10px; overflow: hidden;
+  background: var(--panel-2); box-shadow: inset 0 0 0 1px var(--border); color: var(--text-faint); font-size: 15px; cursor: zoom-in; transition: box-shadow .15s, transform .15s; }
+.anh-gt a img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.anh-gt a:hover { box-shadow: 0 0 0 2px var(--ocean-600); transform: translateY(-1px); }
+.anh-gt a.anh-gt-them { font-size: 12.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; }
+.anh-gt-nhan { width: 100%; font-size: 11.5px; font-weight: 600; color: var(--text-muted); }
