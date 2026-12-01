@@ -124,6 +124,10 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 
 ## 7b. Menu (v0.129) — 3 cấp, bấm là lọc
 
+- **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
+  cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
+  Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+
 - Menu gốc → menu phụ → cấp 2 (giai đoạn / nhóm con), định nghĩa ở `frontend/src/lib/nav.ts`. Bấm menu = mở danh sách đã lọc theo URL:
   Đơn PO `/eo?chip=<nhóm>&moc=<giai đoạn>` (lọc cột Tiến trình), Theo LK `/don-hang?gd=G…`, PO tồn CEO `/ca-ceo?ma=ER.MH-20x`, Điều hành `/dieu-hanh?tab=…`,
   Vi phạm `/vi-pham?tt=cho|vi_pham|xl|mo&ben=NCC|NOI_BO&qt=R1|R3|R4|R5|TAY`.

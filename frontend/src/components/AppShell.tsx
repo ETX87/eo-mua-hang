@@ -27,7 +27,7 @@ function useClickOutside(onOutside: () => void) {
   return ref;
 }
 
-function NotificationBell() {
+function NotificationBell({ rail }: { rail?: boolean }) {
   const [open, setOpen] = useState(false);
   const nav = useNavigate();
   const qc = useQueryClient();
@@ -64,12 +64,19 @@ function NotificationBell() {
 
   return (
     <div ref={ref} style={{ position: "relative" }}>
-      <button className="btn ghost sm" style={{ position: "relative" }} aria-label="Thông báo" onClick={() => setOpen((o) => !o)}>
-        <I.bell />
-        {unread > 0 && <span style={{ position: "absolute", top: 1, right: 1, background: "#ff3b30", color: "#fff", borderRadius: 999, fontSize: 9.5, fontWeight: 700, minWidth: 15, textAlign: "center", padding: "0 3px" }}>{unread}</span>}
-      </button>
+      {rail ? (
+        <button className="rail-a" aria-label="Thông báo" title="Thông báo" onClick={() => setOpen((o) => !o)}>
+          <I.bell width={20} height={20} /><span>Thông báo</span>
+          {unread > 0 && <span className="rail-bd">{unread > 99 ? "99+" : unread}</span>}
+        </button>
+      ) : (
+        <button className="btn ghost sm" style={{ position: "relative" }} aria-label="Thông báo" onClick={() => setOpen((o) => !o)}>
+          <I.bell />
+          {unread > 0 && <span style={{ position: "absolute", top: 1, right: 1, background: "#ff3b30", color: "#fff", borderRadius: 999, fontSize: 9.5, fontWeight: 700, minWidth: 15, textAlign: "center", padding: "0 3px" }}>{unread}</span>}
+        </button>
+      )}
       {open && (
-        <div className="notif-pop" style={{ position: "absolute", right: 0, top: 42, width: 360, background: "rgba(255,255,255,.96)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)", border: 0, borderRadius: 14, boxShadow: "var(--shadow-pop)", zIndex: 50, overflow: "hidden" }}>
+        <div className="notif-pop" style={{ ...(rail ? { position: "fixed" as const, left: 84, bottom: 16 } : { position: "absolute" as const, right: 0, top: 42 }), width: 360, maxWidth: "calc(100vw - 24px)", background: "rgba(255,255,255,.96)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)", border: 0, borderRadius: 14, boxShadow: "var(--shadow-pop)", zIndex: 50, overflow: "hidden" }}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "12px 14px", borderBottom: "1px solid var(--border)" }}>
             <strong style={{ fontSize: 13.5 }}>Thông báo</strong>
             <span style={{ display: "flex", gap: 4 }}>
@@ -96,12 +103,17 @@ function NotificationBell() {
   );
 }
 
-function AccountMenu({ uName, email, sub, subColor, nameColor, dropUp, compact }: { uName: string; email?: string | null; sub: string; subColor?: string; nameColor?: string; dropUp?: boolean; compact?: boolean }) {
+function AccountMenu({ uName, email, sub, subColor, nameColor, dropUp, compact, rail }: { uName: string; email?: string | null; sub: string; subColor?: string; nameColor?: string; dropUp?: boolean; compact?: boolean; rail?: boolean }) {
   const [open, setOpen] = useState(false);
   const ref = useClickOutside(() => setOpen(false));
   const logout = () => xoaCacheTrinhDuyet().finally(() => api.post("/auth/logout").then(() => (location.href = "/")));
   return (
     <div ref={ref} style={{ position: "relative", minWidth: 0 }}>
+      {rail ? (
+        <button className="rail-a" title={`${uName} — ${sub}`} onClick={() => setOpen((o) => !o)}>
+          <Avatar name={uName} size={30} /><span>{uName.split(" ").slice(-1)[0]}</span>
+        </button>
+      ) : (
       <div style={{ display: "flex", alignItems: "center", gap: 9, cursor: "pointer" }} onClick={() => setOpen((o) => !o)}>
         <Avatar name={uName} size={compact ? 30 : 34} />
         {!compact && (
@@ -112,11 +124,12 @@ function AccountMenu({ uName, email, sub, subColor, nameColor, dropUp, compact }
         )}
         {!compact && <I.chevronDown width={16} height={16} color={nameColor} />}
       </div>
+      )}
       {open && (
         <div style={{
-          position: "absolute",
-          // o cuoi sidebar (overflow hidden) -> mo len tren, gioi han trong be ngang the
-          ...(dropUp ? { left: 0, right: 0, bottom: 48 } : { right: 0, top: 46, width: 220 }),
+          // v0.173: o thanh icon (rail) -> hop noi co dinh canh thanh icon; o cuoi sidebar cu -> mo len tren
+          position: rail ? "fixed" : "absolute",
+          ...(rail ? { left: 84, bottom: 16, width: 250 } : dropUp ? { left: 0, right: 0, bottom: 48 } : { right: 0, top: 46, width: 220 }),
           background: "rgba(255,255,255,.96)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)", border: 0, borderRadius: 14, boxShadow: "0 0 0 .5px rgba(0,0,0,.12), 0 18px 44px rgba(0,0,0,.18)", zIndex: 50, overflow: "hidden" }}>
           {email && (
             <div style={{ padding: "12px 14px", borderBottom: "1px solid var(--border)" }}>
@@ -155,52 +168,53 @@ export function useIsMobile() {
   return m;
 }
 
+/**
+ * v0.173 KHUNG 3 COT (giai doan 1 - phuong an C, ../PHUONG_AN_GIAO_DIEN_3_COT.md; chu he thong 01/12/2026 "trien khai giai doan 1"):
+ *  cot 1 = thanh icon VANG thuong hieu (menu goc NAV, icon lib/icons + logo app, so viec do/cam tren icon; day: thong bao, huong dan, tai khoan)
+ *  cot 2 = menu phu cua menu goc dang chon (NavCon, chia nhom theo `nhom`), cap 2 xo duoi muc dang chon (nhu cu - giai doan 3 chuyen thanh dai giai doan ngang)
+ *  cot 3 = thanh tren (tieu de + tai lai + giai thich) + noi dung trang.
+ * Dien thoai (< 768px): thanh ung dung vang 1 dong (logo, ten muc, nut luoi muc, thong bao, tai khoan) + hang vien thuoc menu phu (+ cap 2).
+ * Giu nguyen moi tinh toan so dem / quyen / muc dang chon cua ban truoc (chi doi phan ve).
+ */
 export function AppShell({ children }: { children: ReactNode }) {
   const [pageTitle, setPageTitle] = useState<string | null>(null);
   const mobile = useIsMobile();
-  const [openDesk, setOpenDesk] = useState(true);
-  const [openMob, setOpenMob] = useState(false);
-  const open = mobile ? openMob : openDesk;
-  const setOpen = mobile ? setOpenMob : setOpenDesk;
+  const [luoi, setLuoi] = useState(false); // dien thoai: bang luoi chon menu goc
+  // cot 2 thu gon (nho tren may; man hep < 1100px mac dinh thu gon de rong cho bang)
+  const [c2An, setC2An] = useState<boolean>(() => { const v = localStorage.getItem("c2-an"); return v == null ? window.innerWidth < 1100 : v === "1"; });
+  const doiC2 = () => setC2An((v) => { localStorage.setItem("c2-an", v ? "0" : "1"); return !v; });
   const loc = useLocation();
-  // dien thoai: chon muc menu -> dong ngan keo
-  useEffect(() => { setOpenMob(false); }, [loc.pathname, loc.search]);
+  useEffect(() => { setLuoi(false); }, [loc.pathname, loc.search]);
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<Me>("/users/me") });
-  // "Viec can xu ly" theo vai tro (backend routes/viecCanLam.ts) -> so do sau ten menu. Giu queryKey "inbox-count"
-  // vi nhieu man da invalidate key nay sau khi duyet / sua.
+  // "Viec can xu ly" theo vai tro (backend routes/viecCanLam.ts) -> so do tren icon. Giu queryKey "inbox-count" vi nhieu man da invalidate key nay.
   const viec = useQuery({
     queryKey: ["inbox-count"],
     queryFn: () => api.get<{ items: { to: string; count: number; label?: string; loi?: number; sap?: number }[]; tong: number }>("/viec-can-lam"),
     refetchInterval: 60000,
     refetchIntervalInBackground: false,
   });
-  // so khop theo duong dan (bo ?query): viec tro toi /don-hang?nhom=... van cong vao muc /don-hang
   const badgeOf = (to: string) => (viec.data?.items ?? []).filter((x) => x.to.split("?")[0] === to).reduce((s, x) => s + x.count, 0);
   // v0.160: tach DA LOI (do) / SAP LOI (cam) - backend viec-can-lam loi / sap
   const loiSapOf = (dsTo: string[]) => (viec.data?.items ?? []).filter((x) => dsTo.includes(x.to.split("?")[0]))
     .reduce((s, x) => ({ loi: s.loi + (x.loi ?? 0), sap: s.sap + (x.sap ?? x.count - (x.loi ?? 0)) }), { loi: 0, sap: 0 });
-  // uu tien ten ETX (lib/format ten), khong co moi dung ho ten tai khoan / Gmail
   const uName = (me.data?.email && ten(me.data.email) !== me.data.email.split("@")[0] ? ten(me.data.email) : null)
     ?? (me.data?.ho_ten && !me.data.ho_ten.includes("@") ? me.data.ho_ten : ten(me.data?.email)) ?? "—";
-  // muc con sidebar: khop duong dan DUNG (khong prefix - /don-hang/ke-hoach-tuan khong to muc nao) + moi ?tham so cua muc
+  // muc con: khop duong dan DUNG + moi ?tham so cua muc
   const khopCon = (to: string) => {
     const [p, qs] = to.split("?");
     if (loc.pathname !== p) return false;
     const cur = new URLSearchParams(loc.search);
     return [...new URLSearchParams(qs ?? "")].every(([k, v]) => cur.get(k) === v);
   };
-  // v0.129 menu 3 cap: muc KHONG co ?query chi active khi khong muc co query nao KHAC (o moi nhom, tru cap 2 cua chinh no) khop URL
-  // (vd "Theo LK" /don-hang tat khi dang o /don-hang?tab=bao-cao cua nhom Tong quan; "Theo PO" /eo tat khi o /eo?chip=po_do)
+  // v0.129: muc KHONG co ?query chi active khi khong muc co query nao KHAC (o moi nhom, tru cap 2 cua chinh no) khop URL
   const moiMucQuery = NAV.flatMap((n) => (n.children ?? []).flatMap((c) => [c.to, ...(c.con ?? []).map((x) => x.to)])).filter((t) => t.includes("?"));
   const conActive = (to: string, cuaMinh: string[] = []) =>
     to.includes("?") ? khopCon(to) : khopCon(to) && !moiMucQuery.some((x) => x !== to && !cuaMinh.includes(x) && khopCon(x));
   const gocActive = (n: NavItem) => (n.children?.length
     ? n.children.some((c) => conActive(c.to, (c.con ?? []).map((x) => x.to))) || (n.to !== "/" && loc.pathname.startsWith(n.to))
     : n.to === "/" ? loc.pathname === "/" : loc.pathname.startsWith(n.to));
-  // so dem menu phu Don PO: GET /eo/dem (dung chung cache voi man Don PO) - "chip" = so PO nhom; "chip:moc" = so PO cua nhom o giai doan
   const demQ = useQuery({ queryKey: ["eo-dem"], queryFn: () => api.get<Record<string, any>>("/eo/dem"), enabled: me.data?.trang_thai_duyet === "Da duyet",
     staleTime: 60_000, refetchInterval: 180_000, refetchIntervalInBackground: false });
-  // v0.142: so LAN loi cho menu "Lỗi theo PO" (khoa "loi:<...>") - GET /loi-po/dem
   const loiDemQ = useQuery({ queryKey: ["loi-po-dem"], queryFn: () => api.get<Record<string, number>>("/loi-po/dem"), enabled: me.data?.trang_thai_duyet === "Da duyet",
     staleTime: 60_000, refetchInterval: 180_000, refetchIntervalInBackground: false });
   const demCua = (k?: string): number | null => {
@@ -209,167 +223,137 @@ export function AppShell({ children }: { children: ReactNode }) {
     const [chip, moc] = k.split(":");
     return moc ? demQ.data.theo_moc?.[chip]?.[moc] ?? 0 : typeof demQ.data[chip] === "number" ? demQ.data[chip] : null;
   };
-  // nhom dang xo: mac dinh xo nhom dang dung; bam mui ten de xo / thu (nho tren may)
-  const [xo, setXo] = useState<Record<string, boolean>>(() => { try { return JSON.parse(localStorage.getItem("nav-xo") ?? "{}"); } catch { return {}; } });
-  const doiXo = (k: string, v: boolean) => setXo((s) => { const n = { ...s, [k]: v }; localStorage.setItem("nav-xo", JSON.stringify(n)); return n; });
   const duongGoc = (n: NavItem) => [...new Set([n.to, ...(n.children ?? []).map((c) => c.to.split("?")[0])])];
-  const badgeGoc = (n: NavItem) => duongGoc(n).reduce((s, t) => s + badgeOf(t), 0);
-  // v0.159 (chu he thong 30/11 "sao tren dem 22, ben duoi lai dem so khac?"): so do menu goc = VIEC CAN LAM cua ban (khac so dem menu con) ->
-  // ghi ro thanh phan khi re chuot; nhom dang xo thi an (menu con da co so rieng).
   const chiTietGoc = (n: NavItem) => (viec.data?.items ?? []).filter((x) => duongGoc(n).includes(x.to.split("?")[0]) && x.count > 0)
     .map((x) => `${x.label}: ${x.count}${x.loi ? ` (đã lỗi ${x.loi})` : ""}`).join(" · ");
-  // v0.169: mau so dem theo trang thai loi (cam cho GT / do qua han / tim tinh vi pham) - nav MauDem
+  // v0.169: mau so dem theo trang thai loi (cam cho GT / do sap het han / tim tinh vi pham) - nav MauDem
   const MAU_SO: Record<string, string> = { cam: "#ff9500", do: "#ff3b30", tim: "#af52de" };
   const SoDem = ({ v, doDam, tren, mau }: { v: number | null; doDam?: boolean; tren?: boolean; mau?: string }) => v == null ? null : mau && v > 0 ? (
-    <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 700, borderRadius: 999, padding: "0 7px", lineHeight: "17px", flexShrink: 0, fontVariantNumeric: "tabular-nums",
-      background: MAU_SO[mau], color: "#fff" }}>{v > 999 ? "999+" : v}</span>) : (
-    <span style={{ marginLeft: "auto", fontSize: 11, fontWeight: 600, borderRadius: 999, padding: "0 7px", lineHeight: "17px", flexShrink: 0, fontVariantNumeric: "tabular-nums",
-      background: doDam && v > 0 ? "#ff3b30" : tren ? "rgba(255,255,255,.25)" : "rgba(0,0,0,.06)", color: doDam && v > 0 || tren ? "#fff" : "var(--text-muted)" }}>{v > 999 ? "999+" : v}</span>);
+    <span className="so-dem" style={{ background: MAU_SO[mau], color: "#fff", fontWeight: 700 }}>{v > 999 ? "999+" : v}</span>) : (
+    <span className="so-dem" style={{ background: doDam && v > 0 ? "#ff3b30" : tren ? "#fff" : "rgba(0,0,0,.06)", color: doDam && v > 0 ? "#fff" : tren ? "var(--brand-ink)" : "var(--text-muted)",
+      boxShadow: tren && !(doDam && v > 0) ? "0 0 0 1px var(--brand-ring)" : undefined }}>{v > 999 ? "999+" : v}</span>);
+
+  const dsGoc = NAV.filter((n) => !n.adminOnly || me.data?.vai_tro === "Admin");
+  const goc = dsGoc.find(gocActive) ?? dsGoc[0];
+  const conCua = goc?.children ?? [];
+  const coC2 = conCua.length > 0;
+  // so viec cua ban tren icon menu goc: do = da thanh loi, cam = sap loi
+  const SoGoc = ({ n }: { n: NavItem }) => {
+    const ls = loiSapOf(duongGoc(n));
+    const v = ls.loi > 0 ? ls.loi : ls.sap;
+    if (!v) return null;
+    return <span className={`rail-bd${ls.loi > 0 ? "" : " cam"}`} title={`Việc cần bạn xử lý — đỏ: đã thành lỗi, cam: sắp thành lỗi:\n${chiTietGoc(n)}`}>{v > 99 ? "99+" : v}</span>;
+  };
+  // menu phu (cot 2 / hang vien thuoc) + cap 2 cua muc dang chon
+  const mucCon = conCua.map((c) => {
+    const conTo = (c.con ?? []).map((x) => x.to);
+    const on = conActive(c.to, conTo);
+    const cap2 = on ? (c.con ?? []).filter((x) => !x.anRong || (demCua(x.dem) ?? 0) > 0) : [];
+    return { c, on, cap2 };
+  });
+  const cap2Dang = mucCon.find((m) => m.on)?.cap2 ?? [];
+  const tieuDe = pageTitle ?? titleFor(loc.pathname);
+
+  if (mobile) {
+    return (
+      <div className="shell-m">
+        <header className="mbar">
+          <Link to="/" className="mbar-logo" aria-label="Trang chủ"><CartLogo size={34} /></Link>
+          <b className="mbar-ten">{goc?.label ?? "EO Mua hàng"}</b>
+          <button className="mbar-ib" aria-label="Chuyển mục" onClick={() => setLuoi(true)}>
+            <I.grid width={18} height={18} />{(viec.data?.tong ?? 0) > 0 && <span className="rail-bd">{viec.data!.tong > 99 ? "99+" : viec.data!.tong}</span>}
+          </button>
+          <NotificationBell />
+          <AccountMenu uName={uName} email={me.data?.email} sub={roleLabel(me.data?.vai_tro)} compact />
+        </header>
+        {coC2 && (
+          <nav className="m-pills" aria-label="Menu phụ">
+            {mucCon.map(({ c, on }) => (
+              <Link key={c.to} to={c.to} className={`m-pill${on ? " on" : ""}`}>{c.label}<SoDem v={demCua(c.dem)} doDam={c.demDo} tren={on} mau={c.mau} /></Link>
+            ))}
+          </nav>
+        )}
+        {cap2Dang.length > 0 && (
+          <nav className="m-pills cap2" aria-label="Giai đoạn">
+            {cap2Dang.map((x) => { const xOn = khopCon(x.to); const cha = mucCon.find((m) => m.on)!.c; return (
+              <Link key={x.to} to={xOn ? cha.to : x.to} className={`m-pill sm${xOn ? " on" : ""}`}>{x.label}<SoDem v={demCua(x.dem)} /></Link>); })}
+          </nav>
+        )}
+        <div className="m-title"><span>{tieuDe}</span><NutTaiLai /><NutGiaiThich /></div>
+        <main className="app-main" style={{ padding: 10, minWidth: 0 }}>
+          <PageTitleCtx.Provider value={setPageTitle}>{children}</PageTitleCtx.Provider>
+        </main>
+        {luoi && <div className="nav-backdrop" onClick={() => setLuoi(false)} />}
+        {luoi && (
+          <div className="m-sheet" role="dialog" aria-label="Chuyển mục">
+            <div className="m-grab" />
+            <div className="m-sheet-tt">Chuyển mục</div>
+            <div className="m-grid">
+              {dsGoc.map((n) => { const Icon = I[n.icon]; const on = n === goc; return (
+                <Link key={n.to} to={n.to} className={`m-grid-a${on ? " on" : ""}`}>
+                  <span className="m-grid-ic"><Icon width={24} height={24} /><SoGoc n={n} /></span>{n.ngan ?? n.label}
+                </Link>); })}
+              <a className="m-grid-a" href="/huong-dan/index.html" target="_blank" rel="noopener"><span className="m-grid-ic"><I.help width={24} height={24} /></span>Hướng dẫn</a>
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  }
 
   return (
-    <div style={{ display: "flex", minHeight: "100vh" }}>
-      {mobile && open && <div className="nav-backdrop" onClick={() => setOpen(false)} />}
-      {/* ---------------- Sidebar ---------------- */}
-      <aside style={mobile ? {
-        width: "min(86vw, 300px)", background: "var(--sidebar-bg)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)", borderRight: "1px solid rgba(0,0,0,.08)", display: "flex", flexDirection: "column",
-        position: "fixed", top: 0, left: 0, height: "100dvh", zIndex: 70, overflow: "hidden",
-        transform: open ? "none" : "translateX(-105%)", transition: "transform .2s",
-        boxShadow: open ? "0 18px 44px rgba(0,0,0,.18)" : "none",
-      } : {
-        width: open ? "var(--sidebar-w)" : 66, flexShrink: 0, background: "var(--sidebar-bg)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)", borderRight: "1px solid rgba(0,0,0,.08)",
-        display: "flex", flexDirection: "column", position: "sticky", top: 0, height: "100vh",
-        transition: "width .16s", overflow: "hidden",
-      }}>
-        <div style={{ padding: open ? "18px 16px 16px" : "18px 8px", display: "flex", gap: 10, alignItems: "center" }}>
-          <CartLogo size={38} />
-          {open && (
-            <div style={{ lineHeight: 1.1 }}>
-              <div style={{ fontWeight: 700, fontSize: 16, color: "var(--text)", letterSpacing: "-.02em" }}>EO Mua hàng 3T</div>
-              <div style={{ fontSize: 11, color: "var(--text-muted)", marginTop: 2 }}>Hệ thống đặt mua hàng nội bộ</div>
-            </div>
-          )}
-        </div>
+    <div className="shell3">
+      {/* ---------------- Cot 1: thanh icon vang ---------------- */}
+      <nav className="rail" aria-label="Menu chính">
+        <Link to="/" className="rail-logo" title="EO Mua hàng 3T — Hệ thống đặt mua hàng nội bộ"><CartLogo size={46} /></Link>
+        {dsGoc.map((n) => { const Icon = I[n.icon]; const on = n === goc; return (
+          <Link key={n.to} to={n.to} className={`rail-a${on ? " on" : ""}`} title={n.label}>
+            <Icon width={20} height={20} /><span>{n.ngan ?? n.label}</span><SoGoc n={n} />
+          </Link>); })}
+        <div style={{ flex: 1 }} />
+        <NotificationBell rail />
+        <a className="rail-a" href="/huong-dan/index.html" target="_blank" rel="noopener" title="Hướng dẫn sử dụng theo vai trò (mở tab mới)"><I.help width={20} height={20} /><span>Hướng dẫn</span></a>
+        <AccountMenu uName={uName} email={me.data?.email} sub={roleLabel(me.data?.vai_tro)} rail />
+        <div className="rail-ver" title={`Phiên bản v${APP_VERSION} — Hệ thống nội bộ`}>v{APP_VERSION}</div>
+      </nav>
 
-        <nav style={{ flex: 1, overflowY: "auto", padding: open ? "6px 12px" : "6px 8px" }}>
-          {NAV.filter((n) => !n.adminOnly || me.data?.vai_tro === "Admin").map((n) => {
-            const Icon = I[n.icon];
-            const on = gocActive(n);
-            const coCon = !!n.children?.length;
-            const dangXo = coCon && (xo[n.to] ?? on);
-            const bd = badgeGoc(n);
-            const ls = loiSapOf(duongGoc(n));
+      {/* ---------------- Cot 2: menu phu ---------------- */}
+      {coC2 && !c2An && (
+        <aside className="c2" aria-label={`Menu ${goc.label}`}>
+          <div className="c2-hd"><b>{goc.label}</b><button className="c2-thu" onClick={doiC2} title="Thu gọn cột menu (rộng chỗ cho bảng)" aria-label="Thu gọn cột menu">«</button></div>
+          {mucCon.map(({ c, on, cap2 }, i) => {
+            const CIcon = I[c.icon];
+            const nhomMoi = c.nhom && c.nhom !== conCua[i - 1]?.nhom;
             return (
-              <div key={n.to}>
-                {n.section && open && (
-                  <div style={{ fontSize: 11, fontWeight: 600, color: "var(--text-faint)", letterSpacing: ".06em", textTransform: "uppercase", margin: "18px 8px 8px" }}>{n.section}</div>
-                )}
-                <div style={{ position: "relative" }}>
-                  <Link to={n.to} onClick={() => { if (coCon && !on) doiXo(n.to, true); }} title={!open ? n.label : undefined}
-                    style={{
-                      display: "flex", alignItems: "center", gap: 12, padding: open ? (coCon ? "9px 34px 9px 12px" : "9px 12px") : "10px", position: "relative",
-                      borderRadius: 10, margin: "2px 0", fontWeight: 600, fontSize: 14, letterSpacing: "-.01em",
-                      color: on && (!coCon || !open) ? "#fff" : "var(--text)",
-                      background: on && (!coCon || !open) ? "var(--ocean-600)" : on ? "rgba(0,0,0,.06)" : "transparent",
-                      boxShadow: "none", transition: "background .15s",
-                      justifyContent: open ? "flex-start" : "center",
-                    }}>
-                    <Icon width={20} height={20} strokeWidth={1.8} style={{ flexShrink: 0, color: on && (!coCon || !open) ? "#fff" : "var(--ocean-600)" }} />
-                    {open && <span style={{ flex: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{n.label}</span>}
-                    {open && bd > 0 && !dangXo && (
-                      <span title={`Việc cần bạn xử lý (không phải tổng các menu con) — đỏ: đã thành lỗi, cam: sắp thành lỗi:
-${chiTietGoc(n)}`} style={{ display: "inline-flex", gap: 3 }}>
-                        {ls.loi > 0 && <span style={{ background: "#ff3b30", color: "#fff", borderRadius: 999, fontSize: 11.5, fontWeight: 700, padding: "1px 7px", lineHeight: 1.4, fontVariantNumeric: "tabular-nums" }}>{ls.loi > 999 ? "999+" : ls.loi}</span>}
-                        {ls.sap > 0 && <span style={{ background: "#ff9500", color: "#fff", borderRadius: 999, fontSize: 11.5, fontWeight: 700, padding: "1px 7px", lineHeight: 1.4, fontVariantNumeric: "tabular-nums" }}>{ls.sap > 999 ? "999+" : ls.sap}</span>}
-                      </span>
-                    )}
-                    {open && bd === 0 && !dangXo && n.dem && (demCua(n.dem) ?? 0) > 0 && <SoDem v={demCua(n.dem)} tren={on && !coCon} />}
-                    {!open && bd > 0 && <span style={{ position: "absolute", top: 7, right: 7, width: 8, height: 8, borderRadius: 4, background: ls.loi > 0 ? "#ff3b30" : "#ff9500" }} />}
-                  </Link>
-                  {open && coCon && (
-                    <button aria-label={dangXo ? "Thu gọn" : "Mở rộng"} title={dangXo ? "Thu gọn" : "Mở rộng"} onClick={() => doiXo(n.to, !dangXo)}
-                      style={{ position: "absolute", right: 6, top: 7, border: 0, background: "transparent", cursor: "pointer", padding: 4, color: "var(--text-faint)", display: "flex" }}>
-                      <I.chevronDown width={16} height={16} style={{ transform: dangXo ? "none" : "rotate(-90deg)", transition: "transform .15s" }} />
-                    </button>
-                  )}
-                </div>
-                {open && dangXo && (
-                  <div style={{ margin: "0 0 4px 22px", borderLeft: "1px solid rgba(0,0,0,.08)", paddingLeft: 6 }}>
-                    {n.children!.map((c) => {
-                      const CIcon = I[c.icon];
-                      const conTo = (c.con ?? []).map((x) => x.to);
-                      const cOn = conActive(c.to, conTo);
-                      const cap2 = cOn ? (c.con ?? []).filter((x) => !x.anRong || (demCua(x.dem) ?? 0) > 0) : [];
-                      return (
-                        <div key={c.to}>
-                          <Link to={c.to} style={{
-                            display: "flex", alignItems: "center", gap: 8, padding: "6px 8px 6px 10px", borderRadius: 10, margin: "1px 0",
-                            fontSize: 13, fontWeight: cOn ? 600 : 500, color: cOn ? "#fff" : "var(--text)",
-                            background: cOn ? "var(--ocean-600)" : "transparent", boxShadow: "none",
-                          }}>
-                            <CIcon width={15} height={15} strokeWidth={1.8} style={{ flexShrink: 0, color: cOn ? "#fff" : "var(--ocean-600)" }} />
-                            <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{c.label}</span>
-                            <SoDem v={demCua(c.dem)} doDam={c.demDo} tren={cOn} mau={c.mau} />
-                          </Link>
-                          {cap2.length > 0 && (
-                            <div style={{ margin: "0 0 4px 18px", borderLeft: "1px solid rgba(0,0,0,.08)", paddingLeft: 4 }}>
-                              {cap2.map((x) => {
-                                const xOn = khopCon(x.to);
-                                return (
-                                  <Link key={x.to} to={xOn ? c.to : x.to} title={xOn ? "Bấm lần nữa để bỏ lọc giai đoạn" : `Lọc: ${x.label}`} style={{
-                                    display: "flex", alignItems: "center", gap: 6, padding: "4px 8px", borderRadius: 10, margin: "1px 0",
-                                    fontSize: 12.5, fontWeight: xOn ? 600 : 500, color: xOn ? "var(--ocean-600)" : "var(--text-muted)",
-                                    background: xOn ? "var(--ocean-100)" : "transparent",
-                                  }}>
-                                    <span style={{ width: 6, height: 6, borderRadius: 3, flexShrink: 0, background: xOn ? "var(--ocean-600)" : "#c7c7cc" }} />
-                                    <span style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{x.label}</span>
-                                    <SoDem v={demCua(x.dem)} />
-                                  </Link>
-                                );
-                              })}
-                            </div>
-                          )}
-                        </div>
-                      );
-                    })}
+              <div key={c.to}>
+                {nhomMoi && <div className="c2-nhom">{c.nhom}</div>}
+                <Link to={c.to} className={`c2-it${on ? " on" : ""}`}>
+                  <CIcon width={15} height={15} strokeWidth={1.8} /><span className="c2-l">{c.label}</span>
+                  <SoDem v={demCua(c.dem)} doDam={c.demDo} tren={on} mau={c.mau} />
+                </Link>
+                {cap2.length > 0 && (
+                  <div className="c2-cap2">
+                    {cap2.map((x) => { const xOn = khopCon(x.to); return (
+                      <Link key={x.to} to={xOn ? c.to : x.to} title={xOn ? "Bấm lần nữa để bỏ lọc giai đoạn" : `Lọc: ${x.label}`} className={`c2-cap2-it${xOn ? " on" : ""}`}>
+                        <span className="c2-cham" /><span className="c2-l">{x.label}</span><SoDem v={demCua(x.dem)} />
+                      </Link>); })}
                   </div>
                 )}
               </div>
             );
           })}
-        </nav>
+        </aside>
+      )}
 
-        {open && (
-          <div style={{ padding: 12 }}>
-            <div style={{ padding: 10, borderRadius: 14, background: "rgba(0,0,0,.04)" }}>
-              <AccountMenu uName={uName} email={me.data?.email} sub={me.data?.email ?? ""} nameColor="var(--text)" subColor="var(--text-muted)" dropUp />
-            </div>
-            <div style={{ fontSize: 11, color: "var(--text-faint)", textAlign: "center", marginTop: 12 }}>
-              Phiên bản v{APP_VERSION} — Hệ thống nội bộ
-            </div>
-          </div>
-        )}
-      </aside>
-
-      {/* ---------------- Main ---------------- */}
-      <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
-        <header className="app-top" style={{
-          height: "var(--topbar-h)", background: "var(--glass)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)", borderBottom: "1px solid rgba(0,0,0,.08)",
-          display: "flex", alignItems: "center", gap: mobile ? 6 : 18, padding: mobile ? "0 8px" : "0 24px", position: "sticky", top: 0, zIndex: 20,
-        }}>
-          <button className="btn ghost sm" onClick={() => setOpen((o) => !o)} aria-label="Menu" style={{ position: "relative" }}>
-            <I.menu />
-            {mobile && (viec.data?.tong ?? 0) > 0 && <span style={{ position: "absolute", top: 2, right: 4, width: 8, height: 8, borderRadius: 4, background: "#ff3b30" }} />}
-          </button>
-          <div style={{ fontSize: mobile ? 17 : 22, fontWeight: 700, letterSpacing: "-.022em", flex: 1, minWidth: 0, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{pageTitle ?? titleFor(loc.pathname)}</div>
+      {/* ---------------- Cot 3: thanh tren + noi dung ---------------- */}
+      <div className="col3">
+        <header className="app-top top3">
+          {coC2 && c2An && <button className="c2-thu" onClick={doiC2} title="Mở cột menu" aria-label="Mở cột menu">»</button>}
+          <div className="top3-tt" title={tieuDe}>{tieuDe}</div>
           <NutTaiLai />
-          {/* v0.086: huong dan su dung theo vai tro (frontend/public/huong-dan/*.html, tinh) */}
-          <a className="btn ghost sm" href="/huong-dan/index.html" target="_blank" rel="noopener" title="Hướng dẫn sử dụng theo vai trò (mở tab mới)" style={{ fontWeight: 600 }}>📘 Hướng dẫn</a>
           <NutGiaiThich />
-          <NotificationBell />
-          <AccountMenu uName={uName} email={me.data?.email} sub={roleLabel(me.data?.vai_tro)} compact={mobile} />
         </header>
-
-        <main className="app-main" style={{ flex: 1, padding: mobile ? 10 : 24, maxWidth: 1520, width: "100%", margin: "0 auto", minWidth: 0 }}>
+        <main className="app-main" style={{ flex: 1, padding: 24, maxWidth: 1640, width: "100%", margin: "0 auto", minWidth: 0 }}>
           <PageTitleCtx.Provider value={setPageTitle}>{children}</PageTitleCtx.Provider>
         </main>
       </div>
@@ -389,6 +373,8 @@ function titleFor(path: string): string {
   if (path.startsWith("/ma-loi")) return "Lỗi theo PO · Bảng mã lỗi";
   if (path.startsWith("/vi-pham")) return "Lỗi theo PO · Giải trình & nhắc"; // v0.164: menu Vi pham & GT gop vao Loi theo PO
   // khop dai nhat
+  const con = NAV.flatMap((n) => n.children ?? []).find((c) => c.to.split("?")[0] === path);
+  if (con) return con.label;
   const hit = NAV.filter((n) => n.to !== "/" && path.startsWith(n.to)).sort((a, b) => b.to.length - a.to.length)[0];
   return hit?.label ?? "EO Mua hàng";
 }

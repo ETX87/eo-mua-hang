@@ -850,3 +850,17 @@ JSON `[{name, drive_file_id, url}]`, upload `POST /theo-doi/upload`, Drive chia 
 - `lib/baoCaoLoi.dsLoiDayDu`: SELECT thêm `hinh_anh`, row thêm `gt_hinh_anh` (chỉ khi `co_anh`) — dùng ở `/vi-pham`, `/loi-po`.
 - Gắn: `ViPham.tsx` (cột gt, `Tt` Giải trình, bảng các lần), `BangLoiTheoBuoc.tsx` (`gt_anh`), `BangViPhamDong.tsx` (`gt_anh`), `theodoi/shared.tsx` (`anhGt` → `AnhGt`).
 - Màn mới có hiện nội dung giải trình phải dùng `AnhGt` cho ảnh (không viết lại link chữ).
+
+## 01/12/2026 — v0.173: Giai đoạn 1 — khung 3 cột vàng thương hiệu
+
+Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DIEN_3_COT.md`; demo `../demo-full-eo-mua-hang.html`; skill `giao-dien-apple` mục bố cục 3 cột).
+- `components/AppShell.tsx`: CHỈ đổi phần vẽ. Giữ `khopCon` / `conActive` / `gocActive` / `demCua` / `loiSapOf` / `badgeOf` / `adminOnly`. Menu gốc đang chọn = `dsGoc.find(gocActive)`.
+  Máy tính: `.shell3` = `.rail` (76px, sticky 100dvh) + `.c2` (228px, ẩn khi menu gốc không có children hoặc `localStorage c2-an = 1`; màn < 1100 mặc định ẩn) + `.col3`
+  (`.top3` sticky + `main.app-main`). Trang vẫn cuộn theo cửa sổ (không đổi vùng cuộn — tránh vỡ sticky / scrollTo của các màn). Điện thoại (`useIsMobile`, < 768):
+  `.shell-m` = `.mbar` + `.m-pills` (+ `.cap2`) + `.m-title` + `.m-sheet` lưới menu gốc. `NotificationBell rail` / `AccountMenu rail`: hộp nổi `position: fixed` left 84 bottom 16.
+- `lib/nav.ts`: `NavItem.ngan` (nhãn dưới icon), `NavCon.nhom` (tiêu đề nhóm cột 2 — mục liền nhau cùng nhóm chung 1 tiêu đề). 4 mục Cài đặt → 1 menu gốc
+  `{ to: "/admin/users", label: "Cài đặt", adminOnly, children: [...] }`. `titleFor` tìm thêm theo `children` (tiêu đề trang Cài đặt đúng tên mục).
+- `theme.css`: token `--brand #F5B400 · --brand-h #E5A500 · --brand-dk #8A5A00 · --brand-soft #FFF3C4 · --brand-ink #1F2430 · --brand-ring · --rail-bg`;
+  `.btn.primary` vàng chữ mực (KHÔNG chữ trắng trên vàng — 1.8:1), `.btn.ghost` chữ `--brand-dk`, focus / checkbox / `.xo-nut.on` / `.qv-loc-nhanh.on` vàng. Khối CSS khung ở cuối file.
+- Màn mới / sửa giao diện: dùng `--brand*` cho nút / điều khiển, giữ màu trạng thái (xanh lá / cam / đỏ / tím). Màu xanh inline trong từng màn đổi dần theo giai đoạn 2–4.
+

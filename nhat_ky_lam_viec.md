@@ -4,6 +4,26 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.173: Giai đoạn 1 chuyển giao diện — khung 3 cột vàng thương hiệu
+
+- Yêu cầu (nguyên văn): "triển khai giai đoạn 1" — theo phương án C đã chốt (`../PHUONG_AN_GIAO_DIEN_3_COT.md`, demo `../demo-full-eo-mua-hang.html`):
+  khung 3 cột kiểu Đối soát B2B, menu vàng chủ đạo của app, icon của app, nút bấm vàng hạ tông cho nổi.
+- Đã làm (`components/AppShell.tsx` viết lại phần vẽ, giữ nguyên tính số đếm / quyền / mục đang chọn):
+  - **Cột 1 thanh icon vàng** (`#FFD43B → #F5B400`): logo app, 5 menu gốc + Cài đặt (Admin) bằng icon của app + nhãn ngắn, số việc của bạn (đỏ đã lỗi / cam sắp lỗi)
+    trên icon; đáy: Thông báo, Hướng dẫn, tài khoản, số phiên bản. Popup thông báo / tài khoản mở cạnh thanh icon.
+  - **Cột 2 menu phụ** của menu gốc đang chọn, chia nhóm (Lỗi PO: Cách xem · Theo bên · Trạng thái · Xử lý; Đơn PO: Theo dõi · Cảnh báo; Tổng quan: Báo cáo),
+    số đếm 3 màu giữ nguyên, cấp 2 (giai đoạn / mã lỗi) vẫn xổ dưới mục đang chọn (giai đoạn 3 chuyển thành dải ngang). Nút « thu gọn / » mở (nhớ trên máy;
+    màn < 1100px mặc định thu gọn). Menu không có mục con (Việc của tôi, Nhập AMIS) ẩn cột 2.
+  - **Cột 3**: thanh trên chỉ còn tiêu đề + Tải lại + Giải thích số liệu.
+  - **Điện thoại (< 768px)**: thanh ứng dụng vàng 1 dòng (logo, tên mục, nút lưới chuyển mục, thông báo, tài khoản) + hàng viên thuốc menu phụ + hàng viên thuốc cấp 2;
+    bấm nút lưới mở bảng trượt đáy 6 ô mục (có số việc).
+  - `lib/nav.ts`: thêm `ngan` (nhãn dưới icon), `nhom` (nhóm cột 2); 4 menu Cài đặt gộp thành 1 menu gốc "Cài đặt" (vẫn chỉ Admin). Đường dẫn / quyền không đổi.
+  - `theme.css`: token `--brand*` (vàng `#F5B400`, chữ mực `#1F2430`); nút chính vàng chữ mực, nút ghost chữ nâu-vàng, vòng focus / ô tick / nút lọc nhanh đang chọn vàng.
+    Màu viết thẳng trong từng màn (xanh) đổi dần ở các giai đoạn sau.
+- Kiểm thử: typecheck + build qua; chạy local 1440 / 1024 / 390px: đủ mục đúng quyền (KH cung ứng không thấy Cài đặt), nhóm cột 2, mục đang chọn, nút chính vàng
+  `rgb(245,180,0)`, cột 2 tự thu ở 1024 + nút mở lại, popup thông báo / tài khoản nằm trong màn hình, điện thoại không tràn ngang, lưới chuyển mục chạy.
+- Việc tiếp theo: giai đoạn 2 — chi tiết PO thành trang + thanh việc ghim đáy + phiếu yêu cầu thay đổi đơn.
+
 ## 01/12/2026 — v0.172: Hiện ảnh bằng chứng giải trình ở mọi chỗ có giải trình
 
 - Yêu cầu (nguyên văn): "giải trình vi phạm, tôi nhớ là có cả ảnh bằng chứng, sao không thấy hiện ở đâu cả?" → "Sửa ngay"

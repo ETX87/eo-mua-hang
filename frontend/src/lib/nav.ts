@@ -5,10 +5,13 @@ export interface NavCap2 { to: string; label: string; dem?: string; anRong?: boo
 /** Menu phu cap 1. to co ?query: active khi moi tham so trong to khop URL. con = menu cap 2 (chi hien duoi menu cap 1 dang chon). */
 /** v0.169: mau so dem - cam = cho giai trinh (con han), do = qua han giai trinh, tim = tinh vi pham (da chot) */
 export type MauDem = "cam" | "do" | "tim";
-export interface NavCon { to: string; label: string; icon: keyof typeof I; dem?: string; demDo?: boolean; mau?: MauDem; con?: NavCap2[] }
+/** v0.173 (khung 3 cot): nhom = tieu de nhom o cot 2 (chu nho viet hoa) - muc lien tiep cung nhom dung chung 1 tieu de */
+export interface NavCon { to: string; label: string; icon: keyof typeof I; dem?: string; demDo?: boolean; mau?: MauDem; con?: NavCap2[]; nhom?: string }
 export interface NavItem {
   to: string;
   label: string;
+  /** v0.173: nhan ngan duoi icon o thanh icon (cot 1) */
+  ngan?: string;
   icon: keyof typeof I;
   section?: string;
   badgeKey?: "approvals";
@@ -58,52 +61,52 @@ export const NAV: NavItem[] = [
   // v0.163 (chu he thong 30/11 "Tong quan day len tren cung")
   // v0.133: Tong quan = 3 menu phu, moi menu 1 man rieng (chu he thong: "chon menu phu nhung bao cao khong thay doi -> tach rieng"):
   // Tong quan (viec cua ban + bang dieu khien + xu huong) · Dieu hanh (cap 2 = tab ?tab=, doi dung noi dung chinh) · Bao cao dat LK.
-  { to: "/", label: "Tổng quan", icon: "home", children: [
+  { to: "/", label: "Tổng quan", ngan: "Tổng quan", icon: "home", children: [
     { to: "/", label: "Tổng quan", icon: "home" },
     { to: "/dieu-hanh", label: "Điều hành", icon: "trend", con: [
       { to: "/dieu-hanh?tab=tong", label: "Kết luận & sức khoẻ" }, { to: "/dieu-hanh?tab=bang", label: "Trách nhiệm NCC / nội bộ" }, { to: "/dieu-hanh?tab=nong", label: "Điểm nóng" },
       { to: "/dieu-hanh?tab=po", label: "Theo PO" }, { to: "/dieu-hanh?tab=nguoi", label: "Theo người" }, { to: "/dieu-hanh?tab=ncc", label: "Theo NCC" },
       { to: "/dieu-hanh?tab=nn", label: "Nguyên nhân & xu hướng" }, { to: "/dieu-hanh?tab=duyet", label: "Duyệt đang treo" },
     ] },
-    { to: "/don-hang?tab=bao-cao", label: "Báo cáo đặt LK", icon: "trend", con: [
+    { to: "/don-hang?tab=bao-cao", label: "Báo cáo đặt LK", icon: "trend", nhom: "Báo cáo", con: [
       { to: "/don-hang?tab=bao-cao&bc=giai-doan", label: "Giai đoạn đơn hàng" },
       { to: "/don-hang?tab=bao-cao&bc=tien-do-tuan", label: "Tiến độ tuần (KH KRF)" },
       { to: "/don-hang?tab=bao-cao&bc=luy-ke-nam", label: "Lũy kế năm" },
     ] },
   ] },
   // Viec cua toi (v0.104): nhan vien nhin 1 lan biet phai lam gi truoc han nao - backend routes/viecCuaToi.ts (so do = viecCanLam theo_doi)
-  { to: "/viec-cua-toi", label: "Việc của tôi", icon: "check" },
+  { to: "/viec-cua-toi", label: "Việc của tôi", ngan: "Việc tôi", icon: "check" },
   // v0.138 (Giam doc 2026-11-27 "1s phai biet ngay mac loi gi, loi doi tac / noi bo, loc theo ma loi"): 1 man duy nhat - PO / LK / ma loi / ai loi
   // v0.142 (chu he thong 2026-11-27 "loi theo PO cung chia theo cac menu phu"): menu phu = cach xem / nhom loi, cap 2 = giai doan / ma loi.
   // So dem = so PO co loi (v0.162; truoc la so lan) (GET /api/loi-po/dem, khoa "loi:..." - AppShell demCua). Bam = /loi-po?... (man tu loc theo URL).
-  { to: "/loi-po", label: "Lỗi theo PO", icon: "trend", dem: "loi:", children: [
-    { to: "/loi-po", label: "Theo PO", icon: "clipboard", dem: "loi:" },
+  { to: "/loi-po", label: "Lỗi theo PO", ngan: "Lỗi PO", icon: "trend", dem: "loi:", children: [
+    { to: "/loi-po", label: "Theo PO", icon: "clipboard", dem: "loi:", nhom: "Cách xem" },
     // v0.155: bieu do "Loi theo giai doan" thanh menu phu rieng, cap 2 = G1..G8 (truoc nam duoi "Theo PO")
     // v0.163 (chu he thong "loi theo PO sao khong hien dem"): Theo giai doan = so PO; Theo LK = so LK; Theo ma = so ma loi; Theo ai = so nguoi / NCC loi
-    { to: "/loi-po?xem=gd", label: "Theo giai đoạn", icon: "trend", dem: "loi:", con: GD_LOI },
-    { to: "/loi-po?xem=lk", label: "Theo linh kiện", icon: "list", dem: "loi:#lk" },
-    { to: "/loi-po?xem=ma", label: "Theo mã lỗi", icon: "tag", dem: "loi:#ma" },
-    { to: "/loi-po?xem=ai", label: "Theo ai lỗi", icon: "users", dem: "loi:#ai" },
-    { to: "/loi-po?ben=NCC", label: "Lỗi đối tác", icon: "user", dem: "loi:NCC", con: maLoiCua("NCC") },
-    { to: "/loi-po?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", dem: "loi:NOI_BO", con: maLoiCua("NOI_BO") },
+    { to: "/loi-po?xem=gd", label: "Theo giai đoạn", icon: "trend", dem: "loi:", con: GD_LOI, nhom: "Cách xem" },
+    { to: "/loi-po?xem=lk", label: "Theo linh kiện", icon: "list", dem: "loi:#lk", nhom: "Cách xem" },
+    { to: "/loi-po?xem=ma", label: "Theo mã lỗi", icon: "tag", dem: "loi:#ma", nhom: "Cách xem" },
+    { to: "/loi-po?xem=ai", label: "Theo ai lỗi", icon: "users", dem: "loi:#ai", nhom: "Cách xem" },
+    { to: "/loi-po?ben=NCC", label: "Lỗi đối tác", icon: "user", dem: "loi:NCC", con: maLoiCua("NCC"), nhom: "Theo bên" },
+    { to: "/loi-po?ben=NOI_BO", label: "Lỗi nội bộ", icon: "home", dem: "loi:NOI_BO", con: maLoiCua("NOI_BO"), nhom: "Theo bên" },
     // v0.169 (chu he thong 30/11 "3 mau: cho giai trinh cam, qua han giai trinh do, tinh vi pham tim")
-    { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", mau: "cam", con: GD_LOI_CHO },
-    { to: "/loi-po?tt=QUA_HAN", label: "Sắp hết hạn GT", icon: "clock", dem: "loi:QUA_HAN", mau: "do" },
-    { to: "/loi-po?tt=VI_PHAM", label: "Tính vi phạm", icon: "x", dem: "loi:VI_PHAM", mau: "tim" },
+    { to: "/loi-po?tt=CHO", label: "Cần giải trình", icon: "edit", dem: "loi:CHO", mau: "cam", con: GD_LOI_CHO, nhom: "Trạng thái" },
+    { to: "/loi-po?tt=QUA_HAN", label: "Sắp hết hạn GT", icon: "clock", dem: "loi:QUA_HAN", mau: "do", nhom: "Trạng thái" },
+    { to: "/loi-po?tt=VI_PHAM", label: "Tính vi phạm", icon: "x", dem: "loi:VI_PHAM", mau: "tim", nhom: "Trạng thái" },
     // v0.164 (chu he thong 30/11 "gop Vi pham & GT vao Loi theo PO"): bo menu goc "Vi phạm & GT"; muc trung (can GT, vi pham, doi tac / noi bo, tong hop ma)
     // dung ban Loi theo PO; phan chi man /vi-pham co (giai trinh hang loat, nhac, muc do, chot vi pham, da xu ly) + Bang ma loi chuyen vao day.
-    { to: "/vi-pham", label: "Giải trình & nhắc", icon: "bell", con: qtCua("/vi-pham?tt=cho") },
-    { to: "/vi-pham?tt=xl", label: "Đã xử lý", icon: "check", con: qtCua("/vi-pham?tt=xl") },
-    { to: "/ma-loi", label: "Bảng mã lỗi", icon: "tag" },
+    { to: "/vi-pham", label: "Giải trình & nhắc", icon: "bell", con: qtCua("/vi-pham?tt=cho"), nhom: "Xử lý" },
+    { to: "/vi-pham?tt=xl", label: "Đã xử lý", icon: "check", con: qtCua("/vi-pham?tt=xl"), nhom: "Xử lý" },
+    { to: "/ma-loi", label: "Bảng mã lỗi", icon: "tag", nhom: "Xử lý" },
   ] },
   // v0.129: "Đơn PO" = menu goc; menu phu = cach xem / nhom PO, cap 2 = giai doan. Gop menu "LK đặt" (Theo LK) + "Ca tồn CEO" (PO tồn CEO) vao day.
-  { to: "/eo", label: "Đơn PO", icon: "clipboard", children: [
+  { to: "/eo", label: "Đơn PO", ngan: "Đơn PO", icon: "clipboard", children: [
     // v0.163 (chu he thong 30/11): "Theo PO" -> "PO tồn" (so PO con ton), "Theo LK" -> "LK tồn" (so dong LK chua ve du)
-    { to: "/eo", label: "PO tồn", icon: "clipboard", dem: "con_ton", con: mocCua("tat_ca", false) },
-    { to: "/don-hang", label: "LK tồn", icon: "list", dem: "lk_ton", con: GD_LK },
-    { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", demDo: true, con: mocCua("cho_toi_duyet", true) },
+    { to: "/eo", label: "PO tồn", icon: "clipboard", dem: "con_ton", con: mocCua("tat_ca", false), nhom: "Theo dõi" },
+    { to: "/don-hang", label: "LK tồn", icon: "list", dem: "lk_ton", con: GD_LK, nhom: "Theo dõi" },
+    { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", demDo: true, con: mocCua("cho_toi_duyet", true), nhom: "Theo dõi" },
     // Ca ton CEO (v0.091) -> doi ten "PO tồn CEO" (v0.129); cap 2 = 3 ma CEO
-    { to: "/ca-ceo", label: "PO tồn CEO", icon: "shield", dem: "po_ceo", demDo: true, con: [
+    { to: "/ca-ceo", label: "PO tồn CEO", icon: "shield", dem: "po_ceo", demDo: true, nhom: "Cảnh báo", con: [
       // v0.159: so ca dang mo theo ma (GET /eo/dem theo_moc.ceo_ma)
       { to: "/ca-ceo?ma=ER.MH-201", label: "201 · Lùi ngày DK ≥ 3 lần", dem: "ceo_ma:ER.MH-201" }, { to: "/ca-ceo?ma=ER.MH-202", label: "202 · Ngày DK ≥ 30 ngày", dem: "ceo_ma:ER.MH-202" },
       { to: "/ca-ceo?ma=ER.MH-203", label: "203 · ≥ 3 lỗi", dem: "ceo_ma:ER.MH-203" },
@@ -111,17 +114,20 @@ export const NAV: NavItem[] = [
     // v0.163 (chu he thong "PO cảnh báo nghĩa là gì => PO đang vi phạm"): doi ten - PO co dong DO (qua ngay DK, tre nhap ngay DK, loi cho GT qua lau, im lang >= 7 ngay, cap CEO)
     // v0.165 (chu he thong 30/11): 3 nhom PO theo trang thai loi (cam / do / tim) thay "Lỗi đối tác / nội bộ" (da co o Lỗi theo PO);
     // cach tinh "dong do" cu (qua ngay DK, tre nhap ngay DK, im lang, CEO...) doi ten "PO cần chú ý" - canh bao, chua chac co loi
-    { to: "/eo?chip=po_cho_gt", label: "PO chờ giải trình", icon: "edit", dem: "po_cho_gt", mau: "cam", con: mocCua("po_cho_gt", true) },
-    { to: "/eo?chip=po_qua_han", label: "PO sắp hết hạn GT", icon: "clock", dem: "po_qua_han", mau: "do", con: mocCua("po_qua_han", true) },
-    { to: "/eo?chip=po_tinh_vp", label: "PO tính vi phạm", icon: "x", dem: "po_tinh_vp", mau: "tim", con: mocCua("po_tinh_vp", true) },
-    { to: "/eo?chip=po_do", label: "PO cần chú ý", icon: "bell", dem: "po_do", con: mocCua("po_do", true) },
+    { to: "/eo?chip=po_cho_gt", label: "PO chờ giải trình", icon: "edit", dem: "po_cho_gt", mau: "cam", con: mocCua("po_cho_gt", true), nhom: "Cảnh báo" },
+    { to: "/eo?chip=po_qua_han", label: "PO sắp hết hạn GT", icon: "clock", dem: "po_qua_han", mau: "do", con: mocCua("po_qua_han", true), nhom: "Cảnh báo" },
+    { to: "/eo?chip=po_tinh_vp", label: "PO tính vi phạm", icon: "x", dem: "po_tinh_vp", mau: "tim", con: mocCua("po_tinh_vp", true), nhom: "Cảnh báo" },
+    { to: "/eo?chip=po_do", label: "PO cần chú ý", icon: "bell", dem: "po_do", con: mocCua("po_do", true), nhom: "Cảnh báo" },
   ] },
-  { to: "/amis", label: "Nhập AMIS", icon: "upload" },
+  { to: "/amis", label: "Nhập AMIS", ngan: "AMIS", icon: "upload" },
 
-  { to: "/admin/users", label: "Người dùng", icon: "user", section: "CÀI ĐẶT", adminOnly: true },
-  { to: "/admin/roles", label: "Phân quyền", icon: "shield", adminOnly: true },
-  { to: "/admin/danh-muc", label: "Danh mục", icon: "tag", adminOnly: true },
-  { to: "/admin/cau-hinh", label: "Cấu hình hệ thống", icon: "gear", adminOnly: true },
+  // v0.173 (khung 3 cot): 4 menu Cai dat cu -> 1 menu goc "Cai dat" (icon banh rang o day thanh icon), 4 muc o cot 2. Quyen giu nguyen (adminOnly).
+  { to: "/admin/users", label: "Cài đặt", ngan: "Cài đặt", icon: "gear", adminOnly: true, children: [
+    { to: "/admin/users", label: "Người dùng", icon: "user", nhom: "Chỉ Admin" },
+    { to: "/admin/roles", label: "Phân quyền", icon: "shield", nhom: "Chỉ Admin" },
+    { to: "/admin/danh-muc", label: "Danh mục", icon: "tag", nhom: "Chỉ Admin" },
+    { to: "/admin/cau-hinh", label: "Cấu hình hệ thống", icon: "gear", nhom: "Chỉ Admin" },
+  ] },
 ];
 
 export const PHONG_BAN = ["Phòng Tác Ngiệp KD", "Phòng kế hoạch cung ứng", "Kho vận Miền Bắc", "Kho vận Miền Nam", "Phòng tài chính kế toán"];
