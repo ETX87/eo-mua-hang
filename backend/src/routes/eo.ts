@@ -38,6 +38,8 @@ interface DongEo {
   ma_lk: string | null; lk: string; kho: string[]; ncc: string[]; ly_do: string[];
   /** v0.095 doi tac CUA PO: moi dong hieu luc cung 1 doi tac -> ten; nhieu doi tac -> "Nhiều đối tác"; khong co dong -> null */
   doi_tac_po: string | null;
+  /** v0.179 (dot 3 danh sach PO theo demo): tien du kien (dong song) + ngay du kien som nhat cua cac dong con thieu */
+  tien_dk: number; ndk_som: string | null;
   /** canh bao dieu hanh (lib/dieuHanh, v0.084) - gan luc request, KHONG nam trong cache eo:ds */
   dh?: DhPo | null;
   /** so dong dang o tung giai doan (v0.086, cot Tien trinh) */
@@ -51,6 +53,7 @@ const tachDs = (s: string | null) => [...new Set(String(s ?? "").split("\u001f")
 async function dsEo(env: Env): Promise<DongEo[]> {
   const rs = await env.DB.prepare(
     `WITH ve AS (SELECT matched_eo_item_id id, SUM(qty_in) q FROM amis_receipt WHERE match_status = 'MATCHED_EO' AND matched_eo_item_id IS NOT NULL GROUP BY matched_eo_item_id),
+     kh AS (SELECT eo_item_id id, MAX(planned_date) d FROM item_plan WHERE deleted_at IS NULL GROUP BY eo_item_id),
      it AS (
        SELECT i.eo_id, COUNT(*) so_dong, COALESCE(SUM(i.current_qty), 0) tong_sl,
               SUM(i.created_after_issue = 1) so_dong_sau_bh, SUM(${CHO_DUYET_SAU_BH_SQL("i")}) so_dong_cho_duyet,
@@ -60,8 +63,10 @@ async function dsEo(env: Env): Promise<DongEo[]> {
               GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.part_code END, char(31)) lk_song,
               GROUP_CONCAT(i.part_code || ' ' || COALESCE(i.part_code_goc, '') || ' ' || COALESCE(i.part_name, ''), char(31)) lk,
               GROUP_CONCAT(i.warehouse, char(31)) kho, GROUP_CONCAT(i.supplier, char(31)) ncc, GROUP_CONCAT(i.reason, char(31)) ly_do,
-              GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.supplier END, char(31)) ncc_song
-       FROM eo_item i LEFT JOIN ve ON ve.id = i.id GROUP BY i.eo_id)
+              GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.supplier END, char(31)) ncc_song,
+              SUM(CASE WHEN i.line_status = 'ACTIVE' THEN COALESCE(i.don_gia_du_kien, 0) * i.current_qty ELSE 0 END) tien_dk,
+              MIN(CASE WHEN i.line_status = 'ACTIVE' AND i.current_qty > COALESCE(ve.q, 0) THEN kh.d END) ndk_som
+       FROM eo_item i LEFT JOIN ve ON ve.id = i.id LEFT JOIN kh ON kh.id = i.id GROUP BY i.eo_id)
      SELECT e.id, e.eo_code, e.approval_code, e.tieu_de, e.loai_hinh, e.phong_ban, e.trang_thai, e.final_approver_email,
             e.created_by, e.created_at, e.issued_at, it.*
      FROM eo e LEFT JOIN it ON it.eo_id = e.id ORDER BY e.created_at DESC, e.id DESC`,
@@ -77,6 +82,7 @@ async function dsEo(env: Env): Promise<DongEo[]> {
       ma_lk: song.length ? song.slice(0, 4).join(", ") : null, lk: tachDs(r.lk).join(" "),
       kho: tachDs(r.kho), ncc: tachDs(r.ncc), ly_do: tachDs(r.ly_do),
       doi_tac_po: ((ds) => (ds.length === 1 ? ds[0] : ds.length > 1 ? "Nhiều đối tác" : null))(tachDs(r.ncc_song).length ? tachDs(r.ncc_song) : tachDs(r.ncc)),
+      tien_dk: r.tien_dk ?? 0, ndk_som: r.ndk_som ?? null,
     };
   });
 }
@@ -184,7 +190,7 @@ async function nguCanh(c: any): Promise<NguCanh> {
 /** Danh sach EO (cache) + canh bao dieu hanh theo PO (lib/dieuHanh - loi thi bo qua, khong lam hong danh sach). */
 async function dsEoDh(env: Env): Promise<DongEo[]> {
   const [ds, dh] = await Promise.all([
-    cachedReport(env.DB, "eo:ds-v3", ["eo", "amis"], () => dsEo(env)), // v3 (v0.095): doi_tac_po
+    cachedReport(env.DB, "eo:ds-v4", ["eo", "amis"], () => dsEo(env)), // v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som
     tomTatTheoPo(env).catch((e) => { console.error("dieuHanh", e); return { dh: new Map<number, DhPo>(), gd: new Map<number, GdPo>(), vp: new Map<number, VpPo>() }; }),
   ]);
   return ds.map((r) => ({ ...r, dh: dh.dh.get(r.id) ?? null, gd: dh.gd.get(r.id) ?? null, vp: dh.vp.get(r.id) ?? null }));
@@ -234,7 +240,8 @@ app.get("/dem", async (c) => {
 app.get("/", async (c) => {
   const url = new URL(c.req.url);
   const g = (k: string) => (url.searchParams.get(k) ?? "").trim();
-  const limit = Math.min(Math.max(1, Number(g("limit") || 50) || 50), 500);
+  // v0.179: man danh sach PO kieu demo tai DU danh sach 1 lan (loc / sap xep tren may, nhu bang Excel) -> cho toi 5000
+  const limit = Math.min(Math.max(1, Number(g("limit") || 50) || 50), 5000);
   const offset = Math.max(0, Number(g("offset") || 0) || 0);
   let loc: Record<string, GtLoc> = {};
   try { loc = JSON.parse(g("loc") || "{}"); } catch { /* bo qua */ }
@@ -270,9 +277,15 @@ app.get("/", async (c) => {
     if (k === "trang_thai") { tuyChon[k] = MOC_PO; continue; } // luon du moi moc, dung thu tu quy trinh
     tuyChon[k] = [...new Set(goc.flatMap((r) => { const v = cot.gt(r); return Array.isArray(v) ? v.map(String) : [String(v ?? "")]; }))].sort((a, b) => (a === "" ? 1 : b === "" ? -1 : a.localeCompare(b, "vi")));
   }
+  // v0.179: ma CEO cua PO (ca dang mo, ma nho nhat) + moc tien trinh cua PO (= cot Tien trinh) cho man danh sach kieu demo
+  const ceoMa = new Map<number, string>();
+  if (g("ceo") === "1") try {
+    for (const x of gomCaCeo(await dsCaCeoXuLy(c.env)).filter((x) => x.muc !== "DA_XONG").sort((a, b) => a.ma.localeCompare(b.ma)))
+      if (!ceoMa.has(x.eo_id)) ceoMa.set(x.eo_id, x.ma);
+  } catch (e) { console.error("ceo_ma", e); }
   const trang = rows.slice(offset, offset + limit).map(({ lk, kho: _k, ncc: _n, ly_do: _l, ...r }) => {
     const p = n.phieu.get(r.id);
-    return { ...r, phieu_cho_toi_id: p?.id ?? null, phieu_cho_toi_buoc: p?.buoc ?? null };
+    return { ...r, phieu_cho_toi_id: p?.id ?? null, phieu_cho_toi_buoc: p?.buoc ?? null, moc_po: mocPo(r as DongEo)[0], ceo_ma: ceoMa.get(r.id) ?? null };
   });
   return c.json({ rows: trang, total: rows.length, tong_truoc_loc: goc.length, tuy_chon: tuyChon, limit, offset });
 });

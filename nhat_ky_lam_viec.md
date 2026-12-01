@@ -4,6 +4,24 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.179: "Giống 100% demo" — đợt 3: danh sách PO, LK tồn, PO tồn CEO, màn chờ duyệt
+
+- Yêu cầu (nguyên văn): "Duyệt, làm đợt 3". v0.178 (chi tiết PO) đã đưa lên bản thật trước khi làm.
+- **Đơn PO** (`/eo?chip=…`, `pages/eo/DsPo.tsx` thay EoListInner ở màn này): PO tồn, PO chờ tôi, PO chờ giải trình, sắp hết hạn GT, tính vi phạm, cần chú ý (+ mọi nhóm cũ
+  qua `?chip=`). Thẻ "Tiến trình PO" (bấm mốc = lọc, chấm đỏ = số PO có lỗi chờ GT) + bảng Excel dùng chung, tải đủ danh sách 1 lần. Cột như demo (mã PO, tiêu đề, tiến
+  trình, NCC, người đặt, dòng, về / đặt, ngày DK sớm nhất, lỗi chờ GT, cảnh báo CEO, tiền DK) + 11 cột cũ ẩn (bật ở Cột ▾). ≡ BỘ LỌC: kho, đối tác, lý do PS, khoảng ngày,
+  chỉ đơn của tôi. PO chờ tôi: tick nhiều → "Duyệt n PO" / Từ chối (1 lý do chung); nút App Nhiệm vụ. PO chờ / sắp hết hạn GT: Giải trình hàng loạt.
+- **LK tồn** (`/don-hang`): thẻ "Dòng LK theo 8 giai đoạn" + bảng (PO, mã, tên, giai đoạn + nhãn chờ đổi mã / hủy / thêm sau BH, NCC, kho, người đặt, SL đặt, còn thiếu,
+  ngày DK (đỏ quá hạn, ↻ lùi ≥ 3 lần, "Chưa có"), mã lỗi) + mọi cột cũ ẩn. Mặc định = dòng chưa về đủ của PO còn tồn **kể cả PO chưa ban hành** (khớp số menu "LK tồn";
+  trước chỉ dòng đã ban hành). Link cũ `?nhom= ?gd= ?ton= …` vẫn lọc (chip "Lọc từ liên kết"). Thanh việc: tick → đã nhắc đối tác / push, giải trình chung, yêu cầu hủy dòng
+  (cùng 1 PO); không tick → kế hoạch tuần KRF, import kế hoạch Excel, ngày KRF từ mail. Bấm dòng = tấm "đơn đặt" (dùng chung với trang PO).
+- **PO tồn CEO** (`/ca-ceo`): 3 thẻ mã 201 / 202 / 203 (số ca, bấm = lọc) + bảng 1 dòng = 1 ca (PO · mã CEO): lý do, NCC, người đặt, số lần lùi, im lặng, thúc NCC 7 ngày,
+  lỗi chờ GT (+ cột ẩn: mức, số dòng, tồn, NCC trả lời, giải trình gần nhất, bị nhắc). ≡ BỘ LỌC: trạng thái ca, mức xử lý, không thúc NCC 7 ngày. Bấm = trang PO.
+- **Màn chờ duyệt tài khoản**: thẻ giữa màn theo demo (logo, tiêu đề, lời nhắn, Đăng xuất).
+- API `GET /eo`: thêm `tien_dk`, `ndk_som`, `moc_po`, `ceo_ma` (`?ceo=1`); `limit` tối đa 5000. Bỏ trang thử `/thu-giao-dien`.
+- Kiểm thử: typecheck + build; so ảnh dữ liệu mẫu 9 màn × 3 khổ: 0,10–0,80% (LK tồn 0,40–0,68%); dữ liệu thật local: Đơn PO, LK tồn (18 dòng = số menu), PO tồn CEO,
+  ≡ BỘ LỌC mở, bấm PO → trang PO có ‹ ›, bấm dòng LK → tấm đơn đặt; không lỗi trình duyệt.
+
 ## 01/12/2026 — v0.178: "Giống 100% demo" — đợt 2: trang chi tiết PO dựng lại theo demo
 
 - Yêu cầu (nguyên văn): "Duyệt, làm đợt 2" (đợt 2 kế hoạch `../KE_HOACH_GIONG_DEMO_100.md` = chi tiết PO). v0.177 đã đưa lên bản thật trước khi làm.

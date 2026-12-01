@@ -1,4 +1,13 @@
 import { STATUS_META } from "../lib/nav";
+import { useThanhTren, useToast } from "../gd/ThanhTren";
+import { BangDemo, type CotBang, soVN, ngayVN } from "../gd/Bang";
+import { BadgeGd, DaiLuong, MaLoi } from "../gd/Khoi";
+import { NganBoLoc, BO_LOC_TRONG, type GtBoLoc } from "../gd/BoLoc";
+import { ThanhViec } from "../components/ThanhViec";
+import { TamDongPo, homNay, tenGd } from "./eo/TamDongPo";
+import { useGoiYDong } from "../lib/goiY";
+import { YeuCauTuEo } from "../components/YeuCau";
+
 import { useMemo, useState, type ReactNode } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -179,6 +188,8 @@ function tuan(lech: number): [string, string] {
 const veTrongTuan = (r: Row, lech: number) => { const [a, b] = tuan(lech); const v = String(r.ngay_du_kien_gan_nhat ?? "").slice(0, 10); return MO.includes(r.trang_thai_don_hang) && !!v && v >= a && v <= b; };
 /** Nhom nhanh co so dem (bam = loc). Nhom theo doi chi gom dong EO da ban hanh trong pham vi theo doi (r.tinh_trang != null). */
 const NHOM: { k: string; l: string; f: (r: Row) => boolean; mau?: string; title?: string }[] = [
+  // v0.179 (man LK ton theo demo): dong chua ve du cua moi PO con ton - ca PO chua ban hanh (khop so dem menu "LK tồn" = /eo/dem lk_ton)
+  { k: "lk_ton", l: "LK tồn", title: "Dòng linh kiện chưa về đủ của các PO còn tồn (kể cả PO chưa ban hành)", f: (r) => MO.includes(r.trang_thai_don_hang) || r.trang_thai_don_hang === "Chưa ban hành" },
   { k: "con_cho", l: "Còn chờ hàng", title: "Đơn đã ban hành, hàng chưa về hoặc về chưa đủ (nhóm mặc định)", f: (r) => MO.includes(r.trang_thai_don_hang) },
   { k: "can_xl", l: "Cần xử lý", mau: "#d70015", title: "Dòng áp dụng quy tắc: cần nhập ngày dự kiến, quá ngày dự kiến hoặc có lỗi chờ giải trình (= Việc cần xử lý)",
     f: (r) => r.ap_dung && (["CHO_NDK", "TRE_NDK", "QUA_HAN_NDK"].includes(r.tinh_trang) || r.so_loi_cho_gt > 0) },
@@ -202,7 +213,7 @@ type CheDoXem = "" | "po" | "lk";
 const COT_AN_KHI_NHOM: Record<string, string[]> = { po: ["ma_phe_duyet", "tieu_de"], lk: ["part_code", "part_name"] };
 const maPo = (r: Row) => r.ma_phe_duyet || r.eo_code;
 const TRANG = 8; // so dong / trang mac dinh (v0.117 yeu cau 2026-11-23 "mac dinh cho xem 8 dong"; nguoi dung doi o thanh phan trang, nho localStorage sdh-so-dong)
-const NHOM_MAC_DINH = "con_cho";
+const NHOM_MAC_DINH = "lk_ton"; // v0.179 (truoc: "con_cho" - chi dong da ban hanh)
 
 /** Remount theo query string: link noi bo (Tong quan, bao cao, Viec can xu ly) doi ?nhom= / ?gd= ... -> ap bo loc moi. */
 export default function DonHang() {
@@ -224,7 +235,7 @@ function DonHangTrang() {
   // v0.129: Danh sach = "Đơn PO › Theo LK", Bao cao = "Tổng quan › Báo cáo đặt LK" o sidebar (lib/nav.ts)
   return (
     <div>
-      <PageHeader title={tab === "ds" ? "Đơn PO · LK tồn" : "Báo cáo đặt LK"} />
+      {tab !== "ds" && <PageHeader title="Báo cáo đặt LK" />}
       {tab === "ds" ? <DanhSach /> : (
         <div>
           <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
@@ -237,56 +248,55 @@ function DonHangTrang() {
   );
 }
 
+/**
+ * v0.179 LK TON = DUNG man "lk-ton" cua demo (dot 3 "giong 100% demo"): the "Dong LK theo 8 giai doan" (bam moc = loc) + bang Excel dung chung
+ * (dong chua ve du; moi cot cu van bat lai duoc o Cot ▾) + thanh viec (tick dong -> push NCC / da nhac doi tac / giai trinh chung / yeu cau huy dong).
+ * Bo loc tu duong dan cu (?nhom= ?gd= ?ton= ?kho=...) giu nguyen (chip "Loc tu lien ket"). ≡ BO LOC: kho, doi tac, khoang ngay, han giai doan, cua toi, ap dung quy tac.
+ * Bam dong = tam "don dat" (TamDongPo).
+ */
 function DanhSach() {
   const [sp] = useSearchParams();
   const nav = useNavigate();
   const qc = useQueryClient();
-  const qv = useQuickView();
+  const toast = useToast();
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
   const q = useQuery({ queryKey: ["so-don-hang"], queryFn: taiSoDonHang });
+  const ycQ = useQuery({ queryKey: ["yeu-cau", 0, "tat_ca"], queryFn: () => api.get<{ rows: any[] }>("/yeu-cau?xem=tat_ca") });
+  const ycDong = useMemo(() => { const m = new Map<number, any>(); for (const y of ycQ.data?.rows ?? []) if (y.trang_thai === "CHO_DUYET") for (const i of y.item_ids ?? []) m.set(Number(i), y); return m; }, [ycQ.data]);
+  const loiQ = useQuery({ queryKey: ["loi-po"], queryFn: () => api.get<{ loi: { i: number; ma: string; ten: string; ben: string }[] }>("/loi-po") });
   const [loc, setLoc] = useState<Loc>(() => {
     const tuUrl: Record<string, string> = Object.fromEntries([...sp.entries()].filter(([k]) => k in LOC_TRONG));
-    if (tuUrl.nhom === "tat_ca") tuUrl.nhom = ""; // link cu cua man Theo doi
-    // vao man khong kem bo loc -> mac dinh nhom "Còn chờ hàng"; link co bo loc (?gd=, ?ton=...) -> giu dung bo loc do
+    if (tuUrl.nhom === "tat_ca") tuUrl.nhom = "";
     return { ...LOC_TRONG, nhom: Object.keys(tuUrl).length ? "" : NHOM_MAC_DINH, ...tuUrl };
   });
-  // loc + sap xep tren tieu de cot (kieu Excel) - luu cung bo loc da luu
-  const [locCot, setLocCot] = useState<LocCot>({});
-  const [sap, setSap] = useState<SapCot>(null);
-  // thao tac dong (tu man Theo doi cu)
-  const [modal, setModal] = useState<{ loai: "ndk" | "gt" | "ls"; dong: Dong } | null>(null);
-  const [chon, setChon] = useState<Set<number>>(new Set());
+  const [moc, setMoc] = useState<string | null>(() => tachDs(sp.get("gd") ?? "")[0] ?? null);
+  const [bl, setBl] = useState<GtBoLoc>(BO_LOC_TRONG);
+  const [moBl, setMoBl] = useState(false);
+  const [chon, setChon] = useState<Set<string | number>>(new Set());
+  const [tam, setTam] = useState<{ eo: number; item: number } | null>(null);
+  const [hop, setHop] = useState<"" | "krf" | "kh" | "gt" | "ndk">("");
+  const [ndk, setNdk] = useState<Dong | null>(null);
+  const [lh, setLh] = useState<number[] | null>(null);
   const [pushKq, setPushKq] = useState<MailNhac | null>(null);
-  const [busy, setBusy] = useState(false);
-  const [hop, setHop] = useState<"" | "krf" | "kh" | "loi">("");
-  const krf = useGoiYKrf();
-  const refresh = () => ["so-don-hang", "theo-doi", "tl-dong", "inbox-count", "dash-quan-ly"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
-  const [cot, setCot] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem(KEY_COT) ?? "null") ?? BO_COT.co_ban.cot; } catch { return BO_COT.co_ban.cot; } });
-  const [luu, setLuu] = useState<{ l: string; loc: Loc; locCot?: LocCot; sap?: SapCot }[]>(() => { try { return JSON.parse(localStorage.getItem(KEY_LOC) ?? "[]"); } catch { return []; } });
-  const [chonCot, setChonCot] = useState(false);
-  const [xem, setXemS] = useState<CheDoXem>(() => (["po", "lk"].includes(localStorage.getItem(KEY_XEM) ?? "") ? localStorage.getItem(KEY_XEM) as CheDoXem : ""));
-  const setXem = (v: CheDoXem) => { setXemS(v); localStorage.setItem(KEY_XEM, v); };
-  const [gtChung, setGtChung] = useState(false);
+  const [yc, setYc] = useState<{ eo: number; ids: number[] } | null>(null);
+  const goiY = useGoiYDong();
+  const khoQ = useQuery({ queryKey: ["dm-kho"], queryFn: () => api.get<any[]>("/danh-muc/kho") });
+  const refresh = () => ["so-don-hang", "theo-doi", "tl-dong", "inbox-count", "dash-quan-ly", "loi-po"].forEach((k) => qc.invalidateQueries({ queryKey: [k] }));
+  useThanhTren({ boLoc: () => setMoBl(true) }, []);
 
   const all = q.data?.rows ?? [];
   const defs = useMemo(() => cotDefs(q.data?.giai_doan ?? [], q.data?.sla ?? {}), [q.data]);
-  const set = (p: Partial<Loc>) => setLoc((l) => ({ ...l, ...p }));
-  const datCot = (c: string[]) => { setCot(c); localStorage.setItem(KEY_COT, JSON.stringify(c)); };
-
-  // base0 = moi bo loc tru nhom nhanh + giai doan (dem so tung giai doan); base = base0 + giai doan (dem so tung nhom);
-  // rows = base + nhom dang chon. Nhom nhanh / giai doan chon NHIEU (noi "|", ChonNhieu) - nhom: HOP cac nhom (thoa 1 nhom bat ky).
-  const gdDs = useMemo(() => tachDs(loc.gd), [loc.gd]);
-  const base0 = useMemo(() => {
+  const loiCua = useMemo(() => { const m = new Map<number, { ma: string; ten: string; ben: string }[]>(); for (const l of loiQ.data?.loi ?? []) { const a = m.get(l.i) ?? []; a.push(l); m.set(l.i, a); } return m; }, [loiQ.data]);
+  // loc giu nguyen man cu (link ?nhom= ?ton= ...) + bo loc khac (≡)
+  const base = useMemo(() => {
     const k = khopTim(loc.q);
+    const nhomDang = NHOM.filter((n) => tachDs(loc.nhom).includes(n.k));
+    const gdLink = tachDs(loc.gd);
     return all.filter((r) => {
-      if (loc.tu || loc.den) {
-        const v = String((loc.ngayTheo === "ngay_dat" ? ngayDatCua(r) : r[loc.ngayTheo]) ?? "").slice(0, 10);
-        if (!v || (loc.tu && v < loc.tu) || (loc.den && v > loc.den)) return false;
-      }
+      if (loc.tu || loc.den) { const v = String((loc.ngayTheo === "ngay_dat" ? ngayDatCua(r) : r[loc.ngayTheo]) ?? "").slice(0, 10); if (!v || (loc.tu && v < loc.tu) || (loc.den && v > loc.den)) return false; }
       if (loc.trangThaiEo && r.trang_thai_eo !== loc.trangThaiEo) return false;
       if (loc.tinhTrang && (loc.tinhTrang === "__mo" ? !MO.includes(r.trang_thai_don_hang) : r.trang_thai_don_hang !== loc.tinhTrang)) return false;
       if (loc.tre && (loc.tre === "tre" ? !r.gd_tre : r.gd_tre !== false)) return false;
-      // moc ton: cung pham vi & ngay dat voi Theo doi / Bang dieu khien (dong trong pham vi theo doi, bat_dau) -> so khop Tong quan
       if (loc.ton && (!r.theo_doi || !MO.includes(r.trang_thai_don_hang) || mocCua(soNgayTon(r.bat_dau ?? ngayDatCua(r)))?.k !== loc.ton)) return false;
       if (loc.apDung && !r.ap_dung) return false;
       if (loc.kho && r.kho !== loc.kho) return false;
@@ -300,237 +310,87 @@ function DanhSach() {
       if (loc.coLoi && (loc.coLoi === "cho" ? !r.so_loi_cho_gt : !r.so_loi)) return false;
       if (loc.canhBao && r.canh_bao !== loc.canhBao) return false;
       if (loc.g4 && (loc.g4 === "da" ? r.g4_trang_thai !== "DA_GUI" : loc.g4 === "tre" ? r.g4_trang_thai !== "TRE" : !["CHUA_GHI_NHAN", "TRE"].includes(r.g4_trang_thai) || ["XONG", "HUY"].includes(r.gd_hien_tai))) return false;
+      if (gdLink.length > 1 && !gdLink.includes(r.gd_hien_tai)) return false;
+      if (nhomDang.length && !nhomDang.some((n) => n.f(r))) return false;
+      // bo loc khac (≡)
+      if (bl.chon.kho?.length && !bl.chon.kho.includes(r.kho)) return false;
+      if (bl.chon.ncc?.length && !bl.chon.ncc.includes(r.doi_tac)) return false;
+      if (bl.chon.han?.length && !bl.chon.han.includes(r.gd_tre ? "Trễ hạn giai đoạn" : "Đúng hạn")) return false;
+      if ((bl.tu || bl.den) && bl.ngayTheo) { const v = String((bl.ngayTheo === "ngay_dat" ? ngayDatCua(r) : r[bl.ngayTheo]) ?? "").slice(0, 10); if (!v || (bl.tu && v < bl.tu) || (bl.den && v > bl.den)) return false; }
+      if (bl.co.cuaToi && r.nguoi_tao !== me.data?.email) return false;
+      if (bl.co.apDung && !r.ap_dung) return false;
       return k({ ...r, gd_moc: undefined, gd_gio_tung: undefined, gd_tre_tung: undefined });
     });
-  }, [all, loc]);
-  const base = useMemo(() => (gdDs.length ? base0.filter((r) => gdDs.includes(r.gd_hien_tai)) : base0), [base0, gdDs]);
-  const nhomDang = useMemo(() => { const ks = tachDs(loc.nhom); return NHOM.filter((n) => ks.includes(n.k)); }, [loc.nhom]);
-  const rowsNhom = useMemo(() => (nhomDang.length ? base.filter((r) => nhomDang.some((n) => n.f(r))) : base), [base, nhomDang]);
-  const hien = cot.map((k) => defs.find((d) => d.k === k)).filter(Boolean) as CotDef[];
-  // cot du lieu (khong gom cot Thao tac) kem loc / sap kieu Excel -> rows = sau loc cot (xuat Excel, chon tat ca, tong)
-  const colsDl: Col<Row>[] = hien.map((d) => {
-    const lc = locCua(d.k);
-    return { key: d.k, header: d.l, align: d.align, maxW: d.maxW, render: d.render ?? ((r: Row) => d.get(r) ?? ""),
-      loc: lc?.loc, gt: lc?.gt ?? d.get, gtSap: lc?.gtSap, nhanChon: lc?.nhan };
-  });
-  const rows = useMemo(() => locVaSap(rowsNhom, colsDl, locCot, sap), [rowsNhom, colsDl, locCot, sap]); // eslint-disable-line react-hooks/exhaustive-deps
-  // tick dong: dong trong pham vi theo doi -> push doi tac (chi dong con mo) + giai trinh chung (1 / nhieu dong / ca nhom)
-  const pushDuoc = (r: Row) => r.theo_doi && r.tinh_trang !== "DONG";
-  const chonDuocF = (r: Row) => !!r.theo_doi;
-  const chonDuoc = rows.filter(chonDuocF);
-  const tatCaChon = chonDuoc.length > 0 && chonDuoc.every((r) => chon.has(r.item_id));
-  const dongChon = useMemo(() => all.filter((r) => chon.has(r.item_id)), [all, chon]);
-  const idPush = dongChon.filter(pushDuoc).map((r) => r.item_id);
-  const doiChon = (ids: number[], bat: boolean) => setChon((s) => { const n = new Set(s); ids.forEach((id) => (bat ? n.add(id) : n.delete(id))); return n; });
-  const [lh, setLh] = useState<number[] | null>(null); // ghi nhan nhac doi tac (goi dien / tin nhan)
-  const taoPush = async () => {
-    if (!idPush.length) return alert("Các dòng đã chọn đều đã đóng — không còn gì để push.");
-    if (!confirm(`Tạo mail nhắc cho ${idPush.length} dòng còn mở?`)) return;
-    setBusy(true);
-    try {
-      setPushKq(await taoPushDoiTac(idPush));
-      setChon(new Set());
-      refresh();
-    } catch (e: any) {
-      alert(e?.body?.error === "READ_ONLY" ? "Bạn không có quyền push một số dòng đã chọn." : "Lỗi tạo push.");
-    } finally { setBusy(false); }
-  };
-
-  const cols: Col<Row>[] = [
-    {
-      key: "act", header: <span style={{ display: "inline-flex", gap: 6, alignItems: "center" }}>
-        <input type="checkbox" title="Chọn mọi dòng đang lọc (push đối tác / giải trình chung)" checked={tatCaChon} disabled={!chonDuoc.length}
-          onChange={() => setChon(tatCaChon ? new Set() : new Set(chonDuoc.map((r) => r.item_id)))} /> Thao tác</span>,
-      render: (r) => (
-        <span style={{ display: "inline-flex", gap: 2, alignItems: "center", whiteSpace: "nowrap" }} onClick={(e) => e.stopPropagation()}>
-          <input type="checkbox" disabled={!chonDuocF(r)} title={chonDuocF(r) ? "Chọn để push đối tác / giải trình chung" : "Chỉ dòng EO đã ban hành trong phạm vi theo dõi"} checked={chon.has(r.item_id)}
-            onChange={() => setChon((s) => { const n = new Set(s); if (n.has(r.item_id)) n.delete(r.item_id); else n.add(r.item_id); return n; })} />
-          <button className="btn ghost sm" title="Xem đơn hàng: tiến trình giai đoạn, thời gian, lỗi, kế hoạch, lịch sử" onClick={() => qv.openDong(r.item_id)}><I.eye width={14} height={14} /></button>
-          {r.trang_thai_eo === "ISSUED" && <>
-            <button className="btn ghost sm" title="Ngày nhà máy cam kết · dự kiến · hàng về (cập nhật)" onClick={() => setModal({ loai: "ndk", dong: r as Dong })}><I.calendar width={14} height={14} /></button>
-            {r.theo_doi && <button className="btn ghost sm" title="Giải trình lỗi (Ai + Lỗi gì + ảnh)" onClick={() => setModal({ loai: "gt", dong: r as Dong })}><I.edit width={14} height={14} /></button>}
-            {r.theo_doi && <button className="btn ghost sm" title="Lịch sử theo dõi (lỗi, giải trình, push, mail, ngày DK)" onClick={() => setModal({ loai: "ls", dong: r as Dong })}><I.clock width={14} height={14} /></button>}
-          </>}
-        </span>
-      ),
-    },
-    // xem theo nhom: an cot da nam o tieu de nhom (van loc theo cot do neu dang loc)
-    ...colsDl.filter((c) => !(COT_AN_KHI_NHOM[xem] ?? []).includes(c.key)),
+  }, [all, loc, bl, me.data]);
+  const dem: Record<string, number> = {}, coLoi: Record<string, number> = {};
+  for (const r of base) { dem[r.gd_hien_tai] = (dem[r.gd_hien_tai] ?? 0) + 1; if (r.so_loi) coLoi[r.gd_hien_tai] = (coLoi[r.gd_hien_tai] ?? 0) + 1; }
+  const rows = moc ? base.filter((r) => r.gd_hien_tai === moc) : base;
+  const today = homNay();
+  const lienKet = Object.entries(loc).filter(([k, v]) => v && LOC_LIEN_KET[k] && !(k === "gd" && tachDs(v).length <= 1)).map(([k, v]) => ({ k, l: LOC_LIEN_KET[k](v) }));
+  const cotDl: CotBang<Row>[] = [
+    { k: "po", l: "PO", t: "text", v: (r) => r.ma_phe_duyet || r.eo_code, r: (r) => <span className="lk mono">{r.ma_phe_duyet || r.eo_code}</span>, m: "title" },
+    { k: "ma", l: "Mã LK", t: "text", v: (r) => r.part_code, r: (r) => <b>{r.part_code}</b>, m: "sub" },
+    { k: "ten", l: "Tên LK", t: "text", v: (r) => r.part_name ?? "", m: "sub" },
+    { k: "gd", l: "Giai đoạn", t: "set", v: (r) => `${r.gd_hien_tai} · ${tenGd(r.gd_hien_tai)}`, m: "badge",
+      r: (r) => <><BadgeGd k={r.gd_hien_tai} l={tenGd(r.gd_hien_tai)} />{ycDong.get(r.item_id) && <> <span className="badge b-warn" title={`${ycDong.get(r.item_id).ma} chờ người duyệt mua — dòng tạm dừng tính lỗi`}>⏳ Chờ {ycDong.get(r.item_id).loai === "DOI_MA" ? "đổi mã" : ycDong.get(r.item_id).loai === "DOI_SL" ? "giảm SL" : "hủy"}</span></>}{r.cho_duyet_sau_bh ? <> <span className="badge b-vio" title="Dòng thêm sau ban hành — chờ người duyệt mua">Thêm sau BH · chờ duyệt</span></> : null}</> },
+    { k: "ncc", l: "NCC", t: "set", v: (r) => r.doi_tac ?? "", m: "sub" },
+    { k: "kho", l: "Kho", t: "set", v: (r) => r.kho ?? "", m: "meta" },
+    { k: "nguoi", l: "Người đặt", t: "set", v: (r) => ten(r.nguoi_tao) },
+    { k: "dat", l: "SL đặt", t: "num", al: "r", v: (r) => r.so_luong_dat ?? 0, m: "meta" },
+    { k: "thieu", l: "Còn thiếu", t: "num", al: "r", v: (r) => r.so_luong_con_thieu ?? 0, m: "amt", r: (r) => <b style={{ color: "var(--amber-600)" }}>{soVN(r.so_luong_con_thieu)}</b> },
+    { k: "dk", l: "Ngày DK", t: "date", v: (r) => String(r.ngay_du_kien_gan_nhat ?? "").slice(0, 10), m: "meta",
+      r: (r) => (r.ngay_du_kien_gan_nhat ? <><span style={{ color: String(r.ngay_du_kien_gan_nhat).slice(0, 10) < today ? "var(--coral-600)" : "inherit" }}>{ngayVN(r.ngay_du_kien_gan_nhat)}</span>
+        {(r.so_lan_lui ?? 0) > 2 && <> <span className="cb r" title={`Lùi ngày DK ${r.so_lan_lui} lần`}>↻{r.so_lan_lui}</span></>}</> : <span className="badge b-warn">Chưa có</span>) },
+    { k: "loi", l: "Lỗi", t: "set", v: (r) => (loiCua.get(r.item_id)?.length ? loiCua.get(r.item_id)!.map((l) => l.ma.slice(6)) : "Không"), m: "badge",
+      r: (r) => (loiCua.get(r.item_id)?.length ? loiCua.get(r.item_id)!.map((l, i) => <MaLoi key={i} ma={l.ma} ncc={l.ben === "NCC"} ten={l.ten} />) : "—") },
+    // moi cot cua man cu (an mac dinh - bat o Cot ▾)
+    ...defs.filter((d) => !["ma_phe_duyet", "part_code", "part_name", "kho", "doi_tac", "so_luong_dat", "con_thieu", "nguoi_tao"].includes(d.k))
+      .map((d) => ({ k: `x_${d.k}`, l: d.l, t: "text" as const, v: (r: Row) => d.get(r) ?? "", r: d.render ? (r: Row) => d.render!(r) : undefined })),
   ];
-  const lienKet = Object.keys(LOC_LIEN_KET).filter((k) => (loc as any)[k]);
-  const soItDung = ["tu", "den", "tre", "apDung"].filter((k) => (loc as any)[k]).length;
-  const soLoc = Object.entries(loc).filter(([k, v]) => v && k !== "ngayTheo" && k !== "nhom").length + soCotLoc(locCot) + (loc.nhom && loc.nhom !== NHOM_MAC_DINH ? 1 : 0);
-  const tong = (f: (r: Row) => number) => rows.reduce((s, r) => s + (f(r) || 0), 0);
-  const demGd = (k: string) => base0.filter((r) => r.gd_hien_tai === k).length;
-  const luuLoc = () => {
-    const l = prompt("Tên bộ lọc (vd: KRF quá hạn của kho 6803):");
-    if (!l?.trim()) return;
-    const moi = [...luu.filter((x) => x.l !== l.trim()), { l: l.trim(), loc, locCot, sap }];
-    setLuu(moi); localStorage.setItem(KEY_LOC, JSON.stringify(moi));
+  const anMacDinh = cotDl.filter((c) => c.k.startsWith("x_")).map((c) => c.k);
+  const daChon = all.filter((r) => chon.has(r.item_id));
+  const idMo = daChon.filter((r) => r.theo_doi && r.tinh_trang !== "DONG").map((r) => r.item_id);
+  const pushNcc = async () => {
+    if (!daChon.length) { toast("Tick dòng cần push trước"); return; }
+    if (!idMo.length) { toast("Các dòng đã chọn đều đã đóng — không còn gì để push"); return; }
+    if (!BAT_TAO_MAIL_NHAC) { setLh(idMo); return; }
+    if (!confirm(`Tạo mail nhắc cho ${idMo.length} dòng còn mở?`)) return;
+    try { setPushKq(await taoPushDoiTac(idMo)); setChon(new Set()); refresh(); } catch (e: any) { toast(e?.body?.error === "READ_ONLY" ? "Bạn không có quyền push một số dòng đã chọn" : "Lỗi tạo push"); }
   };
-  const xoaLuu = (l: string) => { const moi = luu.filter((x) => x.l !== l); setLuu(moi); localStorage.setItem(KEY_LOC, JSON.stringify(moi)); };
-  // v0.094: file Excel luon co "Ngày đặt hàng" (chen sau ma phe duyet neu dang khong hien cot nay)
-  const xuat = () => {
-    const ds = [...hien];
-    const nd = defs.find((x) => x.k === "ngay_dat");
-    if (nd && !ds.some((x) => x.k === "ngay_dat")) ds.splice(Math.max(0, ds.findIndex((x) => x.k === "ma_phe_duyet")) + 1, 0, nd);
-    exportRowsToXlsx(rows, ds.map((d) => ({ header: d.l, get: d.get })), "LK_dat.xlsx", "LK dat");
-  };
-  const xoaHet = () => { setLoc({ ...LOC_TRONG, nhom: NHOM_MAC_DINH }); setLocCot({}); setSap(null); };
-
-  const S = ({ v, onChange, children, w = 160, title }: { v: string; onChange: (v: string) => void; children: ReactNode; w?: number; title?: string }) => (
-    <select className="select tb" style={{ width: w, borderColor: v ? "var(--brand-yellow-btn)" : undefined }} value={v} title={title} onChange={(e) => onChange(e.target.value)}>{children}</select>
-  );
-
-  // tieu de nhom: o tick ca nhom (giai trinh chung / push) + ma + so dong + tong Dat / Ve / Thieu + canh bao
-  const dauNhom = (k: string, ds: Row[]) => {
-    const r0 = ds[0];
-    const duoc = ds.filter(chonDuocF).map((r) => r.item_id);
-    const soChon = duoc.filter((id) => chon.has(id)).length;
-    const sum = (f: (r: Row) => number) => ds.reduce((s, r) => s + (f(r) || 0), 0);
-    const loiCho = sum((r) => r.so_loi_cho_gt), ceo = ds.filter((r) => (r.ceo_ly_do ?? []).length > 0).length;
-    const quaDk = ds.filter((r) => r.tinh_trang === "QUA_HAN_NDK" || r.tinh_trang === "TRE_NDK").length;
-    return <>
-      <input type="checkbox" disabled={!duoc.length} checked={duoc.length > 0 && soChon === duoc.length} title="Chọn cả nhóm (push đối tác / giải trình chung)"
-        ref={(el) => { if (el) el.indeterminate = soChon > 0 && soChon < duoc.length; }}
-        onClick={(e) => e.stopPropagation()} onChange={() => doiChon(duoc, soChon < duoc.length)} />
-      {xem === "po"
-        ? <><b onClick={(e) => e.stopPropagation()}><EoLink id={r0.eo_id}>{maPo(r0)}</EoLink></b>{r0.ma_phe_duyet && <span className="muted" style={{ fontSize: 11 }}>{r0.eo_code}</span>}
-            <span className="muted">(×{ds.length})</span><span style={{ maxWidth: 320, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={r0.tieu_de}>{r0.tieu_de}</span></>
-        : <><b onClick={(e) => e.stopPropagation()}><PartLink ma={k} /></b><span style={{ maxWidth: 280, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={r0.part_name}>{r0.part_name}</span>
-            <span className="muted">(×{ds.length} · {new Set(ds.map((r) => r.eo_id)).size} PO)</span></>}
-      <span className="muted" style={{ whiteSpace: "nowrap" }}>· Đặt <b style={{ color: "var(--text)" }}>{soLuong(sum((r) => r.so_luong_dat))}</b> · về {soLuong(sum((r) => Math.min(r.sl_nhap_amis_dung_eo, r.so_luong_dat)))} · thiếu <b style={{ color: "var(--text)" }}>{soLuong(sum((r) => r.so_luong_con_thieu))}</b></span>
-      {quaDk > 0 && <span className="badge reject" title="Dòng trễ hạn chưa có ngày DK / quá ngày dự kiến">{quaDk} trễ / quá DK</span>}
-      {loiCho > 0 && <span className="badge reject" title="Lỗi chờ giải trình">{loiCho} lỗi chờ GT</span>}
-      {ceo > 0 && <span className="badge reject" title="Dòng cấp CEO">{ceo} cấp CEO</span>}
-      {soChon > 0 && <span className="badge issued">đã chọn {soChon}</span>}
-    </>;
-  };
-  const nhomCfg = xem ? { khoa: (r: Row) => (xem === "po" ? String(r.eo_id) : String(r.part_code)), dau: dauNhom } : undefined;
-  const soKrf = krf.data?.goi_y.length ?? 0;
-  const giaiDoan = (q.data?.giai_doan ?? []).filter((g) => !["G4", "G7"].includes(g.k));
-  const iconBtn = { padding: "0 9px" };
-
-  // v0.063: thanh thao tac gon 1 dong - nhom nhanh / giai doan = o chon; bo loc it dung + bo loc da luu, cong cu, chu giai = bang xo xuong
+  const khoDs = [...new Set(((khoQ.data ?? []) as any[]).map((k) => k.ten_kho).filter(Boolean))] as string[];
+  if (q.isLoading) return <Spinner />;
   return (
-    <div>
-      <Card>
-        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", alignItems: "center", marginBottom: 10 }}>
-          <ChonNhieu width={215} placeholder={`Tất cả (${soLuong(base.length)})`} title="Nhóm nhanh — tick nhiều nhóm = dòng thuộc ÍT NHẤT 1 nhóm (số dòng mỗi nhóm theo bộ lọc hiện tại)"
-            value={tachDs(loc.nhom)} onChange={(v) => set({ nhom: noiDs(v) })}
-            options={NHOM.map((n) => ({ v: n.k, l: n.l, n: base.filter(n.f).length }))} />
-          <S v={xem} onChange={(v) => setXem(v as CheDoXem)} w={150} title="Cách xem: từng dòng linh kiện / nhóm theo PO (EO) / nhóm theo mã linh kiện">
-            <option value="">Xem: từng dòng</option><option value="po">Xem: nhóm theo PO</option><option value="lk">Xem: nhóm theo LK</option>
-          </S>
-          <ChonNhieu width={190} placeholder="Mọi giai đoạn" title="Đang ở giai đoạn (tick nhiều)" value={gdDs} onChange={(v) => set({ gd: noiDs(v) })}
-            options={giaiDoan.map((g) => ({ v: g.k, l: `${g.k} ${g.l}`, n: demGd(g.k) }))} />
-          <input className="input tb" style={{ flex: "1 1 200px", maxWidth: 320 }} placeholder="🔍 Tìm mã EO / 3TDO / mã-tên LK / CRM / ghi chú…" value={loc.q} onChange={(e) => set({ q: e.target.value })} />
-          <Popover width={360} active={soItDung > 0} title="Bộ lọc ít dùng: khoảng ngày, đúng / trễ hạn giai đoạn, EO áp dụng quy tắc, đơn của tôi · bộ lọc đã lưu"
-            label={<><I.filter width={13} height={13} /> Lọc khác{soItDung ? ` (${soItDung})` : ""}</>}>
-            {(dong) => (
-              <div style={{ display: "grid", gap: 8, fontSize: 12.5 }}>
-                <S v={loc.ngayTheo} onChange={(v) => set({ ngayTheo: v })} w={338} title="Lọc khoảng ngày theo"><option value="ngay_ban_hanh">Khoảng ngày theo ngày ban hành</option><option value="ngay_dat">Khoảng ngày theo ngày đặt</option><option value="ngay_tao">Khoảng ngày theo ngày tạo dòng</option><option value="ngay_du_kien_gan_nhat">Khoảng ngày theo ngày dự kiến</option><option value="ngay_nhap_kho_amis_theo_eo">Khoảng ngày theo ngày hàng về</option></S>
-                <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                  <input className="input tb" type="date" style={{ flex: 1 }} value={loc.tu} onChange={(e) => set({ tu: e.target.value })} title="Từ ngày" />
-                  <span className="muted">→</span>
-                  <input className="input tb" type="date" style={{ flex: 1 }} value={loc.den} onChange={(e) => set({ den: e.target.value })} title="Đến ngày" />
-                </div>
-                <S v={loc.tre} onChange={(v) => set({ tre: v })} w={338} title="Đúng / trễ hạn ở giai đoạn hiện tại"><option value="">Đúng & trễ hạn giai đoạn</option><option value="tre">Trễ hạn giai đoạn</option><option value="dung">Đúng hạn giai đoạn</option></S>
-                <S v={loc.apDung} onChange={(v) => set({ apDung: v })} w={338} title="EO ban hành từ ngày áp dụng quy tắc theo dõi"><option value="">Mọi EO</option><option value="1">Chỉ EO áp dụng quy tắc theo dõi</option></S>
-                {me.data?.email && <label style={{ display: "flex", gap: 6, alignItems: "center" }}><input type="checkbox" checked={loc.nguoiTao === me.data.email} onChange={() => set({ nguoiTao: loc.nguoiTao === me.data.email ? "" : me.data.email })} /> Chỉ đơn tôi đặt</label>}
-                <div style={{ borderTop: "1px solid var(--border)", paddingTop: 8 }}>
-                  <div className="muted" style={{ fontSize: 11.5, marginBottom: 4 }}>Bộ lọc đã lưu (trên máy này)</div>
-                  {luu.length === 0 && <div className="muted" style={{ fontSize: 12 }}>Chưa có.</div>}
-                  {luu.map((x) => (
-                    <div key={x.l} style={{ display: "flex", alignItems: "center" }}>
-                      <MenuItem onClick={() => { setLoc(x.loc); setLocCot(x.locCot ?? {}); setSap(x.sap ?? null); dong(); }}>★ {x.l}</MenuItem>
-                      <button className="btn ghost sm" title="Xóa bộ lọc đã lưu" onClick={() => xoaLuu(x.l)}><I.x width={12} height={12} /></button>
-                    </div>
-                  ))}
-                  <button className="btn sm ghost" style={{ marginTop: 4 }} onClick={luuLoc} disabled={!soLoc}>＋ Lưu bộ lọc hiện tại</button>
-                </div>
-              </div>
-            )}
-          </Popover>
-          {lienKet.filter((k) => k !== "gd").map((k) => (
-            <span key={k} className="qv-chip on" style={{ display: "inline-flex", gap: 4 }} title="Bộ lọc mở từ liên kết (Tổng quan, báo cáo…)">
-              {LOC_LIEN_KET[k]((loc as any)[k])}<span role="button" style={{ cursor: "pointer" }} onClick={() => set({ [k]: "" } as any)}>×</span></span>
-          ))}
-          {soLoc > 0 && <button className="btn sm ghost" style={{ color: "var(--text-muted)" }} onClick={xoaHet} title="Xóa mọi bộ lọc (về nhóm Còn chờ hàng)"><I.refresh width={13} height={13} /> Xóa lọc</button>}
-          <div style={{ flex: 1 }} />
-          <span className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }}
-            title={`SL đặt ${soLuong(tong((r) => r.so_luong_dat))} · về ${soLuong(tong((r) => Math.min(r.sl_nhap_amis_dung_eo, r.so_luong_dat)))} · thiếu ${soLuong(tong((r) => r.so_luong_con_thieu))}`}>
-            <b style={{ color: "var(--text)" }}>{soLuong(rows.length)}</b> dòng · thiếu {soLuong(tong((r) => r.so_luong_con_thieu))}</span>
-          {chon.size > 0 && <>
-            <span className="qv-chip on" style={{ display: "inline-flex", gap: 4 }}>Đã chọn {soLuong(chon.size)}<span role="button" title="Bỏ chọn tất cả" style={{ cursor: "pointer" }} onClick={() => setChon(new Set())}>×</span></span>
-            <button className="btn sm primary" onClick={() => setGtChung(true)} title="1 nội dung giải trình cho mọi dòng đã chọn (cùng nguyên nhân)"><I.edit width={14} height={14} /> Giải trình chung</button>
-            {BAT_TAO_MAIL_NHAC && <button className="btn sm" disabled={busy || !idPush.length} onClick={taoPush} title="Gộp các dòng đã chọn vào một file Excel đính kèm mail nhắc"><I.send width={14} height={14} /> Tạo mail nhắc ({idPush.length})</button>}
-            <button className="btn sm" disabled={!idPush.length} onClick={() => setLh(idPush)} title="Đã nhắc đối tác bằng gọi điện / Zalo / tin nhắn (không mail) — tính như đã push (R3)">📞 Đã nhắc đối tác ({idPush.length})</button>
-          </>}
-          <Popover align="right" width={290} title="Công cụ: push đối tác, ngày KRF từ mail, kế hoạch hàng về…"
-            label={<><I.dots width={14} height={14} /> Công cụ{soKrf > 0 && <span style={{ background: "#ff3b30", color: "#fff", borderRadius: 999, fontSize: 10.5, fontWeight: 700, padding: "0 6px", marginLeft: 2 }} title="Gợi ý ngày KRF từ mail">{soKrf}</span>}</>}>
-            {(dong) => <>
-              {BAT_TAO_MAIL_NHAC && <MenuItem icon={<I.send width={14} height={14} />} disabled={!idPush.length || busy} onClick={() => { dong(); taoPush(); }} title="Gộp các dòng đã chọn vào một file Excel đính kèm mail nhắc">Tạo mail nhắc ({idPush.length})</MenuItem>}
-              <MenuItem icon={<I.calendar width={14} height={14} />} onClick={() => { dong(); setHop("krf"); }} title="Ngày KRF đáp ứng đọc từ mail Karofi trả lời (hộp thư theodoimuahang) — gợi ý cập nhật ngày nhà máy cam kết"
-                right={soKrf > 0 ? <b style={{ color: "var(--danger-ink)" }}>{soLuong(soKrf)}</b> : <span className="muted">0</span>}>Ngày KRF từ mail</MenuItem>
-              <MenuItem icon={<I.upload width={14} height={14} />} onClick={() => { dong(); setHop("kh"); }} title="Tải file Excel kế hoạch hàng về, điền ngày rồi nhập lại cho nhiều dòng">Kế hoạch hàng về (Excel)</MenuItem>
-              <MenuItem icon={<I.calendar width={14} height={14} />} onClick={() => nav("/don-hang/ke-hoach-tuan")} title="Đơn kế hoạch tháng KRF — nhập SL về theo từng tuần">Kế hoạch tuần KRF</MenuItem>
-              {me.data?.vai_tro === "Admin" && <MenuItem icon={<I.tag width={14} height={14} />} onClick={() => { dong(); setHop("loi"); }}>Bảng lỗi</MenuItem>}
-            </>}
-          </Popover>
-          <button className="btn sm" style={iconBtn} title={`Chọn cột hiển thị (${hien.length} cột)`} onClick={() => setChonCot(true)}><I.grid width={14} height={14} /></button>
-          <button className="btn sm" style={iconBtn} title={`Xuất Excel ${soLuong(rows.length)} dòng đang lọc (đúng các cột đang hiện)`} onClick={xuat}><I.download width={14} height={14} /></button>
-          <Popover align="right" width={560} btnClass="btn sm ghost" title="Chú giải 3 loại ngày + quy tắc theo dõi" label={<I.help width={15} height={15} />}>
-            <ChuGiaiNgay gon />
-            <div className="muted" style={{ fontSize: 12, lineHeight: 1.5 }}>
-              Quy tắc theo dõi (EO ban hành từ ngày áp dụng, tới khi hàng về ĐỦ theo AMIS): có ngày dự kiến trong 8h làm việc (Karofi / Livotec / Korihome, dòng từ 08/11/2026) hoặc 16h làm việc (hãng khác) · thứ 2/thứ 4 push đối tác dòng chưa có ngày DK ·
-              quá ngày DK phải nhập ngày mới trong 8h làm việc — vi phạm tự ghi lỗi, phải giải trình (hạn giải trình 16h làm việc — quá hạn không giải trình mới tính vi phạm). Giờ làm việc: T2–T6 8:00–12:00, 13:00–17:00 · T7 8:00–12:00 · CN nghỉ. Cấp CEO: lùi ≥ 3 lần / ngày DK cách ngày đặt ≥ 30 ngày / ≥ 3 lỗi.
-              {q.data?.danh_gia_luc && ` Kiểm tra lỗi lần cuối ${ngayGio(q.data.danh_gia_luc)}.`}
-              <div style={{ marginTop: 6 }}>Lọc / sắp xếp từng cột: bấm biểu tượng phễu / tiêu đề cột.</div>
-            </div>
-          </Popover>
-        </div>
-        {q.isLoading ? <Spinner /> : (
-          <DataTable timKiem={false} cols={cols} rows={rows} keyOf={(r) => r.item_id} pageSize={TRANG} luuSoDong="sdh-so-dong" thanhTren nhom={nhomCfg} onRowClick={(r) => qv.openDong(r.item_id)} empty="Không có dòng nào khớp bộ lọc"
-            ngoai rowsGoc={rowsNhom} loc={locCot} onLoc={setLocCot} sap={sap} onSap={setSap} />
-        )}
-      </Card>
-
-      {modal?.loai === "ndk" && <NgayHangVeModal dong={modal.dong} onClose={() => setModal(null)} onSaved={() => { setModal(null); refresh(); }} />}
-      {modal?.loai === "gt" && <GiaiTrinhModal dong={modal.dong} onClose={() => setModal(null)} onSaved={() => { setModal(null); refresh(); }} />}
-      {modal?.loai === "ls" && <LichSuModal dong={modal.dong} onClose={() => setModal(null)} />}
-      {gtChung && <GiaiTrinhDongModal dongs={dongChon.map((r) => ({ item_id: r.item_id, eo_id: r.eo_id, ma_po: maPo(r), part_code: r.part_code, part_name: r.part_name }))}
-        onClose={() => setGtChung(false)}
-        onSaved={(kq) => { setGtChung(false); setChon(new Set()); refresh(); alert(`Đã giải trình chung: ${kq.so_loi} lỗi trên ${kq.so_dong} dòng (${kq.so_po} PO).`); }} />}
-      {pushKq && <PushKetQua dot={pushKq} onClose={() => setPushKq(null)} />}
-      {lh && <LienHeDoiTacModal ids={lh} nhan={`${lh.length} dòng đã chọn`} onClose={() => setLh(null)}
-        onSaved={(kq) => { setLh(null); setChon(new Set()); refresh(); alert(`Đã ghi nhận nhắc đối tác cho ${kq.so_dong} dòng${kq.bo_loi_r3 ? ` — bỏ ${kq.bo_loi_r3} lỗi R3 (không push) của kỳ đó` : ""}.`); }} />}
-      {hop === "krf" && <KrfGoiYModal onClose={() => setHop("")} onSaved={refresh} onMoDong={(d) => { setHop(""); setModal({ loai: "ndk", dong: d }); }} />}
-      {hop === "kh" && <KeHoachExcelModal onClose={() => setHop("")} onDone={refresh} />}
-      {hop === "loi" && <BangLoiModal onClose={() => setHop("")} />}
-
-      {chonCot && (
-        <Modal title="Chọn cột hiển thị" onClose={() => setChonCot(false)} width={860} footer={<button className="btn primary" onClick={() => setChonCot(false)}>Xong</button>}>
-          <div style={{ display: "flex", gap: 6, marginBottom: 10, alignItems: "center" }}>
-            <span className="muted" style={{ fontSize: 12.5 }}>Bộ cột mẫu:</span>
-            {Object.entries(BO_COT).map(([k, b]) => <button key={k} className="btn sm" onClick={() => datCot(b.cot)}>{b.l}</button>)}
-            <button className="btn sm ghost" onClick={() => datCot(defs.map((d) => d.k))}>Tất cả ({defs.length})</button>
-          </div>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(5, minmax(0, 1fr))", gap: 12 }}>
-            {["EO", "Linh kiện", "Tiến độ", "Theo dõi", "Giai đoạn"].map((nh) => (
-              <div key={nh}>
-                <b style={{ fontSize: 13 }}>{nh}</b>
-                {defs.filter((d) => d.nhom === nh).map((d) => (
-                  <label key={d.k} style={{ display: "flex", gap: 6, alignItems: "center", fontSize: 12.5, padding: "2px 0" }}>
-                    <input type="checkbox" checked={cot.includes(d.k)} onChange={(e) => datCot(e.target.checked ? [...cot, d.k] : cot.filter((x) => x !== d.k))} /> {d.l}
-                  </label>
-                ))}
-              </div>
-            ))}
-          </div>
-          <div className="muted" style={{ fontSize: 12, marginTop: 8 }}>Lựa chọn được ghi nhớ trên máy này. Xuất Excel lấy đúng các cột đang hiện, theo thứ tự chọn.</div>
-        </Modal>
+    <div className="gd-p">
+      {lienKet.length > 0 && <div className="note blue" style={{ marginBottom: 14, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>Lọc từ liên kết:
+        {lienKet.map((x) => <span key={x.k} className="chip">{x.l}<button onClick={() => setLoc((l) => ({ ...l, [x.k]: "" }))} aria-label="Xoá lọc">×</button></span>)}</div>}
+      <DaiLuong tieuDe="Dòng LK theo 8 giai đoạn" defs={GD8_LK} dem={dem} loi={coLoi} chon={moc} onChon={setMoc} />
+      <BangDemo id="lk-ton" tieuDe={loc.nhom === NHOM_MAC_DINH ? "Dòng linh kiện chưa về đủ" : "Dòng linh kiện"} cot={cotDl} dong={rows} khoa={(r) => r.item_id}
+        anMacDinh={anMacDinh} chon={chon} onChon={setChon} bam={(r) => setTam({ eo: r.eo_id, item: r.item_id })} tenFile="LK_ton"
+        tongTxt={(rs) => "thiếu " + soVN(rs.reduce((s, r) => s + (r.so_luong_con_thieu ?? 0), 0))} />
+      {daChon.length ? (
+        <ThanhViec buoc={`Đã chọn ${daChon.length}`} buocXanh vaiTro="Dòng LK" moTa="Thao tác áp cho mọi mục đã chọn" chinh={{ label: BAT_TAO_MAIL_NHAC ? "Push NCC ›" : "Đã nhắc đối tác ›", onClick: pushNcc }}
+          phu={[{ label: "Giải trình chung", onClick: () => setHop("gt") },
+            { label: "Yêu cầu hủy dòng", nguyHiem: true, onClick: () => { const eos = [...new Set(daChon.map((r) => r.eo_id))]; if (eos.length > 1) toast("Yêu cầu hủy dòng: chọn các dòng của cùng 1 PO"); else setYc({ eo: eos[0], ids: daChon.map((r) => r.item_id) }); } },
+            { label: "Bỏ chọn", onClick: () => setChon(new Set()) }]} />
+      ) : (
+        <ThanhViec buoc="LK tồn" vaiTro="KH cung ứng" moTa="Tick dòng để push NCC, nhập ngày DK hoặc giải trình chung" chinh={{ label: "Push NCC ›", onClick: pushNcc }}
+          phu={[{ label: "📅 Kế hoạch tuần KRF", onClick: () => nav("/don-hang/ke-hoach-tuan") }, { label: "⇪ Import kế hoạch Excel", onClick: () => setHop("kh") },
+            { label: "✉ Ngày KRF từ mail", onClick: () => setHop("krf") }]} />
       )}
+      {tam && <TamDongPo eoId={tam.eo} itemId={tam.item} onClose={() => { setTam(null); refresh(); }} />}
+      {moBl && <NganBoLoc gt={bl} onClose={() => setMoBl(false)} onApDung={(g) => { setBl(g); setMoBl(false); }}
+        nhom={[["kho", "Kho", khoDs], ["ncc", "Đối tác", goiY.data?.doi_tac ?? []], ["han", "Đúng / trễ hạn giai đoạn", ["Trễ hạn giai đoạn", "Đúng hạn"]]]}
+        ngay={[["ngay_du_kien_gan_nhat", "Ngày dự kiến"], ["ngay_ban_hanh", "Ngày ban hành"], ["ngay_dat", "Ngày đặt"], ["ngay_tao", "Ngày tạo dòng"]]}
+        co={[["cuaToi", "Chỉ đơn của tôi"], ["apDung", "Chỉ EO áp dụng quy tắc theo dõi"]]} />}
+      {hop === "gt" && <GiaiTrinhDongModal dongs={daChon.map((r) => ({ item_id: r.item_id, eo_id: r.eo_id, ma_po: r.ma_phe_duyet || r.eo_code, part_code: r.part_code, part_name: r.part_name }))}
+        onClose={() => setHop("")} onSaved={() => { setHop(""); setChon(new Set()); refresh(); }} />}
+      {hop === "krf" && <KrfGoiYModal onClose={() => setHop("")} onSaved={refresh} onMoDong={(d) => { setHop(""); setNdk(d); }} />}
+      {hop === "kh" && <KeHoachExcelModal onClose={() => setHop("")} onDone={refresh} />}
+      {ndk && <NgayHangVeModal dong={ndk} onClose={() => setNdk(null)} onSaved={() => { setNdk(null); refresh(); }} />}
+      {lh && <LienHeDoiTacModal ids={lh} nhan={`${lh.length} dòng đã chọn`} onClose={() => setLh(null)} onSaved={(kq) => { setLh(null); setChon(new Set()); refresh(); toast(`Đã ghi nhận nhắc đối tác cho ${kq.so_dong} dòng`); }} />}
+      {pushKq && <PushKetQua dot={pushKq} onClose={() => setPushKq(null)} />}
+      {yc && <YeuCauTuEo eoId={yc.eo} loai="HUY_DONG" chon={yc.ids} onClose={() => setYc(null)} onDone={() => { setYc(null); setChon(new Set()); refresh(); }} />}
     </div>
   );
 }
+const GD8_LK = [["G1", "Lập EO"], ["G2", "Thẩm định"], ["G3", "Duyệt mua"], ["G4", "Gửi đơn NCC"], ["G5", "Chờ ngày DK"], ["G6", "Chờ hàng"], ["G7", "Nhập kho"], ["G8", "Giao bù"]].map(([k, l]) => ({ k, l }));

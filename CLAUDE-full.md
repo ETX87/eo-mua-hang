@@ -932,3 +932,15 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Chế độ mẫu: `gd/mau/mau.ts` `eoMau / boSungMau / sdhMau / ycMau` — trường `mau_*` (mau_tt, mau_han, mau_gio, mau_nhom, mau_h) CHỈ do dữ liệu mẫu đặt, trang ưu tiên nếu có.
   Ảnh chuẩn chi tiết PO = PO số 2, `SEED=7` trước mỗi lần vẽ; chụp với `reduced_motion='reduce'`.
 
+## 01/12/2026 — v0.179: "Giống 100% demo" đợt 3 — danh sách PO, LK tồn, PO tồn CEO, chờ duyệt
+
+- `pages/eo/DsPo.tsx` (EoList chỉ bọc, key = search): `MAN[chip]` (tiêu đề, ghi chú, chọn nhiều, giải trình hàng loạt). Lọc máy: `bl` (gd/BoLoc `GtBoLoc`); server: kho / doi_tac / ly_do.
+  Bấm dòng → `sessionStorage po-ds` = id các dòng đang hiện (‹ › ở trang PO). EoListInner cũ không còn dùng ở /eo (vẫn còn file).
+- `pages/DonHang.tsx` `DanhSach` viết lại (tab ds); `NHOM` thêm `lk_ton`, `NHOM_MAC_DINH = "lk_ton"`. Cột cũ (`cotDefs`) ẩn với khoá `x_<k>`.
+- `pages/eo/TamDongPo.tsx`: `TamDongPo({eoId,itemId,onClose})` tự tải PO + mở hộp thao tác dòng; `TamDong`, `ttLoi`, `tenGd`, `ngayNgan`, `homNay` (chế độ mẫu = ngày demo).
+- `pages/CaCeo.tsx` viết lại (dùng `lib/caCeo gomCa`). `pages/Pending.tsx` theo demo.
+- `gd/BoLoc.tsx` `NganBoLoc({gt, onApDung, onClose, nhom, ngay, co})`. `gd/Bang` `bam(r, rs)`. `gd/bo-sung.css`: h1/h2 + img inline (bỏ reset của Tailwind preflight trong `.gd-p`).
+- Backend `routes/eo.ts`: `dsEo` thêm `tien_dk`, `ndk_som` (cache `eo:ds-v4`); list trả `moc_po`, `ceo_ma` (khi `?ceo=1`), limit ≤ 5000.
+- Chế độ mẫu: `/eo` (theo chip), `/so-don-hang` (tất cả), `/ca-ceo` (rint theo hạt giống 7 như demo), `/yeu-cau` (tất cả), `/loi-po`; `lib/sdhCache` bỏ IndexedDB khi mẫu.
+  Ảnh chuẩn `po-ceo` chụp với `SEED=7`.
+

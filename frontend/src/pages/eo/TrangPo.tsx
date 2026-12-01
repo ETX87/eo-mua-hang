@@ -29,16 +29,13 @@ import {
 } from "./eoActions";
 import { type Dong, NgayHangVeModal, GiaiTrinhModal, LichSuModal, taoPushDoiTac, PushKetQua, BAT_TAO_MAIL_NHAC, type MailNhac, LienHeDoiTacModal } from "../theodoi/shared";
 import { GiaiTrinhPoModal } from "../theodoi/GiaiTrinhPo";
-import { useQuickView } from "../../components/quickview/QuickView";
+import { TamDongPo, ttLoi, tenGd, ngayNgan, homNay } from "./TamDongPo";
 
 const GD8: [string, string][] = [["G1", "Lập EO"], ["G2", "Thẩm định"], ["G3", "Duyệt mua"], ["G4", "Gửi đơn NCC"], ["G5", "Chờ ngày DK"], ["G6", "Chờ hàng"], ["G7", "Nhập kho"], ["G8", "Giao bù"]];
 const THU_TU = GD8.map((g) => g[0]);
-const tenGd = (k: string) => (k === "XONG" ? "Đủ hàng" : k === "HUY" ? "Đã hủy" : GD8.find((g) => g[0] === k)?.[1] ?? k);
-const ngayNgan = (s?: string | null) => { if (!s) return ""; const [, m, d] = String(s).slice(0, 10).split("-"); return `${d}/${m}`; };
 const gioPhut = (s?: string | null) => String(s ?? "").slice(11, 16);
 const tien = (n: number) => soVN(n) + " đ";
 const pctTron = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
-const homNay = () => nowVN().slice(0, 10);
 type Tab = "lk" | "hv" | "loi" | "yc" | "file" | "nk";
 type Nhom = "duyet" | "capnhat" | "kehoach" | "loi" | "mail" | "binhluan";
 const MAU_NK: Record<Nhom, string> = { duyet: "#ff9500", capnhat: "#0a84ff", kehoach: "#2fb350", loi: "#ff3b30", mail: "#af52de", binhluan: "#6e6e73" };
@@ -47,15 +44,6 @@ const nhomCua = (t: string): Nhom => /SUBMIT|APPROVE|REJECT|REVIEW|ISSUE|RECALL|
 const MA_CEO: Record<string, [string, string]> = { LUI: ["201", "Lùi ngày DK ≥ 3 lần"], XA: ["202", "Ngày DK ≥ 30 ngày"], LOI: ["203", "≥ 3 lỗi"] };
 const YC_MAU: Record<string, string> = { HUY_PO: "b-err", HUY_DONG: "b-warn", DOI_MA: "b-info", DOI_SL: "b-vio" };
 const YC_TT: Record<string, [string, string]> = { CHO_DUYET: ["Chờ duyệt", "b-warn"], DA_DUYET: ["Đã duyệt · đã áp dụng", "b-ok"], TU_CHOI: ["Từ chối", "b-err"], DA_RUT: ["Người gửi đã rút", ""], LOI_AP_DUNG: ["Duyệt nhưng không áp dụng được", "b-err"] };
-
-/** trang thai loi theo 5 nhan cua demo (CHO / QUA_HAN / VI_PHAM / DA_GT / TU) - tinh tu lib/giaiTrinh nhu moi man loi */
-function ttLoi(l: any, gtBy: Map<number, any>): { tt: string; han_gt: string | null } {
-  if (l.mau_tt) return { tt: l.mau_tt, han_gt: l.mau_han ?? null };
-  const k = trangThaiGt(l, gtBy);
-  const tt = k.tt === "CAN_GT" ? "CHO" : k.tt === "QUA_HAN" ? "QUA_HAN" : k.tt === "VI_PHAM" ? "VI_PHAM" : k.tt === "DA_GT" ? "DA_GT"
-    : k.tt === "TAY" ? (l.trang_thai === "CHO_GIAI_TRINH" ? "CHO" : "DA_GT") : "TU";
-  return { tt, han_gt: k.hanGt };
-}
 
 /** danh sach PO de ‹ › (trang danh sach luu vao sessionStorage "po-ds"; che do mau = moi PO demo) */
 function dsPo(): number[] {
@@ -69,7 +57,6 @@ export default function TrangPo() {
   const nav = useNavigate();
   const qc = useQueryClient();
   const toast = useToast();
-  const qv = useQuickView();
   const [sp, setSp] = useSearchParams();
   const tab = (["lk", "hv", "loi", "yc", "file", "nk"].includes(sp.get("tab") ?? "") ? sp.get("tab") : "lk") as Tab;
   const doiTab = (t: string) => setSp(t === "lk" ? {} : { tab: t }, { replace: true });
@@ -392,7 +379,6 @@ export default function TrangPo() {
     </div>
   </>;
   const coJr = tab !== "nk" && jr;
-  const dongTam = tamDong != null ? lk.find((x) => x.id === tamDong) : null;
 
   return (
     <div className="gd-p">
@@ -404,16 +390,7 @@ export default function TrangPo() {
       </div>
       <ThanhViec buoc={dock.buoc} buocXanh={dock.xanh} vaiTro={dock.vai} moTa={dock.moTa} chinh={dock.chinh} phu={dock.phu} />
 
-      {dongTam && <TamDong x={dongTam} po={tieuDe} P={P} eo={eo} ycTag={ycDong(dongTam.id)} onClose={() => setTamDong(null)}
-        onTool={(k) => { const r = dongTam.r; const dg = { ...(dongTam.t ?? {}), item_id: r.id, eo_id: id, eo_code: eo.eo_code, ma_phe_duyet: eo.approval_code, part_code: r.part_code, part_name: r.part_name,
-          kho: r.warehouse, doi_tac: r.supplier, nguoi_dat: eo.created_by, so_luong_dat: r.current_qty, sl_nhap_amis: r.da_dat, so_luong_con_thieu: r.chua_dat, ngay_du_kien_gan_nhat: dongTam.dk } as Dong;
-          if (k === "ndk") setMd({ k: "ndk", x: dg }); else if (k === "gt") setMd({ k: "gt", x: dg }); else if (k === "ls") setMd({ k: "ls", x: dg });
-          else if (k === "lh") setLh([r.id]); else if (k === "ma") qv.openPart(r.part_code);
-          else if (k === "doi") setMoYc({ loai: "DOI_MA", chon: [r.id] });
-          else if (k === "duyet-dong") { if (confirm(`Duyệt dòng ${r.part_code} (SL ${soVN(r.current_qty)}) thêm sau ban hành?`))
-            api.post(`/eo/items/${r.id}/approve-post-issue`).then(() => { qc.invalidateQueries(); setTamDong(null); }).catch(() => toast("Chỉ người duyệt mua của EO được duyệt dòng này.")); }
-          else setMd({ k, x: r }); }}
-        onLuu={async (body) => { await api.post("/plans", { eo_item_id: dongTam.id, ...body }); qc.invalidateQueries(); toast("Đã lưu ngày dự kiến"); }} />}
+      {tamDong != null && <TamDongPo eoId={id} itemId={tamDong} onClose={() => setTamDong(null)} />}
       {khExcel && <TamTruot tieuDe="Kế hoạch hàng về bằng Excel" onClose={() => setKhExcel(false)}>
         <div className="note blue" style={{ marginBottom: 12 }}>Tải mẫu kế hoạch của PO, điền ngày NM cam kết / ngày dự kiến / SL từng đợt rồi nhập lại.</div>
         <CongCuKeHoach eo={eo} items={items} plans={d.plans} onChanged={() => qc.invalidateQueries()} onMsg={(s) => toast(s)} /></TamTruot>}
@@ -443,82 +420,6 @@ export default function TrangPo() {
       {lh && <LienHeDoiTacModal ids={lh} nhan={`${tieuDe} · ${lh.length} dòng`} onClose={() => setLh(null)}
         onSaved={(kq) => { setLh(null); setChon(new Set()); qc.invalidateQueries(); toast(`Đã ghi nhận nhắc đối tác cho ${kq.so_dong} dòng`); }} />}
     </div>
-  );
-}
-
-/** TAM DON DAT (demo openDong): 1 dong LK - nhan, 3 o so, 3 loai ngay, loi cua dong, cong cu dong, nhap ngay du kien moi. */
-function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
-  x: any; po: string; P: any; eo: any; ycTag?: any; onClose: () => void; onTool: (k: string) => void; onLuu: (b: { planned_date: string; planned_qty: number; ghi_chu: string | null }) => Promise<void>;
-}) {
-  const r = x.r, t = x.t ?? {};
-  const [dk, setDk] = useState<string>(x.dk ?? "");
-  const [sl, setSl] = useState<string>(String(Math.max(0, x.thieu)));
-  const [ly, setLy] = useState("");
-  const [err, setErr] = useState("");
-  const [busy, setBusy] = useState(false);
-  const active = r.line_status === "ACTIVE";
-  const coLoiCho = x.loi.some((l: any) => ["CHO", "QUA_HAN"].includes(l.tt));
-  const sauBH = r.post_issue_status === "PENDING" && P.canApprovePostIssue;
-  const luu = async () => {
-    setErr("");
-    if (!dk) return setErr("Nhập ngày dự kiến.");
-    if (!(Number(sl) > 0)) return setErr("Nhập SL đợt này > 0.");
-    setBusy(true);
-    try { await onLuu({ planned_date: dk, planned_qty: Number(sl), ghi_chu: ly.trim() || null }); onClose(); }
-    catch (e: any) { setErr(e?.body?.message ?? e?.body?.error ?? "Không lưu được — dùng 📅 Kế hoạch nhiều đợt để sửa đợt đã có."); }
-    finally { setBusy(false); }
-  };
-  const today = homNay();
-  return (
-    <TamTruot tieuDe={<>{r.part_code}<span className="muted" style={{ fontSize: 13, fontWeight: 500, marginLeft: 8 }}>{r.part_name}</span></>} onClose={onClose}
-      ft={<>
-        <button className="btn" onClick={onClose}>Mở PO</button>
-        {sauBH && <><button className="btn warn-o" onClick={() => onTool("tuchoi")}>Từ chối dòng</button><button className="btn pri" onClick={() => onTool("duyet-dong")}>Duyệt dòng</button></>}
-        {active && eo.trang_thai === "ISSUED" && <button className="btn" onClick={() => onTool("doi")}>Đổi mã / hủy…</button>}
-        <span style={{ flex: 1 }} />
-        {coLoiCho && <button className="btn warn-o" onClick={() => onTool("gt")}>Giải trình</button>}
-        {P.issued && P.canEditPlan && active && <button className={`btn${sauBH ? "" : " pri"}`} disabled={busy} onClick={luu}>{busy ? "Đang lưu…" : "Lưu ngày DK"}</button>}
-      </>}>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}>
-        {x.gd === "HUY" ? <span className="badge">Đã hủy</span> : <BadgeGd k={x.gd} l={tenGd(x.gd)} />}
-        {ycTag && <span className="badge b-warn">⏳ Chờ {ycTag.loai === "DOI_MA" ? "đổi mã" : ycTag.loai === "DOI_SL" ? "giảm SL" : "hủy"}</span>}
-        <span className="badge">{po}</span>{r.supplier && <span className="badge">{r.supplier}</span>}<span className="badge">{r.warehouse}</span>
-      </div>
-      <div className="g3" style={{ gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
-        <Kpi l="Đặt" v={soVN(x.dat)} /><Kpi l="Đã về" v={soVN(x.ve)} cls="ok" /><Kpi l="Thiếu" v={soVN(x.thieu)} cls={x.thieu > 0 ? "cam" : ""} />
-      </div>
-      <div className="sec">3 loại ngày</div>
-      <TheHop tieuDe={null} dong={[["Ngày NCC cam kết", ngayVN(t.ngay_nm_cam_ket)], ["Ngày dự kiến (hiện tại)", ngayVN(x.dk), x.dk && x.dk < today ? "red" : ""],
-        ["Số lần lùi ngày DK", t.so_lan_lui ?? 0], ["Hạn nhập / cập nhật", ngayVN(t.han_cap_nhat_lai ?? t.han_ngay_du_kien), "", "dam"]]} />
-      <div className="sec">Lỗi của dòng</div>
-      {x.loi.length ? x.loi.map((l: any) => (
-        <div key={l.id} className="card" style={{ padding: "12px 14px", marginBottom: 8 }}>
-          <MaLoi ma={l.ma_loi} ncc={l.ben === "NCC"} ten={l.ten_ma} /> <b>{l.ten_ma}</b> {l.tt === "DA_GT" && l.giai_trinh_id ? <span className="badge b-ok">Đã giải trình</span> : <BadgeTT t={l.tt} />}
-          <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>{l.ben === "NCC" ? "Đối tác" : "Nội bộ"} · {l.ben === "NCC" ? l.doi_tac || "NCC" : ten(l.nguoi_vp)} · phát sinh {ngayVN(l.han ?? l.created_at)}
-            {["CHO", "QUA_HAN"].includes(l.tt) && l.han_gt ? ` · hạn GT ${ngayVN(l.han_gt)}` : ""}</div>
-        </div>)) : <div className="empty" style={{ padding: 14 }}>Dòng chưa có lỗi.</div>}
-      <div className="sec">Công cụ của dòng</div>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
-        {P.issued && active && <button className="btn sm" onClick={() => onTool("ndk")}>📅 Kế hoạch nhiều đợt</button>}
-        {P.issued && P.canEditPlan && active && <button className="btn sm" onClick={() => onTool("lh")}>📞 Đã nhắc đối tác</button>}
-        {P.issued && <button className="btn sm" onClick={() => onTool("ls")}>🕘 Lịch sử theo dõi</button>}
-        <button className="btn sm" onClick={() => onTool("ma")}>🔎 Mã LK này ở các PO</button>
-        {P.canCancelLine && active && (r.da_dat ?? 0) > 0 && (r.da_dat ?? 0) < r.current_qty && <button className="btn sm" onClick={() => onTool("kts")}>Kết thúc sớm đơn</button>}
-        {P.canSuaThongTin && active && <button className="btn sm" onClick={() => onTool("sua-tt")}>Sửa kho / đối tác</button>}
-        {P.canEditQty && active && <button className="btn sm" onClick={() => onTool("qty")}>Sửa SL / ghi chú</button>}
-        {P.issued && P.canManage && active && <button className="btn sm" onClick={() => onTool("thay")}>Thay mã tương đương</button>}
-        {P.canCancelLine && active && r.post_issue_status !== "PENDING" && <button className="btn sm" onClick={() => onTool("huy")}>Hủy đơn đặt</button>}
-      </div>
-      {P.issued && P.canEditPlan && active && <>
-        <div className="sec">Nhập ngày dự kiến mới</div>
-        <div className="fg" style={{ gridTemplateColumns: "1fr 1fr" }}>
-          <div><label className="fl">Ngày dự kiến</label><input className="inp" type="date" value={dk} onChange={(e) => setDk(e.target.value)} /></div>
-          <div><label className="fl">SL đợt này</label><input className="inp" value={sl} onChange={(e) => setSl(e.target.value)} /></div>
-          <div style={{ gridColumn: "1/-1" }}><label className="fl">Lý do (nếu lùi ngày)</label><input className="inp" placeholder="VD: NCC báo thiếu phôi" value={ly} onChange={(e) => setLy(e.target.value)} /></div>
-        </div>
-        {err && <div className="note" style={{ marginTop: 10, background: "var(--coral-100)", color: "var(--coral-600)" }}>{err}</div>}
-      </>}
-    </TamTruot>
   );
 }
 

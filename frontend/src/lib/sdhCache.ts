@@ -1,3 +1,4 @@
+import { laMau } from "../gd/mau/mau";
 import { api } from "../api/client";
 
 /**
@@ -41,6 +42,8 @@ async function ghi(v: Luu) {
 let nho: Luu | null = null;
 
 export async function taiSoDonHang(): Promise<DsSdh> {
+  // che do du lieu mau (gd/mau): khong doc / ghi cache IndexedDB
+  if (laMau()) { const r = await api.get<any>("/so-don-hang?seq=0"); return { giai_doan: r.giai_doan, sla: r.sla, rows: r.rows, danh_gia_luc: r.danh_gia_luc }; }
   const cu = nho ?? (await doc());
   const qs = cu ? `?seq=${cu.seq}&epoch=${encodeURIComponent(cu.epoch)}` : "?seq=0";
   const r = await api.get<DsSdh & { seq: number; epoch: string; reset: boolean; now: Row[] }>(`/so-don-hang${qs}`);

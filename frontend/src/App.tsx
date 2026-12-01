@@ -27,7 +27,6 @@ const SysConfig = lazy(() => import("./pages/admin/SysConfig"));
 const YeuCau = lazy(() => import("./pages/YeuCau"));
 const EoChiTiet = lazy(() => import("./pages/eo/EoChiTiet"));
 const SoGiaiTrinh = lazy(() => import("./pages/SoGiaiTrinh"));
-const ThuGiaoDien = lazy(() => import("./pages/ThuGiaoDien"));
 import Pending from "./pages/Pending";
 import { laMau } from "./gd/mau/mau";
 import { datTenHienThi } from "./lib/format";
@@ -104,8 +103,6 @@ export default function App() {
         <Route path="/admin/roles" element={<Roles />} />
         <Route path="/admin/danh-muc" element={<DanhMuc />} />
         <Route path="/admin/cau-hinh" element={<SysConfig />} />
-        {/* v0.177 trang thu khung + thanh phan giao dien moi (so anh voi demo) */}
-        <Route path="/thu-giao-dien" element={<ThuGiaoDien />} />
         <Route path="/admin/xem-cho-duyet" element={<Pending me={{ email: me.data?.email ?? "", trang_thai_duyet: "Cho duyet" }} />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

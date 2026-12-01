@@ -8,6 +8,8 @@
 import * as D from "./demoData";
 
 const BAN_THAT = "muahang.dichvu3t.workers.dev";
+/** hom nay (che do mau = ngay cua du lieu demo) */
+export const homNayMau = () => D.iso(D.TODAY) as string;
 export function laMau(): boolean {
   if (typeof window === "undefined") return false;
   const h = window.location.hostname;
@@ -95,12 +97,48 @@ function ycMau(id: number) {
       approval_code: p.po, eo_code: p.eo }; }) };
 }
 
+// ---------- danh sach (dot 3): PO, LK ton, loi, ca CEO ----------
+const CHIP_MAU: Record<string, (p: any) => boolean> = {
+  con_ton: (p) => p.gd !== "XONG", cho_toi_duyet: (p) => p.choToi,
+  po_cho_gt: (p) => LOI.some((l) => l.poId === p.id && l.tt === "CHO"), po_qua_han: (p) => LOI.some((l) => l.poId === p.id && l.tt === "QUA_HAN"),
+  po_tinh_vp: (p) => LOI.some((l) => l.poId === p.id && l.tt === "VI_PHAM"),
+  po_do: (p) => p.gd !== "XONG" && (p.ceo || (p.ngayDK && p.ngayDK < D.iso(D.TODAY))),
+};
+function dsEoMau(qs: URLSearchParams) {
+  const f = CHIP_MAU[qs.get("chip") ?? ""] ?? (() => true);
+  return { rows: PO.filter(f).map((p) => ({ id: p.id, eo_code: p.eo, approval_code: p.po || null, tieu_de: p.td, trang_thai: ttEo(p.gd), created_by: p.nguoi,
+    final_approver_email: p.duyet, created_at: p.tao, issued_at: p.ngBh || null, so_dong: p.dong, tong_sl: p.dat, sl_ve: p.ve, doi_tac_po: p.ncc, tien_dk: p.tien,
+    ndk_som: p.ngayDK || null, moc_po: p.gd, ceo_ma: p.ceo, vp: { cho: p.loiCho }, phieu_cho_toi_id: p.choToi ? p.id : null, loai_hinh: p.lh, phong_ban: p.pb })), total: 0 };
+}
+function sdhTatCaMau() {
+  const lkTon = new Set((D.lkTon as any[]).map((x) => x.id));
+  const rows = (D.DONG as any[]).map((x) => { const p = PO[x.poId - 1];
+    return { item_id: x.id, eo_id: x.poId, ma_phe_duyet: p.po || null, eo_code: p.eo, part_code: x.ma, part_name: x.ten, gd_hien_tai: x.gd, doi_tac: x.ncc, kho: x.kho,
+      nguoi_tao: x.nguoi, so_luong_dat: x.dat, so_luong_con_thieu: x.dat - x.ve, ngay_du_kien_gan_nhat: x.dk || null, so_lan_lui: x.dkLan, so_loi: x.loi.length,
+      cho_duyet_sau_bh: !!x.sauBH, trang_thai_don_hang: lkTon.has(x.id) ? (x.ve ? "Chưa đủ hàng" : "Hàng chưa về") : "Kết thúc", theo_doi: true, ap_dung: true }; });
+  return { giai_doan: [], sla: {}, rows, seq: 0, epoch: "mau", reset: true, now: [] };
+}
+function caCeoMau() {
+  const g = rng();
+  return { quan_ly: true, rows: PO.filter((p) => p.ceo).map((p) => ({ item_id: p.id * 1000, eo_id: p.id, po: p.po || p.eo, ma_lk: "", ten_lk: "", kho: p.kho, doi_tac: p.ncc,
+    nguoi_dat: p.nguoi, so_lan_lui: g.rint(1, 5), im_lang: g.rint(0, 12), thuc7: g.rint(0, 4), so_loi_cho_gt: p.loiCho, so_loi: p.loiCho, ton: 0, nhac: 0,
+    ma_ceo: [{ ma: p.ceo, ten: "", nguong: "", gia_tri: "", chi_tiet: [] }], muc_xu_ly: "RAT_HOT", ly_do_xu_ly: [], phan_hoi_tt: null, gt_nd: null })) };
+}
+function ycTatCaMau() {
+  return { rows: (D.YC as any[]).map((y) => ({ id: y.id, ma: y.ma, loai: y.loai, item_ids: y.dongIds, trang_thai: y.tt })) };
+}
+
 /** du lieu mau theo duong dan API (khong co = undefined -> goi API that) */
 export function traMau(method: string, path: string): unknown {
   if (method !== "GET") return undefined;
   const p = path.split("?")[0];
   const qs = new URLSearchParams(path.split("?")[1] ?? "");
   let m: RegExpMatchArray | null;
+  if (p === "/eo") return dsEoMau(qs);
+  if (p === "/so-don-hang" && !qs.get("eo_id")) return sdhTatCaMau();
+  if (p === "/ca-ceo") return caCeoMau();
+  if (p === "/yeu-cau" && !qs.get("eo_id")) return ycTatCaMau();
+  if (p === "/loi-po") return { luc: "", tat_ca: true, dong: [], loi: LOI.map((l) => ({ id: l.id, i: l.dongId, e: l.poId, ma: l.ma, ten: l.ten, ben: l.ben, gd: l.gd, ai: l.ai, tt: l.tt, ngay: l.luc })) };
   if ((m = p.match(/^\/eo\/(\d+)$/))) return eoMau(Number(m[1]));
   if ((m = p.match(/^\/xem\/eo\/(\d+)\/bo-sung$/))) return boSungMau(Number(m[1]));
   if (p === "/so-don-hang" && qs.get("eo_id")) return sdhMau(Number(qs.get("eo_id")));

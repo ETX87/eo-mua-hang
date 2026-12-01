@@ -38,7 +38,8 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   tieuDe?: ReactNode; khoa?: (r: R) => string | number;
   /** chon nhieu: tap khoa dang chon + doi */
   chon?: Set<string | number>; onChon?: (s: Set<string | number>) => void;
-  bam?: (r: R) => void;
+  /** bam dong; rs = cac dong dang hien (sau loc / sap xep) - vd luu thu tu cho ‹ › */
+  bam?: (r: R, rs: R[]) => void;
   /** dong tong cuoi bang (cac <td>) theo dong dang loc */
   chan?: (rs: R[]) => ReactNode;
   /** dong tong theo COT (khoa cot -> o); o cot dau tien hien nhan "Cong n dong"; tu khop khi an / hien cot */
@@ -136,7 +137,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
           <tbody>
             {shown.length ? shown.map((r) => { const k = khoa(r); return (
               <tr key={String(k)} className={`${bam ? "ck" : ""} ${sel.has(k) ? "sel" : ""}`}
-                onClick={(e) => { if (bam && !(e.target as HTMLElement).closest("button,input,a,select")) bam(r); }}>
+                onClick={(e) => { if (bam && !(e.target as HTMLElement).closest("button,input,a,select")) bam(r, rs); }}>
                 {onChon && <td><input type="checkbox" checked={sel.has(k)} onChange={(e) => doiChon(k, e.target.checked)} /></td>}
                 {cols.map((c) => <td key={c.k} className={c.al ?? ""}>{o(c, r)}</td>)}
               </tr>); })
@@ -148,7 +149,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
       </div>
       <div className="mcards">
         {shown.length ? shown.map((r) => { const k = khoa(r); const sub = byM("sub").map((c) => o(c, r)).filter((x) => x != null && x !== "" && x !== "—"); return (
-          <div key={String(k)} className={`mcard ${sel.has(k) ? "sel" : ""}`} onClick={(e) => { if (bam && !(e.target as HTMLElement).closest("button,input,a,select")) bam(r); }}>
+          <div key={String(k)} className={`mcard ${sel.has(k) ? "sel" : ""}`} onClick={(e) => { if (bam && !(e.target as HTMLElement).closest("button,input,a,select")) bam(r, rs); }}>
             <div className="r1">
               {onChon && <input type="checkbox" checked={sel.has(k)} onChange={(e) => doiChon(k, e.target.checked)} style={{ marginTop: 3 }} />}
               <div className="t">{byM("title").map((c, i) => <span key={c.k}>{i > 0 && " "}{o(c, r)}</span>)}</div>

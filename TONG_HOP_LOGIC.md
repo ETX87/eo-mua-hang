@@ -139,6 +139,9 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Danh sách (v0.179)**: Đơn PO tải đủ danh sách theo nhóm (`/eo?chip=&limit=5000`), lọc / sắp xếp trên máy; tiến trình PO = mốc tồn lâu nhất (như cột Tiến trình cũ);
+  "Lỗi chờ GT" = lỗi cần giải trình (gồm sắp hết hạn). LK tồn mặc định = dòng chưa về đủ của PO còn tồn kể cả chưa ban hành (= số menu `lk_ton`). PO tồn CEO: 1 dòng = 1 ca
+  (PO + mã CEO), mặc định ca đang theo dõi. Duyệt hàng loạt ở PO chờ tôi = gọi duyệt từng phiếu (`/approvals/:id/act`), báo số thành công.
 - **Chi tiết PO (v0.178)** `/eo/:id`: giai đoạn PO = bước chậm nhất của các dòng còn sống (nháp G1, thẩm định G2, chờ duyệt mua G3, mọi dòng xong = Đủ hàng);
   luồng 8 mốc: ngày xong = mốc kết thúc muộn nhất của các dòng, hạn bước hiện tại = hạn sớm nhất; số lỗi theo bước = lỗi tính thống kê (từ 20/11/2026).
   TỔNG HỢP: SL đặt / về / thiếu / đáp ứng; lỗi NCC / nội bộ / đã GT + tự khắc phục / chờ GT; tiền DK, ngày BH, ngày DK sớm nhất, duyệt mua, người đặt · kho.
