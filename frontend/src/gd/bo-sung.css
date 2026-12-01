@@ -24,3 +24,6 @@
 /* Tailwind preflight xoa co chu tieu de - demo dung co mac dinh trinh duyet */
 .gd-p h1{font-size:2em;font-weight:bold}.gd-p h2{font-size:1.5em;font-weight:bold}
 .gd-p img{display:inline;vertical-align:baseline}
+.gd-p .seg>button{min-height:0}
+/* Tailwind preflight dat letter-spacing: inherit cho nut / o nhap - trinh duyet (demo) mac dinh normal */
+.gd button,.gd input,.gd select,.gd textarea{letter-spacing:normal}

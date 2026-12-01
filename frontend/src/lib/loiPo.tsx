@@ -6,8 +6,9 @@ import { soLuong } from "./format";
  * Du lieu GET /api/loi-po (backend routes/loiPo.ts). Mau kieu Apple (skill giao-dien-apple): doi tac = cam, noi bo = tim.
  */
 export interface Dong { i: number; e: number; po: string; lk: string; ten_lk: string; kho: string; ncc: string; nguoi_dat: string; ngay_bh: string; gd: string; gd_ten: string; dat: number; ve: number; thieu: number; tre?: boolean }
-export interface Loi { id: number; i: number; e: number; ma: string; ten: string; gd: string; ben: "NCC" | "NOI_BO"; ai: string; tt: "CHO" | "QUA_HAN" | "VI_PHAM" | "DA_GT" | "KHAC_PHUC"; ngay: string }
-export interface Data { luc: string; tat_ca: boolean; dong: Dong[]; loi: Loi[]; tt_eo?: Record<string, string> }
+export interface Loi { id: number; i: number; e: number; ma: string; ten: string; gd: string; ben: "NCC" | "NOI_BO"; ai: string; tt: "CHO" | "QUA_HAN" | "VI_PHAM" | "DA_GT" | "KHAC_PHUC"; ngay: string;
+  /** v0.180 */ han_gt?: string | null; gt_id?: number | null; gt_nd?: string | null }
+export interface Data { luc: string; tat_ca: boolean; dong: Dong[]; loi: Loi[]; tt_eo?: Record<string, string>; td_eo?: Record<string, string> }
 /** v0.146 trang thai PO (to mau dong + cot "Trạng thái PO"): huy > dang duyet > xong (moi dong ve du / huy) > ton qua han (co dong tre) > dang ton */
 export type TtPo = "HUY" | "DUYET" | "XONG" | "QUA_HAN" | "TON";
 export const TT_PO: Record<TtPo, { l: string; mau: string; nen: string; cls?: string }> = {

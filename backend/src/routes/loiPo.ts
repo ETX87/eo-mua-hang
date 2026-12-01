@@ -76,6 +76,8 @@ app.get("/", async (c) => {
       ben: l.ben as "NCC" | "NOI_BO",
       ai: l.ben === "NCC" ? `NCC · ${l.doi_tac || "?"}` : ten(l.nguoi_vp),
       tt, ngay: String(l.han ?? l.created_at).slice(0, 10),
+      // v0.180 (dot 4 man loi theo demo): han giai trinh + lan giai trinh (mo So giai trinh) + noi dung giai trinh
+      han_gt: l.han_gt ? String(l.han_gt).slice(0, 16) : null, gt_id: l.gt_id ?? null, gt_nd: l.gt_noi_dung ?? null,
     };
   });
   const coLoi = new Set(loi.map((l) => l.i));
@@ -99,9 +101,12 @@ app.get("/", async (c) => {
   }
   // v0.146 (chu he thong "PO da huy to mau ... PO da xong mau xanh la, dang ton qua han mau cam" + cot trang thai PO): trang thai EO cua moi PO
   const eoIds = [...new Set(dong.map((x) => x.e as number))];
-  const ttEo: Record<number, string> = eoIds.length ? Object.fromEntries((await c.env.DB.prepare("SELECT id, trang_thai FROM eo WHERE id IN (SELECT value FROM json_each(?))")
-    .bind(JSON.stringify(eoIds)).all<{ id: number; trang_thai: string }>()).results.map((x) => [x.id, x.trang_thai])) : {};
-  return c.json({ luc: nowVN(), tat_ca: tatCa, dong, loi, tinh_tu: LOI_TINH_TU, tt_eo: ttEo });
+  const eoRs = eoIds.length ? (await c.env.DB.prepare("SELECT id, trang_thai, tieu_de FROM eo WHERE id IN (SELECT value FROM json_each(?))")
+    .bind(JSON.stringify(eoIds)).all<{ id: number; trang_thai: string; tieu_de: string | null }>()).results : [];
+  const ttEo: Record<number, string> = Object.fromEntries(eoRs.map((x) => [x.id, x.trang_thai]));
+  // v0.180: tieu de PO (cot "Tieu de" man Loi theo PO kieu demo)
+  const tdEo: Record<number, string> = Object.fromEntries(eoRs.map((x) => [x.id, x.tieu_de ?? ""]));
+  return c.json({ luc: nowVN(), tat_ca: tatCa, dong, loi, tinh_tu: LOI_TINH_TU, tt_eo: ttEo, td_eo: tdEo });
 });
 
 export default app;

@@ -17,6 +17,15 @@ import { khoGon } from "../lib/kho";
 import { gomCa, useCaCeo } from "../lib/caCeo";
 import { AnhGt } from "../components/AnhGt";
 import { NutMoGiaiTrinh } from "../components/SoGiaiTrinh";
+import { BangDemo } from "../gd/Bang";
+import { cotLoi, type DongLoi } from "../gd/CotLoi";
+import { useThanhTren, useToast } from "../gd/ThanhTren";
+import { NganBoLoc, BO_LOC_TRONG, type GtBoLoc } from "../gd/BoLoc";
+import { ThanhViec } from "../components/ThanhViec";
+import { GiaiTrinhChiTiet } from "../components/SoGiaiTrinh";
+import { GiaiTrinhDongModal } from "./theodoi/GiaiTrinhPo";
+import { TamDongPo } from "./eo/TamDongPo";
+
 
 /**
  * "Vi phạm & giải trình" (/vi-pham) - theo doi rieng mang loi (backend routes/viPham.ts, migrations/0016).
@@ -113,293 +122,71 @@ const ttTen = (l: L) => (vp(l) ? "Vi phạm" : cho(l) ? "Cần giải trình" : 
 const THU_MA = (m: string) => (m?.startsWith("ER.MH-") ? Number(m.slice(6)) : 999);
 
 /**
- * v0.129 (yeu cau 2026-11-27 "table giao dien chinh luon la uu tien, cong cu loc day xuong table - tham khao Don PO"):
- * 1 thanh thao tac gon (pham vi · nhom trang thai co so dem · cach xem · o tim · chu giai) roi BANG; loc ma loi / muc do / nguoi / kho /
- * doi tac / ngay = loc tren TIEU DE COT (DataTable). Menu phu o sidebar dat ?tt= / ?ben= / ?qt= (cap 2 = buoc / loai loi) / ?kieu=.
+ * GIAI TRINH & NHAC (/vi-pham) + DA XU LY (/vi-pham?tt=xl) - v0.180 DUNG man "gt" / "gt-xl" cua demo (dot 4 "giong 100% demo").
+ * Giai trinh & nhac: "Loi cua toi / Tat ca" + quy tac + bang loi cho giai trinh (cot loi chung + Bi nhac), tick -> thanh viec giai trinh chung / nhac.
+ * Da xu ly: bang loi da giai trinh / tu khac phuc / tinh vi pham + noi dung giai trinh. Bam dong = tam don dat. Link cu ?tt= ?qt= ?ma= ?nguoi= ?xem= van loc.
+ * Du lieu GET /api/vi-pham (backend lib/baoCaoLoi dsLoiDayDu).
  */
 export default function ViPham() {
   const [sp, setSp] = useSearchParams();
   const qc = useQueryClient();
-  const qv = useQuickView();
-  const dm = useDanhMuc();
+  const toast = useToast();
   const q = useQuery({ queryKey: ["vi-pham"], queryFn: () => api.get<Data>("/vi-pham") });
   const d = q.data;
-  const ceoQ = useCaCeo();
-  const caCeoDang = useMemo(() => gomCa(ceoQ.data?.rows ?? []).filter((c) => c.muc !== "DA_XONG"), [ceoQ.data]);
-  const set = (k: string, v: string) => setSp((s) => { const n = new URLSearchParams(s); if (v) n.set(k, v); else n.delete(k); return n; }, { replace: true });
-  const xem = sp.get("xem") || (d && !d.quan_ly && !d.tat_ca ? "cua_toi" : d?.quan_ly ? "tat_ca" : "cua_toi");
-  const kieu = sp.get("kieu") || "loi";
-  const ben = sp.get("ben") ?? "";
-  // menu "Lỗi đối tác / nội bộ" khong kem tt -> mac dinh "Chưa xử lý"; con lai mac dinh "Cần giải trình"
-  const tt = sp.get("tt") ?? (ben ? "mo" : "cho");
-  const kpi = sp.get("kpi") || "";
-  const qt = useMemo(() => (sp.get("qt") ?? "").split("|").filter(Boolean), [sp]);
-  const [tim, setTim] = useState("");
-  // loc tieu de cot (bang Theo loi); ?ma= / ?nguoi= tu link ngoai (Bang ma loi, Viec cua toi) -> loc cot tuong ung
-  const [locCot, setLocCot] = useState<LocCot>({});
-  const maUrl = sp.get("ma") ?? "", nguoiUrl = sp.get("nguoi") ?? "";
-  useEffect(() => {
-    if (!maUrl && !nguoiUrl) return;
-    setLocCot((l) => ({ ...l, ...(maUrl ? { ma: { chon: maUrl.split("|") } } : {}), ...(nguoiUrl ? { nguoi: { chon: [nguoiUrl] } } : {}) }));
-  }, [maUrl, nguoiUrl]);
-  const [chiTiet, setChiTiet] = useState<Nhom | null>(null);
-  const [md, setMd] = useState<{ k: "gt"; x: L } | { k: "po"; eo: number } | { k: "nhac"; ids: number[]; ten: string } | { k: "ndk"; x: L } | { k: "nhieu"; nhom: Nhom[] } | null>(null);
-  const [chon, setChon] = useState<Set<string>>(new Set());
-  const [thongBao, setThongBao] = useState("");
-  const tenDm = (loai: string, ma: string | null) => (dm.data ?? []).find((x) => x.loai === loai && x.ma === ma)?.ten ?? ma ?? "";
-
-  // tap goc theo "Cua toi / Toan bo" - so dem nhom tren tap nay
-  const goc = useMemo(() => (d?.rows ?? []).filter((l) => xem !== "cua_toi" || l.cua_toi), [d, xem]);
-  // locChung = o tim + ben + loai loi (menu cap 2) - TRU trang thai (Theo ma loi tinh % giai trinh tren moi trang thai)
-  const locChung = useMemo(() => {
-    const w = boDau(tim).split(/\s+/).filter(Boolean);
-    return goc.filter((l) => {
-      if (ben && l.ben !== ben) return false;
-      if (qt.length && !qt.includes(l.quy_tac)) return false;
-      if (w.length) {
-        const h = boDau(`${l.eo_code} ${l.approval_code ?? ""} ${l.part_code} ${l.part_name ?? ""} ${l.kho} ${l.doi_tac ?? ""} ${l.nguoi_vp ?? ""} ${l.nguoi_dat} ${QUY_TAC[l.quy_tac] ?? ""} ${l.ma_loi ?? ""} ${l.ten_ma ?? ""} ${l.gt_noi_dung ?? ""}`);
-        if (!w.every((x) => h.includes(x))) return false;
-      }
-      return true;
-    });
-  }, [goc, ben, qt, tim]);
-  const loc = useMemo(() => {
-    const kd = KPI_DEF.find((x) => x.k === kpi);
-    const td = TT_DEF.find((x) => x.k === tt);
-    return locChung.filter((l) => (kd ? kd.loc(l, d!) : td ? td.f(l) : true));
-  }, [locChung, kpi, tt, d]);
-  const nhom = useMemo(() => gomLoi(loc).sort((a, b) => (Number(cho(b.x)) - Number(cho(a.x))) || (MUC[b.x.muc].thu - MUC[a.x.muc].thu) || b.x.tuoi_ngay - a.x.tuoi_ngay), [loc]);
-
-  if (q.isLoading || !d) return <><PageHeader title="Giải trình & nhắc lỗi" /><Spinner /></>;
-  const dem = (k: string) => { const f = KPI_DEF.find((x) => x.k === k)!; return soVp(locChung.filter((l) => f.loc(l, d))); };
-  const demTt = (k: string) => { const f = TT_DEF.find((x) => x.k === k); return soVp(f ? locChung.filter(f.f) : locChung); };
-  const soCaCeo = (xem === "cua_toi" ? caCeoDang.filter((c) => c.dong.some((r) => r.nguoi_dat === d.me)) : caCeoDang).length;
-  const choCua = goc.filter(cho);
-  const soVpCho = soVp(choCua);
-  const poCho = new Set(choCua.map((l) => l.eo_id)).size;
-  const coLoc = !!(tim || kpi || ben || qt.length || soCotLoc(locCot));
-  const xoaLoc = () => { setTim(""); setLocCot({}); setSp((s) => { const n = new URLSearchParams(s); ["kpi", "ben", "qt", "ma", "nguoi"].forEach((k) => n.delete(k)); return n; }, { replace: true }); };
-  const xong = (msg?: string) => { setMd(null); if (msg) setThongBao(msg); qc.invalidateQueries({ queryKey: ["vi-pham"] }); qc.invalidateQueries({ queryKey: ["inbox-count"] }); qc.invalidateQueries({ queryKey: ["tl-dong"] }); qc.invalidateQueries({ queryKey: ["theo-doi"] }); qc.invalidateQueries({ queryKey: ["eo-dem"] }); };
-  const khoaNhom = (n: Nhom) => n.x.vp_khoa ?? `${n.x.eo_item_id}|${n.x.quy_tac}|${n.x.id}`;
-  const nhomChon = nhom.filter((n) => chon.has(khoaNhom(n)) && cho(n.x));
-  const idsChon = nhomChon.flatMap((n) => n.ds.map((l) => l.id));
-  const loaiChon = [...new Set(nhomChon.map((n) => n.x.quy_tac))];
-  const coChon = d.quan_ly || d.co_the_gt;
-  const loaiTatCa = (qt.length === 1 ? qt[0] : "") || nhom.find((n) => cho(n.x))?.x.quy_tac;
-  const tatCaCungLoai = nhom.filter((n) => cho(n.x) && n.x.quy_tac === loaiTatCa);
-  const choDong = (x: L): Dong => ({ ...x, item_id: x.eo_item_id, ma_phe_duyet: x.approval_code, nguoi_dat: x.nguoi_dat } as any);
-
-  const colsLoi: Col<Nhom>[] = [
-    { key: "act", header: coChon ? <input type="checkbox" title={`Chọn tất cả lỗi chờ loại “${QUY_TAC[loaiTatCa ?? ""] ?? ""}” đang hiển thị (lọc cột “Lỗi” để chọn loại khác)`} checked={chon.size > 0} onChange={(e) => setChon(e.target.checked ? new Set(tatCaCungLoai.map(khoaNhom)) : new Set())} /> : "",
-      render: (n) => <div style={{ display: "flex", gap: 6, alignItems: "center" }} onClick={(e) => e.stopPropagation()}>
-        {coChon && <input type="checkbox" disabled={!cho(n.x)} title={cho(n.x) ? "Chọn để giải trình chung / nhắc nhở" : undefined} checked={chon.has(khoaNhom(n))} onChange={() => setChon((s) => { const m = new Set(s); const k = khoaNhom(n); if (m.has(k)) m.delete(k); else m.add(k); return m; })} />}
-        {cho(n.x) && d.co_the_gt && <button className="btn sm primary" title={soDong(n.ds) > 1 ? `1 nội dung giải trình cho cả vi phạm (${soDong(n.ds)} dòng)` : undefined}
-          onClick={() => setMd(soDong(n.ds) > 1 ? { k: "nhieu", nhom: [n] } : { k: "gt", x: n.x })}>Giải trình</button>}
-        <button className="btn sm ghost" title="Chi tiết" onClick={() => setChiTiet(n)}><I.eye width={14} height={14} /></button>
-      </div> },
-    { key: "muc", header: "Mức độ", loc: "chon", gt: (n) => n.x.muc, nhanChon: (v) => MUC[v]?.l ?? v, gtSap: (n) => MUC[n.x.muc]?.thu, render: (n) => <MucBadge m={n.x.muc} /> },
-    { key: "tt", header: "Trạng thái", loc: "chon", gt: (n) => ttTen(n.x), render: (n) => <TrangThai l={n.x} /> },
-    { key: "ben", header: "Bên chịu", loc: "chon", gt: (n) => n.x.ben ?? "", nhanChon: (v) => BEN[v]?.l ?? v, render: (n) => <BenBadge b={n.x.ben} /> },
-    { key: "ma", header: "Mã lỗi · bước", loc: "chon", gt: (n) => n.x.ma_loi ?? "", gtSap: (n) => THU_MA(n.x.ma_loi), render: (n) => <span style={{ whiteSpace: "nowrap" }} title={n.x.ten_ma}><b style={{ fontFamily: "ui-monospace, monospace", fontSize: 12 }}>{n.x.ma_loi}</b>{n.x.buoc ? <div className="muted" style={{ fontSize: 11 }}>{n.x.buoc}</div> : null}</span> },
-    { key: "loi", header: "Lỗi", loc: "chon", gt: (n) => QUY_TAC[n.x.quy_tac] ?? n.x.quy_tac, maxW: 230, render: (n) => <span title={QT_DAI[n.x.quy_tac]}><b>{QUY_TAC[n.x.quy_tac] ?? n.x.quy_tac}</b>{n.x.loi_ma && n.x.quy_tac === "TAY" ? ` · ${tenDm("LOI", n.x.loi_ma)}` : ""}</span> },
-    { key: "sodong", header: "Số dòng", loc: "so", gt: (n) => soDong(n.ds), align: "center", render: (n) => soDong(n.ds) > 1
-      ? <span className="badge final" title={`Vi phạm gộp trên ${soDong(n.ds)} dòng của PO: ${lietKe(n.ds.map((y) => y.part_code), 20)}`}>{soDong(n.ds)} dòng</span> : <span className="muted">1</span> },
-    { key: "lan", header: "Lần thứ", loc: "so", gt: (n) => n.x.so_lan, align: "center", render: (n) => n.x.so_lan > 1
-      ? <span className="badge final" title={`Lỗi này lặp ${n.x.so_lan} lần trên dòng (mỗi lần vi phạm ghi 1 lỗi): ${lietKe(n.ds.map((y) => ngay(y.ngay_tham_chieu ?? y.han)), 8)}`}>× {n.ds.length}{n.x.so_lan > n.ds.length ? ` / ${n.x.so_lan}` : ""}</span> : <span className="muted">1</span> },
-    { key: "po", header: "PO (mã phê duyệt)", loc: "chu", gt: (n) => `${maPo(n.x)} ${n.x.eo_code}`, render: (n) => <EoLink id={n.x.eo_id}>{maPo(n.x)}</EoLink> },
-    { key: "lk", header: "Linh kiện", loc: "chu", gt: (n) => n.ds.map((y) => `${y.part_code} ${y.part_name ?? ""}`).join(" "), maxW: 220, render: (n) => soDong(n.ds) > 1
-      ? <span title={lietKe(n.ds.map((y) => y.part_code), 30)}>{lietKe([...new Set(n.ds.map((y) => y.part_code))], 3)}</span>
-      : <><DongLink id={n.x.eo_item_id} ma={n.x.part_code} /> <span className="muted" style={{ fontSize: 11.5 }}>{n.x.part_name}</span></> },
-    { key: "kho", header: "Kho", loc: "chon", gt: (n) => n.x.kho ?? "", nhanChon: (v) => khoGon(v), maxW: 110, render: (n) => <span title={n.x.kho}>{khoGon(n.x.kho)}</span> },
-    { key: "doi_tac", header: "Đối tác", loc: "chon", gt: (n) => n.x.doi_tac ?? "", maxW: 120, render: (n) => n.x.doi_tac || <span className="muted">—</span> },
-    { key: "nguoi", header: "Người chịu", loc: "chon", gt: (n) => n.x.nguoi_vp ?? "", nhanChon: (v) => ten(v), render: (n) => <span title={n.x.nguoi_vp ?? ""}><b>{ten(n.x.nguoi_vp)}</b>{n.x.ai_ma && n.x.ai_ma !== "NGUOI_DAT" ? <div className="muted" style={{ fontSize: 11 }}>{tenDm("AI", n.x.ai_ma)}</div> : null}</span> },
-    { key: "han", header: "Mốc lỗi", loc: "ngay", gt: (n) => n.x.ngay_tham_chieu ?? n.x.han, render: (n) => <span title={`Mốc lỗi (hạn của quy tắc): ${ngayGio(n.x.han)}`}>{ngay(n.x.ngay_tham_chieu ?? n.x.han)}</span> },
-    { key: "han_gt", header: "Hạn giải trình", loc: "ngay", gt: (n) => n.x.han_gt, render: (n) => n.x.han_gt
-      ? <span style={{ whiteSpace: "nowrap", color: cho(n.x) ? "#c26400" : vp(n.x) ? "var(--danger-ink)" : undefined, fontWeight: cho(n.x) ? 700 : undefined }}>{ngayGio(n.x.han_gt)}
-        {cho(n.x) && <div style={{ fontSize: 11 }}>còn {n.x.con_gio_gt}h LV</div>}</span> : <span className="muted">—</span> },
-    { key: "cho", header: "Chờ / phản hồi", loc: "so", gt: (n) => (cho(n.x) ? n.x.tuoi_gio : null), align: "right", render: (n) => cho(n.x)
-      ? <b title={`Đã chờ ${n.x.tuoi_ngay} ngày lịch`} style={{ color: n.x.tuoi_gio >= d.rat_lau_gio ? "var(--danger-ink)" : n.x.tuoi_gio >= d.qua_lau_gio ? "#c26400" : undefined }}>{n.x.tuoi_gio}h LV</b>
-      : <span className="muted" title="Số ngày từ hạn đến lúc giải trình">sau {n.x.tuoi_ngay} ngày</span> },
-    { key: "nhac", header: "Nhắc", loc: "so", gt: (n) => n.x.so_nhac, align: "center", render: (n) => n.x.so_nhac ? <span title={`${n.x.so_nhac} lần nhắc trên dòng (${n.x.so_nhac_tay} nhắc tay) · gần nhất ${ngayGio(n.x.nhac_gan_nhat)}`}>{n.x.so_nhac}</span> : <span className="muted">0</span> },
-    { key: "gt", header: "Giải trình / lý do", loc: "chu", gt: (n) => n.x.gt_noi_dung ?? "", maxW: 260, render: (n) => n.x.gt_noi_dung ? <span title={`${ten(n.x.gt_boi)} · ${ngayGio(n.x.gt_luc)}\n${n.x.gt_noi_dung}`}>{n.x.gt_noi_dung}<AnhGt v={n.x.gt_hinh_anh} size={30} max={3} /> <NutMoGiaiTrinh id={n.x.gt_id} nhan="Mở ›" /></span> : <span className="muted">—</span> },
-    { key: "ceo", header: "Cấp CEO vì", loc: "chu", gt: (n) => (n.x.ceo_ly_do ?? []).join(" "), maxW: 220, render: (n) => n.x.ceo ? <span style={{ color: "#8a0010", fontSize: 12 }} title={n.x.ceo_ly_do.join("\n")}>{n.x.ceo_ly_do.join(" · ")}</span> : <span className="muted">—</span> },
-  ];
-
-  // ------ theo PO
-  const theoPo = gopTrung(loc, (l) => String(l.eo_id)).map(({ x, ds }) => ({
-    x, ds, cho: soVp(ds.filter(cho)), vi_pham: soVp(ds.filter(vp)), dong: new Set(ds.map((l) => l.eo_item_id)).size, muc: mucCao(ds.filter(cho).length ? ds.filter(cho) : ds),
-    qua_lau: ds.filter((l) => l.qua_lau).length, cho_lau: Math.max(0, ...ds.filter(cho).map((l) => l.tuoi_ngay)),
-    ncc: soVp(ds.filter((l) => l.ben === "NCC")), nb: soVp(ds.filter((l) => l.ben !== "NCC")),
-  })).sort((a, b) => b.cho - a.cho || MUC[b.muc].thu - MUC[a.muc].thu);
-  const colsPo: Col<(typeof theoPo)[number]>[] = [
-    { key: "act", header: "", render: (p) => <div style={{ display: "flex", gap: 6 }} onClick={(e) => e.stopPropagation()}>
-      {p.cho > 0 && d.co_the_gt && p.x.quy_tac !== "R5" && <button className="btn sm primary" onClick={() => setMd({ k: "po", eo: p.x.eo_id })}>Giải trình cả PO</button>}
-      {p.cho > 0 && d.quan_ly && <button className="btn sm" onClick={() => setMd({ k: "nhac", ids: p.ds.filter(cho).map((l) => l.id), ten: maPo(p.x) })}>Nhắc</button>}
-    </div> },
-    { key: "po", header: "PO (mã phê duyệt)", loc: "chu", gt: (p) => `${maPo(p.x)} ${p.x.eo_code}`, render: (p) => <EoLink id={p.x.eo_id}>{maPo(p.x)}</EoLink> },
-    { key: "muc", header: "Mức cao nhất", loc: "chon", gt: (p) => p.muc, nhanChon: (v) => MUC[v]?.l ?? v, gtSap: (p) => MUC[p.muc]?.thu, render: (p) => <MucBadge m={p.muc} /> },
-    { key: "cho", header: "Cần giải trình", loc: "so", gt: (p) => p.cho, align: "right", render: (p) => p.cho ? <b style={{ color: "#c26400" }}>{p.cho}</b> : <span className="muted">0</span> },
-    { key: "vp", header: "Vi phạm", loc: "so", gt: (p) => p.vi_pham, align: "right", render: (p) => p.vi_pham ? <b style={{ color: "var(--danger-ink)" }}>{p.vi_pham}</b> : <span className="muted">0</span> },
-    { key: "ben", header: "Lỗi đối tác / nội bộ", loc: "so", gt: (p) => p.ncc + p.nb, render: (p) => <span style={{ whiteSpace: "nowrap", fontSize: 12 }}>{p.ncc > 0 && <><BenBadge b="NCC" /> {p.ncc} </>}{p.nb > 0 && <><BenBadge b="NOI_BO" /> {p.nb}</>}</span> },
-    { key: "tong", header: "Tổng lỗi", loc: "so", gt: (p) => p.ds.length, align: "right", render: (p) => p.ds.length },
-    { key: "dong", header: "Số linh kiện có lỗi", loc: "so", gt: (p) => p.dong, align: "right", render: (p) => p.dong },
-    { key: "lk", header: "Linh kiện", loc: "chu", gt: (p) => p.ds.map((l) => l.part_code).join(" "), maxW: 240, render: (p) => lietKe(p.ds.map((l) => l.part_code), 4) },
-    { key: "lau", header: "Chờ lâu nhất", loc: "so", gt: (p) => (p.cho ? p.cho_lau : null), align: "right", render: (p) => p.cho ? `${p.cho_lau} ngày` : "—" },
-    { key: "nguoi", header: "Người đặt", loc: "chon", gt: (p) => p.x.nguoi_dat ?? "", nhanChon: (v) => ten(v), render: (p) => ten(p.x.nguoi_dat) },
-  ];
-
-  // ------ theo nguoi
-  const theoNguoi = gopTrung(loc, (l) => l.nguoi_vp ?? "").map(({ x, ds }) => {
-    const da = ds.filter((l) => !cho(l));
-    return { x, ds, cho: soVp(ds.filter(cho)), vi_pham: soVp(ds.filter(vp)), qua_lau: soVp(ds.filter((l) => l.qua_lau)), lap: soVp(ds.filter((l) => cho(l) && (l.so_lan_xau ?? l.so_lan) >= 2)),
-      ceo: new Set(ds.filter((l) => l.ceo).map((l) => l.eo_item_id)).size, da: da.length, po: new Set(ds.map((l) => l.eo_id)).size,
-      tb: da.length ? Math.round(da.reduce((s, l) => s + l.tuoi_ngay, 0) / da.length * 10) / 10 : null };
-  }).sort((a, b) => b.cho - a.cho || b.vi_pham - a.vi_pham || b.ds.length - a.ds.length);
-  const colsNguoi: Col<(typeof theoNguoi)[number]>[] = [
-    { key: "act", header: "", render: (p) => <div style={{ display: "flex", gap: 6 }} onClick={(e) => e.stopPropagation()}>
-      <button className="btn sm" onClick={() => { setLocCot({ nguoi: { chon: [p.x.nguoi_vp ?? ""] } }); set("kieu", ""); }}>Xem lỗi</button>
-      {p.cho > 0 && d.quan_ly && <button className="btn sm" onClick={() => setMd({ k: "nhac", ids: p.ds.filter(cho).map((l) => l.id), ten: ten(p.x.nguoi_vp) })}>Nhắc</button>}
-    </div> },
-    { key: "nguoi", header: "Người chịu lỗi", loc: "chon", gt: (p) => p.x.nguoi_vp ?? "", nhanChon: (v) => ten(v), render: (p) => <b title={p.x.nguoi_vp}>{ten(p.x.nguoi_vp) || "—"}</b> },
-    { key: "cho", header: "Cần giải trình", loc: "so", gt: (p) => p.cho, align: "right", render: (p) => p.cho ? <b style={{ color: "#c26400" }}>{p.cho}</b> : <span className="muted">0</span> },
-    { key: "vp", header: "Vi phạm", loc: "so", gt: (p) => p.vi_pham, align: "right", render: (p) => p.vi_pham ? <b style={{ color: "var(--danger-ink)" }} title="Hết hạn giải trình mà không giải trình">{p.vi_pham}</b> : <span className="muted">0</span> },
-    { key: "lau", header: `Quá lâu (≥ ${d.qua_lau_gio}h LV)`, loc: "so", gt: (p) => p.qua_lau, align: "right", render: (p) => p.qua_lau || <span className="muted">0</span> },
-    { key: "lap", header: "Lặp liên tiếp", loc: "so", gt: (p) => p.lap, align: "right", render: (p) => p.lap || <span className="muted">0</span> },
-    { key: "ceo", header: "Dòng cấp CEO", loc: "so", gt: (p) => p.ceo, align: "right", render: (p) => p.ceo || <span className="muted">0</span> },
-    { key: "tong", header: "Tổng lỗi", loc: "so", gt: (p) => p.ds.length, align: "right", render: (p) => p.ds.length },
-    { key: "po", header: "Số PO", loc: "so", gt: (p) => p.po, align: "right", render: (p) => p.po },
-    { key: "da", header: "Đã giải trình", loc: "so", gt: (p) => p.da, align: "right", render: (p) => p.da },
-    { key: "tb", header: "TB ngày đến khi giải trình", loc: "so", gt: (p) => p.tb, align: "right", render: (p) => p.tb ?? "—" },
-  ];
-
-  // ------ theo MA LOI (v0.091): tong hop tren MOI trang thai -> bam "Xem chi tiết" = loc ma + Theo loi
-  const theoMa = gopTrung(locChung, (l) => l.ma_loi ?? l.quy_tac).map(({ x, ds: dsDong }) => {
-    const vps = gomLoi(dsDong);
-    const ds: L[] = vps.map((v) => ({ ...v.x, _tt: v.ds.some(cho) ? "cho" : v.ds.some(vp) ? "vp" : v.ds.some((l) => !tuDong(l)) ? "da" : "tu" }));
-    const choN = ds.filter((v) => v._tt === "cho").length, tu = ds.filter((v) => v._tt === "tu").length, vpN = ds.filter((v) => v._tt === "vp").length, da = ds.length - choN - tu - vpN;
-    const dem = (f: (l: L) => string | null) => { const m = new Map<string, number>(); for (const l of ds) { const k = f(l); if (k) m.set(k, (m.get(k) ?? 0) + 1); } return [...m.entries()].sort((a, b) => b[1] - a[1]); };
-    return { x, ds, cho: choN, vp: vpN, da, tu, pct: ds.length ? Math.round((da / ds.length) * 100) : 0, qua_lau: ds.filter((l) => l.qua_lau).length,
-      po: new Set(ds.map((l) => l.eo_id)).size, dong: soDong(dsDong), nguoi: dem((l) => l.nguoi_vp), ai: dem((l) => l.gt_ai_ma) };
-  }).sort((a, b) => THU_MA(a.x.ma_loi ?? "") - THU_MA(b.x.ma_loi ?? ""));
-  const xemMa = (ma: string) => { setLocCot({ ma: { chon: [ma] } }); setSp((s) => { const n = new URLSearchParams(s); n.set("tt", "tat_ca"); ["kpi", "kieu"].forEach((k) => n.delete(k)); return n; }, { replace: true }); };
-  const colsMa: Col<(typeof theoMa)[number]>[] = [
-    { key: "act", header: "", render: (p) => <button className="btn sm" onClick={(e) => { e.stopPropagation(); xemMa(p.x.ma_loi); }}>Xem chi tiết</button> },
-    { key: "ma", header: "Mã lỗi", loc: "chu", gt: (p) => p.x.ma_loi, render: (p) => <b style={{ fontFamily: "ui-monospace, monospace" }}>{p.x.ma_loi}</b> },
-    { key: "ten", header: "Tên lỗi", loc: "chu", gt: (p) => p.x.ten_ma, maxW: 280, render: (p) => p.x.ten_ma },
-    { key: "buoc", header: "Bước", loc: "chon", gt: (p) => p.x.buoc ?? "", render: (p) => p.x.buoc ?? <span className="muted">—</span> },
-    { key: "ben", header: "Bên chịu", loc: "chon", gt: (p) => p.x.ben ?? "", nhanChon: (v) => BEN[v]?.l ?? v, render: (p) => <BenBadge b={p.x.ben} /> },
-    { key: "tong", header: "Lỗi", loc: "so", gt: (p) => p.ds.length, align: "right", render: (p) => <b title="Số lỗi (gộp: cùng lỗi, cùng PO, cùng kỳ) — mọi trạng thái">{soLuong(p.ds.length)}</b> },
-    { key: "vp", header: "Vi phạm", loc: "so", gt: (p) => p.vp, align: "right", render: (p) => p.vp ? <b style={{ color: "var(--danger-ink)" }} title="Hết hạn giải trình mà không giải trình">{soLuong(p.vp)}</b> : <span className="muted">0</span> },
-    { key: "cho", header: "Cần GT", loc: "so", gt: (p) => p.cho, align: "right", render: (p) => p.cho ? <b style={{ color: "#c26400" }}>{soLuong(p.cho)}</b> : <span className="muted">0</span> },
-    { key: "da", header: "Đã GT", loc: "so", gt: (p) => p.da, align: "right", render: (p) => soLuong(p.da) },
-    { key: "tu", header: "Đã khắc phục", loc: "so", gt: (p) => p.tu, align: "right", render: (p) => p.tu ? <span title="Hệ thống tự đóng vì đã khắc phục trong hạn — không tính vi phạm">{soLuong(p.tu)}</span> : <span className="muted">0</span> },
-    { key: "pct", header: "% giải trình", loc: "so", gt: (p) => p.pct, align: "right", render: (p) => <b style={{ color: p.pct < 30 ? "var(--danger-ink)" : p.pct < 70 ? "#c26400" : "var(--ok-ink)" }}>{p.pct}%</b> },
-    { key: "lau", header: `Chờ ≥ ${d.qua_lau_gio}h LV`, loc: "so", gt: (p) => p.qua_lau, align: "right", render: (p) => p.qua_lau || <span className="muted">0</span> },
-    { key: "po", header: "Số PO · dòng", loc: "so", gt: (p) => p.po, align: "right", render: (p) => <>{p.po}<span className="muted"> · {p.dong}</span></> },
-    { key: "nguoi", header: "Bị gán nhiều nhất", maxW: 200, render: (p) => p.nguoi.slice(0, 3).map(([k, n]) => `${ten(k)} (${n})`).join(", ") || "—" },
-    { key: "ai", header: "Nguyên nhân theo giải trình", maxW: 220, render: (p) => p.ai.length ? p.ai.slice(0, 3).map(([k, n]) => `${tenDm("AI", k)} (${n})`).join(", ") : <span className="muted">chưa có giải trình</span> },
-  ];
-
-  // Excel: dung cac loi DANG HIEN (ap ca loc cot bang Theo loi)
-  const xuat = () => exportRowsToXlsx(kieu === "loi" ? locVaSap(nhom, colsLoi, locCot, null).flatMap((n) => n.ds) : loc, [
-    { header: "Mã lỗi", get: (l) => l.ma_loi }, { header: "Tên mã lỗi", get: (l) => l.ten_ma }, { header: "Bước", get: (l) => l.buoc },
-    { header: "Bên chịu", get: (l) => BEN[l.ben]?.l ?? "" },
-    { header: "Mức độ", get: (l) => MUC[l.muc]?.l }, { header: "Trạng thái", get: (l) => vp(l) ? "Vi phạm (hết hạn không giải trình)" : cho(l) ? "Cần giải trình" : l.tu_dong === "CU" ? "Bỏ qua (lỗi cũ trước 01/11 / chốt trước đào tạo 20/11/2026)" : tuDong(l) ? "Đã khắc phục" : "Đã giải trình" },
-    { header: "Hạn giải trình", get: (l) => ngayGio(l.han_gt) },
-    { header: "Lỗi", get: (l) => QUY_TAC[l.quy_tac] ?? l.quy_tac }, { header: "Lần thứ", get: (l) => `${l.lan_thu}/${l.so_lan}` },
-    { header: "Mã phê duyệt", get: (l) => l.approval_code }, { header: "Mã EO", get: (l) => l.eo_code },
-    { header: "Mã linh kiện", get: (l) => l.part_code }, { header: "Tên linh kiện", get: (l) => l.part_name }, { header: "Kho", get: (l) => l.kho }, { header: "Đối tác", get: (l) => l.doi_tac },
-    { header: "Người chịu lỗi", get: (l) => l.nguoi_vp }, { header: "Ai (loại)", get: (l) => tenDm("AI", l.ai_ma) }, { header: "Lỗi gì", get: (l) => tenDm("LOI", l.loi_ma) },
-    { header: "Ngày lỗi", get: (l) => ngay(l.ngay_tham_chieu ?? l.han) }, { header: "Mốc lỗi", get: (l) => ngayGio(l.han) },
-    { header: "Số ngày chờ / đến khi giải trình", get: (l) => l.tuoi_ngay }, { header: "Giờ làm việc chờ / đến khi giải trình", get: (l) => l.tuoi_gio }, { header: "Số lần nhắc (dòng)", get: (l) => l.so_nhac },
-    { header: "Tự đóng", get: (l) => (l.tu_dong === "QUA_HAN" ? "Hết hạn giải trình - vi phạm" : l.tu_dong === "CU" ? "Bỏ qua - lỗi cũ" : l.tu_dong ? "Đã khắc phục" : "") }, { header: "Giải trình", get: (l) => l.gt_noi_dung }, { header: "Giải trình bởi", get: (l) => l.gt_boi }, { header: "Giải trình lúc", get: (l) => ngayGio(l.gt_luc) },
-    { header: "Cấp CEO vì", get: (l) => (l.ceo_ly_do ?? []).join("; ") },
-  ], `vi-pham_${new Date().toISOString().slice(0, 10)}.xlsx`, "Vi pham");
-
-  // nhom trang thai + nhom canh bao (KPI cu) gop 1 o chon co so dem - gia tri "tt:x" / "kpi:x"
-  const nhomVal = kpi ? `kpi:${kpi}` : `tt:${TT_DEF.some((x) => x.k === tt) ? tt : "tat_ca"}`;
-  const datNhom = (v: string) => {
-    const [loai, k] = v.split(":");
-    setSp((s) => { const n = new URLSearchParams(s); if (loai === "kpi") { n.set("kpi", k); n.delete("tt"); } else { n.delete("kpi"); if (k === (ben ? "mo" : "cho")) n.delete("tt"); else n.set("tt", k); } return n; }, { replace: true });
-    setChon(new Set());
-  };
-  const soHien = kieu === "ma" ? theoMa.length : kieu === "po" ? theoPo.length : kieu === "nguoi" ? theoNguoi.length : nhom.length;
-  const donVi = kieu === "ma" ? "mã lỗi" : kieu === "po" ? "PO" : kieu === "nguoi" ? "người" : "lỗi";
-
+  const tt = sp.get("tt") ?? "cho";
+  const laXl = tt === "xl";
+  const xem = sp.get("xem") || "cua_toi";
+  const datXem = (v: string) => setSp((s) => { const n = new URLSearchParams(s); n.set("xem", v); return n; }, { replace: true });
+  const qt = (sp.get("qt") ?? "").split("|").filter(Boolean);
+  const maUrl = (sp.get("ma") ?? "").split("|").filter(Boolean), nguoiUrl = sp.get("nguoi") ?? "";
+  const [chon, setChon] = useState<Set<string | number>>(new Set());
+  const [gtv, setGtv] = useState<number | null>(null);
+  const [tam, setTam] = useState<{ e: number; i: number } | null>(null);
+  const [gt, setGt] = useState<DongLoi[] | null>(null);
+  const [nhac, setNhac] = useState<number[] | null>(null);
+  const [moBl, setMoBl] = useState(false);
+  const [bl, setBl] = useState<GtBoLoc>(BO_LOC_TRONG);
+  useThanhTren({ boLoc: () => setMoBl(true) }, []);
+  const ttCua = (l: L) => (l.vi_pham ? "VI_PHAM" : l.trang_thai === "CHO_GIAI_TRINH" ? (l.sap_het ? "QUA_HAN" : "CHO") : l.tu_dong ? "TU" : "DA_GT");
+  const tatCa = useMemo(() => (d?.rows ?? []).map((l) => ({
+    id: l.id, e: l.eo_id, i: l.eo_item_id, po: l.approval_code || l.eo_code, lk: l.part_code ?? "", lkTen: l.part_name ?? "", ma: l.ma_loi ?? l.quy_tac, ten: l.ten_ma ?? "",
+    ben: l.ben, gd: l.buoc ?? "", ai: l.ben === "NCC" ? l.doi_tac || "NCC" : ten(l.nguoi_vp) || "—", tt: ttCua(l), luc: String(l.han ?? l.created_at ?? "").slice(0, 10),
+    han: l.han_gt ?? null, gtId: l.gt_id ?? null, nd: l.gt_noi_dung ?? null, nhac: l.so_nhac ?? 0, _toi: !!l.cua_toi, _qt: l.quy_tac, _nguoi: l.nguoi_vp,
+  } as DongLoi & { _toi: boolean; _qt: string; _nguoi: string })), [d]);
+  const rows = tatCa.filter((l) => (laXl ? ["DA_GT", "TU", "VI_PHAM"].includes(l.tt) : tt === "cho" ? ["CHO", "QUA_HAN"].includes(l.tt) : tt === "mo" ? ["CHO", "QUA_HAN", "VI_PHAM"].includes(l.tt) : true)
+    && (laXl || xem !== "cua_toi" || l._toi) && (!qt.length || qt.includes(l._qt)) && (!maUrl.length || maUrl.includes(l.ma)) && (!nguoiUrl || l._nguoi === nguoiUrl)
+    && (!bl.chon.ben?.length || bl.chon.ben.includes(l.ben === "NCC" ? "Đối tác" : "Nội bộ")) && (!bl.chon.ma?.length || bl.chon.ma.includes(l.ma)));
+  const daChon = rows.filter((l) => chon.has(l.id));
+  const giaiTrinh = (ds: DongLoi[]) => { const c = ds.filter((l) => ["CHO", "QUA_HAN"].includes(l.tt)); if (!c.length) { toast("Không có lỗi chờ giải trình"); return; } setGt(c); };
+  const dongGt = (ds: DongLoi[]) => [...new Map(ds.map((l) => [l.i, { item_id: l.i, eo_id: l.e, ma_po: l.po, part_code: l.lk, part_name: l.lkTen }])).values()];
+  if (q.isLoading || !d) return <Spinner />;
   return (
-    <>
-      <PageHeader title="Giải trình & nhắc lỗi" />
-      <Card>
-        {/* thanh thao tac gon (giong Don PO): pham vi · nhom · cach xem · tim · loc dang ap · so dong · thao tac */}
-        <FilterBar>
-          <div className="seg" role="tablist">
-            {[["cua_toi", `Của tôi (${soVp((d.rows ?? []).filter((l) => l.cua_toi && cho(l)))})`], ["tat_ca", d.tat_ca ? "Toàn bộ" : "Phạm vi của tôi"]].map(([k, t]) => (
-              <button key={k} role="tab" aria-selected={xem === k} className={xem === k ? "on" : ""}
-                onClick={() => { set("xem", k); setChon(new Set()); }}>{t}</button>
-            ))}
-          </div>
-          <select className="select tb" style={{ width: 250, borderColor: nhomVal !== "tt:cho" ? "var(--brand-yellow-btn)" : undefined }} value={nhomVal} onChange={(e) => datNhom(e.target.value)} title="Nhóm trạng thái / cảnh báo (số = vi phạm gộp theo bộ lọc hiện tại)">
-            <optgroup label="Trạng thái">
-              {TT_DEF.map((x) => <option key={x.k} value={`tt:${x.k}`}>{x.l} ({soLuong(demTt(x.k))})</option>)}
-              <option value="tt:tat_ca">Mọi trạng thái ({soLuong(demTt(""))})</option>
-            </optgroup>
-            <optgroup label="Cảnh báo">
-              {KPI_DEF.map((k) => <option key={k.k} value={`kpi:${k.k}`} title={k.sub}>{k.l} ({soLuong(k.k === "ceo" ? soCaCeo : dem(k.k))}{k.k === "ceo" ? " ca" : ""})</option>)}
-            </optgroup>
-          </select>
-          <select className="select tb" style={{ width: 175 }} value={kieu} onChange={(e) => set("kieu", e.target.value === "loi" ? "" : e.target.value)} title="Cách xem">
-            <option value="loi">Xem: theo lỗi</option><option value="po">Xem: theo PO</option><option value="nguoi">Xem: theo người</option><option value="ma">Xem: theo mã lỗi</option>
-          </select>
-          <div style={{ position: "relative", flex: "1 1 200px", maxWidth: 300 }}>
-            <I.search width={15} height={15} style={{ position: "absolute", left: 11, top: 9, color: "var(--text-faint)" }} />
-            <input className="input tb" style={{ paddingLeft: 32 }} placeholder="Tìm mã PO, mã / tên LK, người, nội dung giải trình…" value={tim} onChange={(e) => setTim(e.target.value)} />
-          </div>
-          {ben && <span className="qv-chip on" style={{ display: "inline-flex", gap: 4 }} title="Bên chịu lỗi (menu Lỗi đối tác / Lỗi nội bộ)">Bên chịu: {BEN[ben]?.l ?? ben}<span role="button" style={{ cursor: "pointer" }} onClick={() => set("ben", "")}>×</span></span>}
-          {qt.length > 0 && <span className="qv-chip on" style={{ display: "inline-flex", gap: 4 }} title="Loại lỗi (menu cấp 2)">{qt.map((k) => QUY_TAC[k] ?? k).join(", ")}<span role="button" style={{ cursor: "pointer" }} onClick={() => set("qt", "")}>×</span></span>}
-          {coLoc && <RefreshFiltersBtn onClick={xoaLoc} />}
-          <div style={{ flex: 1 }} />
-          <span className="muted" style={{ fontSize: 12, whiteSpace: "nowrap" }} title={xem === "cua_toi" ? `Bạn có ${soVpCho} lỗi cần giải trình trên ${poCho} PO — giải trình trước hạn 16 giờ làm việc thì không bị ghi vi phạm` : undefined}>
-            <b style={{ color: "var(--text)" }}>{soLuong(soHien)}</b> {donVi}{xem === "cua_toi" && soVpCho > 0 ? <> · <b style={{ color: "#c26400" }}>{soVpCho} cần GT</b> / {poCho} PO</> : null}</span>
-          {kieu === "loi" && idsChon.length > 0 && <>
-            <span className="qv-chip on" style={{ display: "inline-flex", gap: 4 }}>Đã chọn {nhomChon.length} · {idsChon.length} lỗi{loaiChon.length > 1 ? ` · ${loaiChon.length} loại` : ""}<span role="button" style={{ cursor: "pointer" }} onClick={() => setChon(new Set())}>×</span></span>
-            {d.co_the_gt && <button className="btn sm primary" disabled={loaiChon.length > 1} title={loaiChon.length > 1 ? "Chỉ giải trình chung được các lỗi cùng loại — bỏ chọn bớt hoặc lọc cột Lỗi" : "1 nội dung giải trình cho mọi lỗi đã chọn"}
-              onClick={() => setMd({ k: "nhieu", nhom: nhomChon })}>Giải trình chung</button>}
-            {d.quan_ly && <button className="btn sm" onClick={() => setMd({ k: "nhac", ids: idsChon, ten: `${chon.size} nhóm lỗi đã chọn` })}><I.bell width={14} height={14} /> Nhắc nhở</button>}
-          </>}
-          {xem === "cua_toi" && choCua.length > 0 && d.co_the_gt && kieu === "loi" && !idsChon.length && <button className="btn sm" onClick={() => { const n = gomLoi(choCua).sort((a, b) => MUC[b.x.muc].thu - MUC[a.x.muc].thu)[0]; if (n) setMd({ k: "gt", x: n.x }); }}>Giải trình lỗi nặng nhất</button>}
-          <button className="btn sm" style={{ padding: "0 9px" }} onClick={xuat} title="Xuất các lỗi đang lọc ra Excel"><I.download width={14} height={14} /></button>
-          <Popover align="right" width={460} btnClass="btn sm ghost" title="Chú giải mức độ, lỗi / vi phạm" label={<I.help width={15} height={15} />}>
-            <div style={{ fontSize: 12, lineHeight: 1.55 }}>
-              <div><b>Lỗi</b> = chạm quy tắc, phải giải trình trong 16 giờ làm việc. <b>Vi phạm</b> = hết hạn mà không giải trình. Đếm gộp: cùng lỗi, cùng PO, cùng kỳ.</div>
-              <div style={{ marginTop: 4 }}><b>Bên chịu:</b> <BenBadge b="NCC" /> chưa có / quá ngày DK (R1, R4) · <BenBadge b="NOI_BO" /> không thúc NCC (R3), chậm duyệt (R5). Đã giải trình thì theo “Do ai” đã chọn.</div>
-              <div style={{ marginTop: 6, display: "grid", gap: 4 }}>{Object.entries(MUC).sort((a, b) => b[1].thu - a[1].thu).map(([k, m]) => <div key={k}><MucBadge m={k} /> {m.gt}</div>)}</div>
-              <div className="muted" style={{ marginTop: 6 }}>Lọc / sắp xếp từng cột: bấm biểu tượng phễu / tiêu đề cột.{d.danh_gia_luc ? ` Kiểm tra lỗi lúc ${ngayGio(d.danh_gia_luc)}.` : ""}{" "}Ca CEO: <Link to="/ca-ceo">PO tồn CEO →</Link></div>
-            </div>
-          </Popover>
-        </FilterBar>
-        {thongBao && <div className="qv-alert ok" style={{ display: "block", marginBottom: 8 }}>{thongBao} <span role="button" style={{ cursor: "pointer", marginLeft: 8 }} onClick={() => setThongBao("")}>×</span></div>}
-
-        {kieu === "ma" ? <DataTable cols={colsMa} rows={theoMa} keyOf={(p) => p.x.ma_loi ?? p.x.quy_tac} pageSize={20} timKiem={false} onRowClick={(p) => xemMa(p.x.ma_loi)} empty="Không có lỗi theo bộ lọc." />
-          : kieu === "po" ? <DataTable cols={colsPo} rows={theoPo} keyOf={(p) => p.x.eo_id} pageSize={15} timKiem={false} onRowClick={(p) => qv.openEo(p.x.eo_id)} empty="Không có lỗi theo bộ lọc." />
-          : kieu === "nguoi" ? <DataTable cols={colsNguoi} rows={theoNguoi} keyOf={(p) => p.x.nguoi_vp ?? "-"} pageSize={15} timKiem={false} empty="Không có lỗi theo bộ lọc." />
-          : <DataTable cols={colsLoi} rows={nhom} keyOf={khoaNhom} pageSize={15} timKiem={false} onRowClick={(n) => setChiTiet(n)} loc={locCot} onLoc={setLocCot}
-              empty={xem === "cua_toi" && tt === "cho" && !coLoc ? "✓ Bạn không có lỗi chờ giải trình." : "Không có lỗi theo bộ lọc."} />}
-      </Card>
-
-      {chiTiet && <ChiTietViPham n={chiTiet} d={d} tenDm={tenDm} onClose={() => setChiTiet(null)}
-        onGt={() => setMd({ k: "gt", x: chiTiet.x })} onPo={() => setMd({ k: "po", eo: chiTiet.x.eo_id })} onNdk={() => setMd({ k: "ndk", x: chiTiet.x })}
-        onNhac={() => setMd({ k: "nhac", ids: chiTiet.ds.filter(cho).map((l) => l.id), ten: `${chiTiet.x.part_code} (${maPo(chiTiet.x)})` })}
-        onDong={() => qv.openDong(chiTiet.x.eo_item_id)} />}
-      {md?.k === "gt" && <GiaiTrinhModal dong={choDong(md.x)} onClose={() => setMd(null)} onSaved={() => { setChiTiet(null); xong("Đã gửi giải trình."); }} />}
-      {md?.k === "po" && <GiaiTrinhPoModal eoId={md.eo} onClose={() => setMd(null)} onSaved={(kq) => { setChiTiet(null); xong(`Đã giải trình chung cả PO: ${kq.so_loi} lỗi trên ${kq.so_dong} linh kiện.`); }} />}
-      {md?.k === "ndk" && <NgayHangVeModal dong={choDong(md.x)} onClose={() => setMd(null)} onSaved={() => xong()} />}
-      {md?.k === "nhieu" && <GiaiTrinhNhieuModal nhom={md.nhom} onClose={() => setMd(null)} onSaved={(kq) => { setChon(new Set()); xong(`Đã giải trình chung ${kq.so_loi} lỗi trên ${kq.so_dong} linh kiện (${kq.so_po} PO).`); }} />}
-      {md?.k === "nhac" && <NhacNhoModal ids={md.ids} ten={md.ten} onClose={() => setMd(null)} onSaved={(m) => { setChon(new Set()); xong(m); }} />}
-    </>
+    <div className="gd-p">
+      {!laXl && <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
+        <span className="seg"><button className={xem === "cua_toi" ? "on" : ""} onClick={() => datXem("cua_toi")}>Lỗi của tôi</button><button className={xem !== "cua_toi" ? "on" : ""} onClick={() => datXem("tat_ca")}>Tất cả</button></span>
+        <span className="muted" style={{ fontSize: 13 }}>Quy tắc: R5 chậm duyệt · R3 không thúc NCC · R1 chưa có ngày DK · R4 quá ngày DK · ghi tay</span></div>}
+      <BangDemo id={laXl ? "gtxl" : "gt"} tieuDe={laXl ? "Lỗi đã xử lý" : tt === "cho" ? "Lỗi chờ giải trình" : "Danh sách lỗi"} dong={rows} tenFile={laXl ? "loi_da_xu_ly" : "loi_cho_giai_trinh"}
+        cot={cotLoi(setGtv, laXl ? [{ k: "nd", l: "Nội dung giải trình", t: "text", v: (r) => r.nd ?? "", m: "sub" }] : [{ k: "nhac", l: "Bị nhắc", t: "num", al: "r", m: "meta" }])}
+        chon={laXl ? undefined : chon} onChon={laXl ? undefined : setChon} bam={(l) => setTam({ e: l.e, i: l.i })} />
+      {!laXl && (daChon.length ? (
+        <ThanhViec buoc={`Đã chọn ${daChon.length}`} buocXanh vaiTro="Lỗi / việc" moTa="Thao tác áp cho mọi mục đã chọn" chinh={{ label: "Giải trình ›", onClick: () => giaiTrinh(daChon) }}
+          phu={[{ label: "🔔 Nhắc giải trình", onClick: () => setNhac(daChon.map((l) => l.id)) }, { label: "Bỏ chọn", onClick: () => setChon(new Set()) }]} />
+      ) : (
+        <ThanhViec buoc="Giải trình & nhắc" vaiTro="Theo dõi tiến độ" moTa="Chọn lỗi để giải trình chung, nhắc, hoặc chốt vi phạm khi hết hạn"
+          chinh={{ label: "Giải trình ›", onClick: () => giaiTrinh(rows.filter((l) => l.tt === "QUA_HAN").length ? rows.filter((l) => l.tt === "QUA_HAN") : rows) }}
+          phu={[{ label: "🔔 Nhắc giải trình", onClick: () => setNhac(rows.map((l) => l.id)) }]} />
+      ))}
+      {moBl && <NganBoLoc gt={bl} onClose={() => setMoBl(false)} onApDung={(g) => { setBl(g); setMoBl(false); }}
+        nhom={[["ben", "Bên chịu", ["Đối tác", "Nội bộ"]], ["ma", "Mã lỗi", [...new Set(tatCa.map((l) => l.ma))].sort()]]} />}
+      {gtv != null && <GiaiTrinhChiTiet id={gtv} onClose={() => setGtv(null)} />}
+      {tam && <TamDongPo eoId={tam.e} itemId={tam.i} onClose={() => { setTam(null); qc.invalidateQueries({ queryKey: ["vi-pham"] }); }} />}
+      {gt && <GiaiTrinhDongModal dongs={dongGt(gt)} onClose={() => setGt(null)} onSaved={() => { setGt(null); setChon(new Set()); qc.invalidateQueries(); }} />}
+      {nhac && <NhacNhoModal ids={nhac} ten={`${nhac.length} lỗi`} onClose={() => setNhac(null)} onSaved={(m) => { setNhac(null); setChon(new Set()); toast(m); qc.invalidateQueries({ queryKey: ["vi-pham"] }); }} />}
+    </div>
   );
 }
 
-function NhacNhoModal({ ids, ten: tenNhom, onClose, onSaved }: { ids: number[]; ten: string; onClose: () => void; onSaved: (msg: string) => void }) {
+export function NhacNhoModal({ ids, ten: tenNhom, onClose, onSaved }: { ids: number[]; ten: string; onClose: () => void; onSaved: (msg: string) => void }) {
   const [noiDung, setNoiDung] = useState("");
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");

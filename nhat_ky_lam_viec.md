@@ -4,6 +4,23 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.180: "Giống 100% demo" — đợt 4: 14 màn Lỗi & giải trình
+
+- Yêu cầu (nguyên văn): "Duyệt, làm đợt 4". v0.179 (danh sách) đã đưa lên bản thật trước khi làm.
+- **Lỗi theo PO** (`pages/LoiTheoPo.tsx` viết lại, 10 menu phụ, đường dẫn như cũ): 4 ô số (PO có lỗi, LK có lỗi, lỗi đối tác, lỗi nội bộ) · dải "PO có lỗi theo giai đoạn
+  phát sinh" (Theo giai đoạn, Cần giải trình) · thẻ mã lỗi bấm lọc (Lỗi đối tác / nội bộ) · bảng: Theo PO / giai đoạn = gom PO (tiêu đề, NCC, giai đoạn PO, lỗi gì,
+  bên, số lần, chờ GT, hạn GT gần nhất; bấm = trang PO tab Lỗi), Theo LK / mã / ai = bảng tổng hợp (bấm mã → danh sách lỗi mã đó, ai → lỗi người đó, LK → tấm đơn đặt),
+  các menu còn lại = danh sách từng lỗi (cột lỗi chung). Cần GT / sắp hết hạn: tick → thanh việc Giải trình (1 nội dung chung theo dòng LK) / Nhắc người chịu lỗi.
+- **Giải trình & nhắc / Đã xử lý** (`/vi-pham`, `?tt=xl`): "Lỗi của tôi / Tất cả" + quy tắc + bảng lỗi (cột Bị nhắc / Nội dung giải trình), tick → giải trình chung / nhắc.
+  Màn cũ (3 cách xem, mức độ, chi tiết vi phạm) thay bằng bảng + tấm đơn đặt; link cũ `?tt= ?qt= ?ma= ?nguoi=` vẫn lọc.
+- **Sổ giải trình**: 4 ô số + bảng (mã, ngày, người, phạm vi, PO, mã lỗi, số lỗi, nguyên nhân, nội dung, ảnh, sớm / trễ); mở 1 lần = tấm theo demo (3 ô số, nguyên nhân,
+  nội dung, ảnh, các lỗi được đóng → mở PO). **Bảng mã lỗi**: ghi chú + bảng (mã, tên, bên chịu, giai đoạn, hạn GT, số lần; cột cũ ẩn), bấm mã → danh sách lỗi.
+- Dùng chung: `gd/CotLoi.tsx` (cột bảng lỗi). API `/loi-po` thêm `han_gt`, `gt_id`, `gt_nd` mỗi lỗi + `td_eo` (tiêu đề PO).
+- CSS `gd/bo-sung.css`: nút / ô nhập `letter-spacing: normal` (Tailwind đặt inherit), `.seg>button` bỏ min-height của theme cũ.
+- Kiểm thử: typecheck + build; so ảnh dữ liệu mẫu 14 màn × 3 khổ ≤ 0,8% trừ Sổ giải trình 1,07–1,38% (nhãn phạm vi thật "Nhiều PO" khác demo "Nhóm nhiều PO"); chạy lại
+  toàn bộ 87 cặp đã chuyển: lớn nhất 1,38%. Dữ liệu thật local: 8 đường dẫn mở đúng tiêu đề / số dòng, mở 1 lần giải trình được; không lỗi trình duyệt.
+- Bảng mã lỗi: hạn GT ghi theo luật thật (16 giờ LV mọi lỗi phải giải trình; mã CEO "—"), demo ghi 24h cho lỗi đối tác.
+
 ## 01/12/2026 — v0.179: "Giống 100% demo" — đợt 3: danh sách PO, LK tồn, PO tồn CEO, màn chờ duyệt
 
 - Yêu cầu (nguyên văn): "Duyệt, làm đợt 3". v0.178 (chi tiết PO) đã đưa lên bản thật trước khi làm.

@@ -128,6 +128,35 @@ function ycTatCaMau() {
   return { rows: (D.YC as any[]).map((y) => ({ id: y.id, ma: y.ma, loai: y.loai, item_ids: y.dongIds, trang_thai: y.tt })) };
 }
 
+// ---------- man loi (dot 4): loi theo PO, giai trinh & nhac, so giai trinh, bang ma loi ----------
+function loiPoMau() {
+  const dong = (D.DONG as any[]).map((x) => { const p = PO[x.poId - 1];
+    return { i: x.id, e: x.poId, po: p.po || p.eo, lk: x.ma, ten_lk: x.ten, kho: x.kho, ncc: x.ncc, nguoi_dat: x.nguoi, ngay_bh: p.ngBh, gd: x.gd, gd_ten: "", dat: x.dat, ve: x.ve, thieu: x.dat - x.ve }; });
+  return { luc: "", tat_ca: true, dong, td_eo: Object.fromEntries(PO.map((p) => [String(p.id), p.td])),
+    loi: LOI.map((l) => ({ id: l.id, i: l.dongId, e: l.poId, ma: l.ma, ten: l.ten, gd: l.gd, ben: l.ben, ai: l.ben === "NCC" ? `NCC · ${l.ai}` : l.ai,
+      tt: l.tt === "TU" ? "KHAC_PHUC" : l.tt, ngay: l.luc, han_gt: l.han, gt_id: l.gt ?? null, gt_nd: l.nd || null })) };
+}
+function viPhamMau() {
+  return { tat_ca: true, quan_ly: true, co_the_gt: true, me: ME_EMAIL, vai_tro: "Admin", qua_lau_gio: 8, rat_lau_gio: 16, danh_gia_luc: null,
+    rows: LOI.map((l) => { const p = PO[l.poId - 1]; const x = (D.DONG as any[])[l.dongId - 1];
+      return { id: l.id, eo_id: l.poId, eo_item_id: l.dongId, approval_code: p.po || null, eo_code: p.eo, part_code: x.ma, part_name: x.ten, ma_loi: l.ma, ten_ma: l.ten, ben: l.ben,
+        buoc: l.gd, nguoi_vp: l.ben === "NCC" ? null : l.ai, doi_tac: x.ncc, trang_thai: ["CHO", "QUA_HAN", "VI_PHAM"].includes(l.tt) ? "CHO_GIAI_TRINH" : "DA_GIAI_TRINH",
+        sap_het: l.tt === "QUA_HAN", vi_pham: l.tt === "VI_PHAM", tu_dong: l.tt === "TU" ? "KHAC_PHUC" : null, han: l.luc, created_at: l.luc, han_gt: l.han,
+        gt_id: l.gt ?? null, gt_noi_dung: l.nd || null, so_nhac: l.id % 4, cua_toi: l.ai === D.ME || l.id % 3 === 0, quy_tac: "MAU" }; }) };
+}
+const PV_MAU: Record<string, string> = { "1 dòng": "DONG", "Cả PO": "PO", "Nhóm nhiều PO": "NHIEU_PO" };
+function soGtMau() {
+  return { tu_ngay: "2026-11-20", rows: (D.GTS as any[]).map((g) => ({ id: g.id, khoa: "G" + g.id, mau_code: g.code, luc: g.luc, nguoi: g.ai, loai: PV_MAU[g.pv] ?? g.pv,
+    po: g.po.map((ma: string, i: number) => ({ id: i + 1, ma })), so_po: g.po.length, ma_loi: g.mas, so_loi: g.n, loi_ma: g.nn, noi_dung: g.nd,
+    hinh_anh: g.anh ? Array.from({ length: g.anh }, () => ({ url: "#" })) : null, som_gio: g.som })) };
+}
+function maLoiMau() {
+  return { so_ngay_tu_dong: 7, dem_gd: {}, dem_ceo: Object.fromEntries(Object.keys(D.CEO_T).map((k) => [k, 0])),
+    bang: [...(D.MALOI as any[]).map((m) => ({ ma: m[0], ten: m[1], nhom: "HE_THONG", buoc: m[3], giai_trinh: true, mo_ta: "" })),
+      ...Object.entries(D.CEO_T as Record<string, string>).map(([k, v]) => ({ ma: k, ten: "Cấp CEO · " + v, nhom: "CEO", buoc: "G6", giai_trinh: false, mo_ta: "" }))],
+    tong_hop: (D.MALOI as any[]).map((m) => ({ ma: m[0], so_loi: D.cnt((l: any) => l.ma === m[0]), cho: 0, da_gt: 0, tu_khac_phuc: 0, tu_qua_han: 0, so_po: 0, so_dong: 0 })) };
+}
+
 /** du lieu mau theo duong dan API (khong co = undefined -> goi API that) */
 export function traMau(method: string, path: string): unknown {
   if (method !== "GET") return undefined;
@@ -138,7 +167,9 @@ export function traMau(method: string, path: string): unknown {
   if (p === "/so-don-hang" && !qs.get("eo_id")) return sdhTatCaMau();
   if (p === "/ca-ceo") return caCeoMau();
   if (p === "/yeu-cau" && !qs.get("eo_id")) return ycTatCaMau();
-  if (p === "/loi-po") return { luc: "", tat_ca: true, dong: [], loi: LOI.map((l) => ({ id: l.id, i: l.dongId, e: l.poId, ma: l.ma, ten: l.ten, ben: l.ben, gd: l.gd, ai: l.ai, tt: l.tt, ngay: l.luc })) };
+  if (p === "/loi-po") return loiPoMau();
+  if (p === "/vi-pham") return viPhamMau();
+  if (p === "/vi-pham/ma-loi") return maLoiMau();
   if ((m = p.match(/^\/eo\/(\d+)$/))) return eoMau(Number(m[1]));
   if ((m = p.match(/^\/xem\/eo\/(\d+)\/bo-sung$/))) return boSungMau(Number(m[1]));
   if (p === "/so-don-hang" && qs.get("eo_id")) return sdhMau(Number(qs.get("eo_id")));
@@ -181,7 +212,7 @@ export function traMau(method: string, path: string): unknown {
         CHO: D.cnt((l: any) => l.tt === "CHO"), QUA_HAN: D.cnt((l: any) => l.tt === "QUA_HAN"), VI_PHAM: D.cnt((l: any) => l.tt === "VI_PHAM"),
       };
     case "/vi-pham/so-giai-trinh":
-      return { tu_ngay: "2026-11-20", rows: (D.GTS as any[]).map((g) => ({ id: g.id })) };
+      return soGtMau();
     case "/amis/batches":
       return Array.from({ length: 5 }, (_, i) => ({ id: i + 1 }));
   }

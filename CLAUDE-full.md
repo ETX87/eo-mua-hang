@@ -944,3 +944,12 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Chế độ mẫu: `/eo` (theo chip), `/so-don-hang` (tất cả), `/ca-ceo` (rint theo hạt giống 7 như demo), `/yeu-cau` (tất cả), `/loi-po`; `lib/sdhCache` bỏ IndexedDB khi mẫu.
   Ảnh chuẩn `po-ceo` chụp với `SEED=7`.
 
+## 01/12/2026 — v0.180: "Giống 100% demo" đợt 4 — màn lỗi
+
+- `pages/LoiTheoPo.tsx` viết lại: `man` = cho / qh / vp / ben / gd / lk / ma / ai / po từ URL (?tt / ?ben / ?xem); ?gd= chọn mốc, ?ma= chip, ?ai= lọc. `TT_LOI` KHAC_PHUC → TU.
+- `pages/ViPham.tsx`: default export mới (gt / xl), giữ `NhacNhoModal` (export), `ChiTietViPham`, `gomLoi`, `MUC` cũ (không còn dùng ở màn chính).
+- `components/SoGiaiTrinh.tsx`: `GiaiTrinhChiTiet` = `TamTruot` theo demo; `BangSoGiaiTrinh` dùng `BangDemo`; mã lần = `GT-<id>` (mẫu: `mau_code`).
+- `pages/BangMaLoi.tsx` viết lại; mã lỗi đối tác = 101 / 102 / 103 (`laNcc`).
+- `gd/CotLoi.tsx` `cotLoi(moGt, them)` + kiểu `DongLoi`. Backend `routes/loiPo.ts`: `han_gt`, `gt_id`, `gt_nd`, `td_eo`.
+- Chế độ mẫu: `/loi-po`, `/vi-pham`, `/vi-pham/so-giai-trinh`, `/vi-pham/ma-loi` từ dữ liệu demo.
+
