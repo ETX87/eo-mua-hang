@@ -1,3 +1,4 @@
+import { laMau, traMau } from "../gd/mau/mau";
 /** v0.116: dang nhap xong quay lai dung trang dang mo (link tu App Nhiem vu /eo/:id). */
 export function dangNhapUrl(): string {
   const p = window.location.pathname + window.location.search;
@@ -11,6 +12,11 @@ export class ApiError extends Error {
 }
 
 async function req<T>(method: string, path: string, body?: unknown): Promise<T> {
+  // v0.177 che do du lieu mau (?mau=1, chi may phat trien / ban xem thu) - gd/mau/mau.ts
+  if (laMau()) {
+    const m = traMau(method, path);
+    if (m !== undefined) return structuredClone(m) as T;
+  }
   const res = await fetch(`/api${path}`, {
     method,
     headers: body ? { "Content-Type": "application/json" } : undefined,
@@ -18,7 +24,7 @@ async function req<T>(method: string, path: string, body?: unknown): Promise<T> 
     credentials: "include",
   });
   if (res.status === 401) {
-    window.location.href = dangNhapUrl();
+    if (!laMau()) window.location.href = dangNhapUrl();
     throw new ApiError(401, null);
   }
   const data = await res.json().catch(() => null);

@@ -902,3 +902,22 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `pages/ViecCuaToi.tsx`: `gap` chọn theo thứ tự ưu tiên; `diToi` = nút cuộn tới id mục (`m-ndk`, `m-push`, `m-ngay-moi`, `m-gt`, `m-cho-ncc`).
 - `components/ThanhViec.tsx`: `chinh.tat` (disabled). Trang có ThanhViec phải bọc `.co-thanh-viec` (chừa đáy).
 
+## 01/12/2026 — v0.177: "Giống 100% demo" đợt 0 + 1 — khung + thành phần dùng chung theo đúng demo
+
+- Kế hoạch: `../KE_HOACH_GIONG_DEMO_100.md`. Demo gốc `../demo-full-eo-mua-hang.html` là nguồn DUY NHẤT của giao diện; muốn đổi giao diện = sửa demo (được duyệt)
+  rồi sinh lại. Công cụ ngoài repo `../_doi_chieu/cong_cu/`: `chup_demo.py` (ảnh chuẩn), `tao_demo_css.py` (→ `frontend/src/gd/demo.css`, KHÔNG sửa tay),
+  `tao_du_lieu_mau.py` (→ `gd/mau/demoData.ts`), `so_anh.py` (so ảnh, `--chi=man1,man2`; bảng CAP man demo ↔ đường dẫn app, CA_TRANG = màn đã chuyển so cả trang),
+  `do_kich_thuoc.py` (đo style 1 selector ở 2 bên; Git Bash cần `MSYS_NO_PATHCONV=1`).
+- Phạm vi CSS: `:root` biến demo toàn cục; khung (`app nav side main top dock rsheet sheet pop…`) → `.gd X`; thành phần (`card btn badge tbl kpi…`) → `.gd-p X`.
+  Trang đã chuyển bọc `<div className="gd-p">`; `.side/.top/.dock/.rsheet/.sheet/.pop` tự có `gd-p`. `gd/bo-sung.css` = chặn thuộc tính theme.css cũ lọt vào
+  (`table.tbl tbody tr{height}`, `.badge line-height`), `letter-spacing:normal` cho `<a>` thay `<button>` của demo.
+- `gd/ThanhTren.tsx`: `useThanhTren({tieuDe, phu, tabs, tab, onTab, back, truoc, boLoc, timEnter, dangO}, deps)`; trang có cấu hình thì khung KHÔNG vẽ dải
+  giai đoạn (trang tự vẽ `DaiLuong`). `useTimKiem()` = chữ ô tìm thanh trên; `TamTruot` = tấm trượt demo; `useToast`.
+- `gd/Bang.tsx` `BangDemo<R>({id, cot: CotBang[] {k,l,t,v,r,al,m,x}, dong, tieuDe, khoa, chon, onChon, bam, chan, tongTxt, congCu, max})`; lưu máy:
+  `bang-cot:<id>` (cột ẩn), `bang-luu:<id>` (bộ lọc đã lưu, mặc định khi mở).
+- `gd/Khoi.tsx`: `Kpi, TheViec, BieuDoCot, Thanh, TheHop, DaiLuong, LuongMoc, BadgeGd, BadgeTT, MaLoi, Sec`.
+- `AppShell`: `demCua` thêm khoá `viec:<tong|gt|dk|push|qdk|yc|duyet|amis_ck>` (từ `/viec-can-lam`), `so_gt` (`/vi-pham/so-giai-trinh` khi đang ở Lỗi PO),
+  `amis_lo` (`/amis/batches` khi ở AMIS), `po:bd`. Ngưỡng điện thoại 979px (như demo). `nav.ts`: `NavItem.tienTo/day`, `NavCon.tieuDe`, `MauDem` thêm `red`; bỏ `ngan/demDo`.
+- Chế độ mẫu: `gd/mau/mau.ts` `laMau()` (localhost / *.workers.dev ≠ muahang.dichvu3t.workers.dev), `traMau(method, path)`; `api/client.ts` gọi trước fetch,
+  401 không chuyển trang đăng nhập khi đang mẫu.
+

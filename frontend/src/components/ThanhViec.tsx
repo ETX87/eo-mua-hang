@@ -1,53 +1,53 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { TamTruot, gocGd, useDangKyDock } from "../gd/ThanhTren";
 
 /**
- * v0.174 THANH VIEC GHIM DAY (giai doan 2 chuyen giao dien - mau Doi soat B2B, skill giao-dien-apple "Thanh hanh dong day — LUON CO DINH"):
- * trai = buoc hien tai (vien den) + vai tro phai lam (vien cam) + mo ta viec 1 dong; 1 nut chinh vang "Lam ngay ›"; phai / ⋯ = thao tac phu.
- * position: fixed; bottom: 0 - left = var(--dl) (be rong thanh icon + cot 2, AppShell dat), dien thoai left 0. Trang dung thanh nay phai
- * chua padding-bottom (class .co-thanh-viec tren khung trang).
+ * THANH VIEC GHIM DAY - v0.177 DUNG markup .dock cua demo (updDock): trai = buoc (.stepp den) + vai tro (.role cam) + mo ta 1 dong (.msg);
+ * 1 nut chinh vang (.btn.pri.sm); phai = toi da 3 thao tac phu (.dact) + "⋯" (tam truot phai: moi thao tac phu);
+ * dien thoai: chi nut chinh + nut ⋯ tron (.more) -> tam day danh sach thao tac (.sheet .alist) + "Huỷ".
+ * position fixed (CSS demo), left = var(--dl) cua .app. Trang co thanh viec: .main bo class nodock (khung tu chua day 110px).
  */
 export interface ViecPhu { label: ReactNode; onClick: () => void; nguyHiem?: boolean; title?: string }
-export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 2 }: {
+export function ThanhViec({ buoc, vaiTro, moTa, chinh, phu = [], hienPhu = 3, buocXanh }: {
   buoc: ReactNode; vaiTro?: ReactNode; moTa?: ReactNode;
   chinh?: { label: ReactNode; onClick: () => void; title?: string; tat?: boolean } | null;
   phu?: ViecPhu[];
-  /** so thao tac phu hien thang tren may tinh (con lai vao ⋯) */
+  /** so thao tac phu hien thang tren may tinh (con lai vao ⋯) - demo 3 */
   hienPhu?: number;
+  /** buoc dang chon nhieu dong (demo stepCls 'blue': nen muc chu vang) */
+  buocXanh?: boolean;
 }) {
-  const [mo, setMo] = useState(false);
-  const ref = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    if (!mo) return;
-    const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node)) setMo(false); };
-    window.addEventListener("mousedown", h);
-    return () => window.removeEventListener("mousedown", h);
-  }, [mo]);
-  const thang = phu.slice(0, hienPhu), con = phu.slice(hienPhu);
+  useDangKyDock();
+  const [mo, setMo] = useState<null | "may" | "dt">(null);
+  const chay = (x: ViecPhu) => { setMo(null); x.onClick(); };
   return (
-    <div className="thanh-viec" role="region" aria-label="Việc cần làm">
-      <div className="tv-info">
-        <div className="tv-dong"><span className="tv-buoc">{buoc}</span>{vaiTro && <span className="tv-vai">{vaiTro}</span>}</div>
-        {moTa && <span className="tv-mota">{moTa}</span>}
+    <div className="dock gd-p" role="region" aria-label="Việc cần làm">
+      <div className="dinfo">
+        <div className="drow"><span className={`stepp${buocXanh ? " blue" : ""}`}>{buoc}</span>{vaiTro && <span className="role">{vaiTro}</span>}</div>
+        {moTa && <span className="msg">{moTa}</span>}
       </div>
-      {chinh && <button className="btn primary tv-chinh" disabled={chinh.tat} onClick={chinh.onClick} title={chinh.title}>{chinh.label}</button>}
-      <div className="tv-sp" />
-      <div className="tv-phu">
-        {thang.map((x, i) => <button key={i} className={`btn sm${x.nguyHiem ? " danger" : ""}`} title={x.title} onClick={x.onClick}>{x.label}</button>)}
+      {chinh && <button className="btn pri sm" disabled={chinh.tat} onClick={chinh.onClick} title={chinh.title}>{chinh.label}</button>}
+      <div className="sp" />
+      <div className="dact">
+        {phu.slice(0, hienPhu).map((x, i) => <button key={i} className={`btn sm${x.nguyHiem ? " warn-o" : ""}`} title={x.title} onClick={x.onClick}>{x.label}</button>)}
+        {phu.length > hienPhu && <button className="btn sm" onClick={() => setMo("may")}>⋯</button>}
       </div>
-      {(con.length > 0 || phu.length > 0) && (
-        <div ref={ref} className={`tv-them${con.length ? "" : " chi-dt"}`}>
-          <button className="tv-ba-cham" aria-label="Thao tác khác" title="Thao tác khác" onClick={() => setMo((v) => !v)}>⋯</button>
-          {mo && (
-            <div className="tv-menu" role="menu">
-              {/* dien thoai: moi thao tac phu; may tinh: chi phan con lai */}
-              {phu.map((x, i) => (
-                <button key={i} role="menuitem" className={`tv-menu-it${x.nguyHiem ? " nguy" : ""}${i < hienPhu ? " chi-dt" : ""}`} title={x.title}
-                  onClick={() => { setMo(false); x.onClick(); }}>{x.label}</button>
-              ))}
-            </div>
-          )}
-        </div>
+      {phu.length > 0 && <button className="more" aria-label="Thao tác khác" onClick={() => setMo("dt")}>⋯</button>}
+      {mo === "may" && (
+        <TamTruot tieuDe={<>{buoc} — thao tác khác</>} onClose={() => setMo(null)}>
+          <div className="alist">{phu.map((x, i) => <button key={i} className={`btn${x.nguyHiem ? " warn-o" : ""}`} onClick={() => chay(x)}>{x.label}</button>)}</div>
+        </TamTruot>
       )}
+      {mo === "dt" && createPortal(<>
+        <div className="scrim open" onClick={() => setMo(null)} />
+        <div className="sheet gd-p open" role="dialog" aria-label="Thao tác khác"><div className="grab" /><h5>{buoc} — thao tác khác</h5>
+          <div className="alist">
+            {phu.map((x, i) => <button key={i} className={`btn${x.nguyHiem ? " warn-o" : ""}`} onClick={() => chay(x)}>{x.label}</button>)}
+            <button className="btn" style={{ fontWeight: 600, marginTop: 4 }} onClick={() => setMo(null)}>Huỷ</button>
+          </div>
+        </div>
+      </>, gocGd())}
     </div>
   );
 }

@@ -139,6 +139,11 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Khung giao diện (v0.177, giống demo đã duyệt)**: menu = đúng menu demo — Tổng quan (Tổng quan, Điều hành, Báo cáo đặt LK: 3 báo cáo);
+  Việc tôi (Tất cả việc + theo loại: giải trình lỗi, nhập ngày DK, push NCC, quá ngày DK, duyệt yêu cầu, PO chờ duyệt — số từ "Việc cần xử lý", đỏ khi đã
+  thành lỗi); Lỗi PO; Đơn PO (+ nhóm Công cụ); AMIS (Nhập & đối chiếu, Chứng từ chưa khớp, Lô đã nhập); Cài đặt (chỉ Admin, + ETX nhân sự, xem màn chờ duyệt).
+  Số trên icon: Việc tôi = tổng việc (đỏ), Lỗi PO = số PO có lỗi sắp hết hạn GT (cam), Đơn PO = PO chờ tôi duyệt + phiếu yêu cầu chờ tôi (đỏ).
+  Tiêu đề thanh trên = "Nhóm · Mục". Chế độ dữ liệu mẫu `?mau=1` chỉ ở máy phát triển / bản xem thử, không bao giờ ở bản thật.
 - **Thanh việc ghim đáy (v0.174–0.176)**: trang PO, form tạo / sửa EO (còn thiếu gì để gửi trình), Nhập AMIS (nút theo bước 1–3), Việc của tôi
   (việc gấp nhất: giải trình lỗi → việc trễ → nhập ngày DK → quá ngày DK → push NCC). Tổng quan / Điều hành / báo cáo không có thanh việc.
 - **Dải giai đoạn (v0.175)**: cấp 2 không còn nằm trong menu — hiện thành dải ngang đầu nội dung (mốc giai đoạn = luồng có số, mã lỗi / CEO / quy tắc / tab = chip);

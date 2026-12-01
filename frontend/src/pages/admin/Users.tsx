@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { PageHeader, Card, Spinner, Modal } from "../../components/ui";
@@ -25,7 +26,10 @@ function roleDisplay(u: any): string {
 
 export default function Users() {
   const qc = useQueryClient();
-  const [tab, setTab] = useState<"users" | "etx">("users");
+  // v0.177: tab theo duong dan (menu Cai dat > ETX nhan su = ?tab=etx)
+  const [sp, setSp] = useSearchParams();
+  const tab: "users" | "etx" = sp.get("tab") === "etx" ? "etx" : "users";
+  const setTab = (t: "users" | "etx") => setSp(t === "etx" ? { tab: "etx" } : {});
   const [showAdd, setShowAdd] = useState(false);
   const [gan, setGan] = useState<any>(null);
   const [search, setSearch] = useState("");

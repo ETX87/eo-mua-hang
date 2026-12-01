@@ -4,6 +4,30 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.177: "Giống 100% demo" — đợt 0 (chuẩn bị so ảnh) + đợt 1 (khung + thành phần dùng chung)
+
+- Yêu cầu (nguyên văn): "chưa ok. hãy tự đánh giá từng màn giao diện giữa bản demo và bản thực…" → "lập kế hoạch để giao diện sau chỉnh sửa phải giống 100%
+  mẫu demo" → "Duyệt, làm đợt 0+1". Kế hoạch: `../KE_HOACH_GIONG_DEMO_100.md`.
+- **Đợt 0 (công cụ, ngoài repo `../_doi_chieu/`)**: ảnh chuẩn 41 màn demo × 3 khổ (1440 / 1280 / 390, 174 ảnh); script sinh `gd/demo.css` từ demo;
+  script sinh `gd/mau/demoData.ts` (dữ liệu giả của demo); script so ảnh (chụp app chế độ dữ liệu mẫu, ghép demo | app | vùng khác, % điểm ảnh lệch);
+  script đo style 1 phần tử ở cả 2 bên.
+- **Chế độ dữ liệu mẫu** `?mau=1` (tắt `?mau=0`): chỉ chạy ở localhost và bản xem thử (*.workers.dev khác bản thật); API có mẫu trả dữ liệu demo,
+  không nạp / lưu cache trình duyệt, không hiện popup nhắc / mời bật thông báo / cửa sổ thông tin.
+- **Đợt 1 — khung**: `AppShell` viết lại theo ĐÚNG markup demo (`.gd > .app > .nav / .side / .main > .top + .scroll`), CSS = `gd/demo.css` chép nguyên
+  từ demo (khung áp toàn app, thành phần chỉ áp trong vùng `.gd-p` = trang đã chuyển). Menu (`nav.ts`) = đúng menu demo: Việc tôi có cột 2 theo loại việc,
+  Báo cáo đặt LK thành 3 mục, Đơn PO thêm nhóm Công cụ (Kế hoạch tuần KRF, + Tạo EO mới), AMIS 3 mục, Cài đặt thêm ETX nhân sự + Màn chờ duyệt TK (xem).
+  Thanh trên: tiêu đề "Nhóm · Mục", tab chữ (Điều hành), ↻ giờ, ? Giải thích, ô tìm, ≡ BỘ LỌC. Thông báo / tài khoản = tấm trượt phải. Điện thoại
+  (< 980px như demo): thanh vàng, hàng viên thuốc, tấm "Chuyển mục". Bỏ CSS khung cũ (shell3 / rail / c2 / thanh-viec / dai-gd).
+- **Đợt 1 — thành phần dùng chung** (`frontend/src/gd/`): `Bang.tsx` (bảng Excel của demo: lọc / sắp xếp tiêu đề, chip lọc, ☆ Bộ lọc lưu máy,
+  Cột ▾, ↓ Excel, thẻ điện thoại), `Khoi.tsx` (KPI, thẻ việc, biểu đồ cột có số, thanh ngang, thẻ tổng hợp, dải giai đoạn, luồng mốc, nhãn),
+  `ThanhTren.tsx` (trang đẩy tiêu đề / tab / bộ lọc lên thanh trên, tấm trượt, thông báo nhanh), `ThanhViec` = markup `.dock` của demo.
+- Trang thử `/thu-giao-dien` dựng lại màn "Đơn PO · PO tồn" của demo bằng các thành phần trên.
+- Kiểm thử: typecheck + build; so ảnh (chế độ dữ liệu mẫu): trang thử khớp demo 0,10% (1440) / 0,13% (1280) / 0,36% (390) điểm ảnh lệch;
+  khung (cột 1 + cột 2 + thanh trên) của 40 màn 0,07–1% (phần lệch còn lại = tab / số đếm của trang chưa chuyển). Trang cũ (Đơn PO, form EO có
+  thanh việc) vẫn chạy trong khung mới, máy tính + điện thoại.
+- Còn dở (đợt 2–7): nội dung từng trang (chi tiết PO, danh sách, lỗi, tổng quan / điều hành / báo cáo, form / AMIS / cài đặt); trang Việc tôi chưa lọc
+  theo `?loai=`; AMIS "Lô đã nhập" (`?tab=lo`) chưa có màn riêng.
+
 ## 01/12/2026 — v0.176: Giai đoạn 4 — form EO, Nhập AMIS, Việc của tôi có thanh việc ghim đáy
 
 - Yêu cầu (nguyên văn): "Làm giai đoạn 4" (phương án C: form tạo / sửa EO, Nhập AMIS, Việc của tôi chuyển sang khung mới có thanh việc ghim đáy).

@@ -1,0 +1,14 @@
+/* v0.177 bo sung rieng cua app cho giao dien demo (khong co trong demo) - giu toi thieu */
+.gd .rl:disabled{opacity:.6}
+.gd .nav a[role=button]{cursor:pointer}
+.gd .mbar .av{cursor:pointer}
+.gd-p a.btn{text-decoration:none}
+.gd-p .st{text-decoration:none;color:inherit}
+/* chan thuoc tinh cua theme.css cu (cung ten class .tbl/.badge) lot vao vung giao dien moi - demo khong dat cac thuoc tinh nay */
+.gd-p table.tbl tbody tr{height:auto}
+.gd-p table.tbl thead th{line-height:inherit;vertical-align:middle;min-width:0}
+.gd-p table.tbl tbody td{font-size:inherit;vertical-align:middle}
+.gd-p table.tbl tbody tr:last-child td{border-bottom:1px solid #f0f0f3}
+.gd-p .badge{line-height:inherit;max-width:none}
+/* demo dung <button> (trinh duyet dat letter-spacing normal) - app dung <a> (Link) cho muc menu / nut dan duong -> giu dung khoang chu */
+.gd .side a.it,.gd-p a.btn,.gd-p a.lnk{letter-spacing:normal}
