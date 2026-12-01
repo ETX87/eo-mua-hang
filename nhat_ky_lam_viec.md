@@ -4,6 +4,11 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — (không đổi code) Chốt: "Sửa mã LK / kho / đối tác" giữ sửa trực tiếp
+
+- Câu hỏi sau v0.174: nút "Sửa mã LK / kho / đối tác" (kế toán sửa nhập sai) có phải qua phiếu duyệt không. Chủ hệ thống (nguyên văn): "Giữ sửa trực tiếp".
+- Ghi ngoại lệ vào `TONG_HOP_LOGIC.md` mục 7a và `CLAUDE-full.md`; code giữ nguyên (route `sua-thong-tin` không kiểm `CAN_PHIEU`).
+
 ## 01/12/2026 — v0.174: Giai đoạn 2 — phiếu yêu cầu thay đổi đơn + chi tiết PO thành trang + thanh việc ghim đáy
 
 - Yêu cầu (nguyên văn): "Làm giai đoạn 2"; luật đã chốt trước đó: "Giờ đơn hủy PO hoặc hủy LK cần phải thêm bước duyệt của người phê duyệt",

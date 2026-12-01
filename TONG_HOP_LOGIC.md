@@ -130,6 +130,8 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   Từ chối (bắt buộc ý kiến) / Rút / Lỗi áp dụng (dòng đã đổi trong lúc chờ → báo người gửi).
 - Trong lúc chờ: lỗi R1 / R3 / R4 của các dòng trong phiếu có hạn rơi vào [gửi, xử lý] **không ghi**; quá 8h LV chưa duyệt → lỗi R5 (chậm duyệt) cho người duyệt,
   tự đóng khi phiếu được xử lý. Việc cần làm, Cổng nhiệm vụ eOffice, thông báo đẩy như các bước duyệt khác.
+- **Ngoại lệ (chủ hệ thống chốt 01/12/2026 "Giữ sửa trực tiếp")**: "Sửa mã LK / kho / đối tác" (`POST /eo/items/:id/sua-thong-tin`, kế toán / mua hàng / người tạo — sửa NHẬP SAI,
+  bắt buộc lý do, có log trước / sau) vẫn sửa trực tiếp, KHÔNG qua phiếu. Đổi sang mã tương đương (giữ mã gốc) mới phải qua phiếu `DOI_MA`.
 - Chi tiết PO là trang `/eo/:id` có thanh việc ghim đáy (việc gấp nhất của người đang xem).
 
 ## 7b. Menu (v0.129) — 3 cấp, bấm là lọc

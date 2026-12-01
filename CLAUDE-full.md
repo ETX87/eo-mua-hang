@@ -880,4 +880,6 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - **FE**: `components/YeuCau.tsx` (`YeuCauModal`, `YeuCauTuEo`, `YeuCauChiTiet`, `BangYeuCau`), `pages/YeuCau.tsx` (`/yeu-cau`), tab "Yêu cầu thay đổi" ở `EoQuickView`.
   Trang PO `pages/eo/EoChiTiet.tsx` (`/eo/:id`) dùng `EoQuickView trang` (tiêu đề = mã PO, thao tác phụ vào ⋯); `QuickViewProvider.openEo` = đóng popup + `navigate(/eo/:id, { state: { loi, moTa } })`.
   `components/ThanhViec.tsx` (fixed, left = `--dl` do AppShell đặt theo cột 2). CSS cuối `theme.css`.
+- **Chốt 01/12/2026 ("Giữ sửa trực tiếp")**: `POST /eo/items/:id/sua-thong-tin` (sửa nhập sai mã / kho / đối tác, `canSuaThongTinDong`) KHÔNG chặn `CAN_PHIEU` —
+  đừng thêm chặn khi sửa luồng phiếu. Chỉ `replace-part` (mã tương đương, giữ mã gốc) mới bắt qua phiếu `DOI_MA`.
 
