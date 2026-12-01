@@ -59,10 +59,17 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [timMo, setTimMo] = useState(false);
   // cot 2 thu gon (nho tren may)
   const [c2An, setC2An] = useState<boolean>(() => localStorage.getItem("c2-an") === "1");
-  const doiC2 = () => setC2An((v) => { localStorage.setItem("c2-an", v ? "0" : "1"); return !v; });
+  const [moTay, setMoTay] = useState(false); // trang chi tiet tu thu cot 2 (< 1600px), nguoi dung bam » de mo lai
+  const [rong, setRong] = useState(() => window.innerWidth);
+  useEffect(() => { const h = () => setRong(window.innerWidth); window.addEventListener("resize", h); return () => window.removeEventListener("resize", h); }, []);
   const locThat = useLocation();
   const nav = useNavigate();
   useEffect(() => { setTam(null); setQ(""); setTimMo(false); }, [locThat.pathname, locThat.search]);
+  useEffect(() => { setMoTay(false); }, [locThat.pathname]);
+  const tuThu = !!tren?.thuC2 && rong < 1600 && !moTay;
+  const c2Tat = c2An || tuThu;
+  const doiC2 = () => { if (tuThu) { setMoTay(true); return; } if (tren?.thuC2 && rong < 1600 && moTay && !c2An) { setMoTay(false); return; }
+    setC2An((v) => { localStorage.setItem("c2-an", v ? "0" : "1"); return !v; }); };
   // trang tu bao "dang o" muc menu nao (trang thu / trang con) -> to dam muc do
   const loc = tren?.dangO ? { pathname: tren.dangO.split("?")[0], search: tren.dangO.includes("?") ? "?" + tren.dangO.split("?")[1] : "" } : locThat;
 
@@ -162,7 +169,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <KhungCtx.Provider value={ctx}>
     <div className="gd" id="gd-goc">
-      <div className={`app${c2An ? " c2off" : ""}`}>
+      <div className={`app${c2Tat ? " c2off" : ""}`}>
         {/* ---------- dien thoai: thanh ung dung vang ---------- */}
         <div className="mbar">
           <img className="logo" src="/icon-192.png" alt="EO Mua hàng 3T" style={{ cursor: "pointer" }} onClick={() => nav("/")} />
@@ -203,7 +210,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {/* ---------- cot 3 ---------- */}
         <main className={`main${coDock ? "" : " nodock"}`}>
           <header className={`top gd-p${timMo ? " searching" : ""}`}>
-            {c2An && <button className="icb c2t" onClick={doiC2} title="Mở cột menu">»</button>}
+            {c2Tat && <button className="icb c2t" onClick={doiC2} title="Mở cột menu">»</button>}
             {tren?.back && <button className="icb" onClick={tren.back} aria-label="Quay lại"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round"><path d="M15 5l-7 7 7 7" /></svg></button>}
             <div className="ttl" title={`${tieuDe}${tren?.phu ? " · " + tren.phu : ""}`}>{tieuDe}{tren?.phu && <small>{tren.phu}</small>}</div>
             {tren?.truoc}
@@ -217,6 +224,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               </div>
             )}
             <div className="sp" />
+            {tren?.sau}
             <NutTaiLai />
             <button className="rl" title="Giải thích số liệu & cách nhập" onClick={() => setTam("giaithich")}>? Giải thích</button>
             <label className="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>

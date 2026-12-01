@@ -4,6 +4,23 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.178: "Giống 100% demo" — đợt 2: trang chi tiết PO dựng lại theo demo
+
+- Yêu cầu (nguyên văn): "Duyệt, làm đợt 2" (đợt 2 kế hoạch `../KE_HOACH_GIONG_DEMO_100.md` = chi tiết PO). v0.177 đã đưa lên bản thật trước khi làm.
+- **Trang `/eo/:id` viết mới** (`pages/eo/TrangPo.tsx`, bỏ popup cũ EoQuickView ở trang này): thanh trên = nút quay lại · mã PO · ‹ › · 6 tab chữ có số
+  (Linh kiện, Hàng về MISA, Lỗi & giải trình, Yêu cầu thay đổi, Tài liệu, Nhật ký & trao đổi; tab đỏ khi có lỗi chờ GT / phiếu chờ duyệt); màn < 1600px
+  tự thu cột menu. Thân: thẻ "Tiến trình PO" (luồng 8 mốc: xong xanh + ngày, đang xử lý cam + hạn, chấm đỏ số lỗi; ▾ Xem chi tiết = bảng mốc dọc + người
+  phụ trách) → TỔNG HỢP 3 thẻ (Số lượng · Lỗi từ 20/11 · Tiền & mốc) → nội dung tab (bảng Excel dùng chung) → cột Nhật ký xử lý bên phải (≥ 1500px, ẩn / ☰ hiện).
+- **Bấm 1 dòng LK** = tấm trượt "đơn đặt": nhãn, 3 ô số, 3 loại ngày, lỗi của dòng, công cụ dòng (kế hoạch nhiều đợt, đã nhắc đối tác, lịch sử, mã LK ở
+  các PO, kết thúc sớm, sửa kho / đối tác, sửa SL, thay mã, hủy), nhập ngày dự kiến mới (lưu 1 đợt kế hoạch), duyệt / từ chối dòng thêm sau BH.
+- **Thanh việc**: việc gấp nhất của bạn ở PO (phiếu yêu cầu chờ duyệt → duyệt PO → giải trình → nhập ngày DK → đủ hàng / nháp / push NCC); tick nhiều dòng
+  → "Đã chọn n" (yêu cầu đổi mã / hủy dòng / đã nhắc đối tác). Mọi thao tác cũ nằm ở ⋯.
+- **Mọi hộp thoại** (`ui.tsx Modal`) đổi sang tấm trượt của demo (phải trên máy tính, đáy trên điện thoại); nội dung form giữ nguyên.
+- Dữ liệu mẫu (`?mau=1`) thêm chi tiết PO (tái tạo đúng dữ liệu demo vẽ lúc mở PO). Công cụ so ảnh: cố định hạt giống ngẫu nhiên + tắt chuyển động khi chụp.
+- Kiểm thử: typecheck + build; so ảnh PO số 2 demo, 6 tab × 3 khổ: 0,46–1,0% (tab Linh kiện 1440: 1,58% — cột "Sản phẩm" của demo đổi thành "Lý do PS"
+  vì dòng LK thật không có trường sản phẩm); dữ liệu thật local: PO 1 mở được, bấm dòng mở tấm đơn đặt, hộp sửa SL mở chồng lên đúng lớp.
+- Còn dở: ‹ › chuyển PO cần danh sách PO lưu từ màn danh sách (đợt 3); bảng thông báo "Trình duyệt đang chặn thông báo" kiểu cũ còn che thanh việc.
+
 ## 01/12/2026 — v0.177: "Giống 100% demo" — đợt 0 (chuẩn bị so ảnh) + đợt 1 (khung + thành phần dùng chung)
 
 - Yêu cầu (nguyên văn): "chưa ok. hãy tự đánh giá từng màn giao diện giữa bản demo và bản thực…" → "lập kế hoạch để giao diện sau chỉnh sửa phải giống 100%

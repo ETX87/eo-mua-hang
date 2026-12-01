@@ -33,7 +33,7 @@ export const ngayVN = (s?: string | null) => { if (!s) return "—"; const [y, m
 
 const docLS = <T,>(k: string, mac: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : mac; } catch { return mac; } };
 
-export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, tongTxt, congCu, max = 200, trong, noq, tenFile }: {
+export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [] }: {
   id: string; cot: CotBang<R>[]; dong: R[];
   tieuDe?: ReactNode; khoa?: (r: R) => string | number;
   /** chon nhieu: tap khoa dang chon + doi */
@@ -41,6 +41,10 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   bam?: (r: R) => void;
   /** dong tong cuoi bang (cac <td>) theo dong dang loc */
   chan?: (rs: R[]) => ReactNode;
+  /** dong tong theo COT (khoa cot -> o); o cot dau tien hien nhan "Cong n dong"; tu khop khi an / hien cot */
+  chanCot?: (rs: R[]) => Record<string, ReactNode>;
+  /** cot an mac dinh (nguoi dung bat lai o Cot ▾) */
+  anMacDinh?: string[];
   tongTxt?: (rs: R[]) => string;
   /** nut them tren thanh bang (truoc ↓ Excel) */
   congCu?: ReactNode;
@@ -50,7 +54,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   const toast = useToast();
   const [F, setF] = useState<Loc>(() => docLS<{ ten: string; F: Loc; mac?: boolean }[]>(`bang-luu:${id}`, []).find((x) => x.mac)?.F ?? {});
   const [S, setS] = useState<{ k: string | null; d: 1 | -1 }>({ k: null, d: 1 });
-  const [an, setAn] = useState<string[]>(() => docLS(`bang-cot:${id}`, []));
+  const [an, setAn] = useState<string[]>(() => docLS(`bang-cot:${id}`, anMacDinh));
   const [pop, setPop] = useState<{ k: string; x: number; y: number } | null>(null);
   const [tam, setTam] = useState<null | "cot" | "luu">(null);
   const V = (c: CotBang<R>, r: R): unknown => (c.v ? c.v(r) : (r as any)[c.k]);
@@ -139,6 +143,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
               : <tr><td colSpan={cols.length + 1} className="empty">{trong ?? "Không có dòng nào khớp bộ lọc"}</td></tr>}
           </tbody>
           {chan && <tfoot><tr>{onChon && <td />}{chan(rs)}</tr></tfoot>}
+          {chanCot && (() => { const t = chanCot(rs); return <tfoot><tr>{onChon && <td />}{cols.map((c, i) => <td key={c.k} className={c.al ?? ""}>{i === 0 ? `Cộng ${rs.length} dòng` : t[c.k] ?? ""}</td>)}</tr></tfoot>; })()}
         </table>
       </div>
       <div className="mcards">

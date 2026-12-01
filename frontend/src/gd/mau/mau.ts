@@ -24,15 +24,92 @@ const v = (k: string) => VIEC.find((x) => x.k === k)!;
 const PO = D.PO as any[];
 const LOI = D.LOI as any[];
 
+// ---------- chi tiet PO (dot 2): tai tao dung du lieu demo ve luc ve man po-detail (hat giong ngau nhien = 7, xem chup_demo.py) ----------
+const ME_EMAIL = "nguyen.lan@3t.vn";
+function rng(seed = 7) {
+  let S = seed;
+  const R = () => (S = (S * 16807) % 2147483647) / 2147483647;
+  return { pick: <T,>(a: T[]) => a[Math.floor(R() * a.length)], rint: (a: number, b: number) => a + Math.floor(R() * (b - a + 1)) };
+}
+const GD_K = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"];
+const idxPo = (p: any) => (p.gd === "XONG" ? 8 : GD_K.indexOf(p.gd));
+/** demo ve the Tien trinh truoc: moi giai doan da toi pick(NGUOI) 1 lan (danh sach Xem chi tiet) -> bo qua cung so lan rut */
+function sauTienTrinh(p: any) { const g = rng(); for (let i = 0; i < 8; i++) if (i <= idxPo(p)) g.pick(D.NGUOI as string[]); return g; }
+const dongPo = (p: any) => (D.DONG as any[]).filter((x) => x.poId === p.id);
+const ttEo = (gd: string) => (gd === "G1" ? "DRAFT" : gd === "G2" ? "IN_REVIEW" : gd === "G3" ? "WAITING_FINAL_APPROVAL" : "ISSUED");
+
+function eoMau(id: number) {
+  const p = PO[id - 1]; if (!p) return undefined;
+  const ds = dongPo(p);
+  // nhat ky demo NK(p): mang su kien (2 lan pick) roi moi muc rint gio + phut
+  const g = sauTienTrinh(p);
+  const ev: [string, string, string, number][] = [["duyet", "Tạo EO & gửi trình", p.nguoi, -20], ["duyet", "Thẩm định đồng ý", g.pick(D.NGUOI as string[]), -18], ["duyet", "Duyệt mua", p.duyet, -16],
+    ["kehoach", "Ban hành PO " + (p.po || ""), "Hệ thống", -15], ["mail", "Gửi đơn NCC " + p.ncc, p.nguoi, -14], ["kehoach", "Cập nhật ngày DK 3 dòng", p.nguoi, -9],
+    ["loi", "Ghi lỗi ER.MH-004 · Quá ngày DK", "Hệ thống", -3], ["mail", "Push NCC (thứ 4)", p.nguoi, -2], ["binhluan", '"NCC hẹn giao bù thứ 6"', g.pick(D.NGUOI as string[]), -1]];
+  const events = ev.map(([n, h, ai, dd], i) => ({ id: i + 1, event_type: "MAU", mau_nhom: n, mau_h: h, user_email: ai,
+    created_at: `${D.addD(dd)} ${String(g.rint(8, 17)).padStart(2, "0")}:${String(g.rint(0, 59)).padStart(2, "0")}:00` }));
+  const items = ds.map((x) => ({ id: x.id, part_code: x.ma, part_name: x.ten, reason: x.sp, warehouse: x.kho, supplier: x.ncc, current_qty: x.dat, da_dat: x.ve,
+    chua_dat: Math.max(0, x.dat - x.ve), don_gia_du_kien: x.gia, line_status: "ACTIVE", post_issue_status: x.sauBH ? "PENDING" : null, ghi_chu: null, created_at: p.tao }));
+  return {
+    eo: { id: p.id, eo_code: p.eo, approval_code: p.po || null, tieu_de: p.td, trang_thai: ttEo(p.gd), created_by: p.nguoi, final_approver_email: p.duyet,
+      issued_at: p.ngBh || null, created_at: p.tao, phong_ban: p.pb, loai_hinh: p.lh, current_submission_id: 1 },
+    items, tong: { so_dong: p.dong, tong_sl_dat: p.dat, sl_da_dat: p.ve, sl_chua_dat: p.dat - p.ve, tong_tien_du_kien: p.tien },
+    submissions: [{ id: 1, status: p.choToi ? "PENDING" : "APPROVED" }],
+    approvals: p.choToi ? [{ id: 1, submission_id: 1, status: "PENDING", approver_email: ME_EMAIL, step_type: "FINAL" }] : [],
+    plans: [], comments: [], events,
+    files: [`Bao_gia_${String(p.ncc).replace(/ /g, "_")}.pdf`, "Danh_sach_LK.xlsx", "Xac_nhan_NCC.png"].map((f, i) => ({ id: i + 1, file_name: f, uploaded_by: p.nguoi, uploaded_at: D.addD(-i - 3), drive_url: "#" })),
+  };
+}
+function boSungMau(id: number) {
+  const p = PO[id - 1]; if (!p) return undefined;
+  const ds = dongPo(p);
+  const g = sauTienTrinh(p);
+  // tab Hang ve MISA demo: moi dong da ve 1 phieu (rint so CT, rint ngay, pick doi chieu)
+  const phieu = ds.filter((x) => x.ve).map((x, i) => ({ id: i + 1, doc_no: "NK" + g.rint(10000, 99999), doc_date: D.addD(-g.rint(1, 12)), part_code: x.ma, qty_in: x.ve,
+    matched_eo_item_id: x.id, match_status: "MATCHED_EO", mau_tt: g.pick(["Khớp", "Khớp", "Lệch SL", "Khớp"]) }));
+  const ceoMa: Record<string, string> = { "ER.MH-201": "LUI", "ER.MH-202": "XA", "ER.MH-203": "LOI" };
+  return {
+    theo_doi: ds.map((x, i) => ({ item_id: x.id, ngay_du_kien_gan_nhat: x.dk || null, so_lan_lui: x.dkLan, ngay_nm_cam_ket: x.dk ? D.addD(-2) : null, han_ngay_du_kien: x.han,
+      ap_dung: true, nguoi_dat: p.gd === "G5" ? ME_EMAIL : p.nguoi, tinh_trang: p.gd === "G5" ? "CHO_NDK" : "CHO_HANG",
+      ceo_ly_do: p.ceo && i === 0 ? [(D.CEO_T as any)[p.ceo]] : [], ceo_chi_tiet: p.ceo && i === 0 ? [{ ma: ceoMa[p.ceo] }] : [] })),
+    loi: ds.flatMap((x) => x.loi).map((l: any) => ({ id: l.id, eo_item_id: l.dongId, ma_loi: l.ma, ten_ma: l.ten, ben: l.ben, buoc: l.gd, doi_tac: x0(l, ds).ncc, nguoi_vp: l.ai, tinh: true,
+      trang_thai: ["CHO", "QUA_HAN", "VI_PHAM"].includes(l.tt) ? "CHO_GIAI_TRINH" : "DA_GIAI_TRINH", han: l.luc, created_at: l.luc, mau_tt: l.tt, mau_han: l.han,
+      giai_trinh_id: l.tt === "DA_GT" ? l.gt ?? null : null, quy_tac: "MAU" })),
+    giai_trinh: [], push: [], mail: [], phieu_nhap: [], phieu_khong_khop: [], cho_duyet: [], canh_bao: [], phieu_amis: phieu, ke_hoach_huy: [],
+  };
+}
+const x0 = (l: any, ds: any[]) => ds.find((x) => x.id === l.dongId) ?? {};
+function sdhMau(id: number) {
+  const p = PO[id - 1]; if (!p) return undefined;
+  const idx = idxPo(p);
+  const ngay = (i: number) => `${D.addD(-30 + i * 4 + (p.id % 5))} 17:00:00`;
+  return { giai_doan: [], sla: {}, rows: dongPo(p).map((x) => ({ item_id: x.id, gd_hien_tai: x.gd,
+    moc: Object.fromEntries(GD_K.map((k, i) => [k, { bd: ngay(Math.max(0, i - 1)), kt: i < idx ? ngay(i) : null, han: ngay(i) }])) })) };
+}
+function ycMau(id: number) {
+  const p = PO[id - 1]; if (!p) return undefined;
+  return { rows: (D.YC as any[]).filter((y) => y.poId === p.id).map((y) => { const ds = y.dongIds.map((i: number) => (D.DONG as any[])[i - 1]);
+    return { id: y.id, ma: y.ma, loai: y.loai, item_ids: y.dongIds, du_lieu: { truoc: ds.map((x: any) => ({ part_code: x.ma, qty: x.dat })), ma_moi: y.maMoi, sl_moi: y.slMoi },
+      ly_do_ma: y.lyMa, ly_do: y.lyDo, hinh_anh: Array.from({ length: y.anh }, () => ({ url: "#" })), nguoi_tao: y.nguoi, tao_luc: y.tao,
+      nguoi_duyet: String(y.duyet).startsWith("Admin") ? null : y.duyet, trang_thai: y.tt, co_the_duyet: y.tt === "CHO_DUYET" && y.duyet === D.ME, mau_gio: y.gio,
+      approval_code: p.po, eo_code: p.eo }; }) };
+}
+
 /** du lieu mau theo duong dan API (khong co = undefined -> goi API that) */
 export function traMau(method: string, path: string): unknown {
   if (method !== "GET") return undefined;
   const p = path.split("?")[0];
+  const qs = new URLSearchParams(path.split("?")[1] ?? "");
+  let m: RegExpMatchArray | null;
+  if ((m = p.match(/^\/eo\/(\d+)$/))) return eoMau(Number(m[1]));
+  if ((m = p.match(/^\/xem\/eo\/(\d+)\/bo-sung$/))) return boSungMau(Number(m[1]));
+  if (p === "/so-don-hang" && qs.get("eo_id")) return sdhMau(Number(qs.get("eo_id")));
+  if (p === "/yeu-cau" && qs.get("eo_id")) return ycMau(Number(qs.get("eo_id")));
   switch (p) {
     case "/users/me":
-      return { email: "nguyen.lan@3t.vn", ho_ten: D.ME, vai_tro: "Admin", trang_thai_duyet: "Da duyet" };
+      return { email: ME_EMAIL, ho_ten: D.ME, vai_tro: "Admin", trang_thai_duyet: "Da duyet" };
     case "/users/ten":
-      return { "nguyen.lan@3t.vn": D.ME };
+      return { [ME_EMAIL]: D.ME };
     case "/notifications/count":
       return { count: 3 };
     case "/viec-can-lam": {

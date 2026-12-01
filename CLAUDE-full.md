@@ -921,3 +921,14 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Chế độ mẫu: `gd/mau/mau.ts` `laMau()` (localhost / *.workers.dev ≠ muahang.dichvu3t.workers.dev), `traMau(method, path)`; `api/client.ts` gọi trước fetch,
   401 không chuyển trang đăng nhập khi đang mẫu.
 
+## 01/12/2026 — v0.178: "Giống 100% demo" đợt 2 — trang chi tiết PO
+
+- `pages/eo/TrangPo.tsx` (EoChiTiet chỉ còn bọc): dữ liệu như popup cũ (`/eo/:id`, `/xem/eo/:id/bo-sung`, `/so-don-hang?eo_id`, `/yeu-cau?eo_id`); tab ở URL `?tab=lk|hv|loi|yc|file|nk`;
+  `localStorage po-jr` (cột nhật ký), `sessionStorage po-ds` (mảng id PO cho ‹ › — màn danh sách sẽ ghi ở đợt 3). `location.state.loi` → mở tab Lỗi.
+  Trạng thái lỗi 5 nhãn demo (`ttLoi`: CHO / QUA_HAN / VI_PHAM / DA_GT / TU) từ `lib/giaiTrinh.trangThaiGt`; `han_gt` = hạn giải trình.
+  Cột ẩn mặc định bảng LK: kho, đối tác, ngày NM, lùi DK, CEO, ghi chú. `TamDong` = tấm đơn đặt; `TaiLieu` = tab tài liệu (kéo thả tải lên).
+- `components/ui.tsx Modal` → `.rsheet.gd-p` (portal vào `#gd-goc`, z theo `useLop`). `gd/ThanhTren`: `CauHinhTren.sau`, `.thuC2`; `TamTruot` thêm `ft` (chân tự đặt), `rong`, `z`.
+  `gd/Bang`: `chanCot` (dòng tổng theo cột), `anMacDinh`. `gd/Khoi.TheHop`: dòng `"dam"` = đậm không nền.
+- Chế độ mẫu: `gd/mau/mau.ts` `eoMau / boSungMau / sdhMau / ycMau` — trường `mau_*` (mau_tt, mau_han, mau_gio, mau_nhom, mau_h) CHỈ do dữ liệu mẫu đặt, trang ưu tiên nếu có.
+  Ảnh chuẩn chi tiết PO = PO số 2, `SEED=7` trước mỗi lần vẽ; chụp với `reduced_motion='reduce'`.
+

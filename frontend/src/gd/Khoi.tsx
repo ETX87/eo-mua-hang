@@ -50,12 +50,12 @@ export function Thanh({ ds, tong }: { ds: { l: ReactNode; v: number; c: string }
 }
 
 /** the tong hop (demo .box): tieu de xam + danh sach dt/dd; dong: [nhan, gia tri, cls dd (big/red/grn/cam)?, dong tong (dam + nen xam)?] */
-export function TheHop({ tieuDe, dong }: { tieuDe: ReactNode; dong: [ReactNode, ReactNode, string?, boolean?][] }) {
+export function TheHop({ tieuDe, dong }: { tieuDe: ReactNode; dong: [ReactNode, ReactNode, string?, (boolean | "dam")?][] }) {
   return (
-    <div className="box"><h4>{tieuDe}</h4>
+    <div className="box">{tieuDe != null && <h4>{tieuDe}</h4>}
       <dl>{dong.map(([a, b, cls, rs], i) => [
-        <dt key={`t${i}`} className={rs ? "k rs" : undefined}>{a}</dt>,
-        <dd key={`d${i}`} className={[rs ? "k" : "", cls, rs ? "rs" : ""].filter(Boolean).join(" ") || undefined}>{b}</dd>,
+        <dt key={`t${i}`} className={rs === "dam" ? "k" : rs ? "k rs" : undefined}>{a}</dt>,
+        <dd key={`d${i}`} className={[rs ? "k" : "", cls, rs === true ? "rs" : ""].filter(Boolean).join(" ") || undefined}>{b}</dd>,
       ])}</dl>
     </div>
   );

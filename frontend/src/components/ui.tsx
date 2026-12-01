@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import type { ReactNode } from "react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { I } from "../lib/icons";
@@ -114,20 +115,17 @@ export function Modal({ title, onClose, children, footer, wide, width }: {
     window.addEventListener("keydown", h);
     return () => window.removeEventListener("keydown", h);
   }, [onClose, id]);
-  return (
-    <div data-modal="1" onClick={onClose} style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,.28)", WebkitBackdropFilter: "blur(8px)", backdropFilter: "blur(8px)", display: "grid", placeItems: "center", zIndex: z, padding: 20 }}>
-      <div onClick={(e) => e.stopPropagation()} className="card" role="dialog" aria-modal="true" aria-label={title}
-        style={{ width: width ?? (wide ? 720 : 460), maxWidth: "100%", padding: 0, borderRadius: 22, boxShadow: "var(--shadow-lg)", overflow: "hidden" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, padding: "14px 18px 14px 22px", borderBottom: "1px solid rgba(0,0,0,.06)",
-          background: "var(--glass)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)" }}>
-          <strong style={{ fontSize: 17, fontWeight: 650, letterSpacing: "-.02em" }}>{title}</strong>
-          <button onClick={onClose} aria-label="Đóng" style={{ width: 30, height: 30, borderRadius: "50%", border: 0, background: "rgba(0,0,0,.06)", display: "grid", placeItems: "center", cursor: "pointer", flexShrink: 0, color: "var(--text-muted)" }}><I.x width={15} height={15} /></button>
-        </div>
-        <div style={{ padding: "18px 22px", maxHeight: "70vh", overflow: "auto" }}>{children}</div>
-        {footer && <div style={{ padding: "12px 22px 16px", borderTop: "1px solid rgba(0,0,0,.06)", display: "flex", justifyContent: "flex-end", gap: 8 }}>{footer}</div>}
-      </div>
+  // v0.177 (dot 2 "giong 100% demo"): moi hop thoai = TAM TRUOT cua demo (.rsheet: phai tren may tinh, day tren dien thoai) - noi dung giu nguyen
+  const w = width ?? (wide ? 720 : 460);
+  return createPortal(<>
+    <div data-modal="1" className="scrim open" onClick={onClose} style={{ zIndex: z - 1 }} />
+    <div className="rsheet gd-p open" role="dialog" aria-modal="true" aria-label={title} onClick={(e) => e.stopPropagation()}
+      style={{ zIndex: z, ...(w > 560 ? { width: `min(${w}px, calc(100vw - 24px))` } : {}) }}>
+      <div className="hd" style={{ position: "relative" }}><b>{title}</b><button className="xb" onClick={onClose} aria-label="Đóng">×</button></div>
+      <div className="bd">{children}</div>
+      {footer && <div className="ft"><span style={{ flex: 1 }} />{footer}</div>}
     </div>
-  );
+  </>, document.getElementById("gd-goc") ?? document.body);
 }
 
 /**

@@ -20,6 +20,10 @@ export interface CauHinhTren {
   timEnter?: (q: string) => void;
   /** to dam muc menu nay (duong dan menu) thay cho duong dan that - trang thu / trang con khong co tren menu */
   dangO?: string;
+  /** nut sau khoang trong (truoc ↻), vd "☰ Nhat ky" */
+  sau?: ReactNode;
+  /** trang chi tiet: man < 1600px tu thu cot 2 (demo autoC2) - roi trang thi tra lai nhu nguoi dung chon */
+  thuC2?: boolean;
 }
 
 interface KhungCtx {
@@ -51,10 +55,13 @@ export function useDangKyDock() {
 export const gocGd = () => document.getElementById("gd-goc") ?? document.body;
 
 /** TAM TRUOT (demo sheet(): phai tren may tinh, day tren dien thoai) - markup .rsheet + .scrim cua demo */
-export function TamTruot({ tieuDe, onClose, children, chan, nutOk, onOk, okCls = "pri", huy = "Đóng" }: {
+export function TamTruot({ tieuDe, onClose, children, chan, nutOk, onOk, okCls = "pri", huy = "Đóng", ft, rong, z }: {
   tieuDe: ReactNode; onClose: () => void; children: ReactNode;
   /** noi dung chan trai (truoc nut Dong) */ chan?: ReactNode;
   nutOk?: ReactNode; onOk?: () => void; okCls?: string; huy?: string;
+  /** thay toan bo chan tam (nut tu dat) */ ft?: ReactNode;
+  /** be ngang toi da (px) khi noi dung rong (mac dinh 560 nhu demo) */ rong?: number;
+  /** lop (z-index) khi mo chong len tam khac */ z?: number;
 }) {
   const [mo, setMo] = useState(false);
   useEffect(() => { const t = requestAnimationFrame(() => setMo(true)); return () => cancelAnimationFrame(t); }, []);
@@ -63,12 +70,13 @@ export function TamTruot({ tieuDe, onClose, children, chan, nutOk, onOk, okCls =
     window.addEventListener("keydown", h); return () => window.removeEventListener("keydown", h);
   }, [onClose]);
   return createPortal(<>
-    <div className="scrim open" onClick={onClose} />
-    <div className={`rsheet gd-p${mo ? " open" : ""}`} role="dialog" aria-label={typeof tieuDe === "string" ? tieuDe : undefined}>
+    <div className="scrim open" onClick={onClose} style={z ? { zIndex: z - 1 } : undefined} />
+    <div className={`rsheet gd-p${mo ? " open" : ""}`} role="dialog" aria-label={typeof tieuDe === "string" ? tieuDe : undefined}
+      style={{ ...(z ? { zIndex: z } : {}), ...(rong && rong > 560 ? { width: `min(${rong}px, calc(100vw - 24px))` } : {}) }}>
       <div className="hd" style={{ position: "relative" }}><b>{tieuDe}</b><button className="xb" onClick={onClose} aria-label="Đóng">×</button></div>
       <div className="bd">{children}</div>
-      <div className="ft">{chan}<button className="btn" onClick={onClose}>{huy}</button><span style={{ flex: 1 }} />
-        {nutOk && <button className={`btn ${okCls}`} onClick={onOk}>{nutOk}</button>}</div>
+      {ft !== undefined ? (ft ? <div className="ft">{ft}</div> : null) : <div className="ft">{chan}<button className="btn" onClick={onClose}>{huy}</button><span style={{ flex: 1 }} />
+        {nutOk && <button className={`btn ${okCls}`} onClick={onOk}>{nutOk}</button>}</div>}
     </div>
   </>, gocGd());
 }

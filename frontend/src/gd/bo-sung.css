@@ -12,3 +12,12 @@
 .gd-p .badge{line-height:inherit;max-width:none}
 /* demo dung <button> (trinh duyet dat letter-spacing normal) - app dung <a> (Link) cho muc menu / nut dan duong -> giu dung khoang chu */
 .gd .side a.it,.gd-p a.btn,.gd-p a.lnk{letter-spacing:normal}
+/* nut kieu cu trong tam / trang moi -> kieu demo (primary = pri vang, danger = warn, ghost = lnk) */
+.gd-p .btn.primary{background:var(--brand);color:var(--brand-ink);font-weight:650;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 3px 10px rgba(214,150,0,.38)}
+.gd-p .btn.primary:hover{background:var(--brand-h)}
+.gd-p .btn.danger{background:var(--coral-100);color:var(--coral-600)}
+.gd-p .btn.ghost{background:transparent;color:var(--brand-dk)}
+.gd-p .btn.ghost:hover{background:var(--brand-soft)}
+.gd-p .btn:disabled{opacity:.45;cursor:not-allowed}
+/* Tailwind preflight xoa le mac dinh cua o tick - demo dung le mac dinh trinh duyet */
+.gd-p input[type=checkbox]{margin:3px 3px 3px 4px}
