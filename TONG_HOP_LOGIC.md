@@ -139,6 +139,9 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Tổng quan / Điều hành / báo cáo (v0.181)**: tỷ lệ đáp ứng = tổng SL về (không vượt SL đặt) / tổng SL đặt mọi PO; PO đúng hạn = PO tồn không có lỗi chờ GT;
+  điểm nóng = PO tồn có ≥ 2 lỗi chờ GT hoặc cấp CEO; duyệt đang treo = PO ở G2 / G3. Báo cáo giai đoạn: trễ = dòng trễ hạn giai đoạn hiện tại, TB giờ LV = trung bình
+  giờ làm việc đã ở giai đoạn hiện tại. Tiến độ tuần = gom báo cáo tiến độ tuần theo tuần. Lũy kế năm = EO tạo theo tháng (trừ đã hủy) cộng dồn.
 - **Màn lỗi (v0.180)**: Lỗi theo PO đếm theo lỗi tính từ 20/11/2026 (`/loi-po`); giai đoạn PO = giai đoạn sớm nhất của các dòng; "Hạn GT gần nhất" = hạn sớm nhất
   của lỗi chờ / sắp hết hạn. Giải trình chung từ màn lỗi = 1 nội dung cho các dòng LK có lỗi được chọn (như giải trình nhiều dòng). Giải trình & nhắc mặc định "Lỗi của tôi".
 - **Danh sách (v0.179)**: Đơn PO tải đủ danh sách theo nhóm (`/eo?chip=&limit=5000`), lọc / sắp xếp trên máy; tiến trình PO = mốc tồn lâu nhất (như cột Tiến trình cũ);

@@ -9,10 +9,11 @@ import { Spinner } from "./components/ui";
 import { NhacGiaiTrinhPopup, MoiBatDay } from "./components/NhacGiaiTrinhPopup";
 import { BatLaiThongBao } from "./components/BatLaiThongBao";
 const Dashboard = lazy(() => import("./pages/Dashboard"));
-const DieuHanh = lazy(() => import("./pages/DieuHanh"));
+// v0.181: Dieu hanh theo demo (ban cu mo qua ?cu=1 trong DieuHanhDemo)
+const DieuHanh = lazy(() => import("./pages/DieuHanhDemo"));
 const CaCeo = lazy(() => import("./pages/CaCeo"));
 const LoiTheoPo = lazy(() => import("./pages/LoiTheoPo"));
-const ViecCuaToi = lazy(() => import("./pages/ViecCuaToi"));
+const ViecCuaToi = lazy(() => import("./pages/ViecCuaToiDemo")); // v0.181 theo demo (ban cu ?cu=1)
 const BangMaLoi = lazy(() => import("./pages/BangMaLoi"));
 const EoList = lazy(() => import("./pages/eo/EoList"));
 const EoForm = lazy(() => import("./pages/eo/EoForm"));

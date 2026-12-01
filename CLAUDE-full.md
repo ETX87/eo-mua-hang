@@ -953,3 +953,14 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `gd/CotLoi.tsx` `cotLoi(moGt, them)` + kiểu `DongLoi`. Backend `routes/loiPo.ts`: `han_gt`, `gt_id`, `gt_nd`, `td_eo`.
 - Chế độ mẫu: `/loi-po`, `/vi-pham`, `/vi-pham/so-giai-trinh`, `/vi-pham/ma-loi` từ dữ liệu demo.
 
+## 01/12/2026 — v0.181: "Giống 100% demo" đợt 5 — Tổng quan, Điều hành, báo cáo, Việc của tôi, Yêu cầu
+
+- `pages/Dashboard.tsx` viết lại (QuanLyPanel + XuHuongEo cũ trong "▾ Xem bảng điều khiển chi tiết").
+- `pages/DieuHanhDemo.tsx` (route /dieu-hanh): 8 tab `?tab=`; `?cu=1` → `pages/DieuHanh.tsx` cũ. Dùng `cotDsPo()` (export từ `pages/eo/DsPo.tsx`).
+- `pages/reports/BaoCaoDemo.tsx` (tab bao-cao của DonHang): `GiaiDoan` (taiSoDonHang), `Tuan` (/reports/tien-do-tuan gom theo tuần W..), `LuyKe` (/reports/luy-ke-thang);
+  báo cáo cũ trong "▾ Xem chi tiết".
+- `pages/ViecCuaToiDemo.tsx` (route /viec-cua-toi): `?loai=`; `?cu=1` → `pages/ViecCuaToi.tsx` cũ. `pages/YeuCau.tsx` viết lại (duyệt / từ chối hàng loạt = gọi từng phiếu).
+- `gd/CotYc.tsx` `cotYc(poCua)`, `lkTxtYc`, `gioYc`, `YC_TT` (dùng ở trang PO + màn Yêu cầu).
+- Backend: `GET /dashboard/xu-huong`, `GET /loi-po/xu-huong`, `GET /reports/luy-ke-thang`.
+- Chế độ mẫu: tái tạo số ngẫu nhiên lúc vẽ của demo (SEED=7: tq, dh, bc-*) cho các API trên + `/dieu-hanh`, `/viec-cua-toi` (VIEC_ROWS sinh lúc tải demo, thêm vào demoData).
+

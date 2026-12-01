@@ -1,6 +1,7 @@
 import { Hono } from "hono";
 import type { Env, AppVariables } from "../types";
 import { nowVN } from "../lib/vnTime";
+import { weekLabel } from "../lib/week";
 import { isViewOnly, xemToanBoTheoDoi } from "../lib/eoAccess";
 import { danhGiaQuyTac, layDongTheoDoi, LOI_TINH_TU } from "../lib/theoDoi";
 import { dsLoiDayDu } from "../lib/baoCaoLoi";
@@ -53,6 +54,21 @@ app.get("/dem", async (c) => {
     (po["#ai"] ??= new Set()).add(l.ben === "NCC" ? `NCC|${l.doi_tac ?? ""}` : String(l.nguoi_vp ?? ""));
   }
   return c.json(Object.fromEntries(Object.entries(po).map(([k, v]) => [k, v.size])));
+});
+
+// v0.181 (dot 5 - Dieu hanh › Nguyen nhan & xu huong): so loi tinh (tu 20/11/2026) theo tuan, 8 tuan gan nhat, tach noi bo / doi tac
+app.get("/xu-huong", async (c) => {
+  const { thay } = phamViXem(c.get("user"));
+  const { rows } = await dsLoiDayDu(c.env);
+  const homNay = nowVN().slice(0, 10);
+  const ds: { l: string; k: string; nb: number; ncc: number }[] = [];
+  for (let i = 7; i >= 0; i--) { const x = new Date(`${homNay}T00:00:00Z`); x.setUTCDate(x.getUTCDate() - 7 * i); const w = weekLabel(x.toISOString().slice(0, 10)); ds.push({ l: `T${w.wk}`, k: w.label, nb: 0, ncc: 0 }); }
+  for (const l of rows) {
+    if (!tinhLoi(l) || !thay(l.nguoi_dat, l.nguoi_vp, l.kho)) continue;
+    const t = ds.find((x) => x.k === weekLabel(String(l.han ?? l.created_at).slice(0, 10)).label);
+    if (t) { if (l.ben === "NCC") t.ncc++; else t.nb++; }
+  }
+  return c.json({ tuan: ds });
 });
 
 app.get("/", async (c) => {

@@ -79,7 +79,7 @@ export const NAV: NavItem[] = [
   ] },
   // Viec cua toi: cot 2 = tat ca viec + theo loai viec (demo VIEC) - so dem tu /viec-can-lam
   { to: "/viec-cua-toi", label: "Việc tôi", tienTo: "Việc của tôi", icon: "check", dem: "viec:tong", children: [
-    { to: "/viec-cua-toi", label: "Tất cả việc", icon: "list", dem: "viec:tong", mau: "red", tieuDe: "Việc của tôi" },
+    { to: "/viec-cua-toi", label: "Tất cả việc", icon: "check", dem: "viec:tong", mau: "red", tieuDe: "Việc của tôi" },
     { to: "/viec-cua-toi?loai=gt", label: "Giải trình lỗi", icon: "edit", dem: "viec:gt", mau: "red", nhom: "Theo loại việc" },
     { to: "/viec-cua-toi?loai=dk", label: "Nhập ngày dự kiến", icon: "edit", dem: "viec:dk", mau: "red", nhom: "Theo loại việc" },
     { to: "/viec-cua-toi?loai=push", label: "Push NCC hôm nay", icon: "edit", dem: "viec:push", nhom: "Theo loại việc" },

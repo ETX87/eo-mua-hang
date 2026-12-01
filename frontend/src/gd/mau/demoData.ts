@@ -91,6 +91,10 @@ const VIEC=[
   {k:'duyet',l:'PO chờ tôi duyệt',c:PO.filter(p=>p.choToi).length,loi:1,go:'po-cho',sub:[['Duyệt mua',PO.filter(p=>p.choToi).length]]},
 ];
 const VIEC_TONG=VIEC.reduce((s,v)=>s+v.c,0);
+const VIEC_ROWS=[];
+['gt','dk','push','qdk'].forEach(k=>{const v=VIEC.find(x=>x.k===k);for(let i=0;i<v.c;i++){const d=pick(DONG.filter(x=>x.gd!=='XONG')),p=PO[d.poId-1];
+  VIEC_ROWS.push({id:VIEC_ROWS.length+1,loai:v.l,lk:k,po:p.po||p.eo,poId:p.id,ma:d.ma,ten:d.ten,ncc:d.ncc,han:addD(k==='gt'&&i<2?-1:rint(0,3)),gio:k==='gt'&&i<2?-rint(2,9):rint(1,16),dongId:d.id,ml:k==='gt'?pick(MALOI)[0]:k==='qdk'?'ER.MH-004':''})}});
+
 
 export { PO, DONG, LOI, YC, GTS, VIEC, VIEC_TONG, ME, NGUOI, NCC, KHO, LK, GD, GDL, MALOI, ML, TTL, CEO_T, YC_LOAI, YC_TT,
-  poTon, lkTon, cnt, poSet, ycChoToi, TODAY, iso, fmt, fmtN, addD, sl, money, pct, vn, R, rint, pick };
+  VIEC_ROWS, poTon, lkTon, cnt, poSet, ycChoToi, TODAY, iso, fmt, fmtN, addD, sl, money, pct, vn, R, rint, pick };

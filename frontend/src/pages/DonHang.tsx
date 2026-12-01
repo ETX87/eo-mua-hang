@@ -6,6 +6,7 @@ import { NganBoLoc, BO_LOC_TRONG, type GtBoLoc } from "../gd/BoLoc";
 import { ThanhViec } from "../components/ThanhViec";
 import { TamDongPo, homNay, tenGd } from "./eo/TamDongPo";
 import { useGoiYDong } from "../lib/goiY";
+import BaoCaoDemo from "./reports/BaoCaoDemo";
 import { YeuCauTuEo } from "../components/YeuCau";
 
 import { useMemo, useState, type ReactNode } from "react";
@@ -235,15 +236,7 @@ function DonHangTrang() {
   // v0.129: Danh sach = "Đơn PO › Theo LK", Bao cao = "Tổng quan › Báo cáo đặt LK" o sidebar (lib/nav.ts)
   return (
     <div>
-      {tab !== "ds" && <PageHeader title="Báo cáo đặt LK" />}
-      {tab === "ds" ? <DanhSach /> : (
-        <div>
-          <div style={{ display: "flex", gap: 6, marginBottom: 12 }}>
-            {BAO_CAO.map((b) => <button key={b.k} className={`qv-chip ${bc === b.k ? "on" : ""}`} onClick={() => nav(`/don-hang?tab=bao-cao&bc=${b.k}`)}>{b.l}</button>)}
-          </div>
-          {bc === "giai-doan" ? <BaoCaoGiaiDoan nhung /> : bc === "tien-do-tuan" ? <ReportTuan nhung /> : <ReportLuyKe nhung />}
-        </div>
-      )}
+      {tab === "ds" ? <DanhSach /> : <BaoCaoDemo bc={bc} />}
     </div>
   );
 }

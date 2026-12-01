@@ -31,7 +31,7 @@ const ME_EMAIL = "nguyen.lan@3t.vn";
 function rng(seed = 7) {
   let S = seed;
   const R = () => (S = (S * 16807) % 2147483647) / 2147483647;
-  return { pick: <T,>(a: T[]) => a[Math.floor(R() * a.length)], rint: (a: number, b: number) => a + Math.floor(R() * (b - a + 1)) };
+  return { R, pick: <T,>(a: T[]) => a[Math.floor(R() * a.length)], rint: (a: number, b: number) => a + Math.floor(R() * (b - a + 1)) };
 }
 const GD_K = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"];
 const idxPo = (p: any) => (p.gd === "XONG" ? 8 : GD_K.indexOf(p.gd));
@@ -116,6 +116,9 @@ function sdhTatCaMau() {
     return { item_id: x.id, eo_id: x.poId, ma_phe_duyet: p.po || null, eo_code: p.eo, part_code: x.ma, part_name: x.ten, gd_hien_tai: x.gd, doi_tac: x.ncc, kho: x.kho,
       nguoi_tao: x.nguoi, so_luong_dat: x.dat, so_luong_con_thieu: x.dat - x.ve, ngay_du_kien_gan_nhat: x.dk || null, so_lan_lui: x.dkLan, so_loi: x.loi.length,
       cho_duyet_sau_bh: !!x.sauBH, trang_thai_don_hang: lkTon.has(x.id) ? (x.ve ? "Chưa đủ hàng" : "Hàng chưa về") : "Kết thúc", theo_doi: true, ap_dung: true }; });
+  const g = rng();
+  for (const k of GD_K) { const ds = rows.filter((r: any) => r.gd_hien_tai === k); const tre = Math.round(ds.length * g.R() * 0.4); const tb = g.rint(4, 40);
+    ds.forEach((r: any, i: number) => { r.gd_tre = i < tre; r.gd_gio = tb; }); }
   return { giai_doan: [], sla: {}, rows, seq: 0, epoch: "mau", reset: true, now: [] };
 }
 function caCeoMau() {
@@ -157,6 +160,41 @@ function maLoiMau() {
     tong_hop: (D.MALOI as any[]).map((m) => ({ ma: m[0], so_loi: D.cnt((l: any) => l.ma === m[0]), cho: 0, da_gt: 0, tu_khac_phuc: 0, tu_qua_han: 0, so_po: 0, so_dong: 0 })) };
 }
 
+// ---------- dot 5: tong quan, dieu hanh, bao cao, viec cua toi, yeu cau ----------
+// cac bieu do demo dung so ngau nhien LUC VE man (SEED=7 truoc khi ve - chup_demo.py) -> tai tao cung chuoi
+function xuHuongMau() {
+  const g = rng(); const wk = Array.from({ length: 12 }, (_, i) => ({ l: "T" + (38 + i), a: g.rint(8, 26), b: g.rint(4, 18) }));
+  return { tuan: wk.map((x) => ({ l: x.l, n: x.a })), thang: wk.map((x, i) => ({ l: "T" + (i + 1), n: x.a * 4 })) };
+}
+function loiXuHuongMau() {
+  const g = rng(); return { tuan: Array.from({ length: 8 }, (_, i) => ({ l: "T" + (44 + i), nb: g.rint(4, 22), ncc: g.rint(2, 12) })) };
+}
+function dieuHanhMau() {
+  const g = rng(); const v = g.rint(3, 9); const hn = D.iso(D.TODAY);
+  return { dong: (D.DONG as any[]).filter((x) => x.gd !== "XONG").map((x, i) => ({ id: x.id, tt: x.dk && x.dk < hn ? "QUA_HAN_NDK" : "CHO_HANG", im_lang: i < v ? 10 : 0 })), duyet: [] };
+}
+function tienDoTuanMau() {
+  const g = rng(); return { rows: Array.from({ length: 10 }, (_, i) => { const kh = g.rint(60, 220); const tt = Math.round(kh * (0.55 + g.R() * 0.5));
+    return { tuan: `Y26-W${40 + i}`, sl_ke_hoach_tuan: kh, sl_ve_amis_theo_moc: tt }; }) };
+}
+function luyKeThangMau() {
+  const g = rng(); return { nam: 2026, rows: Array.from({ length: 12 }, (_, i) => { const n = g.rint(30, 90); return { thang: i + 1, eo: n, dong: n * g.rint(2, 4), tien: n * g.rint(8, 30) * 1e6 }; }) };
+}
+function viecCuaToiMau() {
+  const nhom: Record<string, string> = { gt: "giai_trinh", dk: "ndk", push: "push", qdk: "ngay_moi" };
+  const out: Record<string, any[]> = { giai_trinh: [], ndk: [], push: [], ngay_moi: [] };
+  for (const r of D.VIEC_ROWS as any[]) out[nhom[r.lk]].push({ item_id: r.dongId, eo_id: r.poId, part_code: r.ma, part_name: r.ten, doi_tac: r.ncc, ma_phe_duyet: r.po, eo_code: r.po,
+    han: r.han, con_gio: r.gio, mau_ma_loi: r.ml });
+  return { ...out, cho_ncc: [], ngay_push: true, ngay_push_ke: "", hom_nay: D.iso(D.TODAY), luc: "", toan_bo: false, pham_vi: "toi", gio_tu_dong: 16 };
+}
+function ycDong(y: any) {
+  const p = PO[y.poId - 1]; const ds = y.dongIds.map((i: number) => (D.DONG as any[])[i - 1]);
+  return { id: y.id, ma: y.ma, loai: y.loai, item_ids: y.dongIds, du_lieu: { truoc: ds.map((x: any) => ({ part_code: x.ma, qty: x.dat })), ma_moi: y.maMoi, sl_moi: y.slMoi },
+    ly_do_ma: y.lyMa, ly_do: y.lyDo, hinh_anh: Array.from({ length: y.anh }, () => ({ url: "#" })), nguoi_tao: y.nguoi, tao_luc: y.tao,
+    nguoi_duyet: String(y.duyet).startsWith("Admin") ? null : y.duyet, trang_thai: y.tt, co_the_duyet: y.tt === "CHO_DUYET" && y.duyet === D.ME, mau_gio: y.gio,
+    approval_code: p.po, eo_code: p.eo };
+}
+
 /** du lieu mau theo duong dan API (khong co = undefined -> goi API that) */
 export function traMau(method: string, path: string): unknown {
   if (method !== "GET") return undefined;
@@ -166,8 +204,14 @@ export function traMau(method: string, path: string): unknown {
   if (p === "/eo") return dsEoMau(qs);
   if (p === "/so-don-hang" && !qs.get("eo_id")) return sdhTatCaMau();
   if (p === "/ca-ceo") return caCeoMau();
-  if (p === "/yeu-cau" && !qs.get("eo_id")) return ycTatCaMau();
+  if (p === "/yeu-cau" && !qs.get("eo_id")) { const x = qs.get("xem") ?? "toi"; return { rows: (D.YC as any[]).filter((y) => x === "tat_ca" || (x === "cho_toi" ? y.tt === "CHO_DUYET" && y.duyet === D.ME : y.duyet === D.ME || y.nguoi === D.ME)).map(ycDong) }; }
   if (p === "/loi-po") return loiPoMau();
+  if (p === "/loi-po/xu-huong") return loiXuHuongMau();
+  if (p === "/dashboard/xu-huong") return xuHuongMau();
+  if (p === "/dieu-hanh") return dieuHanhMau();
+  if (p === "/reports/tien-do-tuan") return tienDoTuanMau();
+  if (p === "/reports/luy-ke-thang") return luyKeThangMau();
+  if (p === "/viec-cua-toi") return viecCuaToiMau();
   if (p === "/vi-pham") return viPhamMau();
   if (p === "/vi-pham/ma-loi") return maLoiMau();
   if ((m = p.match(/^\/eo\/(\d+)$/))) return eoMau(Number(m[1]));

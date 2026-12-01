@@ -30,6 +30,7 @@ import {
 import { type Dong, NgayHangVeModal, GiaiTrinhModal, LichSuModal, taoPushDoiTac, PushKetQua, BAT_TAO_MAIL_NHAC, type MailNhac, LienHeDoiTacModal } from "../theodoi/shared";
 import { GiaiTrinhPoModal } from "../theodoi/GiaiTrinhPo";
 import { TamDongPo, ttLoi, tenGd, ngayNgan, homNay } from "./TamDongPo";
+import { cotYc, lkTxtYc } from "../../gd/CotYc";
 
 const GD8: [string, string][] = [["G1", "Lập EO"], ["G2", "Thẩm định"], ["G3", "Duyệt mua"], ["G4", "Gửi đơn NCC"], ["G5", "Chờ ngày DK"], ["G6", "Chờ hàng"], ["G7", "Nhập kho"], ["G8", "Giao bù"]];
 const THU_TU = GD8.map((g) => g[0]);
@@ -225,28 +226,8 @@ export default function TrangPo() {
   ];
 
   // ---------- yeu cau ----------
-  const lkTxt = (y: any) => (y.loai === "HUY_PO" ? `Cả PO · ${(y.item_ids ?? []).length} dòng` : ((y.du_lieu?.truoc ?? []) as any[]).map((x) => x.part_code).join(", "));
-  const gioYc = (y: any): number | null => {
-    if (y.mau_gio !== undefined) return y.mau_gio;
-    if (y.trang_thai !== "CHO_DUYET" || !y.tao_luc) return null;
-    const han = congGioLV(y.tao_luc, 8), now = nowVN();
-    return han >= now ? Math.round(demGioLV(now, han)) : -Math.round(demGioLV(han, now));
-  };
-  const cotYc: CotBang<any>[] = [
-    { k: "ma", l: "Mã phiếu", t: "text", r: (y) => <b>{y.ma}</b>, m: "title" },
-    { k: "loai", l: "Loại", t: "set", v: (y) => TEN_YC[y.loai as LoaiYc], r: (y) => <span className={`badge ${YC_MAU[y.loai]}`}>{TEN_YC[y.loai as LoaiYc]}</span>, m: "badge" },
-    { k: "po", l: "PO", t: "text", v: () => tieuDe, r: () => <span className="lk mono">{tieuDe}</span>, m: "sub" },
-    { k: "nd", l: "Nội dung", t: "text", v: (y) => lkTxt(y) + (y.du_lieu?.ma_moi ? " → " + y.du_lieu.ma_moi : ""), m: "sub",
-      r: (y) => (y.loai === "DOI_MA" ? <>{lkTxt(y)} <b style={{ color: "var(--ocean-700)" }}>→ {y.du_lieu?.ma_moi}</b></> : y.loai === "DOI_SL" ? <>{lkTxt(y)} · SL → <b>{soVN(y.du_lieu?.sl_moi)}</b></> : lkTxt(y)) },
-    { k: "ly", l: "Lý do", t: "set", v: (y) => y.ly_do_ma ?? "", m: "meta" },
-    { k: "anh", l: "Ảnh", t: "num", al: "r", v: (y) => docAnh(y.hinh_anh).length, r: (y) => { const n = docAnh(y.hinh_anh).length; return n ? `📎 ${n}` : "—"; }, m: "meta" },
-    { k: "nguoi", l: "Người gửi", t: "set", v: (y) => ten(y.nguoi_tao), m: "sub" },
-    { k: "tao", l: "Gửi ngày", t: "date", v: (y) => String(y.tao_luc ?? "").slice(0, 10), m: "meta" },
-    { k: "duyet", l: "Người duyệt", t: "set", v: (y) => (y.nguoi_duyet ? ten(y.nguoi_duyet) : "Admin") },
-    { k: "tt", l: "Trạng thái", t: "set", v: (y) => YC_TT[y.trang_thai]?.[0] ?? y.trang_thai, r: (y) => <span className={`badge ${YC_TT[y.trang_thai]?.[1] ?? ""}`}>{YC_TT[y.trang_thai]?.[0] ?? y.trang_thai}</span>, m: "badge" },
-    { k: "gio", l: "Hạn duyệt", t: "num", al: "r", v: (y) => gioYc(y) ?? "", m: "amt",
-      r: (y) => { const g = gioYc(y); return g == null ? "—" : g < 0 ? <b style={{ color: "var(--coral-600)" }}>trễ {-g}h</b> : `còn ${g}h`; } },
-  ];
+  const lkTxt = lkTxtYc;
+  const cotYcPo = cotYc(() => tieuDe);
 
   // ---------- hang ve MISA ----------
   const cotHv: CotBang<any>[] = [
@@ -364,7 +345,7 @@ export default function TrangPo() {
     bam={(l) => setTamDong(l.eo_item_id)} />;
   if (tab === "yc") tb = <>
     <div className="note blue" style={{ marginTop: 2 }}>Đơn đã gửi trình trở đi: <b>hủy PO / hủy dòng / đổi mã tương đương / giảm SL</b> phải gửi phiếu cho người duyệt mua ({ten(eo.final_approver_email) || "—"}) — có lý do, ảnh minh họa nếu có. Trong lúc chờ, dòng tạm dừng tính lỗi.</div>
-    <BangDemo id="pd-yc" tieuDe="Phiếu yêu cầu của PO" cot={cotYc} dong={ycRows} bam={setXemYc} trong="PO chưa có yêu cầu thay đổi."
+    <BangDemo id="pd-yc" tieuDe="Phiếu yêu cầu của PO" cot={cotYcPo} dong={ycRows} bam={setXemYc} trong="PO chưa có yêu cầu thay đổi."
       congCu={!["DRAFT", "CANCELLED"].includes(eo.trang_thai) ? <button className="btn sm pri" onClick={() => setMoYc({ loai: eo.trang_thai === "ISSUED" ? "DOI_MA" : "HUY_PO" })}>+ Tạo yêu cầu</button> : undefined} />
   </>;
   if (tab === "file") tb = <TaiLieu eoId={id} files={d.files} xoaDuoc={P.canDeleteFile} onDoi={() => qc.invalidateQueries({ queryKey: ["eo", String(id)] })} />;

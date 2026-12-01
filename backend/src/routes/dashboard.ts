@@ -19,6 +19,23 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 // ============================================================ GET /summary  (man Tong quan)
+// v0.181 (dot 5 "giong 100% demo" - Tong quan): so EO tao moi theo tuan (12 tuan, nhan W..) va theo thang (12 thang) - bieu do cot co so
+app.get("/xu-huong", async (c) => {
+  const homNay = nowVN().slice(0, 10);
+  const tu = new Date(`${homNay}T00:00:00Z`); tu.setUTCDate(tu.getUTCDate() - 7 * 12);
+  const tuThang = new Date(`${homNay.slice(0, 8)}01T00:00:00Z`); tuThang.setUTCMonth(tuThang.getUTCMonth() - 11);
+  const rs = (await c.env.DB.prepare("SELECT substr(created_at, 1, 10) d FROM eo WHERE created_at >= ?").bind(tuThang.toISOString().slice(0, 10)).all<{ d: string }>()).results;
+  const tuan: { l: string; k: string; n: number }[] = [];
+  for (let i = 11; i >= 0; i--) { const x = new Date(`${homNay}T00:00:00Z`); x.setUTCDate(x.getUTCDate() - 7 * i); const w = weekLabel(x.toISOString().slice(0, 10)); tuan.push({ l: `T${w.wk}`, k: w.label, n: 0 }); }
+  const thang: { l: string; k: string; n: number }[] = [];
+  for (let i = 11; i >= 0; i--) { const x = new Date(`${homNay.slice(0, 8)}01T00:00:00Z`); x.setUTCMonth(x.getUTCMonth() - i); thang.push({ l: `T${x.getUTCMonth() + 1}`, k: x.toISOString().slice(0, 7), n: 0 }); }
+  for (const r of rs) {
+    if (r.d >= tu.toISOString().slice(0, 10)) { const t = tuan.find((x) => x.k === weekLabel(r.d).label); if (t) t.n++; }
+    const m = thang.find((x) => x.k === r.d.slice(0, 7)); if (m) m.n++;
+  }
+  return c.json({ tuan, thang });
+});
+
 app.get("/summary", async (c) => {
   const soThang = [3, 6, 12].includes(Number(c.req.query("thang"))) ? Number(c.req.query("thang")) : 6;
   // trend phu thuoc thang hien tai -> cache theo ngay (mac dinh dateSensitive)

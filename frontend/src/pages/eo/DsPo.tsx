@@ -70,37 +70,7 @@ export default function DsPo() {
   const dem: Record<string, number> = {}, loi: Record<string, number> = {};
   for (const r of locMay) { dem[r.moc_po] = (dem[r.moc_po] ?? 0) + 1; if (r.vp?.cho) loi[r.moc_po] = (loi[r.moc_po] ?? 0) + 1; }
   const dong = moc ? locMay.filter((r) => r.moc_po === moc) : locMay;
-  const today = homNay();
-  const gdTen = (k: string) => (k === "TU_CHOI" ? "Từ chối" : k === "DA_HUY" ? "Đã hủy" : tenGd(k));
-  const cot: CotBang<any>[] = [
-    { k: "po", l: "Mã PO", t: "text", v: (r) => r.approval_code || r.eo_code, m: "title",
-      r: (r) => <><span className="lk mono">{r.approval_code || r.eo_code}</span>{r.approval_code ? <div className="muted" style={{ fontSize: 11 }}>{r.eo_code}</div> : <div><span className="badge">Chưa ban hành</span></div>}</> },
-    { k: "td", l: "Tiêu đề", t: "text", v: (r) => r.tieu_de ?? "", m: "sub" },
-    { k: "gd", l: "Tiến trình", t: "set", v: (r) => (r.moc_po === "XONG" ? "Đủ hàng" : `${r.moc_po} · ${gdTen(r.moc_po)}`), m: "badge",
-      r: (r) => (["TU_CHOI", "DA_HUY"].includes(r.moc_po) ? <span className="badge b-err">{gdTen(r.moc_po)}</span> : <BadgeGd k={r.moc_po} l={gdTen(r.moc_po)} />) },
-    { k: "ncc", l: "NCC", t: "set", v: (r) => r.doi_tac_po ?? "", m: "sub" },
-    { k: "nguoi", l: "Người đặt", t: "set", v: (r) => ten(r.created_by), m: "sub" },
-    { k: "dong", l: "Dòng", t: "num", al: "r", v: (r) => r.so_dong, m: "meta" },
-    { k: "ve", l: "Về / đặt", t: "num", al: "r", v: (r) => pct(r.sl_ve, r.tong_sl), m: "meta",
-      r: (r) => <><b>{pct(r.sl_ve, r.tong_sl)}%</b><div className="muted" style={{ fontSize: 11 }}>{soVN(r.sl_ve)}/{soVN(r.tong_sl)}</div></> },
-    { k: "ndk", l: "Ngày DK sớm nhất", t: "date", v: (r) => r.ndk_som ?? "", m: "meta",
-      r: (r) => (r.ndk_som ? <span style={{ color: r.ndk_som < today ? "var(--coral-600)" : "inherit", fontWeight: r.ndk_som < today ? 650 : 400 }}>{ngayVN(r.ndk_som)}</span> : "—") },
-    { k: "loiCho", l: "Lỗi chờ GT", t: "num", al: "r", v: (r) => r.vp?.cho ?? 0, m: "amt", r: (r) => (r.vp?.cho ? <b style={{ color: "var(--amber-600)" }}>{r.vp.cho}</b> : "—") },
-    { k: "ceo", l: "Cảnh báo", t: "set", v: (r) => (r.ceo_ma ? "CEO " + r.ceo_ma.slice(6) : "—"), m: "badge", r: (r) => (r.ceo_ma ? <span className="cb r">🚩 CEO {r.ceo_ma.slice(6)}</span> : "—") },
-    { k: "tien", l: "Tiền DK", t: "num", al: "r", v: (r) => r.tien_dk ?? 0, r: (r) => tien(r.tien_dk ?? 0) },
-    // cot them (an mac dinh)
-    { k: "loai", l: "Loại hình", t: "set", v: (r) => r.loai_hinh ?? "" },
-    { k: "pb", l: "Phòng ban", t: "set", v: (r) => r.phong_ban ?? "" },
-    { k: "malk", l: "Mã linh kiện", t: "text", v: (r) => r.ma_lk ?? "" },
-    { k: "vp", l: "Vi phạm (hết hạn GT)", t: "num", al: "r", v: (r) => r.vp?.vi_pham ?? 0 },
-    { k: "ncc_loi", l: "Lỗi đối tác", t: "num", al: "r", v: (r) => r.vp?.ncc ?? 0 },
-    { k: "nb_loi", l: "Lỗi nội bộ", t: "num", al: "r", v: (r) => r.vp?.nb ?? 0 },
-    { k: "thuc", l: "Thúc NCC 7 ngày", t: "num", al: "r", v: (r) => r.dh?.thuc7 ?? 0 },
-    { k: "im", l: "Im lặng (ngày)", t: "num", al: "r", v: (r) => r.dh?.im_lang ?? 0 },
-    { k: "tao", l: "Ngày tạo", t: "date", v: (r) => String(r.created_at ?? "").slice(0, 10) },
-    { k: "bh", l: "Ngày ban hành", t: "date", v: (r) => String(r.issued_at ?? "").slice(0, 10) },
-    { k: "nguoiDuyet", l: "Người duyệt mua", t: "set", v: (r) => ten(r.final_approver_email) },
-  ];
+  const cot = cotDsPo();
   const moPo = (r: any, rs: any[]) => { sessionStorage.setItem("po-ds", JSON.stringify(rs.map((x) => x.id))); nav(`/eo/${r.id}`); };
   const choToi = chip === "cho_toi_duyet";
   const coPhieu = dong.filter((r) => r.phieu_cho_toi_id);
@@ -145,4 +115,39 @@ export default function DsPo() {
       {gtLoat && <GiaiTrinhHangLoatModal params={p} moTa={`${man.l}: ${dong.length} PO`} onClose={() => { setGtLoat(false); qc.invalidateQueries(); }} />}
     </div>
   );
+}
+
+/** v0.181: cot bang danh sach PO (demo poTable) - dung chung Don PO + Dieu hanh (Diem nong / Theo PO / Duyet dang treo) */
+export function cotDsPo(): CotBang<any>[] {
+  const today = homNay();
+  const gdTen = (k: string) => (k === "TU_CHOI" ? "Từ chối" : k === "DA_HUY" ? "Đã hủy" : tenGd(k));
+  return [
+    { k: "po", l: "Mã PO", t: "text", v: (r) => r.approval_code || r.eo_code, m: "title",
+      r: (r) => <><span className="lk mono">{r.approval_code || r.eo_code}</span>{r.approval_code ? <div className="muted" style={{ fontSize: 11 }}>{r.eo_code}</div> : <div><span className="badge">Chưa ban hành</span></div>}</> },
+    { k: "td", l: "Tiêu đề", t: "text", v: (r) => r.tieu_de ?? "", m: "sub" },
+    { k: "gd", l: "Tiến trình", t: "set", v: (r) => (r.moc_po === "XONG" ? "Đủ hàng" : `${r.moc_po} · ${gdTen(r.moc_po)}`), m: "badge",
+      r: (r) => (["TU_CHOI", "DA_HUY"].includes(r.moc_po) ? <span className="badge b-err">{gdTen(r.moc_po)}</span> : <BadgeGd k={r.moc_po} l={gdTen(r.moc_po)} />) },
+    { k: "ncc", l: "NCC", t: "set", v: (r) => r.doi_tac_po ?? "", m: "sub" },
+    { k: "nguoi", l: "Người đặt", t: "set", v: (r) => ten(r.created_by), m: "sub" },
+    { k: "dong", l: "Dòng", t: "num", al: "r", v: (r) => r.so_dong, m: "meta" },
+    { k: "ve", l: "Về / đặt", t: "num", al: "r", v: (r) => pct(r.sl_ve, r.tong_sl), m: "meta",
+      r: (r) => <><b>{pct(r.sl_ve, r.tong_sl)}%</b><div className="muted" style={{ fontSize: 11 }}>{soVN(r.sl_ve)}/{soVN(r.tong_sl)}</div></> },
+    { k: "ndk", l: "Ngày DK sớm nhất", t: "date", v: (r) => r.ndk_som ?? "", m: "meta",
+      r: (r) => (r.ndk_som ? <span style={{ color: r.ndk_som < today ? "var(--coral-600)" : "inherit", fontWeight: r.ndk_som < today ? 650 : 400 }}>{ngayVN(r.ndk_som)}</span> : "—") },
+    { k: "loiCho", l: "Lỗi chờ GT", t: "num", al: "r", v: (r) => r.vp?.cho ?? 0, m: "amt", r: (r) => (r.vp?.cho ? <b style={{ color: "var(--amber-600)" }}>{r.vp.cho}</b> : "—") },
+    { k: "ceo", l: "Cảnh báo", t: "set", v: (r) => (r.ceo_ma ? "CEO " + r.ceo_ma.slice(6) : "—"), m: "badge", r: (r) => (r.ceo_ma ? <span className="cb r">🚩 CEO {r.ceo_ma.slice(6)}</span> : "—") },
+    { k: "tien", l: "Tiền DK", t: "num", al: "r", v: (r) => r.tien_dk ?? 0, r: (r) => tien(r.tien_dk ?? 0) },
+    // cot them (an mac dinh)
+    { k: "loai", l: "Loại hình", t: "set", v: (r) => r.loai_hinh ?? "" },
+    { k: "pb", l: "Phòng ban", t: "set", v: (r) => r.phong_ban ?? "" },
+    { k: "malk", l: "Mã linh kiện", t: "text", v: (r) => r.ma_lk ?? "" },
+    { k: "vp", l: "Vi phạm (hết hạn GT)", t: "num", al: "r", v: (r) => r.vp?.vi_pham ?? 0 },
+    { k: "ncc_loi", l: "Lỗi đối tác", t: "num", al: "r", v: (r) => r.vp?.ncc ?? 0 },
+    { k: "nb_loi", l: "Lỗi nội bộ", t: "num", al: "r", v: (r) => r.vp?.nb ?? 0 },
+    { k: "thuc", l: "Thúc NCC 7 ngày", t: "num", al: "r", v: (r) => r.dh?.thuc7 ?? 0 },
+    { k: "im", l: "Im lặng (ngày)", t: "num", al: "r", v: (r) => r.dh?.im_lang ?? 0 },
+    { k: "tao", l: "Ngày tạo", t: "date", v: (r) => String(r.created_at ?? "").slice(0, 10) },
+    { k: "bh", l: "Ngày ban hành", t: "date", v: (r) => String(r.issued_at ?? "").slice(0, 10) },
+    { k: "nguoiDuyet", l: "Người duyệt mua", t: "set", v: (r) => ten(r.final_approver_email) },
+  ];
 }

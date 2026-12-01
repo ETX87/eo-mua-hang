@@ -251,6 +251,18 @@ const getPlanRows = (env: Env) =>
   cachedReport(env.DB, "rep:plan-rows", ["eo", "amis"], () => planRowDataset(env), { dateSensitive: false });
 
 // ============================================================================ 0.3 Tien do ve theo tuan
+// v0.181 (dot 5 - Bao cao › Luy ke nam, tong hop theo thang): EO tao trong thang, so dong LK, tien du kien; FE cong luy ke
+app.get("/luy-ke-thang", async (c) => {
+  const nam = Number(c.req.query("nam")) || Number(todayVN().slice(0, 4));
+  const rs = (await c.env.DB.prepare(
+    `SELECT CAST(substr(e.created_at, 6, 2) AS INTEGER) thang, COUNT(DISTINCT e.id) eo, COUNT(i.id) dong,
+            COALESCE(SUM(CASE WHEN i.line_status = 'ACTIVE' THEN COALESCE(i.don_gia_du_kien, 0) * i.current_qty END), 0) tien
+     FROM eo e LEFT JOIN eo_item i ON i.eo_id = e.id
+     WHERE substr(e.created_at, 1, 4) = ? AND e.trang_thai <> 'CANCELLED' GROUP BY thang`,
+  ).bind(String(nam)).all<{ thang: number; eo: number; dong: number; tien: number }>()).results;
+  return c.json({ nam, rows: Array.from({ length: 12 }, (_, i) => rs.find((r) => r.thang === i + 1) ?? { thang: i + 1, eo: 0, dong: 0, tien: 0 }) });
+});
+
 app.get("/tien-do-tuan", async (c) => {
   const ky = c.req.query("ky");
   const ma = c.req.query("ma");

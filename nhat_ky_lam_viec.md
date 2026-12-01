@@ -4,6 +4,24 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 01/12/2026 — v0.181: "Giống 100% demo" — đợt 5: Tổng quan, Điều hành, 3 báo cáo, Việc của tôi, Yêu cầu thay đổi
+
+- Yêu cầu (nguyên văn): "Duyệt, làm đợt 5". v0.180 (màn lỗi) đã đưa lên bản thật trước khi làm.
+- **Tổng quan**: thẻ việc của bạn (giải trình lỗi, nhập ngày DK, push NCC, quá ngày DK, duyệt yêu cầu, PO chờ duyệt + việc khác theo vai trò), 4 ô bảng điều khiển
+  (đáp ứng, PO tồn, LK tồn, lỗi chờ GT — bấm mở danh sách), thẻ "PO tồn theo giai đoạn", biểu đồ cột có số "Xu hướng EO 12 tuần / tháng", thanh "Lỗi theo bên".
+  "▾ Xem bảng điều khiển chi tiết" = biểu đồ đáp ứng / tồn / xu hướng cũ.
+- **Điều hành** (8 tab chữ trên thanh trên): kết luận nhanh + sức khoẻ + luồng PO tồn · trách nhiệm theo giai đoạn · điểm nóng · theo PO · theo người (🔔 nhắc) ·
+  theo NCC · nguyên nhân + xu hướng lỗi 8 tuần · duyệt đang treo. Bảng điều hành chi tiết cũ (phạm vi người / NCC / kho, mức ĐỎ / VÀNG) mở từ ≡ BỘ LỌC (`?cu=1`).
+- **Báo cáo đặt LK**: Giai đoạn đơn hàng (4 ô + bảng 8 giai đoạn: PO, dòng, SL, trễ hạn, TB giờ LV), Tiến độ tuần (cột kế hoạch vs thực về + bảng theo tuần),
+  Lũy kế năm (cột EO lũy kế + bảng theo tháng). Mỗi báo cáo "▾ Xem chi tiết" = báo cáo đầy đủ cũ.
+- **Việc của tôi**: cảnh báo việc trễ, 4 thẻ việc (bấm = lọc `?loai=`), bảng mọi việc (việc, PO, LK, NCC, mã lỗi, hạn, còn / trễ giờ LV), tick → giải trình chung,
+  thanh việc "Việc gấp nhất · Làm ngay"; bản đầy đủ cũ (soạn push NCC theo nhà cung cấp, chờ NCC…) ở ⋯ (`?cu=1`).
+- **Yêu cầu thay đổi**: "Liên quan tôi / Tất cả" (link `?xem=cho_toi` vẫn chạy), 4 ô theo loại (đang chờ · tổng), bảng phiếu (tick → duyệt / từ chối hàng loạt),
+  thanh việc "Duyệt yêu cầu" khi có phiếu chờ bạn.
+- API mới (chỉ đọc): `/dashboard/xu-huong` (EO tạo mới theo tuần / tháng), `/loi-po/xu-huong` (lỗi nội bộ / đối tác 8 tuần), `/reports/luy-ke-thang?nam=`.
+- Kiểm thử: typecheck + build; so ảnh dữ liệu mẫu 14 cặp màn / tab × 3 khổ: 0,00–0,88% (Việc của tôi 0,47–0,88% — số dòng phụ trong thẻ tính từ dữ liệu thật,
+  demo ghi số cố định); dữ liệu thật local: 13 đường dẫn (gồm bản cũ `?cu=1`) mở đúng, không lỗi trình duyệt.
+
 ## 01/12/2026 — v0.180: "Giống 100% demo" — đợt 4: 14 màn Lỗi & giải trình
 
 - Yêu cầu (nguyên văn): "Duyệt, làm đợt 4". v0.179 (danh sách) đã đưa lên bản thật trước khi làm.
