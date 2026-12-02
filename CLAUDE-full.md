@@ -1019,3 +1019,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `pages/eo/TrangPo.tsx`: state `nkQ`, `nkNhom: Nhom[]`, `nkNguoi`, `nkTu`, `nkDen` (thay `nhomNk` chọn 1) → `nkLoc`; khối `boLocNk` dùng ở `.jr` (bọc `.nkjr`) và tab nk; `NK` không còn tham số.
   `NHOM_NK` thêm "capnhat", bỏ "all". Người = `ChonNhieu` (components/ChonNhieu) với số đếm.
 - `gd/bo-sung.css`: `.nkloc`, `.nkq`, `.nkf`, `.nkc` (chấm màu nhóm), `.nkd` (ô ngày), `.jr .nkjr`.
+
+## 02/12/2026 — v0.189: Xem giải trình chi tiết từ tấm đơn hàng + chip ô tìm
+
+- `pages/eo/TamDongPo.tsx`: mỗi lỗi gắn `gt` (= `b.giai_trinh` theo `giai_trinh_id`); `TamDong` state `gtv` → `<GiaiTrinhChiTiet id z={60} />`; khung `.gtxem` (AUTO: `.nd.du` hiện đủ, không nút).
+- `components/SoGiaiTrinh.tsx` `GiaiTrinhChiTiet` thêm prop `z`.
+- `gd/Bang.tsx`: `useContext(KhungCtx).datQ`; chip `.qchip` "Ô tìm: …"; `rongTxt` (bảng trống vì ô tìm). `pages/eo/TrangPo.tsx`: cột ẩn `poMa` (xls) trong bảng dòng LK.

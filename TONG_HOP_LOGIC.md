@@ -139,6 +139,8 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Ô tìm trên cùng (v0.189)**: ngoài danh sách tìm nhanh, chữ đang gõ lọc các cột chữ của bảng trên trang đang mở (bảng luôn hiện chip "Ô tìm" khi đang lọc);
+  bảng dòng LK trang PO coi mã PO (3TDO / EO) của chính trang là 1 cột chữ. Giải trình hệ thống tự đóng (`tl_giai_trinh.pham_vi = AUTO`) không có trong Sổ giải trình.
 - **Nhật ký xử lý trang PO (v0.188)**: chỉ lọc hiển thị trên máy (không gọi lại API): nhóm = loại sự kiện (duyệt / cập nhật / kế hoạch / lỗi / mail & push / bình luận), nhiều nhóm = HOẶC;
   các bộ lọc khác nhau = VÀ; ngày theo thời điểm sự kiện (giờ VN).
 - **Cột Kho (v0.187)**: mọi bảng có linh kiện hiện Kho ngay sau Tên LK = kho của dòng EO (`eo_item.warehouse`); bảng phiếu MISA / chứng từ AMIS = kho trên chứng từ (`warehouse_name`).

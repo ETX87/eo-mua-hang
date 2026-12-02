@@ -196,6 +196,8 @@ export default function TrangPo() {
   type Lk = (typeof lk)[number];
   const cotLk: CotBang<Lk>[] = [
     { k: "ma", l: "Mã LK", t: "text", r: (x) => <b>{x.ma}</b>, m: "title" },
+    // v0.189: cot an "PO" - go ma PO cua chinh trang nay vao o tim tren cung van thay du dong (truoc: loc mat het dong); co trong Excel
+    { k: "poMa", l: "PO", t: "text", v: () => `${eo.approval_code ?? ""} ${eo.eo_code}`.trim(), xls: true },
     { k: "ten", l: "Tên LK", t: "text", m: "sub" },
     /* v0.187 cot Kho sau Ten LK (chu he thong 02/12) */ { k: "khoLk", l: "Kho", t: "set", v: (x) => x.r.warehouse ?? "", m: "meta" },
     { k: "sp", l: "Lý do PS", t: "set", m: "sub" },
@@ -379,7 +381,7 @@ export default function TrangPo() {
   </>;
 
   let tb: ReactNode = null;
-  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["ncc", "nm", "lui", "ceo", "gc"]}
+  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["poMa", "ncc", "nm", "lui", "ceo", "gc"]}
     chon={chon} onChon={setChon} bam={(x) => setTamDong(x.id)} tenFile={`PO_${tieuDe}`}
     chanCot={(rs) => ({ dat: soVN(rs.reduce((s, x) => s + x.dat, 0)), ve: soVN(rs.reduce((s, x) => s + x.ve, 0)), thieu: soVN(rs.reduce((s, x) => s + x.thieu, 0)) })} />;
   if (tab === "hv") tb = <BangDemo id="pd-hv" tieuDe="Phiếu nhập MISA của PO" cot={cotHv} dong={phieu} khoa={(x: any) => x.r.id} trong="Chưa có phiếu nhập MISA."

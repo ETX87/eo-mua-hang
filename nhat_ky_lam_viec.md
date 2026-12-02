@@ -4,6 +4,19 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.189: Xem giải trình chi tiết từ tấm đơn hàng + ô tìm trên cùng không còn "giấu" dòng âm thầm
+
+- Yêu cầu (nguyên văn): "ở đây thêm nút xem giải trình chi tiết để có thể nhanh chóng xem đủ nội dung giải trình chi tiết" (ảnh tấm đơn hàng, khối Lỗi của dòng) ·
+  "2. nhân viên vào xem lk tồn nhưng lại ko nhìn thấy gì cả?" (ảnh trang PO 3TDO-000873: tab Linh kiện "0 / 2 dòng", ô tìm trên cùng đang có "3TDO-000873").
+- **Tấm đơn hàng › Lỗi của dòng**: lỗi đã có giải trình hiện thêm khung tóm tắt — nội dung (2 dòng), mã GT-…, người, ngày + nút **Xem giải trình chi tiết ›** mở tấm
+  giải trình đầy đủ (nội dung, Do ai, lỗi gì, ảnh, các lỗi / PO được đóng) chồng lên. Hệ thống tự đóng (hết hạn → vi phạm, tự khắc phục…) không có trong Sổ giải trình →
+  hiện đủ nội dung tại chỗ, ghi "Hệ thống tự đóng", không có nút.
+- **Nguyên nhân "không thấy gì"**: chữ gõ ở ô tìm trên cùng cũng lọc bảng của trang đang mở; trên trang PO các dòng LK không chứa chữ mã PO → 0 dòng, không có dấu hiệu.
+  Sửa: (1) bảng dòng LK trang PO có cột ẩn "PO" → gõ mã PO của chính trang vẫn thấy đủ dòng; (2) mọi bảng dùng chung hiện chip **"Ô tìm: “…” ×"** khi ô tìm đang lọc,
+  bấm × xoá; (3) bảng trống vì ô tìm → "Không có dòng nào khớp ô tìm “…” · Xoá ô tìm ×".
+- Kiểm thử: typecheck; local dữ liệu thật PO #9: gõ mã PO của trang → 3/3 dòng + chip; gõ chữ lạ → 0/3 + thông báo + nút xoá; bấm × → 3/3, ô tìm trống;
+  tấm đơn hàng hiện khung giải trình (hệ thống tự đóng: đủ nội dung, không nút); dữ liệu mẫu: nút Xem giải trình chi tiết mở tấm GT chồng lên đúng lớp.
+
 ## 02/12/2026 — v0.188: Nhật ký xử lý — ô tìm + bộ lọc
 
 - Yêu cầu (nguyên văn): "trong nhật ký xử lý, thêm công cụ filter và tìm kiếm nội dung cần tìm".

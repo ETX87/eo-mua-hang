@@ -14,6 +14,7 @@ import { YeuCauTuEo, type LoaiYc } from "../../components/YeuCau";
 import { quyenEo, QtyModal, ReplacePartModal, TuChoiDongModal, HuyDongModal, KetThucSomModal, SuaThongTinDongModal } from "./eoActions";
 import { type Dong, NgayHangVeModal, GiaiTrinhModal, LichSuModal, LienHeDoiTacModal } from "../theodoi/shared";
 import { useQuickView } from "../../components/quickview/QuickView";
+import { GiaiTrinhChiTiet } from "../../components/SoGiaiTrinh";
 import { laMau, homNayMau } from "../../gd/mau/mau";
 
 const GD8: [string, string][] = [["G1", "Lập EO"], ["G2", "Thẩm định"], ["G3", "Duyệt mua"], ["G4", "Gửi đơn NCC"], ["G5", "Chờ ngày DK"], ["G6", "Chờ hàng"], ["G7", "Nhập kho"], ["G8", "Giao bù"]];
@@ -54,7 +55,7 @@ export function TamDongPo({ eoId, itemId, onClose }: { eoId: number; itemId: num
   const t = ((b?.theo_doi ?? []) as any[]).find((x) => x.item_id === itemId);
   const huy = r.line_status === "CANCELLED_LINE";
   const dk = t?.ngay_du_kien_gan_nhat ?? ((d.plans ?? []) as any[]).filter((p) => p.eo_item_id === itemId).map((p) => p.planned_date).sort().pop() ?? null;
-  const loi = ((b?.loi ?? []) as any[]).filter((l) => l.tinh && l.eo_item_id === itemId).map((l) => ({ ...l, ...ttLoi(l, gtBy) }));
+  const loi = ((b?.loi ?? []) as any[]).filter((l) => l.tinh && l.eo_item_id === itemId).map((l) => ({ ...l, ...ttLoi(l, gtBy), gt: l.giai_trinh_id ? gtBy.get(l.giai_trinh_id) ?? null : null }));
   const gd = huy ? "HUY" : (sdh.data?.rows ?? []).find((x: any) => x.item_id === itemId)?.gd_hien_tai ?? "G1";
   const ycTag = ((ycQ.data?.rows ?? []) as any[]).find((y) => y.trang_thai === "CHO_DUYET" && (y.item_ids ?? []).map(Number).includes(itemId));
   const x = { r, t, id: itemId, gd, dat: r.current_qty ?? 0, ve: r.da_dat ?? 0, thieu: r.chua_dat ?? 0, dk, loi };
@@ -94,6 +95,8 @@ export function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
 }) {
   const r = x.r, t = x.t ?? {};
   const [dk, setDk] = useState<string>(x.dk ?? "");
+  // v0.189 (chu he thong 02/12 "them nut xem giai trinh chi tiet de co the nhanh chong xem du noi dung"): mo GT-<id> chong len tam
+  const [gtv, setGtv] = useState<number | null>(null);
   const [sl, setSl] = useState<string>(String(Math.max(0, x.thieu)));
   const [ly, setLy] = useState("");
   const [err, setErr] = useState("");
@@ -111,7 +114,7 @@ export function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
     finally { setBusy(false); }
   };
   const today = homNay();
-  return (
+  return (<>
     <TamTruot tieuDe={<>{r.part_code}<span className="muted" style={{ fontSize: 13, fontWeight: 500, marginLeft: 8 }}>{r.part_name}</span></>} onClose={onClose}
       ft={<>
         <button className="btn" onClick={onClose}>Mở PO</button>
@@ -138,6 +141,13 @@ export function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
           <MaLoi ma={l.ma_loi} ncc={l.ben === "NCC"} ten={l.ten_ma} /> <b>{l.ten_ma}</b> {l.tt === "DA_GT" && l.giai_trinh_id ? <span className="badge b-ok">Đã giải trình</span> : <BadgeTT t={l.tt} />}
           <div className="muted" style={{ fontSize: 12.5, marginTop: 4 }}>{l.ben === "NCC" ? "Đối tác" : "Nội bộ"} · {l.ben === "NCC" ? l.doi_tac || "NCC" : ten(l.nguoi_vp)} · phát sinh {ngayVN(l.han ?? l.created_at)}
             {["CHO", "QUA_HAN"].includes(l.tt) && l.han_gt ? ` · hạn GT ${ngayVN(l.han_gt)}` : ""}</div>
+          {l.giai_trinh_id && (() => { const g = l.gt; return (
+            <div className="gtxem">
+              {g?.noi_dung && <div className={`nd${g.pham_vi === "AUTO" ? " du" : ""}`} title={g.noi_dung}>“{g.noi_dung}”</div>}
+              {/* he thong tu dong (pham_vi AUTO) khong nam trong So giai trinh -> hien du noi dung tai cho, khong co nut chi tiet */}
+              <div className="ft"><span className="muted">{g?.pham_vi === "AUTO" ? "Hệ thống tự đóng" : `GT-${l.giai_trinh_id}`}{g ? ` · ${g.pham_vi === "AUTO" ? "" : ten(g.created_by) + " · "}${ngayVN(g.created_at)}` : ""}</span>
+                {g?.pham_vi !== "AUTO" && <button className="btn sm" onClick={() => setGtv(l.giai_trinh_id)}>Xem giải trình chi tiết ›</button>}</div>
+            </div>); })()}
         </div>)) : <div className="empty" style={{ padding: 14 }}>Dòng chưa có lỗi.</div>}
       <div className="sec">Công cụ của dòng</div>
       <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -161,6 +171,7 @@ export function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
         {err && <div className="note" style={{ marginTop: 10, background: "var(--coral-100)", color: "var(--coral-600)" }}>{err}</div>}
       </>}
     </TamTruot>
-  );
+    {gtv != null && <GiaiTrinhChiTiet id={gtv} onClose={() => setGtv(null)} z={60} />}
+  </>);
 }
 

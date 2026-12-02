@@ -97,3 +97,10 @@ body:has(.srch input:focus) .the-noi{display:none}
 .gd-p .jr .nkjr{padding:0 16px}
 .gd-p .jr .nkjr .nkf .nkd{width:calc(50% - 3px)}
 @media (max-width:979px){.gd-p .nkf .nkd{width:calc(50% - 3px)}.gd-p .nkf .seg{overflow:visible}}
+/* v0.189 tam don hang: tom tat giai trinh trong the loi + nut "Xem giai trinh chi tiet" */
+.gd-p .gtxem{margin-top:8px;padding:8px 10px;border-radius:10px;background:var(--s100,#f5f5f7)}
+.gd-p .gtxem .nd{font-size:13px;color:var(--ink7);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gd-p .gtxem .ft{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:12px}
+/* v0.189 chip "O tim: ..." khi o tim thanh tren dang loc bang */
+.gd-p .chip.qchip{background:var(--brand-soft);color:var(--brand-dk)}
+.gd-p .gtxem .nd.du{-webkit-line-clamp:unset;display:block}

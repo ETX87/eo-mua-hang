@@ -7,9 +7,9 @@
  *  - chon nhieu (chon): o tick dau dong + "chon tat ca"; trang doc ds da chon de doi thanh viec.
  * Bang phan trang phia server: truyen `ngoai` (dong da loc san) - dot sau.
  */
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { gocGd, TamTruot, useTimKiem, useToast } from "./ThanhTren";
+import { gocGd, KhungCtx, TamTruot, useTimKiem, useToast } from "./ThanhTren";
 import { exportRowsToXlsx } from "../lib/exportXlsx";
 
 export type KieuCot = "text" | "set" | "num" | "date";
@@ -54,6 +54,8 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   max?: number; trong?: string; noq?: boolean; tenFile?: string;
 }) {
   const q = useTimKiem();
+  // v0.189 (chu he thong 02/12 "nhan vien vao xem lk ton nhung lai ko nhin thay gi ca"): o tim thanh tren dang loc bang -> hien ro + xoa 1 cham
+  const { datQ } = useContext(KhungCtx);
   const toast = useToast();
   const [F, setF] = useState<Loc>(() => docLS<{ ten: string; F: Loc; mac?: boolean }[]>(`bang-luu:${id}`, []).find((x) => x.mac)?.F ?? {});
   const [S, setS] = useState<{ k: string | null; d: 1 | -1 }>({ k: null, d: 1 });
@@ -110,12 +112,15 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   const xuat = () => exportRowsToXlsx(rs, cot.filter((c) => !an.includes(c.k) || c.xls).map((c) => ({ header: c.l, get: (r: R) => { const v = c.x ? c.x(r) : V(c, r); return Array.isArray(v) ? v.join(", ") : (v as any); } })),
     `${tenFile ?? id}.xlsx`);
 
+  const rongTxt: ReactNode = q && !noq && dong.length ? <>Không có dòng nào khớp ô tìm “{q}” <button className="lnk" onClick={() => datQ("")}>Xoá ô tìm ×</button></>
+    : trong ?? "Không có dòng nào khớp bộ lọc";
   return (
     <>
       <div className="tbar">
         <div className="sec">{tieuDe}</div>
         <span className="cnt tnum">{rs.length} / {dong.length} dòng{tongTxt ? " · " + tongTxt(rs) : ""}{rs.length > shown.length ? ` · hiện ${shown.length}` : ""}</span>
         <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }} className="chipsx">
+          {q && !noq && <span className="chip qchip" title="Chữ đang gõ ở ô tìm trên cùng cũng lọc bảng này">Ô tìm: “{q}”<button onClick={() => datQ("")} aria-label="Xoá ô tìm">×</button></span>}
           {cot.filter((c) => F[c.k]).map((c) => <span key={c.k} className="chip">{c.l}: {fs(c)}<button onClick={() => xoa(c.k)} aria-label="Xoá lọc">×</button></span>)}
         </span>
         <div className="sp" />
@@ -149,7 +154,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
                 {onChon && <td><input type="checkbox" checked={sel.has(k)} onChange={(e) => doiChon(k, e.target.checked)} /></td>}
                 {cols.map((c) => <td key={c.k} className={c.al ?? ""}>{o(c, r)}</td>)}
               </tr>); })
-              : <tr><td colSpan={cols.length + 1} className="empty">{trong ?? "Không có dòng nào khớp bộ lọc"}</td></tr>}
+              : <tr><td colSpan={cols.length + 1} className="empty">{rongTxt}</td></tr>}
           </tbody>
           {chan && <tfoot><tr>{onChon && <td />}{chan(rs)}</tr></tfoot>}
           {chanCot && (() => { const t = chanCot(rs); return <tfoot><tr>{onChon && <td />}{cols.map((c, i) => <td key={c.k} className={c.al ?? ""}>{i === 0 ? `Cộng ${rs.length} dòng` : t[c.k] ?? ""}</td>)}</tr></tfoot>; })()}
@@ -167,7 +172,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
             {byM("badge").length > 0 && <div className="r3">{byM("badge").map((c) => <Fragment key={c.k}>{o(c, r)} </Fragment>)}</div>}
             {byM("meta").length > 0 && <div className="r4">{byM("meta").slice(0, 3).map((c) => <div key={c.k}><i>{c.l}</i>{o(c, r)}</div>)}</div>}
           </div>); })
-          : <div className="empty">{trong ?? "Không có dòng nào khớp bộ lọc"}</div>}
+          : <div className="empty">{rongTxt}</div>}
       </div>
 
       {pop && <PopLoc c={cot.find((c) => c.k === pop.k)!} x={pop.x} y={pop.y} f={F[pop.k]} sapDang={S.k === pop.k ? S.d : 0}

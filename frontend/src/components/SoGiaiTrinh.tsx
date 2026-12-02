@@ -21,7 +21,8 @@ const ddmm = (s?: string | null) => { if (!s) return "—"; const [, m, d] = Str
 /** ma loi doi tac (NCC): 101 khong phan hoi, 102 bao tre, 103 het hang */
 const laNcc = (ma: string) => ["ER.MH-101", "ER.MH-102", "ER.MH-103"].includes(ma);
 
-export function GiaiTrinhChiTiet({ id, onClose }: { id: number; onClose: () => void }) {
+/** v0.189: z = mo chong len tam khac (vd tu tam don hang) */
+export function GiaiTrinhChiTiet({ id, onClose, z }: { id: number; onClose: () => void; z?: number }) {
   const nav = useNavigate();
   const q = useQuery({ queryKey: ["so-giai-trinh", id], queryFn: () => api.get<any>(`/vi-pham/so-giai-trinh/${id}`) });
   const dm = useDanhMuc();
@@ -30,7 +31,7 @@ export function GiaiTrinhChiTiet({ id, onClose }: { id: number; onClose: () => v
   const di = (u: string) => { onClose(); nav(u); };
   const nAnh = x ? docAnh(x.hinh_anh).length : 0;
   return (
-    <TamTruot tieuDe={`Giải trình GT-${id}`} onClose={onClose}
+    <TamTruot tieuDe={`Giải trình GT-${id}`} onClose={onClose} z={z}
       ft={<><button className="btn" onClick={() => di("/so-giai-trinh")}>Sổ giải trình</button><span style={{ flex: 1 }} />
         {x?.loi?.[0] && <button className="btn pri" onClick={() => di(`/eo/${x.loi[0].eo_id}?tab=loi`)}>Mở PO</button>}</>}>
       {q.isLoading ? <Spinner /> : !x ? <div className="empty">Không tìm thấy lần giải trình này.</div> : <>
