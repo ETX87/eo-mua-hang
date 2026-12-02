@@ -1042,3 +1042,7 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 ## 02/12/2026 — v0.193: Tấm đơn hàng — khối Thông tin đơn
 
 - `pages/eo/TamDongPo.tsx` `TamDong`: `TheHop` "Thông tin đơn" trước "3 loại ngày". `gd/bo-sung.css`: ẩn `.the-noi` khi `.rsheet.open` / `.sheet.open`.
+
+## 02/12/2026 — v0.194: Excel bảng dùng chung xuất đủ cột
+
+- `gd/Bang.tsx` `xuat`: `cot.filter((c) => c.l && (c.t || c.v || c.x))` (trước: chỉ cột không ẩn + cột `xls`). Cờ `xls` giờ chỉ còn ý nghĩa ghi chú.

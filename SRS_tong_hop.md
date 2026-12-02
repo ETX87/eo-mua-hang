@@ -40,6 +40,7 @@ Cấu hình hệ thống · ETX nhân sự])
 - **Thẻ tổng hợp không tràn dòng** (v0.185, "mục tiền và mốc bị lỗi tràn"): nhãn bên trái luôn 1 dòng, giá trị dài xuống dòng bên phải; nhiều kho → kho đầu + "+n".
 - **Việc của tôi** (v0.186, "sao tôi không thấy danh sách"): người xem toàn bộ (Admin / Theo dõi tiến độ…) mặc định thấy **Toàn bộ** việc hệ thống, có nút Toàn bộ / Của tôi
   và cột Người đặt; số trên menu Việc tôi phải khớp số dòng trên màn. 4 thẻ việc gọn 2 dòng (tiết kiệm diện tích), thẻ đang chọn viền vàng trên chính thẻ.
+- **Excel đủ cột** (v0.194, "file excel tải về thiếu các cột"): nút ↓ Excel của mọi bảng xuất mọi cột thông tin (kể cả cột đang ẩn), theo đúng các dòng đang lọc.
 - **Tấm đơn hàng — thông tin cơ bản** (v0.193, "mở UI chi tiết lên vẫn hiện thiếu thông tin cơ bản để đọc"): luôn có PO + tiêu đề, người đặt, ngày tạo / ban hành, lý do PS, ID CRM, ID đặt hàng, đơn giá · thành tiền, ghi chú.
 - **Cột thông tin** (v0.191, "thiếu các cột thông tin như ghi chú trong thông tin PO hơn đơn LK"): bảng dòng LK (trang PO, LK tồn) hiện sẵn Ghi chú, ID CRM, ID đặt hàng; danh sách PO hiện sẵn Kho, Ghi chú.
 - **Tấm đơn hàng — xem giải trình** (v0.189): lỗi đã giải trình có tóm tắt nội dung + nút "Xem giải trình chi tiết" (tấm GT đầy đủ có ảnh); hệ thống tự đóng hiện đủ nội dung tại chỗ.

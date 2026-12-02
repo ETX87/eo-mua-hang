@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.194: Nút ↓ Excel của mọi bảng xuất ĐỦ cột (kể cả cột đang ẩn)
+
+- Yêu cầu (nguyên văn): "file excel tải về thiếu các cột" (ảnh file Excel bảng dòng LK của trang PO: chỉ Mã LK, Tên LK, Lý do PS, Giai đoạn, SL đặt, Đã về, Thiếu, Ngày DK, Lỗi, Đơn giá).
+- Nguyên nhân: nút ↓ Excel của bảng dùng chung chỉ xuất các cột đang HIỆN trên màn (cột ẩn ở "Cột ▾" bị bỏ).
+- Sửa: ↓ Excel luôn xuất mọi cột thông tin của bảng (hiện hay ẩn), chỉ bỏ cột chỉ có nút. Áp cho mọi bảng dùng chung (trang PO, LK tồn, danh sách PO, lỗi, việc, AMIS…).
+- Kiểm thử: typecheck; tải file thật bằng trình duyệt tự động (dữ liệu local): trang PO tab Linh kiện 19 cột (thêm PO, Kho, Ghi chú, ID CRM, ID đặt hàng, Đối tác, Ngày NM cam kết,
+  Lùi ngày DK, Cấp CEO), LK tồn 59 cột, PO tổng 29 cột.
+
 ## 02/12/2026 — v0.193: Tấm đơn hàng (chi tiết 1 dòng LK) thêm khối "Thông tin đơn"
 
 - Yêu cầu (nguyên văn): "2. mở UI chi tiết lên vẫn hiện thiếu thông tin cơ bản để đọc" (ảnh tấm đơn hàng 3003030299 — chỉ có 3 ô số, 3 loại ngày, lỗi, công cụ).

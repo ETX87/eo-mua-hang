@@ -139,6 +139,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Xuất Excel bảng (v0.194)**: xuất các dòng ĐANG LỌC (bộ lọc cột + ô tìm), với MỌI cột thông tin của bảng kể cả cột ẩn.
 - **Tấm đơn hàng (v0.193)**: khối Thông tin đơn lấy từ EO (`tieu_de`, `created_by`, `created_at`, `issued_at`) + dòng (`reason`, `crm_id`, `order_id`, `don_gia_du_kien` × `current_qty`, `ghi_chu`).
 - **Cột ghi chú / ID (v0.191)**: Ghi chú dòng = `eo_item.ghi_chu`; ghi chú ở danh sách PO = ghi chú PO (`eo.ghi_chu`) + ghi chú các dòng đang hiệu lực (nối " | "); ID CRM = `eo_item.crm_id`, ID đặt hàng = `eo_item.order_id`.
 - **PO tổng (v0.190; v0.192 đứng cuối nhóm Theo dõi, PO tồn đứng đầu)**: menu Đơn PO › PO tổng = mọi PO (không lọc trạng thái), số đếm `/api/eo/dem` › `tat_ca`; PO tồn = chưa kết thúc (chưa ban hành hoặc còn dòng chưa về đủ, trừ hủy / từ chối).

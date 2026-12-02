@@ -109,7 +109,8 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   };
   const byM = (m: string) => cols.filter((c) => c.m === m);
   const sc = S.k ? cot.find((c) => c.k === S.k) : null;
-  const xuat = () => exportRowsToXlsx(rs, cot.filter((c) => !an.includes(c.k) || c.xls).map((c) => ({ header: c.l, get: (r: R) => { const v = c.x ? c.x(r) : V(c, r); return Array.isArray(v) ? v.join(", ") : (v as any); } })),
+  // v0.194 (chu he thong 02/12 "file excel tai ve thieu cac cot"): Excel LUON du moi cot thong tin (ke ca dang an tren bang); bo cot chi co nut (khong nhan / khong gia tri)
+  const xuat = () => exportRowsToXlsx(rs, cot.filter((c) => c.l && (c.t || c.v || c.x)).map((c) => ({ header: c.l, get: (r: R) => { const v = c.x ? c.x(r) : V(c, r); return Array.isArray(v) ? v.join(", ") : (v as any); } })),
     `${tenFile ?? id}.xlsx`);
 
   const rongTxt: ReactNode = q && !noq && dong.length ? <>Không có dòng nào khớp ô tìm “{q}” <button className="lnk" onClick={() => datQ("")}>Xoá ô tìm ×</button></>
