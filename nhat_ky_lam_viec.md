@@ -4,6 +4,21 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — Ghi nhận đưa lên bản thật (deploy) v0.182 → v0.186
+
+- Yêu cầu (nguyên văn): "luôn tạo file md theo nguyên tắc push git + deploy đầy đủ".
+- Rà lại: các mục v0.177–v0.186 đã ghi nội dung + kiểm thử + bản xem thử, nhưng **chưa ghi lần đưa lên bản thật** sau khi chủ hệ thống duyệt → bổ sung bảng dưới
+  (giờ Việt Nam, `wrangler versions deploy <version>@100%`, commit đều đã đẩy `origin` + `etx87` trước khi deploy):
+
+| Phiên bản | Commit | Version Worker | Lên bản thật | Ghi chú |
+|---|---|---|---|---|
+| v0.182 | 133a9dc | 9d8b0ac8 | 02/12 08:33 | Đợt 6 form & cài đặt |
+| v0.183 | 42fedaf | c17879f0 | 02/12 09:30 | Đợt 7 rà toàn bộ + hướng dẫn |
+| v0.184 + v0.185 | 68f254e, d36da1e | d7181a43 | 02/12 10:09 | v0.184 (tìm nhanh, Excel PO) chỉ có bản xem thử, lên thật cùng v0.185 |
+| v0.186 | d024e35 | 9d7b62a9 | 02/12 10:40 | Việc của tôi toàn bộ |
+
+- Từ nay mỗi lần deploy: ghi ngay 1 dòng "Đã lên bản thật <giờ> · version <id>" vào mục của phiên bản đó (commit + đẩy etx87 / origin).
+
 ## 02/12/2026 — v0.186: Việc của tôi — hiện đủ danh sách cho quản lý, thẻ gọn, sửa lỗi khung thẻ
 
 - Yêu cầu (nguyên văn): "1. giao diện bị bug, 2. Thu gọn các ô thông tin này lại để tiết kiệm diện tích. đẩy cao lên 1 chút ben trên trống hơi nhiều" ·
