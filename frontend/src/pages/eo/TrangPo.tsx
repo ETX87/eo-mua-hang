@@ -69,6 +69,8 @@ export default function TrangPo() {
   const [jr, setJr] = useState(() => localStorage.getItem("po-jr") !== "0");
   const datJr = (v: boolean) => { setJr(v); localStorage.setItem("po-jr", v ? "1" : "0"); };
   const [vd, setVd] = useState(false);
+  // v0.185 (chu he thong 02/12 "cho phep an vao o tron tren thanh quy trinh de tao filter cho danh sach ben duoi"): moc dang loc
+  const [locGd, setLocGd] = useState<string | null>(null);
   const [chon, setChon] = useState<Set<string | number>>(new Set());
   const [md, setMd] = useState<{ k: string; x?: any } | null>(null);
   const [tamDong, setTamDong] = useState<number | null>(null);
@@ -80,7 +82,7 @@ export default function TrangPo() {
   const [nhomNk, setNhomNk] = useState<Nhom | "all">("all");
   const [cmt, setCmt] = useState("");
   const [khExcel, setKhExcel] = useState(false);
-  useEffect(() => { setChon(new Set()); setTamDong(null); setVd(false); }, [id]);
+  useEffect(() => { setChon(new Set()); setTamDong(null); setVd(false); setLocGd(null); }, [id]);
   // mo tu man loi (location.state.loi) -> mo san tab Loi & giai trinh
   const locSt = useLocation().state as { loi?: unknown } | null;
   useEffect(() => { if (locSt?.loi) doiTab("loi"); }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -175,7 +177,10 @@ export default function TrangPo() {
   const t = d.tong;
   const ndkCua = (r: any) => (tdBy.get(r.id) as any)?.ngay_du_kien_gan_nhat ?? (d.plans as any[]).filter((p) => p.eo_item_id === r.id).map((p) => p.planned_date).sort().pop() ?? null;
   const ndkSom = song.map(ndkCua).filter(Boolean).sort()[0] as string | undefined;
-  const kho = [...new Set(song.map((r) => r.warehouse).filter(Boolean))].join(", ");
+  const dsKho = [...new Set(song.map((r) => r.warehouse).filter(Boolean))] as string[];
+  const kho = dsKho.join(", ");
+  // v0.185: nhieu kho -> kho dau + "+n" (re chuot xem du) de the "Tien & moc" khong tran dong
+  const khoGon = dsKho.length ? dsKho[0] + (dsKho.length > 1 ? ` +${dsKho.length - 1}` : "") : "—";
 
   // ---------- dong linh kien ----------
   const ycCho = ycRows.filter((y) => y.trang_thai === "CHO_DUYET");
@@ -207,6 +212,9 @@ export default function TrangPo() {
     { k: "gc", l: "Ghi chú", t: "text", v: (x) => x.r.ghi_chu ?? "" },
   ];
   const chonDong = [...chon].map(Number).filter((k) => itemBy.has(k));
+  // loc theo moc: dong dang o moc do + dong co loi phat sinh o moc do; tab Loi: loi cua moc do
+  const lkLoc = locGd ? lk.filter((x) => x.gd === locGd || x.loi.some((l: any) => (l.buoc ?? l.gd) === locGd)) : lk;
+  const loiLoc = locGd ? loiGd(locGd) : loi;
 
   // ---------- loi ----------
   type Ll = (typeof loi)[number];
@@ -313,7 +321,9 @@ export default function TrangPo() {
         {gdPo === "XONG" ? <span className="badge b-ok">✓ Đủ hàng</span> : gdPo === "HUY" ? <span className="badge b-err">Đã hủy</span> : <span className="badge b-warn">Đang ở {gdPo} · {tenGd(gdPo)}</span>}
         {ceoMa && MA_CEO[ceoMa] && <span className="badge b-err" title={ceoDong.map((x) => (x.ceo_ly_do ?? []).join(" · ")).join("\n")}>🚩 CEO {MA_CEO[ceoMa][0]} · {MA_CEO[ceoMa][1]}</span>}
         <div className="sp" /><button className="lnk" onClick={() => setVd((v) => !v)}>{vd ? "▴ Thu gọn" : "▾ Xem chi tiết"}</button></div>
-      <LuongMoc ds={luong} />
+      <LuongMoc ds={luong} chon={locGd} onChon={(k) => { setLocGd(k); if (k && tab !== "lk" && tab !== "loi") doiTab("lk"); }} />
+      {locGd && <div className="locmoc"><span className="badge b-info">Đang lọc: {locGd} · {tenGd(locGd)} — {tab === "loi" ? `${loiLoc.length} lỗi` : `${lkLoc.length} dòng`}</span>
+        <button className="lnk" onClick={() => setLocGd(null)}>Bỏ lọc ×</button></div>}
       {gdPo !== "XONG" && gdPo !== "HUY" && <div className="fsum"><b>{gdPo} · {tenGd(gdPo)}</b>{hanGd(gdPo) && <span>Hạn {ngayNgan(hanGd(gdPo))}</span>}
         {loiChoN ? <span className="tg late">{loiChoN} lỗi chờ GT</span> : <span className="tg ok">Đúng hạn</span>}</div>}
       <div className={`vdetail${vd ? " open" : ""}`}><ul className="vlist">
@@ -331,17 +341,17 @@ export default function TrangPo() {
         ["Đã giải trình / tự khắc phục", loi.filter((l) => ["DA_GT", "TU"].includes(l.tt)).length, "grn"], ["Chờ giải trình", loiChoN, loiChoN ? "red" : "", true]]} />
       <TheHop tieuDe="3. Tiền & mốc" dong={[["Tiền dự kiến", tien(t.tong_tien_du_kien), "big"], ["Ngày ban hành", ngayVN(eo.issued_at)],
         ["Ngày DK sớm nhất", ngayVN(ndkSom), ndkSom && ndkSom < today ? "red" : ""], ["Duyệt mua", ten(eo.final_approver_email) || "—"],
-        ["Người đặt · kho", `${ten(eo.created_by)} · ${kho || "—"}`, "", "dam"]]} />
+        ["Người đặt · kho", <span title={kho}>{ten(eo.created_by)} · {khoGon}</span>, "", "dam"]]} />
     </div>
   </>;
 
   let tb: ReactNode = null;
-  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe="Dòng linh kiện" cot={cotLk} dong={lk} anMacDinh={["kho", "ncc", "nm", "lui", "ceo", "gc"]}
+  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["kho", "ncc", "nm", "lui", "ceo", "gc"]}
     chon={chon} onChon={setChon} bam={(x) => setTamDong(x.id)} tenFile={`PO_${tieuDe}`}
     chanCot={(rs) => ({ dat: soVN(rs.reduce((s, x) => s + x.dat, 0)), ve: soVN(rs.reduce((s, x) => s + x.ve, 0)), thieu: soVN(rs.reduce((s, x) => s + x.thieu, 0)) })} />;
   if (tab === "hv") tb = <BangDemo id="pd-hv" tieuDe="Phiếu nhập MISA của PO" cot={cotHv} dong={phieu} khoa={(x: any) => x.r.id} trong="Chưa có phiếu nhập MISA."
     bam={(x: any) => x.r.matched_eo_item_id && setTamDong(x.r.matched_eo_item_id)} />;
-  if (tab === "loi") tb = <BangDemo id="pd-loi" tieuDe="Lỗi & giải trình của PO" cot={cotLoi} dong={loi} chon={chon} onChon={setChon} trong="PO chưa có lỗi."
+  if (tab === "loi") tb = <BangDemo id="pd-loi" tieuDe={locGd ? `Lỗi & giải trình · ${locGd}` : "Lỗi & giải trình của PO"} cot={cotLoi} dong={loiLoc} chon={chon} onChon={setChon} trong="PO chưa có lỗi."
     bam={(l) => setTamDong(l.eo_item_id)} />;
   if (tab === "yc") tb = <>
     <div className="note blue" style={{ marginTop: 2 }}>Đơn đã gửi trình trở đi: <b>hủy PO / hủy dòng / đổi mã tương đương / giảm SL</b> phải gửi phiếu cho người duyệt mua ({ten(eo.final_approver_email) || "—"}) — có lý do, ảnh minh họa nếu có. Trong lúc chờ, dòng tạm dừng tính lỗi.</div>

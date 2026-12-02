@@ -992,3 +992,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   CSS `.srch .tn-ds` trong `gd/bo-sung.css`; ẩn `.the-noi` khi ô tìm đang focus.
 - `gd/Bang.tsx`: `CotBang.xls`; khoá `bang-cot-biet:<id>` (danh sách cột lúc lưu) để cột mới vẫn ẩn mặc định. `pages/eo/DsPo.tsx`: cột maEo, ma3tdo, kho, crm, idDat, gc, veCuoi
   (ẩn, `xls`), tao / bh / ndk `xls`; `?ncc=` khởi tạo bộ lọc NCC.
+
+## 02/12/2026 — v0.185: Bấm mốc luồng PO để lọc + thẻ tổng hợp không tràn
+
+- `gd/Khoi.tsx` `LuongMoc({ ds, chon, onChon })`: có onChon → `.st.bam` (con trỏ tay), mốc đang lọc `.st.loc` (vòng sáng + gạch chân tên).
+- `pages/eo/TrangPo.tsx`: state `locGd` (reset khi đổi PO), `lkLoc` / `loiLoc`, dải `.locmoc` (không dùng `.fsum` vì demo ẩn `.fsum` trên máy tính); `khoGon`.
+- `gd/bo-sung.css`: `.gd-p .box dl{grid-template-columns:auto minmax(0,1fr)}`, `dt` nowrap, `dd` overflow-wrap:anywhere; `.flow .st.bam/.loc`; `.locmoc`.

@@ -64,3 +64,13 @@
 @media (max-width:979px){.gd .srch .tn-ds{left:0;right:0;width:auto;max-height:65vh}}
 /* dang go o tim (danh sach ket qua dang mo) -> an the noi thong bao de khong che ket qua */
 body:has(.srch input:focus) .the-noi{display:none}
+/* v0.185: luong PO bam duoc (loc danh sach theo moc) */
+.gd-p .flow .st.bam{cursor:pointer}
+.gd-p .flow .st.bam:hover .dot{box-shadow:0 0 0 4px rgba(0,0,0,.06)}
+.gd-p .flow .st.loc .dot{box-shadow:0 0 0 4px var(--brand-ring)}
+.gd-p .flow .st.loc .nm{text-decoration:underline;text-underline-offset:3px}
+/* v0.185: the tong hop (.box dl) - nhan KHONG xuong dong, gia tri dai tu xuong dong ben phai (truoc: "1fr auto" de gia tri dai ep nhan thanh 3-4 dong) */
+.gd-p .box dl{grid-template-columns:auto minmax(0,1fr)}
+.gd-p .box dt{white-space:nowrap;padding-right:14px}
+.gd-p .box dd{overflow-wrap:anywhere}
+.gd-p .locmoc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--brand-soft);font-size:13px}

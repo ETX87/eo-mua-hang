@@ -4,6 +4,17 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.185: Bấm mốc luồng PO để lọc + thẻ "Tiền & mốc" không tràn dòng
+
+- Yêu cầu (nguyên văn): "3. cho phép ấn vào ô tròn trên thanh quy trình để tạo filter cho danh sách bên dưới, mục tiền và mốc bị lỗi tràn xong => fix lại tên cho gọn
+  hoặc không cho tràn dòng xuống"
+- **Trang PO › Tiến trình PO**: bấm 1 ô tròn (G1…G8) = lọc danh sách bên dưới theo bước đó — tab Linh kiện: dòng đang ở bước đó + dòng có lỗi phát sinh ở bước đó;
+  tab Lỗi & giải trình: lỗi của bước đó; đang ở tab khác thì chuyển sang Linh kiện. Hiện dải "Đang lọc: Gx · … — n dòng · Bỏ lọc ×"; bấm lại ô tròn = bỏ lọc; đổi PO tự bỏ lọc.
+- **Thẻ tổng hợp** (Số lượng / Lỗi / Tiền & mốc — mọi thẻ `.box`): nhãn bên trái không xuống dòng, giá trị dài xuống dòng gọn bên phải (trước: lưới "1fr auto" để giá trị
+  dài ép nhãn thành 3–4 dòng). "Người đặt · kho" nhiều kho → kho đầu + "+n" (rê chuột xem đủ).
+- Kiểm thử: typecheck; trang PO dữ liệu mẫu: bấm G4 → 2 dòng có lỗi G4, dải lọc + Bỏ lọc; thẻ Tiền & mốc 1440px với giá trị dài như ảnh báo lỗi → nhãn 1 dòng;
+  so ảnh demo trang PO / Tổng quan / báo cáo không đổi đáng kể (PO tab Linh kiện 1440: 1,14 → 1,19%, phần lệch đã chấp nhận).
+
 ## 02/12/2026 — v0.184: Tìm nhanh toàn hệ thống + thêm cột Excel Đơn PO
 
 - Yêu cầu (nguyên văn): "1. nút tìm kiếm ở góc trên bên phải sẽ hỗ trợ tìm kiếm nhanh toàn hệ thống và trả về kết quả như mã linh kiện, mã PO, mã id.... theo danh sách
