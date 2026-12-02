@@ -1025,3 +1025,7 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `pages/eo/TamDongPo.tsx`: mỗi lỗi gắn `gt` (= `b.giai_trinh` theo `giai_trinh_id`); `TamDong` state `gtv` → `<GiaiTrinhChiTiet id z={60} />`; khung `.gtxem` (AUTO: `.nd.du` hiện đủ, không nút).
 - `components/SoGiaiTrinh.tsx` `GiaiTrinhChiTiet` thêm prop `z`.
 - `gd/Bang.tsx`: `useContext(KhungCtx).datQ`; chip `.qchip` "Ô tìm: …"; `rongTxt` (bảng trống vì ô tìm). `pages/eo/TrangPo.tsx`: cột ẩn `poMa` (xls) trong bảng dòng LK.
+
+## 02/12/2026 — v0.190: Menu Đơn PO › PO tổng
+
+- `lib/nav.ts`: mục `{ to: "/eo?chip=tat_ca", label: "PO tổng", icon: "file", dem: "tat_ca", con: mocCua("tat_ca", true) }` đầu nhóm "Theo dõi". `pages/eo/DsPo.tsx` MAN.tat_ca nhãn "PO tổng".

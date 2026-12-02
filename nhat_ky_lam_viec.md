@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.190: Menu Đơn PO thêm "PO tổng"
+
+- Yêu cầu (nguyên văn): "Menu đơn PO thiếu thẻ PO tổng".
+- Đơn PO › Theo dõi thêm mục đầu **PO tổng** (`/eo?chip=tat_ca`): mọi PO kể cả đã đủ hàng, từ chối, đã hủy; số đếm cạnh tên = tổng PO; menu cấp 2 = các mốc tiến trình
+  đang có PO (gồm Đủ hàng / Từ chối / Đã hủy); tiêu đề "Đơn PO · PO tổng". PO tồn giữ nguyên (chỉ PO còn tồn).
+- Kiểm thử: typecheck; local: menu "PO tổng 9 · PO tồn 9 · LK tồn 18…", bấm PO tổng → đúng mục được chọn, bảng 9/9, dải Tiến trình PO lọc theo mốc.
+- **Đã lên bản thật** 02/12/2026 18:2x · version 18249257. **Sai quy trình**: script tài liệu lỗi ở bước SRS nhưng lệnh vẫn chạy tiếp build + deploy TRƯỚC khi commit;
+  mã đã deploy = đúng cây làm việc lúc đó (nav.ts, DsPo.tsx, version 0.190) → commit bù ngay sau (commit này), không có thay đổi mã nào khác giữa deploy và commit.
+  Từ nay lệnh deploy chỉ chạy khi bước commit thành công (nối bằng `&&`, kiểm tra commit có hash).
+
 ## 02/12/2026 — v0.189: Xem giải trình chi tiết từ tấm đơn hàng + ô tìm trên cùng không còn "giấu" dòng âm thầm
 
 - Yêu cầu (nguyên văn): "ở đây thêm nút xem giải trình chi tiết để có thể nhanh chóng xem đủ nội dung giải trình chi tiết" (ảnh tấm đơn hàng, khối Lỗi của dòng) ·

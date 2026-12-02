@@ -27,7 +27,7 @@ const MAN: Record<string, { l: string; ghiChu?: [string, string]; chon?: boolean
   po_cho_gt: { l: "PO chờ giải trình", gt: true }, po_qua_han: { l: "PO sắp hết hạn GT", gt: true }, po_tinh_vp: { l: "PO tính vi phạm" },
   po_do: { l: "PO cần chú ý", ghiChu: ["", "Cảnh báo — chưa chắc có lỗi: cấp CEO, quá ngày DK, trễ nhập ngày DK, im lặng ≥ 7 ngày."] },
   // nhom cu (link tu man khac) - van mo duoc
-  tat_ca: { l: "Tất cả PO" }, nhap_cua_toi: { l: "Nháp / bị trả về của tôi" }, dang_tham_dinh: { l: "Đang thẩm định" }, cho_duyet_cuoi: { l: "Chờ duyệt mua" },
+  tat_ca: { l: "PO tổng" }, nhap_cua_toi: { l: "Nháp / bị trả về của tôi" }, dang_tham_dinh: { l: "Đang thẩm định" }, cho_duyet_cuoi: { l: "Chờ duyệt mua" },
   da_ban_hanh: { l: "Đã ban hành (còn chờ hàng)" }, done: { l: "Đủ hàng" }, sau_bh_cho: { l: "Có dòng thêm sau BH chờ duyệt" }, po_im_lang: { l: "PO im lặng ≥ 7 ngày" },
   po_loi_cho: { l: "PO có lỗi chờ giải trình", gt: true }, po_ceo: { l: "PO cấp CEO" }, loi_doi_tac: { l: "Lỗi đối tác (chưa xử lý)" }, loi_noi_bo: { l: "Lỗi nội bộ (chưa xử lý)" },
   tu_choi_huy: { l: "Từ chối / Đã hủy" },

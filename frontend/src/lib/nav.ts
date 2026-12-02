@@ -104,6 +104,8 @@ export const NAV: NavItem[] = [
     { to: "/ma-loi", label: "Bảng mã lỗi", icon: "tag", nhom: "Xử lý" },
   ] },
   { to: "/eo", label: "Đơn PO", tienTo: "Đơn PO", icon: "clipboard", dem: "po:bd", children: [
+    // v0.190 (chu he thong 02/12 "Menu don PO thieu the PO tong"): moi PO (ca da du hang / tu choi / huy), cap 2 = moc tien trinh co PO
+    { to: "/eo?chip=tat_ca", label: "PO tổng", icon: "file", dem: "tat_ca", con: mocCua("tat_ca", true), nhom: "Theo dõi" },
     { to: "/eo", label: "PO tồn", icon: "clipboard", dem: "con_ton", con: mocCua("tat_ca", false), nhom: "Theo dõi" },
     { to: "/don-hang", label: "LK tồn", icon: "list", dem: "lk_ton", con: GD_LK, nhom: "Theo dõi" },
     { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", mau: "red", con: mocCua("cho_toi_duyet", true), nhom: "Theo dõi" },
