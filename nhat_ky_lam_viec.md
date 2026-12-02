@@ -16,6 +16,7 @@
   bấm × xoá; (3) bảng trống vì ô tìm → "Không có dòng nào khớp ô tìm “…” · Xoá ô tìm ×".
 - Kiểm thử: typecheck; local dữ liệu thật PO #9: gõ mã PO của trang → 3/3 dòng + chip; gõ chữ lạ → 0/3 + thông báo + nút xoá; bấm × → 3/3, ô tìm trống;
   tấm đơn hàng hiện khung giải trình (hệ thống tự đóng: đủ nội dung, không nút); dữ liệu mẫu: nút Xem giải trình chi tiết mở tấm GT chồng lên đúng lớp.
+- **Đã lên bản thật** 02/12/2026 18:11 · version 1b98bec8 · commit be1ce2f (tự deploy theo yêu cầu chủ hệ thống).
 
 ## 02/12/2026 — v0.188: Nhật ký xử lý — ô tìm + bộ lọc
 
