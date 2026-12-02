@@ -6,12 +6,18 @@ import { DataTable, PAGE_SIZE, type Col } from "../../components/DataTable";
 import { I } from "../../lib/icons";
 import { soLuong } from "../../lib/format";
 import { PHONG_BAN } from "../../lib/nav";
+import { useSearchParams } from "react-router-dom";
+import { BangDemo, type CotBang } from "../../gd/Bang";
+import { useThanhTren } from "../../gd/ThanhTren";
 import DoiTacLyDo from "./DoiTacLyDo";
 
 type Tab = "kho" | "loai" | "toc" | "chuan";
 
 export default function DanhMuc() {
-  const [tab, setTab] = useState<Tab>("kho");
+  const [sp, setSp] = useSearchParams();
+  const tab = (["kho", "loai", "toc", "chuan"].includes(sp.get("tab") ?? "") ? sp.get("tab") : "kho") as Tab;
+  useThanhTren({ tabs: [["kho", "Kho"], ["loai", "Loại hình EO"], ["toc", "Ngưỡng tốc độ hàng về"], ["chuan", "Đối tác & lý do PS"]].map(([k, l]) => ({ k, l })), tab,
+    onTab: (k) => setSp(k === "kho" ? {} : { tab: k }, { replace: true }) }, [tab]);
   const [edit, setEdit] = useState<{ tab: Tab; row: any } | null>(null);
   const qc = useQueryClient();
   const kho = useQuery({ queryKey: ["dm-kho"], queryFn: () => api.get<any[]>("/danh-muc/kho") });
@@ -32,60 +38,33 @@ export default function DanhMuc() {
     }
   };
 
-  const editBtn = (t: Tab, r: any) => (
-    <button className="btn ghost sm" title="Sửa" onClick={() => setEdit({ tab: t, row: r })}><I.edit width={14} height={14} /></button>
-  );
-  const khoCols: Col<any>[] = [
-    { key: "t", header: "Tên kho", render: (r) => r.ten_kho },
-    { key: "m", header: "Mã kho", render: (r) => r.ma_kho || "" },
-    { key: "a", header: "Kích hoạt", align: "center", render: (r) => <input type="checkbox" checked={!!r.active} onChange={(e) => toggleKhoActive(r, e.target.checked)} /> },
-    { key: "e", header: "", align: "center", width: 60, render: (r) => editBtn("kho", r) },
+  // v0.182 (dot 6 "giong 100% demo", man "dm"): tab chu tren thanh tren (?tab=), moi danh muc = bang Excel dung chung + "+ Them" tren thanh bang; bam dong = sua
+  const them = (addLabel: string) => (addLabel ? <button className="btn sm pri" onClick={() => setEdit({ tab, row: null })}>+ {addLabel}</button> : undefined);
+  const khoCot: CotBang<any>[] = [
+    { k: "ten_kho", l: "Tên", t: "text", m: "title" }, { k: "ma_kho", l: "Mã kho", t: "set", v: (r) => r.ma_kho ?? "", r: (r) => (r.ma_kho ? <span className="badge">{r.ma_kho}</span> : "—"), m: "badge" },
+    { k: "on", l: "Đang dùng", t: "set", v: (r) => (r.active ? "Có" : "Không"), m: "meta",
+      r: (r) => <label style={{ display: "inline-flex", gap: 6, alignItems: "center" }} onClick={(e) => e.stopPropagation()}><input type="checkbox" checked={!!r.active} onChange={(e) => toggleKhoActive(r, e.target.checked)} />
+        <span className={`badge ${r.active ? "b-ok" : ""}`}>{r.active ? "Đang dùng" : "Ngừng"}</span></label> },
   ];
-  const loaiCols: Col<any>[] = [
-    { key: "c", header: "Mã", render: (r) => r.code },
-    { key: "t", header: "Tên", render: (r) => r.ten || "" },
-    { key: "c2", header: "Loại hình cấp 2", render: (r) => r.cap2 || "" },
-    { key: "pb", header: "Phòng ban", render: (r) => r.phong_ban || "" },
-    { key: "e", header: "", align: "center", width: 60, render: (r) => editBtn("loai", r) },
+  const loaiCot: CotBang<any>[] = [
+    { k: "code", l: "Tên", t: "text", r: (r) => <><b>{r.code}</b>{r.ten && r.ten !== r.code ? <span className="muted"> · {r.ten}</span> : null}</>, m: "title" },
+    { k: "cap2", l: "Nhóm", t: "set", v: (r) => r.cap2 ?? "", r: (r) => (r.cap2 ? <span className="badge">{r.cap2}</span> : "—"), m: "badge" },
+    { k: "phong_ban", l: "Phòng ban", t: "set", v: (r) => r.phong_ban ?? "", m: "meta" },
   ];
-  const tocCols: Col<any>[] = [
-    { key: "d", header: "Từ (ngày)", align: "right", render: (r) => r.min_days === -999999 ? "–∞" : soLuong(r.min_days) },
-    { key: "l", header: "Nhãn", render: (r) => r.label },
-    {
-      key: "e", header: "", align: "center", width: 90, render: (r) => (
-        <div style={{ display: "flex", gap: 4, justifyContent: "center" }}>
-          {editBtn("toc", r)}
-          <button className="btn ghost sm danger" title="Xóa" onClick={() => delToc(r)}><I.trash width={14} height={14} /></button>
-        </div>
-      ),
-    },
+  const tocCot: CotBang<any>[] = [
+    { k: "min_days", l: "Từ (ngày)", t: "num", al: "r", r: (r) => (r.min_days === -999999 ? "–∞" : soLuong(r.min_days)), m: "title" },
+    { k: "label", l: "Nhãn", t: "text", m: "sub" },
+    { k: "x", l: "", r: (r) => <button className="btn sm warn-o" onClick={(e) => { e.stopPropagation(); delToc(r); }}>Xóa</button> },
   ];
-
   const addLabel = { kho: "Thêm kho", loai: "Thêm loại hình", toc: "Thêm ngưỡng", chuan: "" }[tab];
-
   return (
-    <div>
-      <PageHeader title="Danh mục" />
-      <div style={{ display: "flex", gap: 8, marginBottom: 14, alignItems: "center", flexWrap: "wrap" }}>
-        {[["kho", "Kho"], ["loai", "Loại hình EO"], ["toc", "Ngưỡng tốc độ hàng về"], ["chuan", "Đối tác & lý do PS"]].map(([k, l]) => (
-          <button key={k} className={`btn sm ${tab === k ? "primary" : ""}`} onClick={() => setTab(k as Tab)}>{l}</button>
-        ))}
-        <div style={{ flex: 1 }} />
-        {addLabel && <button className="btn sm primary" onClick={() => setEdit({ tab, row: null })}><I.plus width={14} height={14} /> {addLabel}</button>}
-      </div>
-      <Card>
-        {tab === "chuan" && <DoiTacLyDo />}
-        {tab === "kho" && (kho.isLoading ? <Spinner /> : <DataTable cols={khoCols} rows={kho.data ?? []} keyOf={(r) => r.ten_kho} pageSize={PAGE_SIZE} />)}
-        {tab === "loai" && (loai.isLoading ? <Spinner /> : <DataTable cols={loaiCols} rows={loai.data ?? []} keyOf={(r) => r.code} pageSize={PAGE_SIZE} />)}
-        {tab === "toc" && (toc.isLoading ? <Spinner /> : (
-          <>
-            <div className="muted" style={{ fontSize: 12.5, marginBottom: 8 }}>
-              Tốc độ hàng về = (ngày về thực tế − ngày ban hành). Mỗi ngưỡng áp dụng từ "Từ (ngày)" tới ngưỡng kế tiếp.
-            </div>
-            <DataTable cols={tocCols} rows={toc.data ?? []} keyOf={(r) => r.min_days} pageSize={PAGE_SIZE} />
-          </>
-        ))}
-      </Card>
+    <div className="gd-p">
+      {tab === "chuan" && <DoiTacLyDo />}
+      {tab === "kho" && (kho.isLoading ? <Spinner /> : <BangDemo id="dmkho" tieuDe="Kho" cot={khoCot} dong={kho.data ?? []} khoa={(r) => r.ten_kho} congCu={them(addLabel)} bam={(r) => setEdit({ tab: "kho", row: r })} />)}
+      {tab === "loai" && (loai.isLoading ? <Spinner /> : <BangDemo id="dmlh" tieuDe="Loại hình EO" cot={loaiCot} dong={loai.data ?? []} khoa={(r) => r.code} congCu={them(addLabel)} bam={(r) => setEdit({ tab: "loai", row: r })} />)}
+      {tab === "toc" && (toc.isLoading ? <Spinner /> : <>
+        <div className="note blue">Tốc độ hàng về = (ngày về thực tế − ngày ban hành). Mỗi ngưỡng áp dụng từ "Từ (ngày)" tới ngưỡng kế tiếp.</div>
+        <BangDemo id="dmtoc" tieuDe="Ngưỡng tốc độ hàng về" cot={tocCot} dong={toc.data ?? []} khoa={(r) => r.min_days} congCu={them(addLabel)} bam={(r) => setEdit({ tab: "toc", row: r })} /></>)}
 
       {edit && (
         <EditModal edit={edit} onClose={() => setEdit(null)} onSaved={() => {

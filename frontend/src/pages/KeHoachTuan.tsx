@@ -2,7 +2,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
-import { PageHeader, Card, Spinner } from "../components/ui";
+import { Card, Spinner } from "../components/ui";
+import { useThanhTren } from "../gd/ThanhTren";
+import { ThanhViec } from "../components/ThanhViec";
 import { PlanImportModal } from "../components/PlanImportModal";
 import { I } from "../lib/icons";
 import { Hoi } from "../lib/thuatNgu";
@@ -58,15 +60,14 @@ export default function KeHoachTuan() {
   };
 
   return (
-    <div>
-      <PageHeader title="Kế hoạch tuần (đơn KH tháng KRF)" back={() => nav("/don-hang")} breadcrumb={["Đơn PO · LK tồn", "Kế hoạch tuần KRF"]}
-        actions={<>
-          <button className="btn primary" onClick={() => fileRef.current?.click()}><I.upload width={14} height={14} /> Import Excel</button>
-          <button className="btn" disabled={busyTpl} onClick={downloadTemplate}>
-            <I.download width={14} height={14} /> {busyTpl ? "Đang tạo..." : eoId ? "Tải mẫu EO đang chọn" : "Tải mẫu (dòng còn thiếu KH)"}
-          </button>
-          <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} />
-        </>} />
+    <div className="gd-p">
+      {/* v0.182 (dot 6 "giong 100% demo", man "krf"): nut quay lai tren thanh tren, ghi chu, thanh viec ghim day (nhap Excel / tai mau) */}
+      <TieuDeKrf back={() => nav("/don-hang")} />
+      <ThanhViec buoc="Kế hoạch tuần" vaiTro="KH cung ứng" moTa="Nhập SL dự kiến về theo tuần (ngày DK = Thứ Bảy của tuần). Tổng các tuần ≤ SL còn thiếu"
+        chinh={{ label: "⇪ Nhập từ Excel ›", onClick: () => fileRef.current?.click() }}
+        phu={[{ label: busyTpl ? "Đang tạo…" : eoId ? "↓ Tải mẫu EO đang chọn" : "↓ Tải mẫu Excel", onClick: downloadTemplate }]} />
+      <input ref={fileRef} type="file" accept=".xlsx,.xls,.csv" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) onFile(f); }} />
+      <div className="note blue" style={{ marginBottom: 14 }}>Đơn KH tháng KRF: nhập SL dự kiến về theo tuần (ngày dự kiến tính là Thứ Bảy của tuần). Tổng các tuần ≤ SL còn thiếu.</div>
       {msg && <div style={{ background: "#e2f6e7", borderRadius: 10, padding: "8px 12px", fontSize: 13, marginBottom: 12 }}>{msg}</div>}
       <Card style={{ marginBottom: 14, padding: "10px 14px" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -253,3 +254,10 @@ function WeekGrid({ eoId, lines, plans, onSaved }: { eoId: number; lines: PlanLi
     </Card>
   );
 }
+
+/** v0.182 (dot 6, man "krf"): nut quay lai tren thanh tren (tieu de tu menu "Ke hoach tuan KRF") */
+function TieuDeKrf({ back }: { back: () => void }) {
+  useThanhTren({ tieuDe: "Kế hoạch tuần KRF", back }, []);
+  return null;
+}
+

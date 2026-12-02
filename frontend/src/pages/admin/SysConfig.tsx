@@ -27,7 +27,7 @@ function GoogleDriveCard() {
   });
   return (
     <Card style={{ marginBottom: 16 }}>
-      <h3 style={{ marginTop: 0, fontSize: 15 }}>Google Drive — tài liệu đính kèm EO</h3>
+      <h3>Google Drive — tài liệu đính kèm EO</h3>
       <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>
         Uỷ quyền 1 tài khoản Google thật để lưu file đính kèm EO (mục "Tài liệu đính kèm" ở Chi tiết EO). Chưa kết nối thì tải file lên sẽ báo lỗi.
       </div>
@@ -69,7 +69,7 @@ function DvbhSyncCard() {
   const st = d?.state ?? {};
   return (
     <Card style={{ marginBottom: 16 }}>
-      <h3 style={{ marginTop: 0, fontSize: 15 }}>Đồng bộ PO sang app DVBH</h3>
+      <h3>Đồng bộ PO sang app DVBH</h3>
       <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>
         Mỗi dòng EO (mã LK, kho, SL đặt / về AMIS / còn thiếu, ngày dự kiến, kế hoạch hàng về, phiếu nhập, ID CRM…) tự gửi sang DVBH
         sau mỗi thay đổi — chỉ gửi dòng có thay đổi. DVBH dùng song song với Google Sheet cũ.
@@ -108,8 +108,7 @@ export default function SysConfig() {
   };
 
   return (
-    <div>
-      <PageHeader title="Cấu hình hệ thống" breadcrumb={["Cài đặt", "Cấu hình hệ thống"]} />
+    <div className="gd-p">
       <GoogleDriveCard />
       <DvbhSyncCard />
       <SlaGiaiDoanCard rows={rows} onSave={save} />

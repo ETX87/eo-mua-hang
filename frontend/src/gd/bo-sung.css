@@ -27,3 +27,10 @@
 .gd-p .seg>button{min-height:0}
 /* Tailwind preflight dat letter-spacing: inherit cho nut / o nhap - trinh duyet (demo) mac dinh normal */
 .gd button,.gd input,.gd select,.gd textarea{letter-spacing:normal}
+/* v0.182 (dot 6): o nhap / nhan / the kieu cu ben trong vung giao dien moi -> dung kieu demo (.inp / .fl / .card) */
+.gd-p .input,.gd-p .select,.gd-p .textarea{width:100%;border:0;border-radius:10px;padding:8px 11px;background-color:rgba(118,118,128,.12);font-size:13.5px;color:var(--ink);box-shadow:none}
+.gd-p .select{padding-right:30px}
+.gd-p .input:focus,.gd-p .select:focus,.gd-p .textarea:focus{outline:none;box-shadow:0 0 0 3px var(--brand-ring);background-color:#fff}
+.gd-p .field-label{font-size:11px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4);margin-bottom:4px;display:block}
+.gd-p .card.card-pad{padding:18px 20px}
+.gd-p .card>strong:first-child{display:block;margin:0 0 12px;font-size:15.5px;font-weight:650;letter-spacing:-.015em}

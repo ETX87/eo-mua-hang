@@ -92,11 +92,9 @@ export function KpiCard({ icon, tint, label, value, delta }: {
 
 export function StatTile({ label, value, sub, tint }: { label: string; value: ReactNode; sub?: string; tint?: string }) {
   return (
-    <div style={{ border: 0, borderRadius: 16, padding: "12px 16px", background: tint ?? "var(--panel-2)", minWidth: 120 }}>
-      <div style={{ fontSize: 11, fontWeight: 600, letterSpacing: ".06em", textTransform: "uppercase", color: "var(--text-faint)" }}>{label}</div>
-      <div style={{ fontSize: 24, fontWeight: 700, letterSpacing: "-.025em", marginTop: 2 }} className="mono-num">
-        {value}{sub && <span className="muted" style={{ fontSize: 12, fontWeight: 600, marginLeft: 6 }}>{sub}</span>}
-      </div>
+    // v0.182 (dot 6 "giong 100% demo"): o so = .kpi cua demo (tint cu bo qua)
+    <div className="kpi" data-tint={tint ? "1" : undefined} style={{ flex: "1 1 140px", minWidth: 120 }}>
+      <div className="l">{label}</div><b>{value}</b>{sub && <div className="s">{sub}</div>}
     </div>
   );
 }

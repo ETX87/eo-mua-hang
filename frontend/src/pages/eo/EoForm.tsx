@@ -5,6 +5,7 @@ import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { PageHeader, Spinner } from "../../components/ui";
 import { ThanhViec } from "../../components/ThanhViec";
+import { useThanhTren } from "../../gd/ThanhTren";
 import { type Col } from "../../components/DataTable";
 import { I } from "../../lib/icons";
 import { soLuong, ten, loiChuanTxt } from "../../lib/format";
@@ -373,11 +374,8 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
   const thieu = [!tieuDe.trim() && "tiêu đề", payloadItems().length === 0 && "dòng linh kiện", !finalApprover && "người duyệt mua",
     !loaiHinh && "loại hình", !phongBan && "phòng ban", !noiDung.trim() && "nội dung trình"].filter(Boolean) as string[];
   return (
-    <div className="co-thanh-viec">
-      <PageHeader
-        title={mode === "create" ? "Tạo mới EO" : "Sửa EO"} back={() => nav(-1)}
-        breadcrumb={["Danh sách EO", mode === "create" ? "Tạo mới EO" : "Sửa EO"]}
-      />
+    <div className="gd-p">
+      <TieuDeForm tieuDe={mode === "create" ? "Tạo mới EO" : "Sửa EO"} back={() => nav(-1)} />
       <ThanhViec buoc="G1 · Lập EO" vaiTro="Người lập"
         moTa={busy ? "Đang lưu…" : err ? <span style={{ color: "var(--danger-ink)" }}>{err}</span>
           : thieu.length ? `Còn thiếu để gửi trình: ${thieu.join(", ")}` : "Đủ thông tin — gửi trình để chuyển thẩm định / duyệt mua"}
@@ -385,7 +383,7 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
         phu={[{ label: "Lưu nháp", onClick: () => submit(false) }, { label: "Hủy", onClick: () => nav(-1) }]} />
 
       {copyId && (
-        <div style={{ background: "#e8f1fc", borderRadius: 12, padding: "10px 14px", fontSize: 13, marginBottom: 12, color: "#003e7e" }}>
+        <div className="note blue" style={{ marginBottom: 12 }}>
           {copyQ.isLoading ? "Đang lấy thông tin EO nguồn…" : copyQ.isError ? "Không lấy được EO nguồn — nhập thông tin như tạo mới." : <>
             Copy từ <b>{copyQ.data?.eo?.approval_code || copyQ.data?.eo?.eo_code}</b>: đã điền sẵn tiêu đề, nội dung, loại hình, phòng ban, người thẩm định &amp; người duyệt mua — sửa lại nếu cần.
             Danh sách linh kiện <b>không được chép</b>: nhập hoặc import Excel ở mục 2.
@@ -393,7 +391,7 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
         </div>
       )}
       {noReviewer && (
-        <div style={{ background: "#fff1dc", borderRadius: 12, padding: "10px 14px", fontSize: 13, marginBottom: 16, color: "#9c4f00" }}>
+        <div className="note" style={{ marginBottom: 16 }}>
           Không chọn thẩm định → gửi thẳng người duyệt mua.
         </div>
       )}
@@ -401,7 +399,7 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
 
       <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div className="card card-pad">
-          <h3 style={{ marginTop: 0, fontSize: 15 }}>1. Thông tin chung</h3>
+          <h3>1. Thông tin chung</h3>
           <div className="eo-form-info">
           <div style={{ gridColumn: "span 2" }}>
           <label className="field-label">Tiêu đề <span className="req">*</span></label>
@@ -437,7 +435,7 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
 
         <div>
           <div className="card card-pad">
-            <h3 style={{ marginTop: 0, fontSize: 15 }}>2. Danh sách linh kiện</h3>
+            <h3>2. Danh sách linh kiện</h3>
             {mode === "create" && items.some((r) => r.reason === "Phát sinh") && (
               <p className="muted" style={{ fontSize: 12, marginTop: 0 }}>Dòng có lý do “Phát sinh” cần ID CRM hoặc ID đặt hàng.</p>
             )}
@@ -510,7 +508,7 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
           </div>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(420px, 1fr))", gap: 16 }}>
           <div className="card card-pad">
-            <h3 style={{ marginTop: 0, fontSize: 15 }}>3. Thẩm định & phê duyệt</h3>
+            <h3>3. Thẩm định & phê duyệt</h3>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
               <div>
                 <label className="field-label">Người thẩm định <span className="muted">(có thể để trống)</span></label>
@@ -540,7 +538,7 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
           </div>
 
           <div className="card card-pad">
-            <h3 style={{ marginTop: 0, fontSize: 15 }}>4. Tài liệu đính kèm <span className="muted" style={{ fontWeight: 400, fontSize: 12.5 }}>(Excel, ảnh, PDF, Word — tối đa 20MB/tệp)</span></h3>
+            <h3>4. Tài liệu đính kèm <span className="muted" style={{ fontWeight: 400, fontSize: 12.5 }}>(Excel, ảnh, PDF, Word — tối đa 20MB/tệp)</span></h3>
             {mode === "edit" && (eoQ.data?.files ?? []).length > 0 && (
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginBottom: 10 }}>
                 {(eoQ.data.files as any[]).filter((f) => !deletedFileIds.includes(f.id)).map((f) => (
@@ -575,3 +573,10 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
     </div>
   );
 }
+
+/** v0.182 (dot 6 "giong 100% demo", man "eo-new"): tieu de + nut quay lai tren thanh tren (thay PageHeader trong trang) */
+function TieuDeForm({ tieuDe, back }: { tieuDe: string; back: () => void }) {
+  useThanhTren({ tieuDe, back }, [tieuDe]);
+  return null;
+}
+

@@ -5,6 +5,7 @@ import { Card, Spinner, Modal } from "../../components/ui";
 import { DataTable, Pagination, FilterBar, type Col } from "../../components/DataTable";
 import { I } from "../../lib/icons";
 import { ngayGio } from "../../lib/format";
+import { BangDemo, type CotBang } from "../../gd/Bang";
 
 export interface EtxRow {
   ma_nhan_su: string; ho_ten: string; chuc_danh: string | null; gmail: string | null; gmail_gan_tay: string | null;
@@ -15,8 +16,8 @@ export interface EtxRow {
 const PAGE = 20;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-function useEtxList(search: string, trangThai: string, lienKet: string, offset: number) {
-  const p = new URLSearchParams({ page: String(offset / PAGE + 1), pageSize: String(PAGE) });
+function useEtxList(search: string, trangThai: string, lienKet: string, offset: number, co = PAGE) {
+  const p = new URLSearchParams({ page: String(offset / co + 1), pageSize: String(co) });
   if (search) p.set("search", search);
   if (trangThai) p.set("trang_thai", trangThai);
   if (lienKet) p.set("lien_ket", lienKet);
@@ -40,7 +41,7 @@ export function EtxTab() {
   const [offset, setOffset] = useState(0);
   const [syncing, setSyncing] = useState(false);
   const [edit, setEdit] = useState<EtxRow | null>(null);
-  const list = useEtxList(search, trangThai, lienKet, offset);
+  const list = useEtxList(search, trangThai, lienKet, offset, 5000);
   const st = useQuery({ queryKey: ["etx-status"], queryFn: () => api.get<any>("/etx-nhan-su/sync-status") });
 
   const sync = async () => {
@@ -59,89 +60,24 @@ export function EtxTab() {
   };
 
   const s = st.data;
-  const cols: Col<EtxRow>[] = [
-    { key: "ma", header: "Mã NV", render: (r) => r.ma_nhan_su },
-    { key: "ten", header: "Họ tên", render: (r) => <b>{r.ho_ten}</b> },
-    { key: "cd", header: "Chức danh", render: (r) => r.chuc_danh || "—" },
-    {
-      key: "gm", header: "Gmail sử dụng", render: (r) => (
-        <div style={{ fontSize: 12.5 }}>
-          {r.gmail_hieu_luc || <span className="muted">— chưa có —</span>}
-          {r.gmail_hieu_luc && !EMAIL_RE.test(r.gmail_hieu_luc) && (
-            <div style={{ color: "var(--danger-ink)", fontSize: 11 }}>Không phải Gmail hợp lệ — bấm "Đổi Gmail" để sửa</div>
-          )}
-          {r.gmail_gan_tay != null && (
-            <div className="muted" style={{ fontSize: 11 }}>
-              <span className="badge final" style={{ marginRight: 4 }}>Gán tay</span>ETX: {r.gmail || "trống"}
-            </div>
-          )}
-        </div>
-      ),
-    },
-    {
-      key: "tt", header: "Làm việc", render: (r) => r.trang_thai_lam_viec === "on"
-        ? <span className="badge issued">Đang làm</span> : <span className="badge reject">Nghỉ</span>,
-    },
-    {
-      key: "tk", header: "Tài khoản app", render: (r) => r.user_email ? (
-        <div style={{ fontSize: 12.5 }}>
-          <span style={{ color: r.user_active ? "var(--ok-ink)" : "var(--text-muted)", fontWeight: 600 }}>
-            {r.user_trang_thai !== "Da duyet" ? "Chờ duyệt" : r.user_active ? "Đã liên kết" : "Đã khoá"}
-          </span>
-          {r.user_vai_tro && <span className="muted"> · {r.user_vai_tro}</span>}
-        </div>
-      ) : <span className="muted" style={{ fontSize: 12.5 }}>Chưa có tài khoản</span>,
-    },
-    {
-      key: "act", header: "", align: "right", render: (r) => (
-        <button className="btn ghost sm" onClick={() => setEdit(r)}><I.edit width={13} height={13} /> Đổi Gmail</button>
-      ),
-    },
+  // v0.182 (dot 6 "giong 100% demo", man "etx"): ghi chu + bang Excel dung chung (tai du danh sach - loc / sap xep tren may); Dong bo ETX tren thanh bang
+  const ds = (list.data?.rows ?? []).map((r) => ({ ...r, id: r.ma_nhan_su, lk: r.user_email ? (r.user_trang_thai !== "Da duyet" ? "Chờ duyệt" : r.user_active ? "Đã liên kết" : "Đã khoá") : "Chưa",
+    lv: r.trang_thai_lam_viec === "on" ? "Đang làm" : "Nghỉ" }));
+  type R = (typeof ds)[number];
+  const cot: CotBang<R>[] = [
+    { k: "ma_nhan_su", l: "Mã NS", t: "text", m: "title" }, { k: "ho_ten", l: "Họ tên", t: "text", m: "sub" }, { k: "chuc_danh", l: "Phòng ban", t: "set", v: (r) => r.chuc_danh ?? "", m: "sub" },
+    { k: "gmail_hieu_luc", l: "Gmail sử dụng", t: "text", v: (r) => r.gmail_hieu_luc ?? "", m: "meta" },
+    { k: "lk", l: "Liên kết", t: "set", r: (r) => <span className={`badge ${r.lk === "Đã liên kết" ? "b-ok" : "b-warn"}`}>{r.lk}</span>, m: "badge" },
+    { k: "act", l: "", r: (r) => <button className="btn sm" onClick={(e) => { e.stopPropagation(); setEdit(r); }}>Gmail…</button> },
+    { k: "lv", l: "Làm việc", t: "set" }, { k: "vt", l: "Vai trò app", t: "set", v: (r) => r.user_vai_tro ?? "" },
   ];
-
   return (
     <>
-      <Card style={{ marginBottom: 14 }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, flexWrap: "wrap" }}>
-          <div style={{ flex: 1, minWidth: 260, fontSize: 13 }}>
-            <div style={{ fontWeight: 700, marginBottom: 4 }}>Đồng bộ ETX nhân sự</div>
-            <div className="muted">
-              Kéo danh bạ từ ETX, tự cập nhật <b>họ tên</b> và <b>chức danh</b> cho tài khoản có cùng Gmail. Vai trò quyền vẫn gán tay ở tab Người dùng.
-              Nhân sự chuyển sang nghỉ việc → tài khoản liên kết tự khoá.
-            </div>
-            {s && (
-              <div style={{ marginTop: 6 }}>
-                Lần gần nhất: <b>{s.last_run_at ? ngayGio(s.last_run_at) : "chưa chạy"}</b>
-                {s.last_status === "ok" && <span style={{ color: "var(--ok-ink)" }}> · thành công ({s.changed_count} thay đổi)</span>}
-                {s.last_status === "error" && <span style={{ color: "var(--danger-ink)" }}> · lỗi: {s.last_error}</span>}
-                <span className="muted"> · {s.tong ?? 0} nhân sự · {s.da_lien_ket ?? 0} tài khoản đã liên kết · {s.chua_lien_ket ?? 0} chưa liên kết</span>
-              </div>
-            )}
-          </div>
-          <button className="btn primary" disabled={syncing} onClick={sync}>
-            <I.refresh width={14} height={14} /> {syncing ? "Đang đồng bộ..." : "Đồng bộ ngay"}
-          </button>
-        </div>
-      </Card>
-      <Card>
-        <FilterBar>
-          <input className="input" style={{ maxWidth: 300 }} placeholder="Tìm mã NV, họ tên, Gmail, chức danh..."
-            value={search} onChange={(e) => { setSearch(e.target.value); setOffset(0); }} />
-          <select className="select" style={{ width: 140 }} value={trangThai} onChange={(e) => { setTrangThai(e.target.value); setOffset(0); }}>
-            <option value="">Làm việc: tất cả</option><option value="on">Đang làm</option><option value="off">Nghỉ</option>
-          </select>
-          <select className="select" style={{ width: 170 }} value={lienKet} onChange={(e) => { setLienKet(e.target.value); setOffset(0); }}>
-            <option value="">Tài khoản: tất cả</option><option value="co">Đã có tài khoản</option><option value="chua">Chưa có tài khoản</option>
-          </select>
-        </FilterBar>
-        {list.isLoading ? <Spinner /> : (
-          <>
-            <DataTable cols={cols} rows={list.data?.rows ?? []} keyOf={(r) => r.ma_nhan_su}
-              empty={s?.tong ? "Không có nhân sự khớp bộ lọc" : "Chưa có dữ liệu — bấm \"Đồng bộ ngay\""} />
-            {list.data && <Pagination total={list.data.total} limit={PAGE} offset={offset} onPage={setOffset} />}
-          </>
-        )}
-      </Card>
+      <div className="note blue">Đồng bộ bấm tay từ ETX nhân sự — dùng tên hiển thị thay Gmail ở mọi màn.{s && <> Lần gần nhất: <b>{s.last_run_at ? ngayGio(s.last_run_at) : "chưa chạy"}</b>
+        {s.last_status === "error" ? ` · lỗi: ${s.last_error}` : ""} · {s.tong ?? 0} nhân sự · {s.da_lien_ket ?? 0} đã liên kết.</>}</div>
+      {list.isLoading ? <Spinner /> : <BangDemo id="etx" tieuDe="Nhân sự ETX" cot={cot} dong={ds} anMacDinh={["lv", "vt"]} bam={(r) => setEdit(r)} tenFile="etx_nhan_su"
+        trong={s?.tong ? "Không có nhân sự khớp bộ lọc" : "Chưa có dữ liệu — bấm \"↻ Đồng bộ ETX\""}
+        congCu={<button className="btn sm pri" disabled={syncing} onClick={sync}>{syncing ? "Đang đồng bộ…" : "↻ Đồng bộ ETX"}</button>} />}
       {edit && <DoiGmailModal row={edit} onClose={() => setEdit(null)} onSaved={() => { setEdit(null); invalidateAll(qc); }} />}
     </>
   );

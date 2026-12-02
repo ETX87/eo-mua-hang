@@ -195,6 +195,32 @@ function ycDong(y: any) {
     approval_code: p.po, eo_code: p.eo };
 }
 
+// ---------- dot 6: nguoi dung, ETX, lo AMIS, chung tu chua khop, danh muc ----------
+const PB_MAU = ["Phòng kế hoạch cung ứng", "Kho vận Miền Bắc", "Kho vận Miền Nam", "Phòng Tác nghiệp KD"];
+const VT_MAU = ["KH cung ung", "Ke toan", "Kho", "Theo doi tien do", "Admin", "KH cung ung", "View"];
+const emailMau = (n: string) => (D.vn(n) as string).replace(/ /g, ".") + "@3t.vn";
+function usersMau() {
+  const g = rng();
+  return (D.NGUOI as string[]).map((n, i) => ({ email: emailMau(n), ho_ten: n, vai_tro: VT_MAU[i], phong_ban: g.pick(PB_MAU), trang_thai_duyet: i === 6 ? "Cho duyet" : "Da duyet", active: 1 }));
+}
+function etxMau() {
+  const g = rng();
+  return { total: 7, rows: (D.NGUOI as string[]).map((n, i) => { const gm = i % 3 ? (D.vn(n) as string).replace(/ /g, ".") + "@gmail.com" : "";
+    return { ma_nhan_su: "NV0" + (120 + i), ho_ten: n, chuc_danh: g.pick(PB_MAU), gmail: gm, gmail_gan_tay: null, gmail_hieu_luc: gm, trang_thai_lam_viec: "on",
+      user_email: gm || null, user_vai_tro: null, user_trang_thai: "Da duyet", user_active: 1 }; }) };
+}
+function loAmisMau() {
+  const g = rng();
+  return Array.from({ length: 5 }, (_, i) => ({ id: 120 - i, source_filename: `Phieu_nhap_T${11 - (i > 2 ? 1 : 0)}_${i + 1}.xlsx`, imported_at: D.addD(-i * 3),
+    imported_by: g.pick(["Minh (KT)", "Thu (KT)"]), inserted_count: g.rint(40, 180), cancelled_at: i === 2 ? D.addD(-1) : null }));
+}
+function amisKhongEoMau() {
+  const g = rng();
+  return { rows: Array.from({ length: 7 }, (_, i) => ({ id: i + 1, doc_no: "NK" + g.rint(10000, 99999), doc_date: D.addD(-g.rint(0, 20)), approval_code_raw: "3TDO-2611-0" + g.rint(300, 399),
+    part_code: "LK-" + g.pick(D.LK as any[])[0] + "-" + g.rint(100, 999), qty_in: g.rint(1, 30), mau_ly: g.pick(["Mã phê duyệt không tồn tại", "Mã LK không có trong EO", "Vượt SL đặt"]) })),
+    tong: { so_luong_nhap: 0, so_dong: 7 } };
+}
+
 /** du lieu mau theo duong dan API (khong co = undefined -> goi API that) */
 export function traMau(method: string, path: string): unknown {
   if (method !== "GET") return undefined;
@@ -206,6 +232,9 @@ export function traMau(method: string, path: string): unknown {
   if (p === "/ca-ceo") return caCeoMau();
   if (p === "/yeu-cau" && !qs.get("eo_id")) { const x = qs.get("xem") ?? "toi"; return { rows: (D.YC as any[]).filter((y) => x === "tat_ca" || (x === "cho_toi" ? y.tt === "CHO_DUYET" && y.duyet === D.ME : y.duyet === D.ME || y.nguoi === D.ME)).map(ycDong) }; }
   if (p === "/loi-po") return loiPoMau();
+  if (p === "/users") return usersMau();
+  if (p === "/etx-nhan-su") return etxMau();
+  if (p === "/reports/amis-khong-eo") return amisKhongEoMau();
   if (p === "/loi-po/xu-huong") return loiXuHuongMau();
   if (p === "/dashboard/xu-huong") return xuHuongMau();
   if (p === "/dieu-hanh") return dieuHanhMau();
@@ -222,7 +251,7 @@ export function traMau(method: string, path: string): unknown {
     case "/users/me":
       return { email: ME_EMAIL, ho_ten: D.ME, vai_tro: "Admin", trang_thai_duyet: "Da duyet" };
     case "/users/ten":
-      return { [ME_EMAIL]: D.ME };
+      return { [ME_EMAIL]: D.ME, ...Object.fromEntries((D.NGUOI as string[]).map((n) => [emailMau(n), n])) };
     case "/notifications/count":
       return { count: 3 };
     case "/viec-can-lam": {
@@ -258,7 +287,7 @@ export function traMau(method: string, path: string): unknown {
     case "/vi-pham/so-giai-trinh":
       return soGtMau();
     case "/amis/batches":
-      return Array.from({ length: 5 }, (_, i) => ({ id: i + 1 }));
+      return loAmisMau();
   }
   return undefined;
 }

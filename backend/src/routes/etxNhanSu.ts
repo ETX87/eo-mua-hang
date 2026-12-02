@@ -28,7 +28,8 @@ app.get("/", async (c) => {
   const base = `FROM etx_nhan_su e LEFT JOIN users u ON u.email = ${EFFECTIVE_GMAIL_SQL} ${where.length ? "WHERE " + where.join(" AND ") : ""}`;
 
   const page = Math.max(1, Number(c.req.query("page") ?? 1) || 1);
-  const pageSize = Math.min(200, Math.max(1, Number(c.req.query("pageSize") ?? 50) || 50));
+  // v0.182: man ETX kieu demo tai du danh sach 1 lan -> toi 5000
+  const pageSize = Math.min(5000, Math.max(1, Number(c.req.query("pageSize") ?? 50) || 50));
   const total = await c.env.DB.prepare(`SELECT COUNT(*) n ${base}`).bind(...bind).first<{ n: number }>();
   const { results } = await c.env.DB.prepare(
     `SELECT e.*, ${EFFECTIVE_GMAIL_SQL} gmail_hieu_luc, u.email user_email, u.vai_tro user_vai_tro,

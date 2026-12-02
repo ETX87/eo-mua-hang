@@ -1,5 +1,4 @@
 import { Link } from "react-router-dom";
-import { PageHeader, Card } from "../../components/ui";
 
 const MATRIX: { hanh_dong: string; q: Record<string, string> }[] = [
   { hanh_dong: "Xem mọi EO / báo cáo / lịch sử", q: { Admin: "✔", "KH cung ứng": "✔", "Kế toán": "✔", Kho: "✔", "Theo dõi tiến độ": "✔", View: "✔" } },
@@ -14,30 +13,23 @@ const MATRIX: { hanh_dong: string; q: Record<string, string> }[] = [
 ];
 const ROLES = ["Admin", "KH cung ứng", "Kế toán", "Kho", "Theo dõi tiến độ", "View"];
 
+/** v0.182 (dot 6 "giong 100% demo", man "roles"): bang tra cuu quyen theo vai tro kieu demo (✓ xanh / — xam) + ghi chu. Quyen that o backend lib/eoAccess. */
 export default function Roles() {
   return (
-    <div>
-      <PageHeader title="Phân quyền" breadcrumb={["Cài đặt", "Phân quyền"]} />
-      <Card>
-        <div className="muted" style={{ fontSize: 12.5, marginBottom: 10 }}>
-          Bảng tra cứu quyền theo vai trò (giai đoạn 1 — cố định trong hệ thống, không chỉnh ở đây).
-          "Thẩm định / Duyệt mua" cấp theo từng EO, không phải vai trò toàn cục.
-          Để đổi quyền của một người, gán vai trò ở <Link to="/admin/users" className="cell-link">Cài đặt › Người dùng</Link>.
-        </div>
-        <div className="tbl-wrap">
-          <table className="tbl">
-            <thead><tr><th>Hành động</th>{ROLES.map((r) => <th key={r} style={{ textAlign: "center" }}>{r}</th>)}</tr></thead>
-            <tbody>
-              {MATRIX.map((row) => (
-                <tr key={row.hanh_dong}>
-                  <td>{row.hanh_dong}</td>
-                  {ROLES.map((r) => <td key={r} style={{ textAlign: "center", color: row.q[r] === "✔" ? "var(--ok)" : row.q[r] === "–" ? "var(--text-faint)" : "var(--text-muted)", fontWeight: row.q[r] === "✔" ? 700 : 400 }}>{row.q[r] ?? "–"}</td>)}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
+    <div className="gd-p">
+      <div className="tw keep mx" style={{ maxHeight: "none" }}>
+        <table className="tbl">
+          <thead><tr><th>Quyền</th>{ROLES.map((r) => <th key={r} className="r" style={{ textAlign: "center" }}>{r}</th>)}</tr></thead>
+          <tbody>
+            {MATRIX.map((row) => (
+              <tr key={row.hanh_dong}><td><b style={{ fontWeight: 600 }}>{row.hanh_dong}</b></td>
+                {ROLES.map((r) => <td key={r} className="c">{row.q[r] === "✔" ? <span className="y">✓</span> : row.q[r] === "–" ? <span className="no">—</span> : <span className="muted" style={{ fontSize: 12 }}>{row.q[r]}</span>}</td>)}</tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <div className="note blue" style={{ marginTop: 12 }}>Quyền thật nằm ở backend (eoAccess.ts); bảng này để tra cứu. "Thẩm định / Duyệt mua" cấp theo từng EO.
+        Đổi quyền của một người: gán vai trò ở <Link to="/admin/users" className="lnk" style={{ padding: 0 }}>Cài đặt › Người dùng</Link>.</div>
     </div>
   );
 }

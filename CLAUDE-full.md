@@ -964,3 +964,13 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Backend: `GET /dashboard/xu-huong`, `GET /loi-po/xu-huong`, `GET /reports/luy-ke-thang`.
 - Chế độ mẫu: tái tạo số ngẫu nhiên lúc vẽ của demo (SEED=7: tq, dh, bc-*) cho các API trên + `/dieu-hanh`, `/viec-cua-toi` (VIEC_ROWS sinh lúc tải demo, thêm vào demoData).
 
+## 02/12/2026 — v0.182: "Giống 100% demo" đợt 6 — Form & Cài đặt
+
+- `pages/amis/AmisImport.tsx`: default export = `.gd-p` + tab `?tab=` (nhap → `NhapAmis`, chua-khop → `ChuaKhop` dùng `/reports/amis-khong-eo` + `POST /amis/receipts/:id/void`,
+  lo → `LoDaNhap` dùng `/amis/batches` + `VoidBatchModal`). Màn cũ đổi tên `AmisCu`.
+- `pages/admin/Users.tsx`: `BangDemo` + `TamTruot` sửa; `?tab=etx` → `EtxTab` (`pages/admin/EtxNhanSu.tsx`, pageSize 5000). `Roles.tsx` ma trận `.tw.keep.mx`.
+- `pages/admin/DanhMuc.tsx`: tab qua `useThanhTren` + `?tab=kho|loai|toc|chuan`, mỗi tab `BangDemo`.
+- `EoForm.tsx` / `KeHoachTuan.tsx`: `TieuDeForm` / `TieuDeKrf` đặt tiêu đề + back lên thanh trên. `SysConfig.tsx` bọc `.gd-p`.
+- `gd/bo-sung.css`: alias `.gd-p .input/.select/.textarea/.field-label/.card.card-pad` sang kiểu ô nhập demo.
+- Chế độ mẫu: `usersMau`, `etxMau`, `loAmisMau`, `amisKhongEoMau`, `/users/ten`.
+- Backend: `routes/etxNhanSu.ts` pageSize ≤ 5000; `routes/reports.ts` amis-khong-eo trả `id` (cache `rep:amis-khong-eo:v4`).

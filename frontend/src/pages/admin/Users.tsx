@@ -1,5 +1,8 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
+import { BangDemo, type CotBang } from "../../gd/Bang";
+import { TamTruot, useToast } from "../../gd/ThanhTren";
+import { ThanhViec } from "../../components/ThanhViec";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { PageHeader, Card, Spinner, Modal } from "../../components/ui";
@@ -26,97 +29,70 @@ function roleDisplay(u: any): string {
 
 export default function Users() {
   const qc = useQueryClient();
+  const toast = useToast();
   // v0.177: tab theo duong dan (menu Cai dat > ETX nhan su = ?tab=etx)
-  const [sp, setSp] = useSearchParams();
+  const [sp] = useSearchParams();
   const tab: "users" | "etx" = sp.get("tab") === "etx" ? "etx" : "users";
-  const setTab = (t: "users" | "etx") => setSp(t === "etx" ? { tab: "etx" } : {});
   const [showAdd, setShowAdd] = useState(false);
   const [gan, setGan] = useState<any>(null);
-  const [search, setSearch] = useState("");
   const [phu, setPhu] = useState<any>(null);
+  const [sua, setSua] = useState<any>(null);
+  const [chon, setChon] = useState<Set<string | number>>(new Set());
   const q = useQuery({ queryKey: ["admin-users"], queryFn: () => api.get<any[]>("/users") });
+  if (tab === "etx") return <div className="gd-p"><EtxTab /></div>;
   if (q.isLoading) return <Spinner />;
-  const kw = search.trim().toLowerCase();
-  const rows = (q.data ?? []).filter((r) => !kw ||
-    [r.email, r.ho_ten, ten(r.email), r.gmail_phu, r.chuc_danh, r.ma_nhan_su].some((v) => String(v ?? "").toLowerCase().includes(kw)));
-
   const patch = async (email: string, body: any) => {
     await api.patch(`/users/${encodeURIComponent(email)}`, body);
     qc.invalidateQueries({ queryKey: ["admin-users"] });
   };
-
-  const cols: Col<any>[] = [
-    // ten hien thi = ten ETX (lib/format ten), chua lien ket ETX -> Gmail
-    { key: "ht", header: "Họ tên (theo ETX)", render: (r) => ten(r.email) },
-    {
-      key: "em", header: "Gmail đăng nhập", render: (r) => {
-        const ds = String(r.gmail_phu ?? "").split(",").filter(Boolean);
-        return (
-          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <div style={{ fontSize: 12.5 }}>
-              <span className="muted">{r.email}</span>
-              {ds.map((g) => <div key={g} style={{ fontSize: 11.5, color: "var(--text-muted)" }}>+ {g}</div>)}
-            </div>
-            <button className="btn ghost sm" title="Gmail đăng nhập phụ (1 tài khoản đăng nhập bằng nhiều Gmail)" onClick={(e) => { e.stopPropagation(); setPhu(r); }}>
-              <I.plus width={12} height={12} />{ds.length ? ds.length : ""}</button>
-          </div>
-        );
-      },
-    },
-    {
-      key: "etx", header: "Nhân sự ETX", render: (r) => (
-        <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5 }}>
-          {r.ma_nhan_su
-            ? <div><b>{r.ma_nhan_su}</b>{r.chuc_danh && <div className="muted" style={{ fontSize: 11.5 }}>{r.chuc_danh}</div>}</div>
-            : <span className="muted">Chưa liên kết</span>}
-          <button className="btn ghost sm" title="Gán nhân sự ETX" onClick={(e) => { e.stopPropagation(); setGan(r); }}><I.edit width={13} height={13} /></button>
-        </div>
-      ),
-    },
-    {
-      key: "vt", header: "Vai trò", render: (r) => (
-        <select className="select" style={{ width: 168 }} value={r.vai_tro ?? ""} onClick={(e) => e.stopPropagation()}
-          onChange={(e) => patch(r.email, { vai_tro: e.target.value || null })}>
-          <option value="">{r.vai_tro ? "— Bỏ vai trò —" : roleDisplay(r)}</option>
+  const ttCua = (r: any) => (r.trang_thai_duyet === "Cho duyet" ? "Chờ duyệt" : r.trang_thai_duyet === "Tu choi" ? "Từ chối" : !r.active ? "Ngừng hoạt động" : "Đã duyệt");
+  // v0.182 (dot 6 "giong 100% demo", man "u"): bang Excel dung chung (ho ten, email, vai tro, phong ban, trang thai, Gan nhan su ETX / Gmail dang nhap);
+  // bam dong = tam sua (vai tro, ngung / kich hoat, duyet); tick nhieu tai khoan cho duyet -> duyet hang loat; thanh viec "Duyet tai khoan".
+  const rows = (q.data ?? []).map((r) => ({ ...r, id: r.email, ten: ten(r.email), vt: roleDisplay(r), pb: r.phong_ban ?? r.chuc_danh ?? "", tt: ttCua(r) }));
+  type R = (typeof rows)[number];
+  const cot: CotBang<R>[] = [
+    { k: "ten", l: "Họ tên", t: "text", m: "title" },
+    { k: "email", l: "Email", t: "text", m: "sub" },
+    { k: "vt", l: "Vai trò", t: "set", r: (r) => <span className="badge b-info">{r.vt}</span>, m: "badge" },
+    { k: "pb", l: "Phòng ban", t: "set", m: "sub" },
+    { k: "tt", l: "Trạng thái", t: "set", r: (r) => <span className={`badge ${r.tt === "Đã duyệt" ? "b-ok" : r.tt === "Chờ duyệt" ? "b-warn" : "b-err"}`}>{r.tt}</span>, m: "badge" },
+    { k: "act", l: "", r: (r) => <><button className="btn sm" onClick={(e) => { e.stopPropagation(); setGan(r); }}>Gán nhân sự ETX</button>{" "}
+      <button className="btn sm" onClick={(e) => { e.stopPropagation(); setPhu(r); }}>Gmail đăng nhập</button></> },
+    { k: "ns", l: "Mã nhân sự", t: "text", v: (r) => r.ma_nhan_su ?? "" },
+    { k: "gp", l: "Gmail phụ", t: "text", v: (r) => r.gmail_phu ?? "" },
+  ];
+  const cho = rows.filter((r) => r.trang_thai_duyet !== "Da duyet" && r.trang_thai_duyet !== "Tu choi");
+  const daChon = rows.filter((r) => chon.has(r.id));
+  const duyetLoat = async (ds: R[]) => { for (const r of ds) await patch(r.email, { trang_thai_duyet: "Da duyet" }).catch(() => null); toast(`Đã duyệt ${ds.length} tài khoản`); setChon(new Set()); };
+  return (
+    <div className="gd-p">
+      <BangDemo id="users" tieuDe="Người dùng" cot={cot} dong={rows} anMacDinh={["ns", "gp"]} chon={chon} onChon={setChon} bam={setSua} tenFile="nguoi_dung"
+        congCu={<button className="btn sm pri" onClick={() => setShowAdd(true)}>+ Thêm người dùng</button>} />
+      {daChon.length ? (
+        <ThanhViec buoc={`Đã chọn ${daChon.length}`} buocXanh vaiTro="Tài khoản" moTa="Thao tác áp cho mọi mục đã chọn" chinh={{ label: `Duyệt ${daChon.length} tài khoản ›`, onClick: () => duyetLoat(daChon) }}
+          phu={[{ label: "Ngừng hoạt động", nguyHiem: true, onClick: async () => { for (const r of daChon) await patch(r.email, { active: 0 }).catch(() => null); setChon(new Set()); } },
+            { label: "Bỏ chọn", onClick: () => setChon(new Set()) }]} />
+      ) : (
+        <ThanhViec buoc="Người dùng" vaiTro="Admin" moTa={cho.length ? `${cho.length} tài khoản đang chờ duyệt vào hệ thống` : "Không có tài khoản chờ duyệt"}
+          chinh={cho.length ? { label: "Duyệt tài khoản ›", onClick: () => setSua(cho[0]) } : null}
+          phu={[{ label: "Đồng bộ ETX nhân sự", onClick: () => { location.href = "/admin/users?tab=etx"; } }]} />
+      )}
+      {sua && <TamTruot tieuDe={sua.ten} onClose={() => setSua(null)}
+        ft={<><button className="btn" onClick={() => setSua(null)}>Đóng</button><span style={{ flex: 1 }} />
+          {sua.trang_thai_duyet !== "Da duyet" ? <button className="btn pri" onClick={() => patch(sua.email, { trang_thai_duyet: "Da duyet" }).then(() => setSua(null))}>Duyệt tài khoản</button>
+            : <button className={`btn ${sua.active ? "warn-o" : "pri"}`} onClick={() => patch(sua.email, { active: sua.active ? 0 : 1 }).then(() => setSua(null))}>{sua.active ? "Ngừng hoạt động" : "Kích hoạt"}</button>}</>}>
+        <div style={{ display: "flex", gap: 6, flexWrap: "wrap", marginBottom: 12 }}><span className="badge">{sua.email}</span><span className={`badge ${sua.tt === "Đã duyệt" ? "b-ok" : "b-warn"}`}>{sua.tt}</span></div>
+        <label className="fl">Vai trò</label>
+        <select className="inp" value={sua.vai_tro ?? ""} onChange={(e) => { const v = e.target.value || null; patch(sua.email, { vai_tro: v }); setSua({ ...sua, vai_tro: v }); }}>
+          <option value="">{sua.vai_tro ? "— Bỏ vai trò —" : roleDisplay(sua)}</option>
           {ROLE_OPTS.map((o) => <option key={o} value={o}>{ROLE_LABEL[o]}</option>)}
         </select>
-      ),
-    },
-    {
-      key: "tt", header: "Trạng thái", render: (r) => {
-        if (r.trang_thai_duyet === "Cho duyet") return <span style={{ color: "var(--warn-ink)", fontWeight: 600 }}>Chờ duyệt</span>;
-        if (r.trang_thai_duyet === "Tu choi") return <span style={{ color: "var(--danger-ink)", fontWeight: 600 }}>Từ chối</span>;
-        if (!r.active) return <span className="muted" style={{ fontWeight: 600 }}>Ngừng hoạt động</span>;
-        return <span style={{ color: "var(--ok-ink)", fontWeight: 600 }}>Hoạt động</span>;
-      },
-    },
-    {
-      key: "act", header: "", align: "right", render: (r) => (
-        <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }} onClick={(e) => e.stopPropagation()}>
-          {r.trang_thai_duyet !== "Da duyet"
-            ? <button className="btn primary sm" onClick={() => patch(r.email, { trang_thai_duyet: "Da duyet" })}><I.check width={13} height={13} /> Duyệt</button>
-            : <button className="btn ghost sm" onClick={() => patch(r.email, { active: r.active ? 0 : 1 })}>{r.active ? "Ngừng" : "Kích hoạt"}</button>}
-        </div>
-      ),
-    },
-  ];
-
-  return (
-    <div>
-      <PageHeader title="Người dùng" />
-      <div style={{ display: "flex", gap: 8, marginBottom: 14, alignItems: "center" }}>
-        <button className={`btn sm ${tab === "users" ? "primary" : ""}`} onClick={() => setTab("users")}>Người dùng ({q.data?.length ?? 0})</button>
-        <button className={`btn sm ${tab === "etx" ? "primary" : ""}`} onClick={() => setTab("etx")}>ETX nhân sự</button>
-        <div style={{ flex: 1 }} />
-        {tab === "users" && <button className="btn sm primary" onClick={() => setShowAdd(true)}><I.plus width={14} height={14} /> Thêm người dùng</button>}
-      </div>
-      {tab === "users" ? (
-        <Card>
-          <input className="input" style={{ maxWidth: 320, marginBottom: 12 }} placeholder="Tìm email, họ tên, mã NV, chức danh..."
-            value={search} onChange={(e) => setSearch(e.target.value)} />
-          <DataTable cols={cols} rows={rows} keyOf={(r) => r.email} pageSize={PAGE_SIZE} />
-        </Card>
-      ) : <EtxTab />}
+        <div className="sec">Nhân sự ETX</div>
+        <div className="box"><dl><dt>Mã nhân sự</dt><dd>{sua.ma_nhan_su || "Chưa liên kết"}</dd><dt>Chức danh</dt><dd>{sua.chuc_danh || "—"}</dd>
+          <dt className="k">Gmail phụ</dt><dd className="k">{sua.gmail_phu || "—"}</dd></dl></div>
+        <div style={{ display: "flex", gap: 6, marginTop: 12 }}><button className="btn sm" onClick={() => { setGan(sua); setSua(null); }}>Gán nhân sự ETX</button>
+          <button className="btn sm" onClick={() => { setPhu(sua); setSua(null); }}>Gmail đăng nhập</button></div>
+      </TamTruot>}
       {gan && <GanNhanSuModal user={gan} onClose={() => setGan(null)} onSaved={() => {
         setGan(null);
         qc.invalidateQueries({ queryKey: ["admin-users"] });
@@ -127,7 +103,6 @@ export default function Users() {
     </div>
   );
 }
-
 function AddUserModal({ onClose, onSaved }: { onClose: () => void; onSaved: () => void }) {
   const [email, setEmail] = useState("");
   const [hoTen, setHoTen] = useState("");

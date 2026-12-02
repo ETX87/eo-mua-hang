@@ -4,6 +4,23 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.182: "Giống 100% demo" — đợt 6: Form & Cài đặt (Tạo EO, KRF, AMIS, Người dùng, Phân quyền, Danh mục, Cấu hình, ETX)
+
+- Yêu cầu (nguyên văn): "Duyệt, làm đợt 6". v0.181 (Tổng quan, Điều hành, báo cáo) đã đưa lên bản thật trước khi làm.
+- **Nhập AMIS**: 3 tab theo demo — Nhập & đối chiếu (thẻ "Các bước" 1-2-3 + ô kéo thả file), **Chứng từ chưa khớp** (bảng chứng từ AMIS có mã phê duyệt nhưng
+  không khớp dòng EO + nút Hủy CT), **Lô đã nhập** (bảng lô: tệp, ngày, người nhập, số dòng, trạng thái + Hủy lô). Màn cũ giữ trong mã (`AmisCu`).
+- **Người dùng**: bảng Excel dùng chung (Họ tên, Email, Vai trò, Phòng ban, Trạng thái + nút Gán nhân sự ETX / Gmail đăng nhập); bấm dòng = tấm trượt sửa vai trò,
+  duyệt, khoá; tick nhiều → duyệt hàng loạt; thanh việc "Duyệt tài khoản" khi có tài khoản chờ duyệt. Tab ETX nhân sự = ghi chú + bảng + nút "↻ Đồng bộ ETX".
+- **Phân quyền**: ma trận quyền kiểu demo (✓ / theo giao / —) + ghi chú. **Danh mục**: tab chữ trên thanh trên (Kho · Loại hình EO · Ngưỡng tốc độ · Đối tác & lý do PS),
+  mỗi tab 1 bảng Excel + nút "+ Thêm"; bấm dòng = sửa.
+- **Tạo / sửa EO, Kế hoạch tuần KRF, Cấu hình hệ thống**: tiêu đề + nút quay lại lên thanh trên, ô nhập / nhãn / thẻ / ghi chú theo kiểu demo (giữ nguyên trường và cách lưu).
+- Backend (chỉ đọc): `/etx-nhan-su` cho tải tới 5000 dòng/trang (lọc trên máy), `/reports/amis-khong-eo` trả thêm `id` để hủy chứng từ.
+- Kiểm thử: typecheck + build; so ảnh dữ liệu mẫu 10 màn × 3 khổ: Người dùng 0,09–0,29%, ETX 0,01–0,02%, Lô đã nhập 0,35–1,83%, Chưa khớp 0,20–2,58%, Danh mục 1,00–3,12%,
+  Phân quyền 1,86–5,25% (ma trận thật nhiều quyền hơn demo). Form (Tạo EO, KRF, Nhập AMIS, Cấu hình) 4–11%: cùng kiểu nhưng trường / trạng thái thật khác demo (đã chấp nhận
+  khi duyệt kế hoạch). Demo có "Gán vào EO…" (chứng từ chưa khớp) và "Khôi phục" lô đã hủy — app chưa có API nên không làm nút giả. Dữ liệu thật local: 13 đường dẫn mở đúng,
+  không lỗi trình duyệt (403 ở màn Admin khi tài khoản thử không phải Admin là đúng).
+- Còn dở (đợt 7): rà toàn bộ khổ điện thoại, đổi kiểu popup "Trình duyệt đang chặn thông báo", cập nhật hướng dẫn người dùng.
+
 ## 01/12/2026 — v0.181: "Giống 100% demo" — đợt 5: Tổng quan, Điều hành, 3 báo cáo, Việc của tôi, Yêu cầu thay đổi
 
 - Yêu cầu (nguyên văn): "Duyệt, làm đợt 5". v0.180 (màn lỗi) đã đưa lên bản thật trước khi làm.

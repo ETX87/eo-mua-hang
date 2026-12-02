@@ -6,7 +6,8 @@ import { docSheetAmis } from "../../lib/amisSheet";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { ThanhViec } from "../../components/ThanhViec";
-import { PageHeader, Card, StatTile, Modal } from "../../components/ui";
+import { PageHeader, Card, StatTile, Modal, Spinner } from "../../components/ui";
+import { BangDemo, type CotBang } from "../../gd/Bang";
 import { DataTable, PAGE_SIZE, type Col } from "../../components/DataTable";
 import { I } from "../../lib/icons";
 import { soLuong, ngay, ngayGio, ten } from "../../lib/format";
@@ -43,6 +44,13 @@ const COT_MO_TA: [string, string, string, string][] = [
  * gop v0.051 - ../UI_GOP_2_MAN_HINH.md). /reports/amis-khong-eo chuyen huong ?tab=chua-khop.
  */
 export default function AmisImport() {
+  const [sp] = useSearchParams();
+  // v0.182 (dot 6): 3 man theo menu AMIS (demo amis-nhap / amis-ck / amis-lo)
+  const tab = sp.get("tab") === "chua-khop" ? "chua-khop" : sp.get("tab") === "lo" ? "lo" : "nhap";
+  return <div className="gd-p">{tab === "nhap" ? <NhapAmis /> : tab === "lo" ? <LoDaNhap /> : <ChuaKhop />}</div>;
+}
+
+function AmisCu() {
   const [sp, setSp] = useSearchParams();
   const tab = sp.get("tab") === "chua-khop" ? "chua-khop" : "nhap";
   const dem = useQuery({ queryKey: ["rep-amis-ko-eo"], queryFn: () => api.get<any>("/reports/amis-khong-eo") });
@@ -221,18 +229,17 @@ function NhapAmis() {
           : { label: "Xác nhận đồng bộ ›", onClick: doImport, tat: busy } }
       : { b: "Bước 3 · Đã ghi nhận", m: `Đã nhập xong ${filename} — hàng về đã khớp vào các dòng EO`, c: canEdit ? { label: "Nhập file khác ›", onClick: chonFile } : null };
   return (
-    <div className="co-thanh-viec">
+    <div>
       <ThanhViec buoc={tv.b} vaiTro={canEdit ? "Kế toán" : "Chỉ xem"} moTa={tv.m} chinh={tv.c}
         phu={[{ label: "↓ Tải file mẫu", onClick: taiFileMau }, ...(rows ? [{ label: "Chọn file khác", onClick: chonFile }] : [])]} />
-      <div className="card card-pad" style={{ marginBottom: 16 }}>
-        <div className="yc-luong">
-          {["Tải file MISA", "Xem trước & kiểm tra", "Ghi nhận hàng về"].map((l, i) => (
-            <div key={l} className={`yc-moc ${i + 1 < buoc ? "xong" : i + 1 === buoc ? (buoc === 3 ? "xong" : "dang") : "chua"}`}>
-              <span className="yc-cham">{i + 1 < buoc || buoc === 3 ? "✓" : i + 1}</span><b>{l}</b>
-              <span className="muted">{i === 0 && filename ? filename : i === 1 && rows ? `${soLuong(seNhap)} dòng sẽ nhập` : ""}</span>
-            </div>
-          ))}
+      <div className="card" style={{ marginBottom: 16 }}>
+        <div className="fhead"><h3>Các bước</h3></div>
+        <div className="flow">
+          {["1 · Chọn file AMIS", "2 · Đối chiếu với EO", "3 · Ghi nhận hàng về"].map((l, i) => { const tt = i + 1 < buoc || buoc === 3 ? "done" : i + 1 === buoc ? "cur" : ""; return (
+            <div key={l} className={`st ${tt}`}><div className="dot">{tt === "done" ? "✓" : i + 1}</div><div className="k">{i + 1}</div><div className="nm">{l}</div>
+              <div className="dl">{i === 0 && filename ? filename : i === 1 && rows ? `${soLuong(seNhap)} chứng từ` : ""}</div></div>); })}
         </div>
+        <div className="fsum"><b>{["Bước 1 · Chọn file", "Bước 2 · Đối chiếu", "Bước 3 · Ghi nhận"][buoc - 1]}</b>{rows && <span>{soLuong(rows.length)} chứng từ</span>}</div>
       </div>
 
       {/* Tong quan doi chieu */}
@@ -267,7 +274,7 @@ function NhapAmis() {
           onClick={() => fileRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files[0]) onFile(e.dataTransfer.files[0]); }}
-          style={{ marginTop: 10, border: "2px dashed var(--border-strong)", borderRadius: 12, padding: 30, textAlign: "center", cursor: "pointer", background: "var(--panel-2)" }}
+          className="drop" style={{ marginTop: 10, cursor: "pointer" }}
         >
           <I.upload width={26} height={26} style={{ color: "var(--text-muted)" }} />
           <div style={{ marginTop: 8, fontWeight: 600 }}>Kéo file Excel MISA vào đây (.xlsx)</div>
@@ -456,7 +463,7 @@ function NhapAmis() {
   );
 }
 
-function VoidBatchModal({ batch, onClose, onDone }: { batch: any; onClose: () => void; onDone: () => void }) {
+export function VoidBatchModal({ batch, onClose, onDone }: { batch: any; onClose: () => void; onDone: () => void }) {
   const [lyDo, setLyDo] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -482,3 +489,51 @@ function VoidBatchModal({ batch, onClose, onDone }: { batch: any; onClose: () =>
     </Modal>
   );
 }
+
+/** v0.182 LO DA NHAP (demo amis-lo): bang lo import AMIS (lo #, tep, ngay, nguoi, so dong, trang thai) + Huy lo. */
+function LoDaNhap() {
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
+  const q = useQuery({ queryKey: ["amis-batches"], queryFn: () => api.get<any[]>("/amis/batches") });
+  const [huy, setHuy] = useState<any | null>(null);
+  const canEdit = ["Admin", "Ke toan"].includes(me.data?.vai_tro ?? "");
+  const rows = (q.data ?? []).map((r) => ({ ...r, lo: r.id, file: r.source_filename || "—", ngay: String(r.imported_at ?? "").slice(0, 10), nguoi: ten(r.imported_by),
+    n: r.inserted_count ?? 0, tt: r.cancelled_at ? "Đã hủy" : "Đã ghi nhận" }));
+  type R = (typeof rows)[number];
+  const cot: CotBang<R>[] = [
+    { k: "lo", l: "Lô #", t: "num", r: (r) => <b>#{r.lo}</b>, m: "title" }, { k: "file", l: "Tệp", t: "text", m: "sub" }, { k: "ngay", l: "Ngày nhập", t: "date", m: "meta" },
+    { k: "nguoi", l: "Người nhập", t: "set", m: "sub" }, { k: "n", l: "Số dòng", t: "num", al: "r", m: "amt" },
+    { k: "tt", l: "Trạng thái", t: "set", r: (r) => <span className={`badge ${r.tt === "Đã hủy" ? "b-err" : "b-ok"}`}>{r.tt}</span>, m: "badge" },
+    { k: "act", l: "", r: (r) => (canEdit && r.tt !== "Đã hủy" && r.n > 0 ? <button className="btn sm warn-o" onClick={(e) => { e.stopPropagation(); setHuy(r); }}>Hủy lô</button> : null) },
+  ];
+  if (q.isLoading) return <Spinner />;
+  return <>
+    <BangDemo id="amislo" tieuDe="Lô import AMIS" cot={cot} dong={rows} khoa={(r) => r.lo} tenFile="lo_import_amis" />
+    {huy && <VoidBatchModal batch={huy} onClose={() => setHuy(null)} onDone={() => { setHuy(null); q.refetch(); }} />}
+  </>;
+}
+
+/** v0.182 CHUNG TU CHUA KHOP (demo amis-ck): chung tu AMIS co ma phe duyet nhung khong khop dong EO nao + Huy CT. */
+function ChuaKhop() {
+  const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
+  const q = useQuery({ queryKey: ["rep-amis-ko-eo"], queryFn: () => api.get<any>("/reports/amis-khong-eo") });
+  const canEdit = ["Admin", "Ke toan"].includes(me.data?.vai_tro ?? "");
+  const huyCt = async (r: any) => {
+    const ly = prompt(`Lý do hủy chứng từ ${r.doc_no}:`); if (!ly?.trim() || !r.id) return;
+    try { await api.post(`/amis/receipts/${r.id}/void`, { ly_do: ly.trim() }); q.refetch(); } catch { alert("Không hủy được chứng từ."); }
+  };
+  const rows = ((q.data?.rows ?? []) as any[]).map((r, i) => ({ ...r, _k: r.id ?? i, ct: r.doc_no, ngay: String(r.doc_date ?? "").slice(0, 10), mpd: r.approval_code_raw, ma: r.part_code,
+    sl: r.qty_in, ly: r.mau_ly ?? "Mã LK / kho không khớp dòng EO" }));
+  type R = (typeof rows)[number];
+  const cot: CotBang<R>[] = [
+    { k: "ct", l: "Số CT", t: "text", m: "title" }, { k: "ngay", l: "Ngày CT", t: "date", m: "meta" }, { k: "mpd", l: "Mã phê duyệt", t: "text", m: "sub" },
+    { k: "ma", l: "Mã LK", t: "text", m: "sub" }, { k: "sl", l: "SL", t: "num", al: "r", m: "amt" },
+    { k: "ly", l: "Lý do", t: "set", r: (r) => <span className="badge b-warn">{r.ly}</span>, m: "badge" },
+    { k: "act", l: "", r: (r) => (canEdit && r.id ? <button className="btn sm warn-o" onClick={(e) => { e.stopPropagation(); huyCt(r); }}>Hủy CT</button> : null) },
+  ];
+  if (q.isLoading) return <Spinner />;
+  return <>
+    <div className="note">Chứng từ AMIS có mã phê duyệt nhưng không khớp dòng EO nào — cần kế toán / KH cung ứng kiểm tra.</div>
+    <BangDemo id="amisck" tieuDe="Chưa khớp" cot={cot} dong={rows} khoa={(r) => r._k} tenFile="amis_chua_khop" />
+  </>;
+}
+
