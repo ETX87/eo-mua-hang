@@ -1035,3 +1035,6 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `pages/eo/TrangPo.tsx` cột `gcLk`, `crmLk`, `datLk` (bỏ `gc` ẩn cũ); `pages/DonHang.tsx` cột `gcDl`, `crmDl`, `datDl` (loại `ghi_chu`, `id_crm`, `id_dat_hang` khỏi nhóm cột cũ `x_*`);
   `pages/eo/DsPo.tsx` khoá `khoPo`, `gcPo` (hiện), `pages/DieuHanhDemo.tsx` `AN_PO` thêm các cột Đơn PO. Class `.o-gon` (cắt "…" 220px, title đầy đủ).
 
+## 02/12/2026 — v0.192: Thứ tự menu Đơn PO
+
+- `lib/nav.ts`: mục PO tổng chuyển xuống sau "Yêu cầu thay đổi" (cuối nhóm "Theo dõi"); PO tồn đứng đầu.

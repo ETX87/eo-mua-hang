@@ -140,7 +140,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
 - **Cột ghi chú / ID (v0.191)**: Ghi chú dòng = `eo_item.ghi_chu`; ghi chú ở danh sách PO = ghi chú PO (`eo.ghi_chu`) + ghi chú các dòng đang hiệu lực (nối " | "); ID CRM = `eo_item.crm_id`, ID đặt hàng = `eo_item.order_id`.
-- **PO tổng (v0.190)**: menu Đơn PO › PO tổng = mọi PO (không lọc trạng thái), số đếm `/api/eo/dem` › `tat_ca`; PO tồn = chưa kết thúc (chưa ban hành hoặc còn dòng chưa về đủ, trừ hủy / từ chối).
+- **PO tổng (v0.190; v0.192 đứng cuối nhóm Theo dõi, PO tồn đứng đầu)**: menu Đơn PO › PO tổng = mọi PO (không lọc trạng thái), số đếm `/api/eo/dem` › `tat_ca`; PO tồn = chưa kết thúc (chưa ban hành hoặc còn dòng chưa về đủ, trừ hủy / từ chối).
 - **Ô tìm trên cùng (v0.189)**: ngoài danh sách tìm nhanh, chữ đang gõ lọc các cột chữ của bảng trên trang đang mở (bảng luôn hiện chip "Ô tìm" khi đang lọc);
   bảng dòng LK trang PO coi mã PO (3TDO / EO) của chính trang là 1 cột chữ. Giải trình hệ thống tự đóng (`tl_giai_trinh.pham_vi = AUTO`) không có trong Sổ giải trình.
 - **Nhật ký xử lý trang PO (v0.188)**: chỉ lọc hiển thị trên máy (không gọi lại API): nhóm = loại sự kiện (duyệt / cập nhật / kế hoạch / lỗi / mail & push / bình luận), nhiều nhóm = HOẶC;

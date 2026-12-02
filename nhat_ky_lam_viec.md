@@ -4,6 +4,12 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.192: Menu Đơn PO — PO tồn trên cùng, PO tổng cuối nhóm
+
+- Yêu cầu (nguyên văn): "PO tồn ưu tiên ở trên, PO tổng dưới cùng ds".
+- Đơn PO › Theo dõi: PO tồn · LK tồn · PO chờ tôi · Yêu cầu thay đổi · **PO tổng** (trước: PO tổng đứng đầu nhóm). Điện thoại (hàng viên thuốc) theo cùng thứ tự.
+- Kiểm thử: typecheck; local: menu "THEO DÕI | PO tồn 9 | LK tồn 18 | PO chờ tôi 1 | Yêu cầu thay đổi 0 | PO tổng 9 | CẢNH BÁO…".
+
 ## 02/12/2026 — v0.191: Hiện sẵn cột Ghi chú / ID CRM / ID đặt hàng ở bảng PO và đơn LK
 
 - Yêu cầu (nguyên văn): "thiếu các cột thông tin như ghi chú trong thông tin PO hơn đơn LK".

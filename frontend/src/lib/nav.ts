@@ -104,12 +104,12 @@ export const NAV: NavItem[] = [
     { to: "/ma-loi", label: "Bảng mã lỗi", icon: "tag", nhom: "Xử lý" },
   ] },
   { to: "/eo", label: "Đơn PO", tienTo: "Đơn PO", icon: "clipboard", dem: "po:bd", children: [
-    // v0.190 (chu he thong 02/12 "Menu don PO thieu the PO tong"): moi PO (ca da du hang / tu choi / huy), cap 2 = moc tien trinh co PO
-    { to: "/eo?chip=tat_ca", label: "PO tổng", icon: "file", dem: "tat_ca", con: mocCua("tat_ca", true), nhom: "Theo dõi" },
     { to: "/eo", label: "PO tồn", icon: "clipboard", dem: "con_ton", con: mocCua("tat_ca", false), nhom: "Theo dõi" },
     { to: "/don-hang", label: "LK tồn", icon: "list", dem: "lk_ton", con: GD_LK, nhom: "Theo dõi" },
     { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", mau: "red", con: mocCua("cho_toi_duyet", true), nhom: "Theo dõi" },
     { to: "/yeu-cau", label: "Yêu cầu thay đổi", icon: "edit", dem: "yc_cho_toi", mau: "red", nhom: "Theo dõi" },
+    // v0.190 (chu he thong 02/12 "Menu don PO thieu the PO tong"); v0.192 "PO ton uu tien o tren, PO tong duoi cung ds" -> cuoi nhom Theo doi: moi PO (ca da du hang / tu choi / huy), cap 2 = moc tien trinh co PO
+    { to: "/eo?chip=tat_ca", label: "PO tổng", icon: "file", dem: "tat_ca", con: mocCua("tat_ca", true), nhom: "Theo dõi" },
     { to: "/ca-ceo", label: "PO tồn CEO", icon: "shield", dem: "po_ceo", mau: "red", nhom: "Cảnh báo", con: [
       { to: "/ca-ceo?ma=ER.MH-201", label: "201 · Lùi ngày DK ≥ 3 lần", dem: "ceo_ma:ER.MH-201" }, { to: "/ca-ceo?ma=ER.MH-202", label: "202 · Ngày DK ≥ 30 ngày", dem: "ceo_ma:ER.MH-202" },
       { to: "/ca-ceo?ma=ER.MH-203", label: "203 · ≥ 3 lỗi", dem: "ceo_ma:ER.MH-203" },

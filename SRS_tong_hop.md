@@ -28,7 +28,7 @@ Ai cũng xem được mọi dữ liệu; quyền chỉ áp lên thao tác.
 
 (menu hiện hành, v0.177: **Tổng quan** › [Tổng quan · Điều hành (8 tab) · Báo cáo đặt LK: Giai đoạn đơn hàng · Tiến độ tuần (KH KRF) · Lũy kế năm] · **Việc tôi** › [Tất cả việc ·
 theo loại việc] · **Lỗi PO** › [Theo PO / giai đoạn / linh kiện / mã lỗi / ai lỗi · Lỗi đối tác · Lỗi nội bộ · Cần giải trình · Sắp hết hạn GT · Tính vi phạm · Giải trình & nhắc ·
-Đã xử lý · Sổ giải trình · Bảng mã lỗi] · **Đơn PO** › [PO tổng (v0.190, mọi PO) · PO tồn · LK tồn · PO chờ tôi · Yêu cầu thay đổi · PO tồn CEO · PO chờ giải trình · PO sắp hết hạn GT · PO tính vi phạm ·
+Đã xử lý · Sổ giải trình · Bảng mã lỗi] · **Đơn PO** › [PO tồn · LK tồn · PO chờ tôi · Yêu cầu thay đổi · PO tổng (v0.190, mọi PO; v0.192 cuối nhóm) · PO tồn CEO · PO chờ giải trình · PO sắp hết hạn GT · PO tính vi phạm ·
 PO cần chú ý · Kế hoạch tuần KRF · + Tạo EO mới] · **AMIS** › [Nhập & đối chiếu · Chứng từ chưa khớp · Lô đã nhập] · **Cài đặt** (Admin) › [Người dùng · Phân quyền · Danh mục ·
 Cấu hình hệ thống · ETX nhân sự])
 
