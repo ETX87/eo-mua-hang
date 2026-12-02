@@ -11,6 +11,7 @@
 - Sửa: ↓ Excel luôn xuất mọi cột thông tin của bảng (hiện hay ẩn), chỉ bỏ cột chỉ có nút. Áp cho mọi bảng dùng chung (trang PO, LK tồn, danh sách PO, lỗi, việc, AMIS…).
 - Kiểm thử: typecheck; tải file thật bằng trình duyệt tự động (dữ liệu local): trang PO tab Linh kiện 19 cột (thêm PO, Kho, Ghi chú, ID CRM, ID đặt hàng, Đối tác, Ngày NM cam kết,
   Lùi ngày DK, Cấp CEO), LK tồn 59 cột, PO tổng 29 cột.
+- **Đã lên bản thật** 02/12/2026 22:46 · version 82746835 · commit f612e86.
 
 ## 02/12/2026 — v0.193: Tấm đơn hàng (chi tiết 1 dòng LK) thêm khối "Thông tin đơn"
 
