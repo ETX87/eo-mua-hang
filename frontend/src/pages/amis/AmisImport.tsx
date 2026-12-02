@@ -390,8 +390,9 @@ function NhapAmis() {
         </Card>
       )}
 
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16 }}>
-        <Card>
+      {/* v0.187 (bug chu he thong 02/12): cot luoi co the co lai (minmax 0) + bang cuon ngang TRONG the + hep thi xep doc - truoc "1fr 1fr" de bang rong day the phai tran ra ngoai */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 560px), 1fr))", gap: 16 }}>
+        <Card style={{ minWidth: 0, overflowX: "auto" }}>
           <strong style={{ fontSize: 14 }}>Lịch sử import</strong>
           <DataTable
             cols={[
@@ -410,7 +411,7 @@ function NhapAmis() {
             rows={batches.data ?? []} keyOf={(r) => r.id} pageSize={PAGE_SIZE} empty="Chưa có lần import nào."
           />
         </Card>
-        <Card>
+        <Card style={{ minWidth: 0, overflowX: "auto" }}>
           <strong style={{ fontSize: 14 }}>AMIS chưa ghép được EO</strong>
           <div className="muted" style={{ fontSize: 12, margin: "4px 0 8px" }}>
             Tổng SL {soLuong(unmatched.data?.total?.so_luong_nhap)} · {soLuong(unmatched.data?.total?.so_dong)} dòng
@@ -526,7 +527,7 @@ function ChuaKhop() {
   type R = (typeof rows)[number];
   const cot: CotBang<R>[] = [
     { k: "ct", l: "Số CT", t: "text", m: "title" }, { k: "ngay", l: "Ngày CT", t: "date", m: "meta" }, { k: "mpd", l: "Mã phê duyệt", t: "text", m: "sub" },
-    { k: "ma", l: "Mã LK", t: "text", m: "sub" }, { k: "sl", l: "SL", t: "num", al: "r", m: "amt" },
+    { k: "ma", l: "Mã LK", t: "text", m: "sub" }, /* v0.187 cot Kho sau Ten LK (chu he thong 02/12) */ { k: "kho", l: "Kho", t: "set", v: (r) => r.warehouse_name ?? "", m: "meta" }, { k: "sl", l: "SL", t: "num", al: "r", m: "amt" },
     { k: "ly", l: "Lý do", t: "set", r: (r) => <span className="badge b-warn">{r.ly}</span>, m: "badge" },
     { k: "act", l: "", r: (r) => (canEdit && r.id ? <button className="btn sm warn-o" onClick={(e) => { e.stopPropagation(); huyCt(r); }}>Hủy CT</button> : null) },
   ];

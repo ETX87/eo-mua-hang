@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.187: Cột Kho sau Tên LK ở mọi bảng linh kiện + sửa tràn bảng màn Nhập AMIS
+
+- Yêu cầu (nguyên văn): "1. các giao diện table bổ sung thêm cột kho sau tên LK." · "bug giao diện:" (ảnh màn Nhập AMIS: bảng "AMIS chưa ghép được EO" tràn ra ngoài thẻ).
+- **Cột Kho** ngay sau Tên LK / Linh kiện (lọc chọn nhiều, có trong Excel): trang PO tab Linh kiện (trước là cột ẩn ở cuối), tab Lỗi & giải trình, tab Hàng về MISA
+  (thêm cả Tên LK), Đơn PO › LK tồn (chuyển lên sau Tên LK), mọi màn Lỗi PO / Giải trình & nhắc / Đã xử lý (bảng lỗi dùng chung), Việc của tôi, AMIS › Chứng từ chưa khớp.
+- **Bug Nhập AMIS**: 2 thẻ "Lịch sử import" + "AMIS chưa ghép được EO" xếp lưới "1fr 1fr" → cột lưới không co nhỏ hơn bảng nên bảng rộng đẩy thẻ phải tràn khỏi màn.
+  Sửa: cột co được + bảng cuộn ngang trong thẻ + màn hẹp (< ~1180px vùng nội dung) tự xếp dọc.
+- Kiểm thử: typecheck; trình duyệt tự động: Nhập AMIS 1440 / 1280 không tràn ngang (bề rộng trang = màn), 2 thẻ xếp dọc ở 1280; trang PO + LK tồn (dữ liệu mẫu) tiêu đề
+  cột "Mã LK · Tên LK · Kho · …". So ảnh demo các màn có bảng linh kiện lệch thêm do cột Kho mới theo yêu cầu (chấp nhận).
+
 ## 02/12/2026 — Ghi nhận đưa lên bản thật (deploy) v0.182 → v0.186
 
 - Yêu cầu (nguyên văn): "luôn tạo file md theo nguyên tắc push git + deploy đầy đủ".

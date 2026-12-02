@@ -191,6 +191,7 @@ export default function TrangPo() {
   const cotLk: CotBang<Lk>[] = [
     { k: "ma", l: "Mã LK", t: "text", r: (x) => <b>{x.ma}</b>, m: "title" },
     { k: "ten", l: "Tên LK", t: "text", m: "sub" },
+    /* v0.187 cot Kho sau Ten LK (chu he thong 02/12) */ { k: "khoLk", l: "Kho", t: "set", v: (x) => x.r.warehouse ?? "", m: "meta" },
     { k: "sp", l: "Lý do PS", t: "set", m: "sub" },
     { k: "gd", l: "Giai đoạn", t: "set", v: (x) => (x.gd === "XONG" ? "Đủ" : x.gd === "HUY" ? "Đã hủy" : x.gd), m: "badge",
       r: (x) => { const y = ycDong(x.id); return <>{x.gd === "HUY" ? <span className="badge">Đã hủy</span> : <BadgeGd k={x.gd} l={tenGd(x.gd)} />}
@@ -204,7 +205,6 @@ export default function TrangPo() {
       r: (x) => (x.loi.length ? x.loi.map((l: any, i: number) => <span key={l.id}>{i > 0 && " "}<MaLoi ma={l.ma_loi} ncc={l.ben === "NCC"} ten={l.ten_ma} /><BadgeTT t={l.tt} /></span>) : "—") },
     { k: "gia", l: "Đơn giá", t: "num", al: "r", r: (x) => tien(x.gia) },
     // cot them (an mac dinh - bat o Cot ▾)
-    { k: "kho", l: "Kho", t: "set", v: (x) => x.r.warehouse },
     { k: "ncc", l: "Đối tác", t: "set", v: (x) => x.r.supplier ?? "" },
     { k: "nm", l: "Ngày NM cam kết", t: "date", v: (x) => x.t?.ngay_nm_cam_ket ?? "" },
     { k: "lui", l: "Lùi ngày DK", t: "num", al: "r", v: (x) => x.t?.so_lan_lui ?? 0 },
@@ -222,6 +222,7 @@ export default function TrangPo() {
     { k: "po", l: "PO", t: "text", v: () => tieuDe, r: () => <span className="lk mono">{tieuDe}</span>, m: "title" },
     { k: "lk", l: "Mã LK", t: "text", v: (l) => itemBy.get(l.eo_item_id)?.part_code ?? l.part_code, m: "sub" },
     { k: "lkTen", l: "Linh kiện", t: "text", v: (l) => itemBy.get(l.eo_item_id)?.part_name ?? "", m: "sub" },
+    /* v0.187 cot Kho sau Ten LK (chu he thong 02/12) */ { k: "kho", l: "Kho", t: "set", v: (l) => itemBy.get(l.eo_item_id)?.warehouse ?? "", m: "meta" },
     { k: "ma", l: "Mã lỗi", t: "set", v: (l) => l.ma_loi, r: (l) => <><MaLoi ma={l.ma_loi} ncc={l.ben === "NCC"} ten={l.ten_ma} /> {l.ten_ma}</>, m: "badge" },
     { k: "ben", l: "Bên", t: "set", v: (l) => (l.ben === "NCC" ? "Đối tác" : "Nội bộ"), m: "meta" },
     { k: "gd", l: "Giai đoạn", t: "set", v: (l) => l.buoc ?? l.gd ?? "", m: "meta" },
@@ -242,6 +243,8 @@ export default function TrangPo() {
     { k: "ct", l: "Số chứng từ", t: "text", v: (x) => x.r.doc_no, m: "title" },
     { k: "ngay", l: "Ngày CT", t: "date", v: (x) => String(x.r.doc_date ?? "").slice(0, 10), m: "meta" },
     { k: "ma", l: "Mã LK", t: "text", v: (x) => x.r.part_code, m: "sub" },
+    { k: "ten", l: "Tên LK", t: "text", v: (x) => x.r.part_name ?? "", m: "sub" },
+    /* v0.187 cot Kho sau Ten LK (chu he thong 02/12) */ { k: "kho", l: "Kho", t: "set", v: (x) => x.r.warehouse_name ?? "", m: "meta" },
     { k: "sl", l: "SL nhập", t: "num", al: "r", v: (x) => x.r.qty_in, m: "amt" },
     { k: "tt", l: "Đối chiếu EO", t: "set", v: (x) => x.r.mau_tt ?? (x.tt === "KHOP" ? "Khớp" : TT_PHIEU[x.tt as keyof typeof TT_PHIEU]?.l ?? x.tt),
       r: (x) => { const l = x.r.mau_tt ?? (x.tt === "KHOP" ? "Khớp" : TT_PHIEU[x.tt as keyof typeof TT_PHIEU]?.l ?? x.tt); return <span className={`badge ${l === "Khớp" ? "b-ok" : "b-warn"}`}>{l}</span>; }, m: "badge" },
@@ -346,7 +349,7 @@ export default function TrangPo() {
   </>;
 
   let tb: ReactNode = null;
-  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["kho", "ncc", "nm", "lui", "ceo", "gc"]}
+  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["ncc", "nm", "lui", "ceo", "gc"]}
     chon={chon} onChon={setChon} bam={(x) => setTamDong(x.id)} tenFile={`PO_${tieuDe}`}
     chanCot={(rs) => ({ dat: soVN(rs.reduce((s, x) => s + x.dat, 0)), ve: soVN(rs.reduce((s, x) => s + x.ve, 0)), thieu: soVN(rs.reduce((s, x) => s + x.thieu, 0)) })} />;
   if (tab === "hv") tb = <BangDemo id="pd-hv" tieuDe="Phiếu nhập MISA của PO" cot={cotHv} dong={phieu} khoa={(x: any) => x.r.id} trong="Chưa có phiếu nhập MISA."

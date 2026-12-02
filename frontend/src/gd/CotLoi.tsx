@@ -7,7 +7,7 @@ import type { CotBang } from "./Bang";
 
 export interface DongLoi {
   id: number; e: number; i: number; po: string; lk: string; lkTen: string; ma: string; ten: string; ben: "NCC" | "NOI_BO" | string;
-  gd: string; ai: string; tt: "CHO" | "QUA_HAN" | "VI_PHAM" | "DA_GT" | "TU" | string; luc: string; han: string | null; gtId: number | null; nd?: string | null; nhac?: number;
+  gd: string; ai: string; tt: "CHO" | "QUA_HAN" | "VI_PHAM" | "DA_GT" | "TU" | string; luc: string; han: string | null; gtId: number | null; nd?: string | null; nhac?: number; kho?: string;
 }
 export const TEN_TT: Record<string, string> = { CHO: "Chờ giải trình", QUA_HAN: "Sắp hết hạn GT", VI_PHAM: "Tính vi phạm", DA_GT: "Đã giải trình", TU: "Tự khắc phục" };
 const ddmm = (s?: string | null) => { if (!s) return ""; const [, m, d] = String(s).slice(0, 10).split("-"); return `${d}/${m}`; };
@@ -17,6 +17,7 @@ export function cotLoi(moGt: (id: number) => void, them: CotBang<DongLoi>[] = []
     { k: "po", l: "PO", t: "text", r: (r) => <span className="lk mono">{r.po}</span>, m: "title" },
     { k: "lk", l: "Mã LK", t: "text", m: "sub" },
     { k: "lkTen", l: "Linh kiện", t: "text", m: "sub" },
+    /* v0.187 cot Kho sau Ten LK (chu he thong 02/12) */ { k: "kho", l: "Kho", t: "set", v: (r) => r.kho ?? "", m: "meta" },
     { k: "ma", l: "Mã lỗi", t: "set", r: (r) => <><MaLoi ma={r.ma} ncc={r.ben === "NCC"} ten={r.ten} /> {r.ten}</>, m: "badge" },
     { k: "ben", l: "Bên", t: "set", v: (r) => (r.ben === "NCC" ? "Đối tác" : "Nội bộ"), m: "meta" },
     { k: "gd", l: "Giai đoạn", t: "set", m: "meta" },

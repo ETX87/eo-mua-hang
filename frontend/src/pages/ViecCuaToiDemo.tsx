@@ -56,7 +56,7 @@ function Viec() {
   const d = q.data;
   let id = 0;
   const tatCa = LOAI.flatMap((L) => ((d[L.nguon] ?? []) as any[]).map((v) => ({
-    id: ++id, lk: L.k, loai: L.l, po: v.ma_phe_duyet || v.eo_code, e: v.eo_id, i: v.item_id, ma: v.part_code, ten: v.part_name, ncc: v.doi_tac ?? "", nguoi: tenNguoi(v.nguoi_dat),
+    id: ++id, lk: L.k, loai: L.l, po: v.ma_phe_duyet || v.eo_code, e: v.eo_id, i: v.item_id, ma: v.part_code, ten: v.part_name, kho: v.kho ?? "", ncc: v.doi_tac ?? "", nguoi: tenNguoi(v.nguoi_dat),
     ml: v.mau_ma_loi ?? (L.k === "qdk" ? "ER.MH-004" : L.k === "gt" ? QT_MA[String(v.loi_qt_cho ?? "").split(",")[0]] ?? "" : ""),
     han: v.han ? String(v.han).slice(0, 10) : "", gio: v.con_gio == null ? null : Math.round(v.con_gio),
   })));
@@ -71,7 +71,7 @@ function Viec() {
   const cot: CotBang<R>[] = [
     { k: "loai", l: "Việc", t: "set", m: "badge", r: (r) => <span className={`badge ${MAU_LOAI[r.lk]}`}>{r.loai}</span> },
     { k: "po", l: "PO", t: "text", r: (r) => <span className="lk mono">{r.po}</span>, m: "title" },
-    { k: "ma", l: "Mã LK", t: "text", m: "sub" }, { k: "ten", l: "Tên LK", t: "text", m: "sub" }, { k: "ncc", l: "NCC", t: "set", m: "sub" }, ...(toanBo ? [{ k: "nguoi", l: "Người đặt", t: "set" as const, m: "sub" as const }] : []),
+    { k: "ma", l: "Mã LK", t: "text", m: "sub" }, { k: "ten", l: "Tên LK", t: "text", m: "sub" }, /* v0.187 cot Kho sau Ten LK (chu he thong 02/12) */ { k: "kho", l: "Kho", t: "set", m: "meta" }, { k: "ncc", l: "NCC", t: "set", m: "sub" }, ...(toanBo ? [{ k: "nguoi", l: "Người đặt", t: "set" as const, m: "sub" as const }] : []),
     { k: "ml", l: "Mã lỗi", t: "set", r: (r) => (r.ml ? <MaLoi ma={r.ml} ncc={["ER.MH-101", "ER.MH-102", "ER.MH-103"].includes(r.ml)} /> : "—"), m: "badge" },
     { k: "han", l: "Hạn", t: "date", m: "meta" },
     { k: "gio", l: "Còn / trễ (giờ LV)", t: "num", al: "r", v: (r) => r.gio ?? 0, m: "amt",

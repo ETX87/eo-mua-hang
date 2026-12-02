@@ -149,7 +149,7 @@ export default function ViPham() {
   useThanhTren({ boLoc: () => setMoBl(true) }, []);
   const ttCua = (l: L) => (l.vi_pham ? "VI_PHAM" : l.trang_thai === "CHO_GIAI_TRINH" ? (l.sap_het ? "QUA_HAN" : "CHO") : l.tu_dong ? "TU" : "DA_GT");
   const tatCa = useMemo(() => (d?.rows ?? []).map((l) => ({
-    id: l.id, e: l.eo_id, i: l.eo_item_id, po: l.approval_code || l.eo_code, lk: l.part_code ?? "", lkTen: l.part_name ?? "", ma: l.ma_loi ?? l.quy_tac, ten: l.ten_ma ?? "",
+    id: l.id, e: l.eo_id, i: l.eo_item_id, po: l.approval_code || l.eo_code, lk: l.part_code ?? "", lkTen: l.part_name ?? "", kho: l.kho ?? "", ma: l.ma_loi ?? l.quy_tac, ten: l.ten_ma ?? "",
     ben: l.ben, gd: l.buoc ?? "", ai: l.ben === "NCC" ? l.doi_tac || "NCC" : ten(l.nguoi_vp) || "—", tt: ttCua(l), luc: String(l.han ?? l.created_at ?? "").slice(0, 10),
     han: l.han_gt ?? null, gtId: l.gt_id ?? null, nd: l.gt_noi_dung ?? null, nhac: l.so_nhac ?? 0, _toi: !!l.cua_toi, _qt: l.quy_tac, _nguoi: l.nguoi_vp,
   } as DongLoi & { _toi: boolean; _qt: string; _nguoi: string })), [d]);

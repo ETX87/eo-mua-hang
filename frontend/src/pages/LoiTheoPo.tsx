@@ -51,7 +51,7 @@ export default function LoiTheoPo() {
   const dongBy = useMemo(() => new Map((d?.dong ?? []).map((x) => [x.i, x])), [d]);
   const tatCa: DongLoi[] = useMemo(() => (d?.loi ?? []).map((l) => {
     const x = dongBy.get(l.i);
-    return { id: l.id, e: l.e, i: l.i, po: x?.po ?? "", lk: x?.lk ?? "", lkTen: x?.ten_lk ?? "", ma: l.ma, ten: l.ten, ben: l.ben, gd: l.gd, ai: l.ai.replace(/^NCC · /, ""),
+    return { id: l.id, e: l.e, i: l.i, po: x?.po ?? "", lk: x?.lk ?? "", lkTen: x?.ten_lk ?? "", kho: x?.kho ?? "", ma: l.ma, ten: l.ten, ben: l.ben, gd: l.gd, ai: l.ai.replace(/^NCC · /, ""),
       tt: TT_LOI[l.tt] ?? l.tt, luc: l.ngay, han: l.han_gt ?? null, gtId: l.gt_id ?? null, nd: l.gt_nd ?? null };
   }), [d, dongBy]);
   // loc theo menu phu + bo loc khac (≡) + ?ai= tu bang "Theo ai loi"
