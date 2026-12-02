@@ -13,6 +13,7 @@
 - Dùng khoá cột mới nên người đã lưu "Cột ▾" trước đây vẫn thấy cột mới.
 - Kiểm thử: typecheck; local: tiêu đề cột trang PO "… Đơn giá · Ghi chú · ID CRM · ID đặt hàng", LK tồn "… Lỗi · Ghi chú · ID CRM · ID đặt hàng", PO tổng "… Tiền DK · Kho · Ghi chú",
   Điều hành Theo PO trở lại 11 cột gốc.
+- **Đã lên bản thật** 02/12/2026 18:28 · version 9894a15e · commit 0802a5c (commit + push trước, deploy là bước riêng sau khi thấy hash commit).
 
 ## 02/12/2026 — v0.190: Menu Đơn PO thêm "PO tổng"
 
@@ -20,7 +21,7 @@
 - Đơn PO › Theo dõi thêm mục đầu **PO tổng** (`/eo?chip=tat_ca`): mọi PO kể cả đã đủ hàng, từ chối, đã hủy; số đếm cạnh tên = tổng PO; menu cấp 2 = các mốc tiến trình
   đang có PO (gồm Đủ hàng / Từ chối / Đã hủy); tiêu đề "Đơn PO · PO tổng". PO tồn giữ nguyên (chỉ PO còn tồn).
 - Kiểm thử: typecheck; local: menu "PO tổng 9 · PO tồn 9 · LK tồn 18…", bấm PO tổng → đúng mục được chọn, bảng 9/9, dải Tiến trình PO lọc theo mốc.
-- **Đã lên bản thật** 02/12/2026 18:2x · version 18249257. **Sai quy trình**: script tài liệu lỗi ở bước SRS nhưng lệnh vẫn chạy tiếp build + deploy TRƯỚC khi commit;
+- **Đã lên bản thật** 02/12/2026 18:2x · version 18249257 · commit bù 9328e7a. **Sai quy trình**: script tài liệu lỗi ở bước SRS nhưng lệnh vẫn chạy tiếp build + deploy TRƯỚC khi commit;
   mã đã deploy = đúng cây làm việc lúc đó (nav.ts, DsPo.tsx, version 0.190) → commit bù ngay sau (commit này), không có thay đổi mã nào khác giữa deploy và commit.
   Từ nay lệnh deploy chỉ chạy khi bước commit thành công (nối bằng `&&`, kiểm tra commit có hash).
 
