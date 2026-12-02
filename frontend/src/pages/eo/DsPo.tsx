@@ -46,7 +46,8 @@ export default function DsPo() {
   const chip = sp.get("chip") || "con_ton";
   const man = MAN[chip] ?? { l: "Danh sách PO" };
   const [moc, setMoc] = useState<string | null>(sp.get("moc")?.split("|")[0] || null);
-  const [bl, setBl] = useState<GtBoLoc>(BO_LOC_TRONG);
+  // v0.184: ?ncc= (tim nhanh -> chon NCC) = san bo loc NCC (chon nhieu, sua tiep duoc trong ≡ BO LOC)
+  const [bl, setBl] = useState<GtBoLoc>(() => (sp.get("ncc") ? { ...BO_LOC_TRONG, chon: { ...BO_LOC_TRONG.chon, ncc: sp.get("ncc")!.split("|") } } : BO_LOC_TRONG));
   const [moBl, setMoBl] = useState(false);
   const [chon, setChon] = useState<Set<string | number>>(new Set());
   const [duyet, setDuyet] = useState<{ row: any; action: string } | null>(null);
@@ -92,7 +93,7 @@ export default function DsPo() {
       {man.ghiChu && <div className={`note${man.ghiChu[0] ? " " + man.ghiChu[0] : ""}`} style={{ marginBottom: 14 }}>{man.ghiChu[1]}</div>}
       <DaiLuong tieuDe="Tiến trình PO" defs={MOC} dem={dem} loi={loi} chon={moc} onChon={setMoc} />
       <BangDemo id={`po-${chip}`} tieuDe={man.l} cot={cot} dong={dong} bam={moPo} tenFile={`PO_${chip}`}
-        anMacDinh={["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet"]}
+        anMacDinh={["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet", "maEo", "ma3tdo", "kho", "crm", "idDat", "gc", "veCuoi"]}
         chon={man.chon ? chon : undefined} onChon={man.chon ? setChon : undefined}
         tongTxt={(rs) => tien(rs.reduce((s, r) => s + (r.tien_dk ?? 0), 0)) + (soBoLoc(bl) ? ` · ${soBoLoc(bl)} bộ lọc khác` : "")}
         congCu={<>
@@ -132,7 +133,7 @@ export function cotDsPo(): CotBang<any>[] {
     { k: "dong", l: "Dòng", t: "num", al: "r", v: (r) => r.so_dong, m: "meta" },
     { k: "ve", l: "Về / đặt", t: "num", al: "r", v: (r) => pct(r.sl_ve, r.tong_sl), m: "meta",
       r: (r) => <><b>{pct(r.sl_ve, r.tong_sl)}%</b><div className="muted" style={{ fontSize: 11 }}>{soVN(r.sl_ve)}/{soVN(r.tong_sl)}</div></> },
-    { k: "ndk", l: "Ngày DK sớm nhất", t: "date", v: (r) => r.ndk_som ?? "", m: "meta",
+    { k: "ndk", l: "Ngày DK sớm nhất", t: "date", v: (r) => r.ndk_som ?? "", m: "meta", xls: true,
       r: (r) => (r.ndk_som ? <span style={{ color: r.ndk_som < today ? "var(--coral-600)" : "inherit", fontWeight: r.ndk_som < today ? 650 : 400 }}>{ngayVN(r.ndk_som)}</span> : "—") },
     { k: "loiCho", l: "Lỗi chờ GT", t: "num", al: "r", v: (r) => r.vp?.cho ?? 0, m: "amt", r: (r) => (r.vp?.cho ? <b style={{ color: "var(--amber-600)" }}>{r.vp.cho}</b> : "—") },
     { k: "ceo", l: "Cảnh báo", t: "set", v: (r) => (r.ceo_ma ? "CEO " + r.ceo_ma.slice(6) : "—"), m: "badge", r: (r) => (r.ceo_ma ? <span className="cb r">🚩 CEO {r.ceo_ma.slice(6)}</span> : "—") },
@@ -146,8 +147,16 @@ export function cotDsPo(): CotBang<any>[] {
     { k: "nb_loi", l: "Lỗi nội bộ", t: "num", al: "r", v: (r) => r.vp?.nb ?? 0 },
     { k: "thuc", l: "Thúc NCC 7 ngày", t: "num", al: "r", v: (r) => r.dh?.thuc7 ?? 0 },
     { k: "im", l: "Im lặng (ngày)", t: "num", al: "r", v: (r) => r.dh?.im_lang ?? 0 },
-    { k: "tao", l: "Ngày tạo", t: "date", v: (r) => String(r.created_at ?? "").slice(0, 10) },
-    { k: "bh", l: "Ngày ban hành", t: "date", v: (r) => String(r.issued_at ?? "").slice(0, 10) },
+    { k: "tao", l: "Ngày tạo", t: "date", v: (r) => String(r.created_at ?? "").slice(0, 10), xls: true },
+    { k: "bh", l: "Ngày ban hành", t: "date", v: (r) => String(r.issued_at ?? "").slice(0, 10), xls: true },
     { k: "nguoiDuyet", l: "Người duyệt mua", t: "set", v: (r) => ten(r.final_approver_email) },
+    // v0.184 (chu he thong 02/12 "file excel tai ve them cot ma PO, Kho, ID CRM, ID Dat hang, ghi chu, ngay tao, ngay..."): an tren bang, LUON co trong Excel
+    { k: "maEo", l: "Mã EO", t: "text", v: (r) => r.eo_code ?? "", xls: true },
+    { k: "ma3tdo", l: "Mã PO (3TDO)", t: "text", v: (r) => r.approval_code ?? "", xls: true },
+    { k: "kho", l: "Kho", t: "set", v: (r) => r.kho ?? [], xls: true },
+    { k: "crm", l: "ID CRM", t: "text", v: (r) => r.crm ?? [], xls: true },
+    { k: "idDat", l: "ID đặt hàng", t: "text", v: (r) => r.id_dat ?? [], xls: true },
+    { k: "gc", l: "Ghi chú", t: "text", v: (r) => [r.ghi_chu, ...(r.ghi_chu_dong ?? [])].filter(Boolean).join(" | "), xls: true },
+    { k: "veCuoi", l: "Ngày về gần nhất (AMIS)", t: "date", v: (r) => r.ngay_ve_cuoi ?? "", xls: true },
   ];
 }

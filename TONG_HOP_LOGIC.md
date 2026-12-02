@@ -139,6 +139,9 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Tìm nhanh (v0.184)**: `GET /api/xem/tim-nhanh?q=` (tài khoản đã duyệt, ≥ 2 ký tự, mỗi nhóm ≤ 6): PO theo eo_code / approval_code / tiêu đề / id; mã LK theo part_code / part_code_goc / part_name;
+  ID CRM (`eo_item.crm_id`); ID đặt hàng (`eo_item.order_id` hoặc id dòng); NCC (dòng đang hiệu lực); chứng từ AMIS chưa hủy theo doc_no. So khớp LIKE (không bỏ dấu).
+- **Excel Đơn PO (v0.184)**: ID CRM / ID đặt hàng / ghi chú dòng lấy từ dòng đang hiệu lực, không trùng; ngày về gần nhất = ngày chứng từ AMIS khớp mới nhất.
 - **Giao diện (v0.183)**: thẻ mời bật / bật lại thông báo đẩy nằm trên thanh việc (không che nút). Hướng dẫn sử dụng `/huong-dan/` theo giao diện 3 cột (ảnh = dữ liệu mẫu).
 - **Cài đặt & AMIS (v0.182)**: "Chứng từ chưa khớp" = chứng từ AMIS có mã phê duyệt nhưng không khớp dòng EO nào (cùng nguồn báo cáo AMIS không EO), Hủy CT cần lý do
   (Admin / Kế toán). Lô đã nhập: Hủy lô chỉ khi lô chưa hủy và có dòng. Người dùng: duyệt hàng loạt = duyệt từng tài khoản đã tick. ETX nhân sự tải đủ danh sách rồi lọc trên máy.

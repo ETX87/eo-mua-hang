@@ -50,3 +50,17 @@
 @media (max-width:979px){.gd-p .seg{max-width:100%;overflow-x:auto;scrollbar-width:none}.gd-p .seg::-webkit-scrollbar{display:none}.gd-p .seg>button{flex:none}}
 /* v0.183 (dot 7): chan tam truot nhieu nut (tam don hang: Mo PO, Tu choi / Duyet dong, Doi ma, Giai trinh, Luu ngay DK) xuong dong thay vi tran mep phai */
 .rsheet .ft{flex-wrap:wrap}
+/* v0.184 tim nhanh toan he thong: danh sach ket qua xo duoi o tim tren thanh tren (kieu the demo) */
+.gd .srch .tn-ds{position:absolute;right:0;top:calc(100% + 6px);width:440px;max-height:min(70vh,560px);overflow:auto;z-index:70;background:#fff;border-radius:14px;
+  box-shadow:0 0 0 .5px rgba(0,0,0,.08),0 18px 44px rgba(0,0,0,.16);padding:6px;text-align:left;cursor:default}
+.gd .srch .tn-nhom{font-size:10.5px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--ink4);padding:8px 10px 3px}
+.gd .srch .tn-muc{display:flex;flex-direction:column;align-items:flex-start;gap:1px;width:100%;border:0;background:none;border-radius:10px;padding:6px 10px;text-align:left;cursor:pointer;font:inherit}
+.gd .srch .tn-muc b{font-size:13.5px;font-weight:600;color:var(--ink)}
+.gd .srch .tn-muc span{font-size:12px;color:var(--ink5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.gd .srch .tn-muc.on{background:var(--brand-soft)}
+.gd .srch .tn-rong{padding:14px 12px;font-size:13px;color:var(--ink5)}
+.gd .srch .tn-chan{border-top:1px solid #f0f0f3;margin-top:4px;padding:7px 10px 3px;font-size:11px;color:var(--ink4)}
+.gd .srch .tn-ds svg{display:none}
+@media (max-width:979px){.gd .srch .tn-ds{left:0;right:0;width:auto;max-height:65vh}}
+/* dang go o tim (danh sach ket qua dang mo) -> an the noi thong bao de khong che ket qua */
+body:has(.srch input:focus) .the-noi{display:none}

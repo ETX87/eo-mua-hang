@@ -12,6 +12,7 @@ import { ten, tuBayGio } from "../lib/format";
 import { NutThongBaoDay } from "./NhacGiaiTrinhPopup";
 import { KhungCtx, TamTruot, type CauHinhTren, type TabTren } from "../gd/ThanhTren";
 import { laMau } from "../gd/mau/mau";
+import { DsTimNhanh } from "./TimNhanh";
 
 interface Me { email: string; ho_ten: string; vai_tro: string | null; trang_thai_duyet: string; }
 interface NotifRow { id: number; loai: string; noi_dung: string; eo_id: number; da_doc: number; created_at: string; eo_code: string; }
@@ -57,6 +58,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const toast = useCallback((s: string) => { setToastTxt(s); clearTimeout(toastT.current); toastT.current = window.setTimeout(() => setToastTxt(null), 2000); }, []);
   const [tam, setTam] = useState<null | "thongbao" | "taikhoan" | "giaithich" | "luoi">(null);
   const [timMo, setTimMo] = useState(false);
+  // v0.184 tim nhanh toan he thong (components/TimNhanh): danh sach ket qua xo duoi o tim
+  const [tnMo, setTnMo] = useState(false);
+  const [tnChi, setTnChi] = useState(0);
+  const tnDs = useRef<{ mo: () => void }[]>([]);
+  const datTnDs = useCallback((ds: { mo: () => void }[]) => { tnDs.current = ds; }, []);
   // cot 2 thu gon (nho tren may)
   const [c2An, setC2An] = useState<boolean>(() => localStorage.getItem("c2-an") === "1");
   const [moTay, setMoTay] = useState(false); // trang chi tiet tu thu cot 2 (< 1600px), nguoi dung bam » de mo lai
@@ -228,7 +234,18 @@ export function AppShell({ children }: { children: ReactNode }) {
             <NutTaiLai />
             <button className="rl" title="Giải thích số liệu & cách nhập" onClick={() => setTam("giaithich")}>? Giải thích</button>
             <label className="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
-              <input placeholder="Mã PO / mã LK / NCC…" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") enterTim(); }} /></label>
+              <input placeholder="Tìm PO / mã LK / ID CRM / NCC…" value={q} aria-autocomplete="list"
+                onChange={(e) => { setQ(e.target.value); setTnMo(true); setTnChi(0); }} onFocus={() => setTnMo(true)} onBlur={() => setTnMo(false)}
+                onKeyDown={(e) => {
+                  // v0.184 tim nhanh toan he thong: ↑ ↓ chon ket qua, Enter mo ket qua dang chon (khong co ket qua -> hanh vi cu), Esc dong danh sach
+                  const n = tnDs.current.length;
+                  if (e.key === "ArrowDown" && n) { e.preventDefault(); setTnMo(true); setTnChi((tnChi + 1) % n); }
+                  else if (e.key === "ArrowUp" && n) { e.preventDefault(); setTnChi((tnChi - 1 + n) % n); }
+                  else if (e.key === "Escape") { setTnMo(false); }
+                  else if (e.key === "Enter") { const m = tnMo && q.trim().length >= 2 ? tnDs.current[tnChi] : undefined; if (m) { m.mo(); setTnMo(false); (e.target as HTMLInputElement).blur(); } else enterTim(); }
+                }} />
+              <DsTimNhanh q={q} mo={tnMo} chiSo={tnChi} setChiSo={setTnChi} onXong={() => { setTnMo(false); (document.activeElement as HTMLElement | null)?.blur?.(); }}
+                onMuc={datTnDs} /></label>
             <button className="sbtn" aria-label="Tìm" onClick={() => setTimMo((v) => !v)}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></button>
             <button className="fbtn" aria-label="Bộ lọc" onClick={() => (tren?.boLoc ? tren.boLoc() : toast("Màn này lọc ngay trên tiêu đề cột của bảng"))}>≡<span>BỘ LỌC</span></button>
           </header>

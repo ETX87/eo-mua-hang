@@ -24,6 +24,8 @@ export interface CotBang<R> {
   m?: "title" | "amt" | "sub" | "badge" | "meta";
   /** gia tri xuat Excel (mac dinh v) */
   x?: (r: R) => string | number | null | undefined;
+  /** v0.184: LUON xuat Excel ke ca khi cot dang an tren bang (vd Don PO: ID CRM, ID dat hang, kho, ghi chu, cac ngay) */
+  xls?: boolean;
 }
 type Loc = Record<string, string | string[]>;
 
@@ -55,7 +57,13 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   const toast = useToast();
   const [F, setF] = useState<Loc>(() => docLS<{ ten: string; F: Loc; mac?: boolean }[]>(`bang-luu:${id}`, []).find((x) => x.mac)?.F ?? {});
   const [S, setS] = useState<{ k: string | null; d: 1 | -1 }>({ k: null, d: 1 });
-  const [an, setAn] = useState<string[]>(() => docLS(`bang-cot:${id}`, anMacDinh));
+  // v0.184: cot moi them sau lan nguoi dung luu "Cot ▾" (khong co trong danh sach cot da biet luc luu) -> theo mac dinh (an neu nam trong anMacDinh)
+  const [an, setAn] = useState<string[]>(() => {
+    const luu = localStorage.getItem(`bang-cot:${id}`); if (!luu) return anMacDinh;
+    const a = docLS<string[]>(`bang-cot:${id}`, anMacDinh);
+    const biet = docLS<string[] | null>(`bang-cot-biet:${id}`, null);
+    return [...a, ...anMacDinh.filter((k) => !a.includes(k) && (biet ? !biet.includes(k) : !!cot.find((c) => c.k === k)?.xls))];
+  });
   const [pop, setPop] = useState<{ k: string; x: number; y: number } | null>(null);
   const [tam, setTam] = useState<null | "cot" | "luu">(null);
   const V = (c: CotBang<R>, r: R): unknown => (c.v ? c.v(r) : (r as any)[c.k]);
@@ -99,7 +107,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   };
   const byM = (m: string) => cols.filter((c) => c.m === m);
   const sc = S.k ? cot.find((c) => c.k === S.k) : null;
-  const xuat = () => exportRowsToXlsx(rs, cols.map((c) => ({ header: c.l, get: (r: R) => { const v = c.x ? c.x(r) : V(c, r); return Array.isArray(v) ? v.join(", ") : (v as any); } })),
+  const xuat = () => exportRowsToXlsx(rs, cot.filter((c) => !an.includes(c.k) || c.xls).map((c) => ({ header: c.l, get: (r: R) => { const v = c.x ? c.x(r) : V(c, r); return Array.isArray(v) ? v.join(", ") : (v as any); } })),
     `${tenFile ?? id}.xlsx`);
 
   return (
@@ -169,7 +177,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
         onDat={(v) => { setF((x) => { const y = { ...x }; if (v == null) delete y[pop.k]; else y[pop.k] = v; return y; }); setPop(null); }}
         onClose={() => setPop(null)} />}
 
-      {tam === "cot" && <ChonCot cot={cot} an={an} onXong={(a) => { setAn(a); localStorage.setItem(`bang-cot:${id}`, JSON.stringify(a)); setTam(null); }} onClose={() => setTam(null)} />}
+      {tam === "cot" && <ChonCot cot={cot} an={an} onXong={(a) => { setAn(a); localStorage.setItem(`bang-cot:${id}`, JSON.stringify(a)); localStorage.setItem(`bang-cot-biet:${id}`, JSON.stringify(cot.map((c) => c.k))); setTam(null); }} onClose={() => setTam(null)} />}
       {tam === "luu" && <BoLocLuu id={id} F={F} onApDung={(f) => { setF(f); setTam(null); }} onClose={() => setTam(null)} />}
     </>
   );

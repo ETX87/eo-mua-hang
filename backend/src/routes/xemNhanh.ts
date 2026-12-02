@@ -194,3 +194,46 @@ app.get("/linh-kien", async (c) => {
 });
 
 export default app;
+
+/**
+ * v0.184 TIM NHANH TOAN HE THONG (chu he thong 02/12: "nut tim kiem o goc tren ben phai se ho tro tim kiem nhanh toan he thong va tra ve ket qua
+ * nhu ma linh kien, ma PO, ma id.... theo danh sach de nguoi dung chon"). GET /tim-nhanh?q= (>= 2 ky tu) -> nhom ket qua, moi nhom <= 6:
+ *   po (ma EO / 3TDO / tieu de / id PO) · lk (ma LK / ma goc / ten) · crm (ID CRM) · dat (ID dat hang / id dong "EOI-n") · ncc (doi tac) · amis (so chung tu).
+ * LIKE cua SQLite khong phan biet hoa thuong voi chu ASCII (ma), chua bo dau tieng Viet (ten / tieu de go co dau moi khop).
+ */
+app.get("/tim-nhanh", async (c) => {
+  const q = (c.req.query("q") ?? "").trim().slice(0, 60);
+  if (q.length < 2) return c.json({ po: [], lk: [], crm: [], dat: [], ncc: [], amis: [] });
+  const db = c.env.DB;
+  const like = `%${q.replace(/[%_!]/g, (m) => "!" + m)}%`; // ky tu thoat LIKE = "!"
+  const so = /^(?:EOI-|#)?(\d+)$/i.exec(q)?.[1] ?? "";
+  const [po, lk, crm, dat, ncc, amis] = await db.batch([
+    db.prepare(
+      `SELECT id, eo_code, approval_code, tieu_de, trang_thai FROM eo
+       WHERE eo_code LIKE ?1 ESCAPE '!' OR approval_code LIKE ?1 ESCAPE '!' OR tieu_de LIKE ?1 ESCAPE '!' OR CAST(id AS TEXT) = ?2
+       ORDER BY (UPPER(eo_code) = UPPER(?3) OR UPPER(approval_code) = UPPER(?3) OR CAST(id AS TEXT) = ?2) DESC, created_at DESC LIMIT 6`,
+    ).bind(like, so, q),
+    db.prepare(
+      `SELECT part_code ma, MAX(part_name) ten, COUNT(*) so_dong, COUNT(DISTINCT eo_id) so_po FROM eo_item
+       WHERE part_code LIKE ?1 ESCAPE '!' OR part_code_goc LIKE ?1 ESCAPE '!' OR part_name LIKE ?1 ESCAPE '!'
+       GROUP BY part_code ORDER BY (UPPER(part_code) = UPPER(?2)) DESC, so_dong DESC LIMIT 6`,
+    ).bind(like, q),
+    db.prepare(
+      `SELECT i.id, i.crm_id ma, i.part_code, i.part_name, e.id eo_id, e.eo_code, e.approval_code FROM eo_item i JOIN eo e ON e.id = i.eo_id
+       WHERE i.crm_id LIKE ?1 ESCAPE '!' ORDER BY (UPPER(i.crm_id) = UPPER(?2)) DESC, i.id DESC LIMIT 6`,
+    ).bind(like, q),
+    db.prepare(
+      `SELECT i.id, i.order_id ma, i.part_code, i.part_name, e.id eo_id, e.eo_code, e.approval_code FROM eo_item i JOIN eo e ON e.id = i.eo_id
+       WHERE i.order_id LIKE ?1 ESCAPE '!' OR CAST(i.id AS TEXT) = ?2 ORDER BY (UPPER(i.order_id) = UPPER(?3) OR CAST(i.id AS TEXT) = ?2) DESC, i.id DESC LIMIT 6`,
+    ).bind(like, so, q),
+    db.prepare(
+      `SELECT supplier ten, COUNT(DISTINCT eo_id) so_po FROM eo_item WHERE supplier LIKE ?1 ESCAPE '!' AND line_status = 'ACTIVE'
+       GROUP BY supplier ORDER BY so_po DESC LIMIT 5`,
+    ).bind(like),
+    db.prepare(
+      `SELECT r.id, r.doc_no, r.doc_date, r.part_code, r.qty_in, r.matched_eo_item_id item_id FROM amis_receipt r
+       WHERE r.doc_no LIKE ?1 ESCAPE '!' AND r.voided_at IS NULL ORDER BY r.doc_date DESC, r.id DESC LIMIT 5`,
+    ).bind(like),
+  ]);
+  return c.json({ po: po.results, lk: lk.results, crm: crm.results, dat: dat.results, ncc: ncc.results, amis: amis.results });
+});

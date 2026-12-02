@@ -4,6 +4,20 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.184: Tìm nhanh toàn hệ thống + thêm cột Excel Đơn PO
+
+- Yêu cầu (nguyên văn): "1. nút tìm kiếm ở góc trên bên phải sẽ hỗ trợ tìm kiếm nhanh toàn hệ thống và trả về kết quả như mã linh kiện, mã PO, mã id.... theo danh sách
+  để người dùng chọn 2. đơn PO: file excel tải về anh thêm cột mã PO, Kho, ID CRM, ID Đặt hàng, ghi chú, ngày tạo, ngày..."
+- **Tìm nhanh**: gõ ≥ 2 ký tự vào ô tìm trên thanh trên → danh sách xổ xuống chia nhóm: PO (mã EO / 3TDO / tiêu đề / số id PO), Mã linh kiện (mã, mã gốc, tên — kèm số PO / dòng),
+  ID CRM, ID đặt hàng (kể cả id dòng "EOI-n"), NCC (số PO), Chứng từ AMIS (số CT). Chọn bằng chuột / chạm hoặc ↑ ↓ + Enter: PO → trang PO; mã LK → popup mã linh kiện (mọi PO
+  đã đặt); ID CRM / ID đặt hàng / chứng từ đã khớp → popup dòng đơn hàng; NCC → Đơn PO lọc sẵn NCC đó (`?ncc=`). Ô tìm vẫn lọc bảng của trang hiện tại như cũ.
+  Giới hạn: tên / tiêu đề có dấu phải gõ có dấu mới khớp (mã thì không phân biệt hoa thường).
+- **Excel Đơn PO** (mọi danh sách PO + bảng PO ở Điều hành): luôn có thêm cột Mã EO, Mã PO (3TDO), Kho, ID CRM, ID đặt hàng, Ghi chú (ghi chú PO + ghi chú dòng),
+  Ngày tạo, Ngày ban hành, Ngày DK sớm nhất, Ngày về gần nhất (AMIS) — kể cả khi cột đang ẩn trên bảng (bật hiện được ở "Cột ▾"). Nhiều giá trị trong 1 PO nối bằng ", ".
+- Bảng dùng chung: cờ cột `xls` (luôn xuất Excel); cột mới thêm sau lần người dùng lưu "Cột ▾" giữ ẩn theo mặc định.
+- Kiểm thử: typecheck; local dữ liệu thật: tìm "lcd" (5 mã LK), "EOI-5" (PO #5 + dòng 5), "minh" (2 PO + NCC → Đơn PO 6 PO đúng NCC), ↓ Enter mở popup, điện thoại chạm mở được;
+  tải Excel Đơn PO bằng trình duyệt tự động → đủ 20 cột gồm các cột mới.
+
 ## 02/12/2026 — v0.183: "Giống 100% demo" — đợt 7: rà toàn bộ, điện thoại, hướng dẫn sử dụng
 
 - Yêu cầu (nguyên văn): "Deploy and do phase 7". v0.182 (form & cài đặt) đã đưa lên bản thật trước khi làm.

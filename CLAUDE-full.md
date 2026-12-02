@@ -983,3 +983,12 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Công cụ ngoài repo (`../_doi_chieu/cong_cu/`): `so_anh.py` (thêm guard `__main__`), `thu_dien_thoai.py` (tràn ngang + dock che + 9 thao tác chạm), `chup_huong_dan.py`
   (chụp ảnh `public/huong-dan/img/` từ `?mau=1`, 1280×800; ảnh điện thoại 70–72 ở 390×844 ×2 thu về 585 rộng). Chụp lại ảnh hướng dẫn: chạy dev server rồi `python chup_huong_dan.py`.
 - Hướng dẫn: `index.html` mục `#giao-dien-moi`; `hd.css` lớp `.hai` (lưới ảnh điện thoại).
+
+## 02/12/2026 — v0.184: Tìm nhanh toàn hệ thống + cột Excel Đơn PO
+
+- Backend `routes/xemNhanh.ts` `GET /tim-nhanh` (db.batch 6 câu, LIKE ESCAPE '!'). `routes/eo.ts` dsEo thêm `crm`, `id_dat`, `ghi_chu_dong`, `ghi_chu`, `ngay_ve_cuoi`
+  (cache `eo:ds-v5`); danh sách trả lại `kho` (trước bỏ).
+- FE `components/TimNhanh.tsx` (`DsTimNhanh`, dùng `useQuickView` openEo / openPart / openDong) gắn trong `AppShell` ô `.srch` (state tnMo / tnChi, phím ↑ ↓ Enter Esc).
+  CSS `.srch .tn-ds` trong `gd/bo-sung.css`; ẩn `.the-noi` khi ô tìm đang focus.
+- `gd/Bang.tsx`: `CotBang.xls`; khoá `bang-cot-biet:<id>` (danh sách cột lúc lưu) để cột mới vẫn ẩn mặc định. `pages/eo/DsPo.tsx`: cột maEo, ma3tdo, kho, crm, idDat, gc, veCuoi
+  (ẩn, `xls`), tao / bh / ndk `xls`; `?ncc=` khởi tạo bộ lọc NCC.
