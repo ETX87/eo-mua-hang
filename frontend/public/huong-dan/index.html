@@ -10,7 +10,7 @@
 <aside class="muc"></aside>
 <main>
 <h1>Hướng dẫn sử dụng app EO Mua hàng</h1>
-<p class="phu">Bản v0.086 · cập nhật 18/11/2026 · ảnh minh hoạ dùng dữ liệu mẫu (không phải đơn thật). Bấm vào ảnh để phóng to, <kbd>Esc</kbd> để đóng.</p>
+<p class="phu">Bản v0.183 · cập nhật 02/12/2026 (giao diện mới 3 cột) · ảnh minh hoạ dùng dữ liệu mẫu (không phải đơn thật). Bấm vào ảnh để phóng to, <kbd>Esc</kbd> để đóng.</p>
 
 <h2>App mua hàng để làm gì?</h2>
 <p>Mọi linh kiện <b>bị thiếu, dự kiến thiếu hoặc phát sinh</b> phải được đặt đúng, về đủ, đúng hẹn — và khi chưa về thì <b>luôn có người chịu trách nhiệm đang thúc</b>.
@@ -34,35 +34,72 @@ App ghi lại toàn bộ: ai lập đơn, ai duyệt, đã gửi nhà cung cấp
 <a href="admin.html"><b>⚙️ Admin</b>Người dùng, phân quyền, danh mục, cấu hình.</a>
 </div>
 
+<h2 id="giao-dien-moi">Giao diện mới (từ 02/12/2026)</h2>
+<p>App đổi sang khung <b>3 cột</b> giống bản thiết kế đã duyệt. Dữ liệu, quy tắc tính lỗi và quyền <b>không đổi</b> — chỉ đổi chỗ đặt menu và nút.</p>
+<table class="bang">
+<tr><th></th><th>Nội dung</th></tr>
+<tr><td><b>Who</b></td><td>Mọi người dùng app (người đặt hàng, người duyệt, lãnh đạo, kho, kế toán, Admin).</td></tr>
+<tr><td><b>When</b></td><td>Mỗi lần mở app; thao tác hằng ngày như cũ.</td></tr>
+<tr><td><b>Where</b></td><td>Máy tính: cột 1 thanh vàng (menu gốc) · cột 2 menu phụ · cột 3 trang + <b>thanh việc ghim dưới đáy</b>. Điện thoại: thanh vàng trên cùng + hàng viên thuốc menu phụ.</td></tr>
+<tr><td><b>What</b></td><td>Menu gốc: Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt (Admin). Chi tiết PO là <b>1 trang</b> (không còn popup). Nút thao tác chính nằm ở thanh việc dưới đáy; nút phụ ở <span class="nut">⋯</span>.</td></tr>
+<tr><td><b>Why</b></td><td>Thống nhất kiểu dáng với các app khác của 3T, nhìn 1 giây biết việc đang ở bước nào và việc kế tiếp phải làm.</td></tr>
+<tr><td><b>How</b></td><td>Bấm menu gốc ở cột 1 → chọn mục ở cột 2 → làm việc ở trang; tick dòng thì thanh việc đổi thành các thao tác cho dòng đã chọn. Bảng nào cũng lọc / sắp xếp trên tiêu đề cột.</td></tr>
+</table>
+<h3>Chỗ cũ → chỗ mới</h3>
+<table class="bang">
+<tr><th>Trước đây</th><th>Bây giờ</th></tr>
+<tr><td>Menu <b>LK đặt</b></td><td><b>Đơn PO › LK tồn</b> (menu cấp 2 = 8 giai đoạn)</td></tr>
+<tr><td>Menu <b>Vi phạm &amp; giải trình</b></td><td><b>Lỗi PO</b> (Theo PO / giai đoạn / linh kiện / mã lỗi / ai lỗi · Lỗi đối tác / nội bộ · Cần giải trình · Giải trình &amp; nhắc · Sổ giải trình · Bảng mã lỗi)</td></tr>
+<tr><td>Menu <b>Ca tồn CEO</b></td><td><b>Đơn PO › PO tồn CEO</b></td></tr>
+<tr><td>Menu <b>Điều hành</b></td><td><b>Tổng quan › Điều hành</b> (8 tab trên thanh trên); bảng điều hành chi tiết cũ ở <span class="nut">≡ BỘ LỌC</span></td></tr>
+<tr><td><b>Báo cáo</b> trong LK đặt</td><td><b>Tổng quan</b> › Giai đoạn đơn hàng · Tiến độ tuần · Lũy kế năm (bấm "▾ Xem chi tiết" = báo cáo đầy đủ cũ)</td></tr>
+<tr><td><b>Popup PO</b></td><td><b>Trang PO</b> (bấm dòng ở Đơn PO); nút ‹ › trên thanh trên = PO trước / sau</td></tr>
+<tr><td><b>Popup đơn hàng</b> (1 mã LK trong 1 PO)</td><td><b>Tấm đơn hàng</b> trượt từ phải (điện thoại: từ dưới lên)</td></tr>
+<tr><td>Nút <b>＋ Tạo EO</b> trên thanh lọc</td><td>Đơn PO › menu <b>+ Tạo EO mới</b></td></tr>
+<tr><td><b>Công cụ</b> của LK đặt</td><td>Thanh việc của LK tồn: Push NCC · Kế hoạch tuần KRF · Import kế hoạch Excel · Ngày KRF từ mail</td></tr>
+<tr><td>Nút <b>★ Đã lưu</b>, <b>Lọc khác</b></td><td><span class="nut">☆ Bộ lọc</span> trên thanh bảng · <span class="nut">≡ BỘ LỌC</span> trên thanh trên</td></tr>
+<tr><td>Nhập AMIS (1 màn)</td><td><b>AMIS</b> › Nhập &amp; đối chiếu · Chứng từ chưa khớp · Lô đã nhập</td></tr>
+</table>
+<figure><img src="img/43-viec-cua-toi.jpg" alt="Việc của tôi"><figcaption>Việc tôi: thẻ theo loại việc, bảng mọi việc kèm hạn (giờ làm việc), thanh việc "Làm ngay" dưới đáy.</figcaption></figure>
+<h3>Trên điện thoại</h3>
+<p>Bấm biểu tượng <span class="nut">▦</span> góc trên để chuyển menu gốc; hàng viên thuốc bên dưới là menu phụ. Bảng hiện thành <b>thẻ</b>; lọc bằng hàng nút "Mã PO ▾ · Tiêu đề ▾…".
+Thanh việc chỉ hiện nút chính, các nút còn lại ở <span class="nut">⋯</span>. Tick thẻ để làm hàng loạt (vd Giải trình chung).</p>
+<div class="hai">
+<figure><img src="img/70-dien-thoai-tong-quan.jpg" alt="Tổng quan trên điện thoại"><figcaption>Tổng quan.</figcaption></figure>
+<figure><img src="img/71-dien-thoai-lk-ton.jpg" alt="LK tồn trên điện thoại"><figcaption>Đơn PO › LK tồn.</figcaption></figure>
+<figure><img src="img/72-dien-thoai-po.jpg" alt="Trang PO trên điện thoại"><figcaption>Trang PO + thanh việc.</figcaption></figure>
+</div>
+
 <h2>Vào đâu để…? (tra nhanh)</h2>
 <table class="bang">
 <tr><th>Việc</th><th>Vào đâu</th><th>Chi tiết</th></tr>
-<tr><td><b>Tạo</b> đơn mua (PO / EO)</td><td>Đơn PO › <span class="nut">＋ Tạo EO</span></td><td><a href="dat-hang.html#tao">Người đặt hàng › Tạo PO</a></td></tr>
-<tr><td><b>Duyệt</b> PO</td><td>Đơn PO › nhóm <span class="nut">Chờ tôi duyệt</span> › nút <span class="nut">Đồng ý</span> trên dòng</td><td><a href="duyet.html">Người duyệt</a></td></tr>
-<tr><td><b>Theo dõi</b> 1 PO</td><td>Đơn PO › bấm dòng → popup PO (luồng 8 giai đoạn, linh kiện, kế hoạch, mail, nhật ký)</td><td><a href="dat-hang.html#theo-doi">Theo dõi PO</a></td></tr>
-<tr><td><b>Tìm kiếm</b> linh kiện / PO</td><td>Tổng quan › ô <span class="nut">🔍 Tra linh kiện</span> · ô tìm ở Đơn PO / LK đặt · phễu lọc trên tiêu đề cột</td><td><a href="dat-hang.html#tim">Tìm kiếm</a></td></tr>
-<tr><td><b>Nhập ngày dự kiến</b> hàng về</td><td>LK đặt › biểu tượng 📅 ở cột Thao tác · hoặc popup đơn hàng › <span class="nut">Ngày NM / dự kiến / hàng về</span></td><td><a href="dat-hang.html#ngay-dk">Ngày dự kiến</a></td></tr>
-<tr><td><b>Push</b> NCC (gửi đề nghị xác nhận ngày giao)</td><td>LK đặt › tick dòng › <span class="nut">Push (n)</span> · hoặc popup PO › <span class="nut">Push đối tác</span></td><td><a href="dat-hang.html#push">Push NCC</a></td></tr>
-<tr><td>Ghi nhận <b>gọi điện / Zalo</b> với NCC</td><td>LK đặt › tick dòng › <span class="nut">📞 Đã nhắc đối tác</span></td><td><a href="dat-hang.html#goi">Nhắc không qua mail</a></td></tr>
-<tr><td><b>Giải trình</b> lỗi</td><td>LK đặt › tick dòng › <span class="nut">Giải trình chung</span> · Vi phạm &amp; giải trình · popup đơn hàng › <span class="nut">Giải trình</span></td><td><a href="dat-hang.html#giai-trinh">Giải trình</a></td></tr>
-<tr><td><b>Xác định vấn đề tồn</b></td><td>Điều hành (Kết luận nhanh, ô ĐỎ, Điểm nóng) · Đơn PO nhóm <span class="nut">PO có dòng ĐỎ</span></td><td><a href="lanh-dao.html">Lãnh đạo / quản lý</a></td></tr>
-<tr><td><b>Nhắc</b> nhân viên giải trình</td><td>Điều hành › Theo người › <span class="nut">🔔 Nhắc</span></td><td><a href="lanh-dao.html#nhac">Nhắc nhở</a></td></tr>
-<tr><td><b>Bảng mã lỗi từng bước</b> của 1 đơn hàng / PO + giải trình</td><td>Bấm dòng → popup → tab <span class="nut">Mã lỗi &amp; giải trình</span></td><td><a href="dat-hang.html#ma-loi-don">Mã lỗi trong đơn</a></td></tr>
-<tr><td><b>Luồng trao đổi</b> với NCC (đã thúc, NCC trả lời, ngày hẹn)</td><td>Popup đơn hàng → tab <span class="nut">Trao đổi NCC</span></td><td><a href="dat-hang.html#trao-doi">Trao đổi NCC</a></td></tr>
-<tr><td><b>Tổng hợp lỗi – giải trình theo mã lỗi</b></td><td>Vi phạm &amp; giải trình → <span class="nut">Theo mã lỗi</span> → Xem chi tiết</td><td><a href="lanh-dao.html#theo-ma">Theo mã lỗi</a></td></tr>
-<tr><td><b>Ca tồn CEO</b></td><td>Menu <span class="nut">Ca tồn CEO</span></td><td><a href="lanh-dao.html#ceo">Ca tồn CEO</a></td></tr>
-<tr><td><b>Lưu bộ lọc</b> của riêng tôi</td><td>Đơn PO › <span class="nut">★ Đã lưu</span> › Lưu bộ lọc hiện tại (☆ = mặc định khi mở)</td><td><a href="dat-hang.html#loc-luu">Bộ lọc đã lưu</a></td></tr>
-<tr><td>Nhập phiếu nhập kho <b>AMIS</b></td><td>Nhập AMIS › <span class="nut">Nhập</span></td><td><a href="ke-toan.html">Kế toán</a></td></tr>
+<tr><td><b>Tạo</b> đơn mua (PO / EO)</td><td>Đơn PO › menu <span class="nut">+ Tạo EO mới</span> (nhóm Công cụ)</td><td><a href="dat-hang.html#tao">Người đặt hàng › Tạo PO</a></td></tr>
+<tr><td><b>Duyệt</b> PO</td><td>Việc tôi › <span class="nut">PO chờ tôi duyệt</span> (hoặc Đơn PO › PO chờ tôi) › thanh việc dưới đáy <span class="nut">Duyệt PO đầu tiên ›</span> · hoặc mở trang PO</td><td><a href="duyet.html">Người duyệt</a></td></tr>
+<tr><td><b>Theo dõi</b> 1 PO</td><td>Đơn PO › bấm dòng → <b>trang PO</b> (luồng 8 giai đoạn + tab Linh kiện, Hàng về MISA, Lỗi &amp; giải trình, Yêu cầu thay đổi, Tài liệu, Nhật ký &amp; trao đổi)</td><td><a href="dat-hang.html#theo-doi">Theo dõi PO</a></td></tr>
+<tr><td><b>Tìm kiếm</b> linh kiện / PO</td><td>Ô tìm trên thanh trên <span class="nut">🔍 Mã PO / mã LK / NCC…</span> · phễu lọc trên tiêu đề cột · <span class="nut">≡ BỘ LỌC</span></td><td><a href="dat-hang.html#tim">Tìm kiếm</a></td></tr>
+<tr><td><b>Việc phải làm hôm nay</b></td><td>Menu <span class="nut">Việc tôi</span> (số đỏ = số việc) · thanh việc <span class="nut">Làm ngay ›</span></td><td><a href="dat-hang.html">Người đặt hàng</a></td></tr>
+<tr><td><b>Nhập ngày dự kiến</b> hàng về</td><td>Đơn PO › LK tồn › bấm dòng → tấm đơn hàng · trang PO › <span class="nut">📅 Lập kế hoạch hàng loạt</span></td><td><a href="dat-hang.html#ngay-dk">Ngày dự kiến</a></td></tr>
+<tr><td><b>Push</b> NCC (gửi đề nghị xác nhận ngày giao)</td><td>Đơn PO › LK tồn › thanh việc <span class="nut">Push NCC ›</span></td><td><a href="dat-hang.html#push">Push NCC</a></td></tr>
+<tr><td>Ghi nhận <b>gọi điện / Zalo</b> với NCC</td><td>Đơn PO › LK tồn › tick dòng › <span class="nut">Đã nhắc đối tác ›</span></td><td><a href="dat-hang.html#goi">Nhắc không qua mail</a></td></tr>
+<tr><td><b>Giải trình</b> lỗi</td><td>Đơn PO › LK tồn › tick dòng › <span class="nut">Giải trình chung</span> · Lỗi PO › <span class="nut">Giải trình &amp; nhắc</span> · trang PO › <span class="nut">Giải trình cả PO</span></td><td><a href="dat-hang.html#giai-trinh">Giải trình</a></td></tr>
+<tr><td><b>Xác định vấn đề tồn</b></td><td>Tổng quan › Điều hành (Kết luận nhanh, Điểm nóng) · Đơn PO › <span class="nut">PO cần chú ý</span></td><td><a href="lanh-dao.html">Lãnh đạo / quản lý</a></td></tr>
+<tr><td><b>Nhắc</b> nhân viên giải trình</td><td>Điều hành › Theo người › <span class="nut">🔔</span> · Lỗi PO › Giải trình &amp; nhắc › <span class="nut">🔔 Nhắc giải trình</span></td><td><a href="lanh-dao.html#nhac">Nhắc nhở</a></td></tr>
+<tr><td><b>Lỗi của 1 PO</b> + giải trình</td><td>Trang PO › tab <span class="nut">Lỗi &amp; giải trình</span></td><td><a href="dat-hang.html#ma-loi-don">Mã lỗi trong đơn</a></td></tr>
+<tr><td><b>Luồng trao đổi</b> với NCC (đã thúc, NCC trả lời, ngày hẹn)</td><td>Trang PO › tab <span class="nut">Nhật ký &amp; trao đổi</span> › Mail &amp; push</td><td><a href="dat-hang.html#trao-doi">Trao đổi NCC</a></td></tr>
+<tr><td><b>Tổng hợp lỗi theo mã</b> / giai đoạn / người</td><td>Lỗi PO › <span class="nut">Theo mã lỗi</span> · Theo giai đoạn · Theo ai lỗi</td><td><a href="lanh-dao.html#theo-ma">Theo mã lỗi</a></td></tr>
+<tr><td><b>PO tồn CEO</b></td><td>Đơn PO › <span class="nut">PO tồn CEO</span> (201 · 202 · 203)</td><td><a href="lanh-dao.html#ceo">PO tồn CEO</a></td></tr>
+<tr><td><b>Lưu bộ lọc</b> của riêng tôi</td><td>Trên thanh bảng › <span class="nut">☆ Bộ lọc</span> › <span class="nut">＋ Lưu bộ lọc hiện tại</span></td><td><a href="dat-hang.html#loc-luu">Bộ lọc đã lưu</a></td></tr>
+<tr><td>Nhập phiếu nhập kho <b>AMIS</b></td><td>AMIS › <span class="nut">Nhập &amp; đối chiếu</span> › <span class="nut">Chọn file ›</span></td><td><a href="ke-toan.html">Kế toán</a></td></tr>
 </table>
 
 <h2 id="ma-loi">Bảng mã lỗi ER.MH</h2>
 <div class="luu-y"><b>1 vi phạm = cùng lỗi, cùng PO, cùng kỳ.</b> Ví dụ PO có 3 / 6 dòng chưa có ngày dự kiến → 1 vi phạm ER.MH-001/002;
 quên push thứ 2 cho cả PO 300 dòng → 1 vi phạm ER.MH-003 của ngày đó. Giải trình 1 lần cho cả vi phạm (nút Giải trình / Giải trình chung).</div>
-<p>Bảng đầy đủ kèm số lượng đang đếm: menu <b>Vi phạm &amp; giải trình › Bảng mã lỗi</b>.</p>
+<p>Bảng đầy đủ kèm số lượng đang đếm: menu <b>Lỗi PO › Bảng mã lỗi</b>.</p>
 <div class="luu-y"><b>Tự giải trình:</b> lỗi R1 / R3 / R4 không cần giải trình nữa — hệ thống tự ghi "Auto giải trình vi phạm do …" — khi <b>đã khắc phục sau đó</b>
 (R3: sau đó có mail CC hộp theo dõi / push / gọi-Zalo với NCC · R1: đã có ngày dự kiến · R4: đã nhập ngày dự kiến mới · hoặc đã có giải trình cùng lỗi) hoặc
 <b>quá 7 ngày</b> không giải trình (vẫn ghi nhận là vi phạm của bạn). Muốn lỗi được ghi "đã giải trình" thật thì giải trình trong 7 ngày.</div>
-<p>Mọi lỗi / cảnh báo trên app có 1 mã. Xem trong từng đơn hàng / PO ở tab <span class="nut">Mã lỗi &amp; giải trình</span>, tổng hợp ở <b>Vi phạm &amp; giải trình › Theo mã lỗi</b>.</p>
+<p>Mọi lỗi / cảnh báo trên app có 1 mã. Xem trong từng đơn hàng / PO ở tab <span class="nut">Mã lỗi &amp; giải trình</span>, tổng hợp ở <b>Lỗi PO › Giải trình &amp; nhắc › Theo mã lỗi</b>.</p>
 <table class="bang">
 <tr><th>Mã</th><th>Bước</th><th>Lỗi</th><th>Phải giải trình?</th></tr>
 <tr><td>ER.MH-001</td><td>G5</td><td>Không có ngày dự kiến trong 24h (Karofi / Livotec / Korihome)</td><td>Có (kèm ảnh)</td></tr>
@@ -70,7 +107,7 @@ quên push thứ 2 cho cả PO 300 dòng → 1 vi phạm ER.MH-003 của ngày �
 <tr><td>ER.MH-003</td><td>G4</td><td>Không thúc / push đối tác thứ 2 / thứ 4</td><td>Có</td></tr>
 <tr><td>ER.MH-004</td><td>G6</td><td>Quá ngày dự kiến không cập nhật ngày mới</td><td>Có (kèm ảnh)</td></tr>
 <tr><td>ER.MH-101…199</td><td>theo lỗi</td><td>Lỗi ghi khi giải trình: 101 NCC không phản hồi · 102 NCC báo trễ · 103 NCC hết hàng (G6) · 104 Đặt sai mã / SL (G1) · 105 Chậm duyệt (G3) · 199 Khác</td><td>Đã kèm giải trình</td></tr>
-<tr><td>ER.MH-201 / 202 / 203</td><td>G6 / —</td><td>Cấp CEO: lùi ngày DK ≥ 3 lần / ngày DK cách ngày đặt ≥ 30 ngày / ≥ 3 lỗi</td><td>Không (cảnh báo) — xem menu <b>Ca tồn CEO</b></td></tr>
+<tr><td>ER.MH-201 / 202 / 203</td><td>G6 / —</td><td>Cấp CEO: lùi ngày DK ≥ 3 lần / ngày DK cách ngày đặt ≥ 30 ngày / ≥ 3 lỗi</td><td>Không (cảnh báo) — xem menu <b>PO tồn CEO</b></td></tr>
 <tr><td>ER.MH-301…308</td><td>G1…G8</td><td>Trễ hạn từng bước (chỉ đo, chưa phải giải trình)</td><td>Không</td></tr>
 </table>
 
@@ -90,13 +127,14 @@ quên push thứ 2 cho cả PO 300 dòng → 1 vi phạm ER.MH-003 của ngày �
 </ul>
 
 <h2>Màn hình chung</h2>
-<figure><img src="img/02-menu.jpg" alt="Menu"><figcaption>Menu bên trái: Tổng quan · Điều hành · Đơn PO · LK đặt (Danh sách / Báo cáo) · Vi phạm &amp; giải trình · Nhập AMIS. Số đỏ = việc đang chờ bạn.</figcaption></figure>
+<figure><img src="img/02-menu.jpg" alt="Khung 3 cột"><figcaption>Cột 1 (vàng): Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt. Cột 2: menu phụ, số đỏ / cam = việc đang chờ bạn. Cột 3: trang + thanh việc dưới đáy.</figcaption></figure>
 <ul>
-<li><b>Đơn PO</b>: mỗi dòng = 1 PO (1 phiếu EO, mã phê duyệt 3TDO-…).</li>
-<li><b>LK đặt</b>: mỗi dòng = 1 linh kiện trong 1 PO — nơi làm việc hằng ngày của người đặt hàng.</li>
-<li>Bấm vào 1 dòng → <b>popup</b> 95% màn hình (PO / đơn hàng / mã linh kiện), <kbd>Esc</kbd> để đóng.</li>
-<li>Mọi bảng kiểu Excel: bấm <b>tiêu đề cột</b> để sắp xếp, bấm <b>phễu</b> để lọc.</li>
-<li>Nút <span class="nut">?</span> trên cùng: giải thích thuật ngữ số lượng.</li>
+<li><b>Đơn PO › PO tồn</b>: mỗi dòng = 1 PO (1 phiếu EO, mã phê duyệt 3TDO-…). Dải "Tiến trình PO" G1 → G8 phía trên: bấm 1 mốc = lọc PO đang ở mốc đó.</li>
+<li><b>Đơn PO › LK tồn</b>: mỗi dòng = 1 linh kiện trong 1 PO — nơi làm việc hằng ngày của người đặt hàng.</li>
+<li>Bấm 1 PO → <b>trang PO</b>; bấm 1 dòng linh kiện → <b>tấm đơn hàng</b> trượt ra, <kbd>Esc</kbd> hoặc × để đóng.</li>
+<li>Mọi bảng kiểu Excel: bấm <b>tiêu đề cột</b> để sắp xếp, bấm <b>phễu</b> để lọc; <span class="nut">Cột ▾</span> ẩn / hiện cột; <span class="nut">↓ Excel</span> xuất đúng các dòng đang lọc.</li>
+<li>Thanh trên: ô tìm, <span class="nut">≡ BỘ LỌC</span> (lọc theo kho, NCC, người, khoảng ngày…), <span class="nut">? Giải thích</span> thuật ngữ số liệu, <span class="nut">↻</span> tải lại dữ liệu.</li>
+<li>Thanh việc dưới đáy: bước đang xử lý + vai trò của bạn + nút việc chính. Tick dòng → thanh đổi thành thao tác cho các dòng đã chọn.</li>
 </ul>
 </main>
 </div>

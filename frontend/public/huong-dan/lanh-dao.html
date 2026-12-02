@@ -61,7 +61,7 @@
 
 <h3>Tab Điểm nóng</h3>
 <p>Dòng sắp theo mức ưu tiên. Mỗi dòng trả lời: tồn bao lâu · giai đoạn · ngày DK (quá bao nhiêu ngày, lùi mấy lần) · lỗi chờ · <b>đã thúc NCC bao nhiêu lần</b> ·
-<b>NCC trả lời gì</b> · <b>giải trình gần nhất</b> · <b>ai làm gì lần cuối, im lặng bao lâu</b> · bị nhắc mấy lần. Bấm dòng → popup đơn hàng. Nút ⬇ xuất Excel.</p>
+<b>NCC trả lời gì</b> · <b>giải trình gần nhất</b> · <b>ai làm gì lần cuối, im lặng bao lâu</b> · bị nhắc mấy lần. Bấm dòng → tấm đơn hàng. Nút ⬇ xuất Excel.</p>
 
 <h3 id="nhac">Tab Theo người — ai cần nhắc</h3>
 <figure><img src="img/13-dieu-hanh-nguoi.jpg" alt="Theo người"><figcaption>Bấm số trong ô → danh sách dòng tương ứng của người đó.</figcaption></figure>
@@ -89,33 +89,39 @@
 <h2>3. Đơn PO — nhìn theo từng PO</h2>
 <figure><img src="img/20-don-po.jpg" alt="Đơn PO"><figcaption>Nhóm chữ đỏ <span class="nut">PO có dòng ĐỎ (n)</span> hiện ngay trên thanh khi có. Cột Tiến trình / Cảnh báo / Thúc NCC / Hoạt động cuối nằm sát mã PO.</figcaption></figure>
 <ul>
-<li>Nhóm nhanh mới: <b>PO có dòng ĐỎ</b>, <b>PO im lặng ≥ 7 ngày</b>, <b>PO có lỗi chờ giải trình</b>.</li>
-<li>Sắp cột <b>Cảnh báo</b> giảm dần → PO tệ nhất lên đầu. Lưu thành bộ lọc cá nhân: <span class="nut">★ Đã lưu</span> → Lưu bộ lọc hiện tại → ☆ đặt mặc định khi mở.</li>
+<li>Menu Đơn PO nhóm <b>Cảnh báo</b>: PO tồn CEO · PO chờ giải trình · PO sắp hết hạn GT · PO tính vi phạm · PO cần chú ý (menu cấp 2 = theo mốc tiến trình).</li>
+<li>Sắp cột <b>Cảnh báo</b> giảm dần → PO tệ nhất lên đầu. Lưu thành bộ lọc cá nhân: <span class="nut">☆ Bộ lọc</span> → Lưu bộ lọc hiện tại → ☆ đặt mặc định khi mở.</li>
 </ul>
 <figure><img src="img/22-don-po-loc-luu.jpg" alt="Bộ lọc đã lưu"><figcaption>Bộ lọc cá nhân lưu trên máy này.</figcaption></figure>
 
-<h2 id="ceo">4. Ca tồn CEO</h2>
-<p>Menu riêng <span class="nut">Ca tồn CEO</span>: mọi dòng đang mở chạm ngưỡng cấp CEO, kèm mã <b>ER.MH-201</b> (lùi ngày DK ≥ 3 lần), <b>202</b> (ngày DK cách ngày đặt ≥ 30 ngày),
+<h2 id="ceo">4. PO tồn CEO</h2>
+<p>Menu riêng <span class="nut">PO tồn CEO</span>: mọi dòng đang mở chạm ngưỡng cấp CEO, kèm mã <b>ER.MH-201</b> (lùi ngày DK ≥ 3 lần), <b>202</b> (ngày DK cách ngày đặt ≥ 30 ngày),
 <b>203</b> (≥ 3 lỗi) — rê chuột xem diễn giải từng lần lùi / mốc ngày / lỗi. Mỗi dòng có: tồn bao lâu, đã thúc NCC mấy lần, NCC trả lời gì, giải trình gần nhất, im lặng bao lâu.
 Ô trên cùng bấm = lọc theo mã. Số đỏ trên menu = số ca CEO trong phạm vi của bạn.</p>
-<figure><img src="img/17-ca-ceo.jpg" alt="Ca tồn CEO"><figcaption>Menu Ca tồn CEO (ảnh dữ liệu mẫu: chưa có ca nào).</figcaption></figure>
+<figure><img src="img/17-ca-ceo.jpg" alt="PO tồn CEO"><figcaption>Menu PO tồn CEO (ảnh dữ liệu mẫu: chưa có ca nào).</figcaption></figure>
 
-<h2>5. Vi phạm &amp; giải trình</h2>
+<h2>5. Lỗi PO &amp; giải trình</h2>
 <h3 id="theo-ma">Tổng hợp theo mã lỗi</h3>
-<p>Vi phạm &amp; giải trình → <span class="nut">Theo mã lỗi</span>: mỗi mã ER.MH 1 dòng — bước, tổng lỗi, chờ / đã giải trình, <b>% giải trình</b>, chờ quá lâu, số PO · dòng,
+<p>Lỗi PO › Giải trình &amp; nhắc → <span class="nut">Theo mã lỗi</span>: mỗi mã ER.MH 1 dòng — bước, tổng lỗi, chờ / đã giải trình, <b>% giải trình</b>, chờ quá lâu, số PO · dòng,
 ai bị gán nhiều nhất, <b>nguyên nhân thật theo giải trình</b>. Tính trên mọi trạng thái. Bấm <span class="nut">Xem chi tiết</span> → danh sách từng lỗi của mã đó.
 Bộ lọc <b>Mã lỗi</b> (chọn nhiều) dùng được ở mọi cách xem.</p>
 <figure><img src="img/42-vi-pham-theo-ma.jpg" alt="Theo mã lỗi"><figcaption>Vi phạm › Theo mã lỗi.</figcaption></figure>
 <h3>Theo PO / theo người</h3>
 <figure><img src="img/41-vi-pham-po.jpg" alt="Vi phạm theo PO"><figcaption>Toàn bộ lỗi: xem theo lỗi / theo PO / theo người, lọc mức độ, loại lỗi, người, kho, đối tác. Xuất Excel.</figcaption></figure>
 
+<h3>Sổ giải trình</h3>
+<p><b>Lỗi PO › Sổ giải trình</b>: mỗi lần giải trình 1 dòng (ngày, người, phạm vi 1 dòng / nhiều PO, mã lỗi, nguyên nhân) — bấm dòng xem đầy đủ.</p>
+<figure><img src="img/45-so-giai-trinh.jpg" alt="Sổ giải trình"><figcaption>Lỗi PO › Sổ giải trình.</figcaption></figure>
+<h3>Yêu cầu thay đổi</h3>
+<p><b>Đơn PO › Yêu cầu thay đổi</b>: phiếu yêu cầu hủy dòng / đổi mã / sửa SL đang chờ ai duyệt. Tick nhiều phiếu → duyệt / từ chối hàng loạt.</p>
+<figure><img src="img/44-yeu-cau.jpg" alt="Yêu cầu thay đổi"><figcaption>Đơn PO › Yêu cầu thay đổi.</figcaption></figure>
 <h2 id="api">6. Lấy dữ liệu sang hệ thống khác (API)</h2>
 <p>Hệ thống khác (DVBH, báo cáo…) đọc được qua API có khoá: danh sách <b>ca tồn CEO</b>, <b>tổng hợp lỗi theo mã</b>, <b>chi tiết lỗi + giải trình</b> (lọc theo mã, PO, trạng thái, khoảng ngày),
 bảng mã lỗi. Liên hệ Admin để được cấp khoá.</p>
 
 <h2>7. Tổng quan &amp; báo cáo</h2>
 <figure><img src="img/01-tong-quan.jpg" alt="Tổng quan"><figcaption>Tổng quan: tỷ lệ đáp ứng tháng / tuần, tồn theo mốc thời gian, việc cần xử lý của bạn.</figcaption></figure>
-<figure><img src="img/37-bao-cao.jpg" alt="Báo cáo"><figcaption>LK đặt › Báo cáo: giai đoạn (đúng / trễ hạn), tiến độ tuần KRF, lũy kế năm.</figcaption></figure>
+<figure><img src="img/37-bao-cao.jpg" alt="Báo cáo"><figcaption>Đơn PO › LK tồn › Báo cáo: giai đoạn (đúng / trễ hạn), tiến độ tuần KRF, lũy kế năm.</figcaption></figure>
 </main>
 </div>
 <script src="hd.js"></script>

@@ -146,18 +146,19 @@ export function MoiBatDay() {
   if (an || !push.supported || !push.checked || push.subscribed || push.canBatLai) return null;
   const deSau = () => { localStorage.setItem(KHOA_MOI_DAY, String(Date.now())); setAn(true); };
   return (
-    <div style={{ position: "fixed", right: 16, bottom: 16, zIndex: 150, width: 340, background: "rgba(255,255,255,.96)", WebkitBackdropFilter: "saturate(180%) blur(20px)", backdropFilter: "saturate(180%) blur(20px)", border: 0,
-      borderRadius: 18, boxShadow: "0 0 0 .5px rgba(0,0,0,.1), 0 18px 44px rgba(0,0,0,.16)", padding: "14px 16px", fontSize: 13, animation: "ap-in .22s cubic-bezier(.2,.8,.2,1)" }}>
-      <div style={{ fontWeight: 700, marginBottom: 4 }}>{chan ? "🔕 Trình duyệt đang chặn thông báo" : "🔔 Bật thông báo trên máy này?"}</div>
-      <div className="muted" style={{ fontSize: 12.5, lineHeight: 1.45 }}>Nhận nhắc ngay khi có lỗi mới cần giải trình và khi còn ≤ 6 giờ làm việc là hết hạn — kể cả lúc không mở app.
-        Hết hạn mà không giải trình sẽ bị ghi vi phạm.</div>
-      {chan && <div style={{ fontSize: 12.5, marginTop: 6, background: "#fff1dc", borderRadius: 8, padding: "6px 8px" }}>
-        Mở chặn: bấm biểu tượng <b>🔒 / ⓘ</b> bên trái thanh địa chỉ → <b>Thông báo</b> → <b>Cho phép</b> → tải lại trang, rồi bấm "Bật thông báo".</div>}
-      {loi && <div style={{ color: "var(--danger)", fontSize: 12, marginTop: 6 }}>{loi}</div>}
-      <div style={{ display: "flex", gap: 8, justifyContent: "flex-end", marginTop: 10 }}>
-        <button className="btn sm" onClick={deSau}>Để sau</button>
-        {!chan && <button className="btn sm primary" disabled={push.busy} onClick={() => push.subscribe().then(() => setLoi("")).catch((e) => setLoi(e instanceof Error ? e.message : String(e)))}>
-          {push.busy ? "Đang bật…" : "Bật thông báo"}</button>}
+    <div className="gd-p the-noi" role="dialog" aria-label={chan ? "Trình duyệt đang chặn thông báo" : "Bật thông báo trên máy này"}>
+      <div className="tn-ic" aria-hidden>{chan ? "🔕" : "🔔"}</div>
+      <div style={{ minWidth: 0, flex: 1 }}>
+        <div className="tn-td">{chan ? "Trình duyệt đang chặn thông báo" : "Bật thông báo trên máy này?"}</div>
+        <div className="muted">Nhận nhắc ngay khi có lỗi mới cần giải trình và khi còn ≤ 6 giờ làm việc là hết hạn — kể cả lúc không mở app.
+          Hết hạn mà không giải trình sẽ bị ghi vi phạm.</div>
+        {chan && <div className="note">Mở chặn: bấm biểu tượng <b>🔒 / ⓘ</b> bên trái thanh địa chỉ → <b>Thông báo</b> → <b>Cho phép</b> → tải lại trang, rồi bấm "Bật thông báo".</div>}
+        {loi && <div className="note red">{loi}</div>}
+        <div className="tn-nut">
+          <button className="btn sm" onClick={deSau}>Để sau</button>
+          {!chan && <button className="btn sm pri" disabled={push.busy} onClick={() => push.subscribe().then(() => setLoi("")).catch((e) => setLoi(e instanceof Error ? e.message : String(e)))}>
+            {push.busy ? "Đang bật…" : "Bật thông báo"}</button>}
+        </div>
       </div>
     </div>
   );

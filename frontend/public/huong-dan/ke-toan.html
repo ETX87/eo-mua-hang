@@ -12,15 +12,15 @@
 <h1>🧾 Hướng dẫn cho Kế toán</h1>
 <p class="phu">Phiếu nhập kho AMIS là nguồn duy nhất của <b>ngày hàng về</b> và <b>SL đã về</b>. Nhập muộn = đơn bị tính tồn / lỗi oan cho người đặt hàng.</p>
 
-<div class="luu-y"><b>Nhập AMIS mỗi ngày làm việc.</b> Ngày chưa có lần nhập, menu Nhập AMIS hiện số đỏ.</div>
+<div class="luu-y"><b>AMIS mỗi ngày làm việc.</b> Ngày chưa có lần nhập, menu AMIS hiện số đỏ.</div>
 
 <h2>1. Nhập phiếu nhập kho</h2>
 <ol class="buoc">
 <li>Xuất file phiếu nhập kho từ MISA (đúng mẫu: <span class="nut">Tải file mẫu</span>).</li>
-<li>Vào <b>Nhập AMIS</b> → <span class="nut">Nhập</span> → chọn file → xem trước.</li>
+<li>Vào <b>AMIS</b> → <span class="nut">Nhập</span> → chọn file → xem trước.</li>
 <li>Xác nhận. App tự khớp từng dòng với dòng PO theo <b>mã phê duyệt 3TDO + mã hàng</b> (cả mã gốc và mã thay thế); tải lại file chồng kỳ cũ không bị trùng.</li>
 </ol>
-<figure><img src="img/50-amis.jpg" alt="Nhập AMIS"><figcaption>Nhập &amp; đối chiếu: lọc kho, trạng thái khớp. Bấm mã phê duyệt → popup PO; bấm mã hàng → popup đơn hàng.</figcaption></figure>
+<figure><img src="img/50-amis.jpg" alt="AMIS"><figcaption>Nhập &amp; đối chiếu: lọc kho, trạng thái khớp. Bấm mã phê duyệt → trang PO; bấm mã hàng → tấm đơn hàng.</figcaption></figure>
 
 <h2>2. Sửa dữ liệu nhập sai</h2>
 <table class="bang">
@@ -38,6 +38,9 @@ sửa mã trong MISA rồi đồng bộ lại, hoặc người đặt hàng sử
 
 <h2>4. Giải trình khi lỗi do nhập muộn</h2>
 <p>App đã bỏ qua lỗi nếu ngày chứng từ AMIS ≤ hạn (nhập muộn không gây lỗi oan). Lỗi còn lại do kế toán → người giải trình chọn <b>Ai = Kế toán</b>.</p>
+<h2>5. Lô đã nhập</h2>
+<p><b>AMIS › Lô đã nhập</b>: mỗi lần tải file = 1 lô (tệp, ngày, người nhập, số dòng, trạng thái). Nhập nhầm cả file → <span class="nut">Hủy lô</span> (bắt buộc lý do; chứng từ được đánh dấu hủy, không xoá).</p>
+<figure><img src="img/52-amis-lo.jpg" alt="Lô đã nhập"><figcaption>AMIS › Lô đã nhập.</figcaption></figure>
 </main>
 </div>
 <script src="hd.js"></script>

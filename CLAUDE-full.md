@@ -974,3 +974,12 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `gd/bo-sung.css`: alias `.gd-p .input/.select/.textarea/.field-label/.card.card-pad` sang kiểu ô nhập demo.
 - Chế độ mẫu: `usersMau`, `etxMau`, `loAmisMau`, `amisKhongEoMau`, `/users/ten`.
 - Backend: `routes/etxNhanSu.ts` pageSize ≤ 5000; `routes/reports.ts` amis-khong-eo trả `id` (cache `rep:amis-khong-eo:v4`).
+
+## 02/12/2026 — v0.183: "Giống 100% demo" đợt 7 — rà toàn bộ, điện thoại, hướng dẫn
+
+- `gd/bo-sung.css`: `.the-noi` (thẻ nổi trên dock, bottom 84px; điện thoại full ngang), `.gd-p .seg` cuộn ngang ở ≤ 979px, `.rsheet .ft{flex-wrap:wrap}` mọi khổ.
+- `components/NhacGiaiTrinhPopup.tsx` `MoiBatDay` + `components/BatLaiThongBao.tsx`: dùng `.gd-p.the-noi` + `.btn sm` / `.btn sm pri` / `.note`.
+- `gd/Bang.tsx` `PopLoc`: Esc đóng. `pages/eo/TrangPo.tsx` dòng tệp: flex-wrap + tên tệp `minWidth:0`. `pages/theodoi/GiaiTrinhPo.tsx`: lưới 3 ô `repeat(auto-fit,minmax(160px,1fr))`.
+- Công cụ ngoài repo (`../_doi_chieu/cong_cu/`): `so_anh.py` (thêm guard `__main__`), `thu_dien_thoai.py` (tràn ngang + dock che + 9 thao tác chạm), `chup_huong_dan.py`
+  (chụp ảnh `public/huong-dan/img/` từ `?mau=1`, 1280×800; ảnh điện thoại 70–72 ở 390×844 ×2 thu về 585 rộng). Chụp lại ảnh hướng dẫn: chạy dev server rồi `python chup_huong_dan.py`.
+- Hướng dẫn: `index.html` mục `#giao-dien-moi`; `hd.css` lớp `.hai` (lưới ảnh điện thoại).

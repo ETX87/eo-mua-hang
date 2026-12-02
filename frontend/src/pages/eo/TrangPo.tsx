@@ -429,8 +429,8 @@ function TaiLieu({ eoId, files, xoaDuoc, onDoi }: { eoId: number; files: any[]; 
     <div className="sec">Tài liệu</div>
     <div className="card">
       {files.map((f) => { const [l, c] = nhan(f.file_name); return (
-        <div key={f.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 0", borderBottom: "1px solid #f0f0f3" }}>
-          <span className={`badge ${c}`}>{l}</span><b style={{ flex: 1, fontWeight: 500 }}>{f.file_name}</b>
+        <div key={f.id} style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: "6px 12px", padding: "10px 0", borderBottom: "1px solid #f0f0f3" }}>
+          <span className={`badge ${c}`}>{l}</span><b style={{ flex: "1 1 160px", minWidth: 0, overflowWrap: "anywhere", fontWeight: 500 }}>{f.file_name}</b>
           <span className="muted" style={{ fontSize: 12 }}>{ten(f.uploaded_by)} · {ngayVN(f.uploaded_at)}</span>
           <button className="lnk" disabled={!f.drive_url} onClick={() => f.drive_url && window.open(f.drive_url, "_blank", "noopener")}>Tải</button>
           {xoaDuoc && <button className="icb" title="Xóa tệp" onClick={() => xoa(f)}>×</button>}

@@ -147,7 +147,7 @@ export function GiaiTrinhPoModal({ eoId, onClose, onSaved }: { eoId: number; onC
               </tbody>
             </table>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginTop: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginTop: 12 }}>
             <div>
               <ChonDoAi value={aiDung} onChange={setAiMa} ai={ai} quyTac={qtGoiY} />
             </div>
@@ -230,7 +230,7 @@ export function GiaiTrinhNhieuModal({ nhom, onClose, onSaved }: {
             ))}</tbody>
           </table>
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginTop: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginTop: 12 }}>
           <div>
             <ChonDoAi value={aiDung} onChange={setAiMa} ai={ai} quyTac={qtGoiY} />
           </div>
@@ -334,7 +334,7 @@ export function GiaiTrinhDongModal({ dongs, onClose, onSaved }: {
               })}</tbody>
             </table>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12, marginTop: 12 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 12, marginTop: 12 }}>
             <div>
               <ChonDoAi value={aiDung} onChange={setAiMa} ai={ai} quyTac={qtGoiY} />
             </div>

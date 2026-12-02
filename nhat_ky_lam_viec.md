@@ -4,6 +4,22 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.183: "Giống 100% demo" — đợt 7: rà toàn bộ, điện thoại, hướng dẫn sử dụng
+
+- Yêu cầu (nguyên văn): "Deploy and do phase 7". v0.182 (form & cài đặt) đã đưa lên bản thật trước khi làm.
+- **So ảnh toàn bộ** 53 cặp màn / tab × 3 khổ (1440 · 1280 · 390) với dữ liệu mẫu: 45 màn ≤ 1% ở cả 3 khổ (đa số 0,00–0,2%). Còn lệch là các phần đã chấp nhận:
+  form (Tạo EO, KRF, Nhập AMIS, Cấu hình 4–12%: trường / trạng thái thật khác demo), Phân quyền (ma trận thật nhiều quyền hơn), Danh mục, AMIS chưa khớp / lô
+  (demo có nút "Gán vào EO" / "Khôi phục lô" — app chưa có chức năng), trang PO tab Linh kiện 1440 (cột "Lý do PS" thay "Sản phẩm"), Sổ giải trình ("Nhiều PO").
+- **Điện thoại (390px)** — kịch bản tự động `_doi_chieu/cong_cu/thu_dien_thoai.py`: không màn nào tràn ngang, thanh việc không che dòng cuối; 9 thao tác chạm
+  (mở / đóng BỘ LỌC, lọc cột, chạm thẻ PO → trang PO, đổi tab, tick thẻ LK → thanh việc, ⋯ → Giải trình chung, chuyển menu gốc, menu phụ dạng viên thuốc) đều chạy.
+  Sửa: hàng nút lọc nhật ký PO (6 nút) và dòng tệp đính kèm tên dài làm trang rộng ra (kéo thanh việc lệch) → cuộn ngang / xuống dòng; 3 ô Do ai / Người cụ thể /
+  Lỗi gì trong giải trình xếp dọc trên điện thoại; chân tấm trượt nhiều nút (tấm đơn hàng) xuống dòng thay vì tràn mép phải; ô lọc cột đóng được bằng Esc.
+- **Thẻ "Bật / bật lại thông báo"** (kể cả "Trình duyệt đang chặn thông báo"): đổi sang kiểu thẻ demo và nằm **trên** thanh việc (trước đây che nút ở đáy).
+- **Hướng dẫn sử dụng** (`/huong-dan/`): chụp lại 36 ảnh + 8 ảnh mới từ giao diện mới bằng dữ liệu mẫu (công cụ `_doi_chieu/cong_cu/chup_huong_dan.py`);
+  thêm mục "Giao diện mới" (5W1H, bảng chỗ cũ → chỗ mới, ảnh điện thoại); viết lại bảng "Vào đâu để…?" và "Màn hình chung"; sửa đường dẫn menu ở 6 trang vai trò
+  (LK đặt → Đơn PO › LK tồn, Vi phạm & giải trình → Lỗi PO, popup PO → trang PO, Ca tồn CEO → PO tồn CEO, Nhập AMIS → AMIS…), thêm Lô đã nhập, Danh mục, Sổ giải trình, Yêu cầu thay đổi.
+- Kiểm thử: typecheck + build; so ảnh lại các màn bị ảnh hưởng (không đổi); xem hướng dẫn trên trình duyệt (ảnh tải đủ).
+
 ## 02/12/2026 — v0.182: "Giống 100% demo" — đợt 6: Form & Cài đặt (Tạo EO, KRF, AMIS, Người dùng, Phân quyền, Danh mục, Cấu hình, ETX)
 
 - Yêu cầu (nguyên văn): "Duyệt, làm đợt 6". v0.181 (Tổng quan, Điều hành, báo cáo) đã đưa lên bản thật trước khi làm.

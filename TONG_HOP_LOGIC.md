@@ -139,6 +139,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Giao diện (v0.183)**: thẻ mời bật / bật lại thông báo đẩy nằm trên thanh việc (không che nút). Hướng dẫn sử dụng `/huong-dan/` theo giao diện 3 cột (ảnh = dữ liệu mẫu).
 - **Cài đặt & AMIS (v0.182)**: "Chứng từ chưa khớp" = chứng từ AMIS có mã phê duyệt nhưng không khớp dòng EO nào (cùng nguồn báo cáo AMIS không EO), Hủy CT cần lý do
   (Admin / Kế toán). Lô đã nhập: Hủy lô chỉ khi lô chưa hủy và có dòng. Người dùng: duyệt hàng loạt = duyệt từng tài khoản đã tick. ETX nhân sự tải đủ danh sách rồi lọc trên máy.
 - **Tổng quan / Điều hành / báo cáo (v0.181)**: tỷ lệ đáp ứng = tổng SL về (không vượt SL đặt) / tổng SL đặt mọi PO; PO đúng hạn = PO tồn không có lỗi chờ GT;

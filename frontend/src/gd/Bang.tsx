@@ -190,9 +190,12 @@ function PopLoc<R>({ c, x, y, f, sapDang, demGiaTri, onSap, onDat, onClose }: {
   const dt = window.matchMedia("(max-width:979px)").matches;
   useEffect(() => {
     const h = (e: MouseEvent) => { if (ref.current && !ref.current.contains(e.target as Node) && !(e.target as HTMLElement).closest(".th .f,.mfil button")) onClose(); };
-    document.addEventListener("mousedown", h); return () => document.removeEventListener("mousedown", h);
+    // v0.183: Esc dong o loc cot (may tinh + tam day dien thoai)
+    const k = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    document.addEventListener("mousedown", h); document.addEventListener("keydown", k);
+    return () => { document.removeEventListener("mousedown", h); document.removeEventListener("keydown", k); };
   }, [onClose]);
-  const ds = Object.keys(n).sort((p, q) => p.localeCompare(q, "vi"));
+  const ds =Object.keys(n).sort((p, q) => p.localeCompare(q, "vi"));
   const apDung = () => {
     if (c.t === "text") onDat(txt.trim() || null);
     else if (c.t === "num" || c.t === "date") onDat(a || b ? [a, b] : null);

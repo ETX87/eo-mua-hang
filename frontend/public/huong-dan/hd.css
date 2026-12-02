@@ -38,3 +38,4 @@ kbd { background: #F3F4F6; border: 1px solid #D1D5DB; border-radius: 4px; paddin
 #phong img { max-width: 100%; max-height: 100%; border-radius: 8px; }
 @media (max-width: 900px) { .khung { grid-template-columns: 1fr; } aside.muc { position: static; border: none; max-height: none; } header.top nav { display: none; } }
 @media print { header.top, aside.muc { display: none; } .khung { display: block; } figure { break-inside: avoid; } }
+.hai { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; } .hai figure { margin: 6px 0 12px; }
