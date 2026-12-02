@@ -40,6 +40,8 @@ Cấu hình hệ thống · ETX nhân sự])
 - **Thẻ tổng hợp không tràn dòng** (v0.185, "mục tiền và mốc bị lỗi tràn"): nhãn bên trái luôn 1 dòng, giá trị dài xuống dòng bên phải; nhiều kho → kho đầu + "+n".
 - **Việc của tôi** (v0.186, "sao tôi không thấy danh sách"): người xem toàn bộ (Admin / Theo dõi tiến độ…) mặc định thấy **Toàn bộ** việc hệ thống, có nút Toàn bộ / Của tôi
   và cột Người đặt; số trên menu Việc tôi phải khớp số dòng trên màn. 4 thẻ việc gọn 2 dòng (tiết kiệm diện tích), thẻ đang chọn viền vàng trên chính thẻ.
+- **Nhật ký xử lý** (v0.188, "thêm công cụ filter và tìm kiếm nội dung cần tìm"): trang PO (khung phải + tab Nhật ký & trao đổi) có ô tìm không dấu, lọc nhóm chọn nhiều,
+  lọc người chọn nhiều, khoảng ngày, số "x / y" và Xoá lọc.
 - **Cột Kho** (v0.187, "các giao diện table bổ sung thêm cột kho sau tên LK"): mọi bảng có linh kiện có cột Kho ngay sau Tên LK (lọc / Excel như cột khác).
   Bảng trong thẻ không được tràn khỏi thẻ — rộng thì cuộn ngang trong thẻ, màn hẹp thì thẻ xếp dọc.
 - **Excel Đơn PO** (v0.184): luôn có cột Mã EO, Mã PO (3TDO), Kho, ID CRM, ID đặt hàng, Ghi chú, Ngày tạo, Ngày ban hành, Ngày DK sớm nhất, Ngày về gần nhất (AMIS),

@@ -11,7 +11,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { Spinner } from "../../components/ui";
 import { ThanhViec, type ViecPhu } from "../../components/ThanhViec";
-import { BangDemo, type CotBang, soVN, ngayVN } from "../../gd/Bang";
+import { BangDemo, type CotBang, soVN, ngayVN, boDau as boDauVN } from "../../gd/Bang";
+import { ChonNhieu } from "../../components/ChonNhieu";
 import { BadgeGd, BadgeTT, Kpi, LuongMoc, MaLoi, TheHop, type MocLuong } from "../../gd/Khoi";
 import { TamTruot, useThanhTren, useToast } from "../../gd/ThanhTren";
 import { laMau } from "../../gd/mau/mau";
@@ -40,7 +41,7 @@ const pctTron = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 type Tab = "lk" | "hv" | "loi" | "yc" | "file" | "nk";
 type Nhom = "duyet" | "capnhat" | "kehoach" | "loi" | "mail" | "binhluan";
 const MAU_NK: Record<Nhom, string> = { duyet: "#ff9500", capnhat: "#0a84ff", kehoach: "#2fb350", loi: "#ff3b30", mail: "#af52de", binhluan: "#6e6e73" };
-const NHOM_NK: [Nhom | "all", string][] = [["all", "Tất cả"], ["duyet", "Duyệt"], ["kehoach", "Kế hoạch"], ["loi", "Lỗi"], ["mail", "Mail & push"], ["binhluan", "Bình luận"]];
+const NHOM_NK: [Nhom, string][] = [["duyet", "Duyệt"], ["capnhat", "Cập nhật"], ["kehoach", "Kế hoạch"], ["loi", "Lỗi"], ["mail", "Mail & push"], ["binhluan", "Bình luận"]];
 const nhomCua = (t: string): Nhom => /SUBMIT|APPROVE|REJECT|REVIEW|ISSUE|RECALL|REQUEST_UPDATE|CANCEL_EO|REOPEN_EO/.test(t) ? "duyet" : /PLAN/.test(t) ? "kehoach" : /GIAI_TRINH|LOI/.test(t) ? "loi" : /MAIL|PUSH/.test(t) ? "mail" : "capnhat";
 const MA_CEO: Record<string, [string, string]> = { LUI: ["201", "Lùi ngày DK ≥ 3 lần"], XA: ["202", "Ngày DK ≥ 30 ngày"], LOI: ["203", "≥ 3 lỗi"] };
 const YC_MAU: Record<string, string> = { HUY_PO: "b-err", HUY_DONG: "b-warn", DOI_MA: "b-info", DOI_SL: "b-vio" };
@@ -79,7 +80,12 @@ export default function TrangPo() {
   const [gtv, setGtv] = useState<number | null>(null);
   const [pushKq, setPushKq] = useState<MailNhac | null>(null);
   const [lh, setLh] = useState<number[] | null>(null);
-  const [nhomNk, setNhomNk] = useState<Nhom | "all">("all");
+  // v0.188 (chu he thong 02/12 "trong nhat ky xu ly, them cong cu filter va tim kiem noi dung can tim"): 1 bo loc dung chung cho khung "Nhat ky xu ly" + tab "Nhat ky & trao doi"
+  const [nkQ, setNkQ] = useState("");
+  const [nkNhom, setNkNhom] = useState<Nhom[]>([]);
+  const [nkNguoi, setNkNguoi] = useState<string[]>([]);
+  const [nkTu, setNkTu] = useState("");
+  const [nkDen, setNkDen] = useState("");
   const [cmt, setCmt] = useState("");
   const [khExcel, setKhExcel] = useState(false);
   useEffect(() => { setChon(new Set()); setTamDong(null); setVd(false); setLocGd(null); }, [id]);
@@ -307,11 +313,35 @@ export default function TrangPo() {
       chinh: g68 && P.issued && P.canEditPlan ? { label: "Push NCC ›", onClick: () => pushNcc(song.filter((r) => (r.chua_dat ?? 0) > 0).map((r) => r.id)) } : null, phu: them };
   }
 
-  // ---------- nhat ky (.ev) ----------
-  const NK = ({ nhom }: { nhom: Nhom | "all" }) => <>{nk.filter((x) => nhom === "all" || x.nhom === nhom).map((x, i) => (
+  // ---------- nhat ky (.ev) + bo loc / tim (v0.188) ----------
+  const tuNk = boDauVN(nkQ).split(/\s+/).filter(Boolean);
+  const nkLoc = nk.filter((x) => (!nkNhom.length || nkNhom.includes(x.nhom)) && (!nkNguoi.length || nkNguoi.includes(x.ai))
+    && (!nkTu || String(x.at).slice(0, 10) >= nkTu) && (!nkDen || String(x.at).slice(0, 10) <= nkDen)
+    && (!tuNk.length || ((h) => tuNk.every((t) => h.includes(t)))(boDauVN(`${x.h} ${x.ai} ${x.text ?? ""}`))));
+  const dangLocNk = !!(nkQ || nkNhom.length || nkNguoi.length || nkTu || nkDen);
+  const xoaLocNk = () => { setNkQ(""); setNkNhom([]); setNkNguoi([]); setNkTu(""); setNkDen(""); };
+  const demNguoiNk = nk.reduce<Record<string, number>>((m, x) => { m[x.ai] = (m[x.ai] ?? 0) + 1; return m; }, {});
+  const boLocNk = (
+    <div className="nkloc">
+      <div className="nkq"><input className="inp" placeholder="Tìm trong nhật ký (không dấu): nội dung, người, mã LK…" value={nkQ} onChange={(e) => setNkQ(e.target.value)} />
+        {nkQ && <button className="icb" title="Xoá ô tìm" onClick={() => setNkQ("")}>×</button>}</div>
+      <div className="nkf">
+        <span className="seg"><button className={nkNhom.length ? "" : "on"} onClick={() => setNkNhom([])}>Tất cả</button>
+          {NHOM_NK.map(([k, l]) => { const n = nk.filter((x) => x.nhom === k).length; return n ? <button key={k} className={nkNhom.includes(k) ? "on" : ""} title="Chọn nhiều nhóm được"
+            onClick={() => setNkNhom((v) => (v.includes(k) ? v.filter((y) => y !== k) : [...v, k]))}><i className="nkc" style={{ background: MAU_NK[k] }} />{l} {n}</button> : null; })}</span>
+        <ChonNhieu width={170} placeholder="Mọi người" title="Người thực hiện" value={nkNguoi} onChange={setNkNguoi}
+          options={Object.entries(demNguoiNk).sort((a, b) => b[1] - a[1]).map(([v, n]) => ({ v, n }))} />
+        <input className="inp nkd" type="date" title="Từ ngày" value={nkTu} onChange={(e) => setNkTu(e.target.value)} />
+        <input className="inp nkd" type="date" title="Đến ngày" value={nkDen} onChange={(e) => setNkDen(e.target.value)} />
+        <span className="muted" style={{ fontSize: 12 }}>{nkLoc.length} / {nk.length}</span>
+        {dangLocNk && <button className="lnk" onClick={xoaLocNk}>Xoá lọc ×</button>}
+      </div>
+    </div>
+  );
+  const NK = () => <>{nkLoc.map((x, i) => (
     <div key={i} className="ev"><i style={{ background: MAU_NK[x.nhom] }} /><div><b style={{ fontWeight: 600 }}>{x.h}</b>
       <div className="w">{x.ai} · {ngayVN(x.at)} {gioPhut(x.at)}</div>{x.text && <div className="w">{x.text}</div>}</div></div>))}
-    {!nk.length && <div className="empty" style={{ padding: 14 }}>Chưa có nhật ký.</div>}</>;
+    {!nkLoc.length && <div className="empty" style={{ padding: 14 }}>{nk.length ? "Không có mục nào khớp bộ lọc / ô tìm." : "Chưa có nhật ký."}</div>}</>;
   const guiBl = async () => {
     if (!cmt.trim()) return;
     try { await api.post(`/eo/${id}/comments`, { noi_dung: cmt.trim() }); setCmt(""); qc.invalidateQueries({ queryKey: ["eo", String(id)] }); } catch { toast("Lỗi gửi bình luận"); }
@@ -365,9 +395,8 @@ export default function TrangPo() {
   if (tab === "nk") tb = <>
     <div className="sec">Nhật ký & trao đổi</div>
     <div className="card" style={{ padding: "6px 18px 10px" }}>
-      <div style={{ display: "flex", gap: 6, flexWrap: "wrap", padding: "10px 0" }}><span className="seg">
-        {NHOM_NK.map(([k, l]) => <button key={k} className={nhomNk === k ? "on" : ""} onClick={() => setNhomNk(k)}>{l}</button>)}</span></div>
-      <NK nhom={nhomNk} />
+      {boLocNk}
+      <NK />
       <div className="cmt" style={{ padding: "12px 0 4px", border: 0 }}><input className="inp" placeholder="Viết bình luận / trao đổi…" value={cmt} onChange={(e) => setCmt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && guiBl()} />
         <button className="btn pri" onClick={guiBl}>Gửi</button></div>
     </div>
@@ -379,7 +408,8 @@ export default function TrangPo() {
       <div className={`wrapd${coJr ? " jr-on" : ""}`}>
         <div style={{ minWidth: 0 }}>{head}{tongHop}{tb}</div>
         {coJr && <aside className="jr"><div className="hd">Nhật ký xử lý<span style={{ flex: 1 }} /><button className="icb" title="Ẩn nhật ký" onClick={() => datJr(false)}>×</button></div>
-          <div className="bd"><NK nhom="all" /></div>
+          <div className="nkjr">{boLocNk}</div>
+          <div className="bd"><NK /></div>
           <div className="cmt"><input className="inp" placeholder="Bình luận…" value={cmt} onChange={(e) => setCmt(e.target.value)} onKeyDown={(e) => e.key === "Enter" && guiBl()} /><button className="btn pri sm" onClick={guiBl}>Gửi</button></div></aside>}
       </div>
       <ThanhViec buoc={dock.buoc} buocXanh={dock.xanh} vaiTro={dock.vai} moTa={dock.moTa} chinh={dock.chinh} phu={dock.phu} />

@@ -85,3 +85,15 @@ body:has(.srch input:focus) .the-noi{display:none}
 .gd-p .viec-the>.vc{min-width:0}
 .gd-p .note+.viec-the{margin-top:10px}
 @media (max-width:979px){.gd-p .vc.gon .r{white-space:normal}.gd-p .vc.gon .h{font-size:13px}}
+/* v0.188 nhat ky xu ly: o tim + loc (nhom chon nhieu, nguoi, khoang ngay) */
+.gd-p .nkloc{display:grid;gap:8px;padding:10px 0;border-bottom:1px solid #f0f0f3;margin-bottom:4px}
+.gd-p .nkq{position:relative}
+.gd-p .nkq .inp{width:100%;padding-right:34px}
+.gd-p .nkq .icb{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+.gd-p .nkf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.gd-p .nkf .seg{flex-wrap:wrap;max-width:100%}
+.gd-p .nkf .nkc{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:1px}
+.gd-p .nkf .nkd{width:140px;padding-top:6px;padding-bottom:6px}
+.gd-p .jr .nkjr{padding:0 16px}
+.gd-p .jr .nkjr .nkf .nkd{width:calc(50% - 3px)}
+@media (max-width:979px){.gd-p .nkf .nkd{width:calc(50% - 3px)}.gd-p .nkf .seg{overflow:visible}}

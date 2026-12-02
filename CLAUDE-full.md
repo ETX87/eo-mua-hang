@@ -1013,3 +1013,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   tab hv: thêm `ten` + `kho` warehouse_name), `pages/DonHang.tsx` (chuyển `kho` lên sau `ten`), `gd/CotLoi.tsx` (DongLoi.kho; LoiTheoPo lấy `dong.kho`, ViPham lấy `l.kho`),
   `pages/ViecCuaToiDemo.tsx` (`v.kho`), `pages/amis/AmisImport.tsx` ChuaKhop (`warehouse_name`).
 - `pages/amis/AmisImport.tsx` NhapAmis: lưới 2 thẻ `repeat(auto-fit, minmax(min(100%, 560px), 1fr))`, Card `minWidth:0; overflowX:auto`.
+
+## 02/12/2026 — v0.188: Nhật ký xử lý — ô tìm + bộ lọc
+
+- `pages/eo/TrangPo.tsx`: state `nkQ`, `nkNhom: Nhom[]`, `nkNguoi`, `nkTu`, `nkDen` (thay `nhomNk` chọn 1) → `nkLoc`; khối `boLocNk` dùng ở `.jr` (bọc `.nkjr`) và tab nk; `NK` không còn tham số.
+  `NHOM_NK` thêm "capnhat", bỏ "all". Người = `ChonNhieu` (components/ChonNhieu) với số đếm.
+- `gd/bo-sung.css`: `.nkloc`, `.nkq`, `.nkf`, `.nkc` (chấm màu nhóm), `.nkd` (ô ngày), `.jr .nkjr`.

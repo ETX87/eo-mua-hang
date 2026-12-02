@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.188: Nhật ký xử lý — ô tìm + bộ lọc
+
+- Yêu cầu (nguyên văn): "trong nhật ký xử lý, thêm công cụ filter và tìm kiếm nội dung cần tìm".
+- Trang PO — khung **Nhật ký xử lý** (cột phải, màn ≥ 1500px) và tab **Nhật ký & trao đổi** dùng chung 1 bộ lọc: ô tìm không dấu (nội dung, người, mã LK, nhiều từ = phải có đủ),
+  nhóm **chọn nhiều** có màu + số (Duyệt · Cập nhật · Kế hoạch · Lỗi · Mail & push · Bình luận; trước chỉ chọn 1 và thiếu "Cập nhật"), người thực hiện (chọn nhiều, có số),
+  khoảng ngày từ – đến, "x / y" + "Xoá lọc ×"; không khớp → "Không có mục nào khớp bộ lọc / ô tìm".
+- Kiểm thử: typecheck; dữ liệu mẫu 1680px: khung phải tìm "push" 1/9, "tran minh" (không dấu) 4/9; tab nhật ký chọn Kế hoạch 2/9, thêm Lỗi 3/9; điện thoại 390 không tràn ngang.
+- Câu hỏi kèm "đã xem được ảnh giải trình chưa? gửi tôi 1 mã giải trình có ảnh": phiên làm việc không được phép đọc CSDL bản thật nên chưa lấy được mã GT có ảnh —
+  hướng dẫn tự tra: Lỗi PO › Sổ giải trình › cột "Ảnh" sắp giảm dần / lọc từ 1 → bấm dòng → khối "Ảnh minh họa".
+
 ## 02/12/2026 — v0.187: Cột Kho sau Tên LK ở mọi bảng linh kiện + sửa tràn bảng màn Nhập AMIS
 
 - Yêu cầu (nguyên văn): "1. các giao diện table bổ sung thêm cột kho sau tên LK." · "bug giao diện:" (ảnh màn Nhập AMIS: bảng "AMIS chưa ghép được EO" tràn ra ngoài thẻ).
