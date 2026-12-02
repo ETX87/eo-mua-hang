@@ -139,6 +139,9 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Việc của tôi (v0.186)**: phạm vi mặc định = Toàn bộ với người xem toàn bộ theo dõi (`xemToanBoTheoDoi`), Của tôi với người khác (backend quyết định). Số menu:
+  Giải trình lỗi = số dòng có lỗi chờ giải trình trong phạm vi (`/viec-can-lam` theo_doi › "Lỗi chờ giải trình (dòng)"; không có thì lỗi của bạn), Nhập ngày DK / Push / Quá ngày DK
+  như cũ, Tất cả việc = tổng 6 mục con (gồm duyệt yêu cầu, PO chờ duyệt).
 - **Lọc theo mốc trên trang PO (v0.185)**: bấm mốc Gx = dòng LK có giai đoạn hiện tại = Gx hoặc có lỗi gắn bước Gx; tab Lỗi = lỗi gắn bước Gx. Chỉ lọc hiển thị.
 - **Tìm nhanh (v0.184)**: `GET /api/xem/tim-nhanh?q=` (tài khoản đã duyệt, ≥ 2 ký tự, mỗi nhóm ≤ 6): PO theo eo_code / approval_code / tiêu đề / id; mã LK theo part_code / part_code_goc / part_name;
   ID CRM (`eo_item.crm_id`); ID đặt hàng (`eo_item.order_id` hoặc id dòng); NCC (dòng đang hiệu lực); chứng từ AMIS chưa hủy theo doc_no. So khớp LIKE (không bỏ dấu).

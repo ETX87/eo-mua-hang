@@ -74,3 +74,14 @@ body:has(.srch input:focus) .the-noi{display:none}
 .gd-p .box dt{white-space:nowrap;padding-right:14px}
 .gd-p .box dd{overflow-wrap:anywhere}
 .gd-p .locmoc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:8px 12px;border-radius:12px;background:var(--brand-soft);font-size:13px}
+/* v0.186 Viec cua toi: the viec gon 2 dong, vien chon tren chinh the, bo khoang trong tren */
+.gd-p .viec-the{margin-bottom:4px}
+.gd-p .vc.on{box-shadow:0 0 0 2px var(--brand),var(--shadow)}
+.gd-p .vc.gon{padding:10px 14px;gap:2px;justify-content:center}
+.gd-p .vc.gon .h{align-items:center;font-size:13.5px}
+.gd-p .vc.gon .h b{font-size:20px;line-height:1.1}
+.gd-p .vc.gon .r{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gd-p .vc.gon .r b{color:var(--ink7);font-weight:650}
+.gd-p .viec-the>.vc{min-width:0}
+.gd-p .note+.viec-the{margin-top:10px}
+@media (max-width:979px){.gd-p .vc.gon .r{white-space:normal}.gd-p .vc.gon .h{font-size:13px}}

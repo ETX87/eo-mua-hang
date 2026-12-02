@@ -38,6 +38,8 @@ Cấu hình hệ thống · ETX nhân sự])
 - **Trang PO — bấm mốc để lọc** (v0.185, "cho phép ấn vào ô tròn trên thanh quy trình để tạo filter cho danh sách bên dưới"): bấm ô tròn G1…G8 = lọc tab Linh kiện (dòng đang ở
   bước đó + dòng có lỗi ở bước đó) / tab Lỗi (lỗi của bước đó); dải "Đang lọc … · Bỏ lọc ×"; bấm lại = bỏ lọc.
 - **Thẻ tổng hợp không tràn dòng** (v0.185, "mục tiền và mốc bị lỗi tràn"): nhãn bên trái luôn 1 dòng, giá trị dài xuống dòng bên phải; nhiều kho → kho đầu + "+n".
+- **Việc của tôi** (v0.186, "sao tôi không thấy danh sách"): người xem toàn bộ (Admin / Theo dõi tiến độ…) mặc định thấy **Toàn bộ** việc hệ thống, có nút Toàn bộ / Của tôi
+  và cột Người đặt; số trên menu Việc tôi phải khớp số dòng trên màn. 4 thẻ việc gọn 2 dòng (tiết kiệm diện tích), thẻ đang chọn viền vàng trên chính thẻ.
 - **Excel Đơn PO** (v0.184): luôn có cột Mã EO, Mã PO (3TDO), Kho, ID CRM, ID đặt hàng, Ghi chú, Ngày tạo, Ngày ban hành, Ngày DK sớm nhất, Ngày về gần nhất (AMIS),
   kể cả khi cột đang ẩn trên bảng.
 - **AMIS** (v0.182): 3 tab — Nhập & đối chiếu (các bước 1-2-3), Chứng từ chưa khớp (Hủy CT có lý do), Lô đã nhập (Hủy lô có lý do).

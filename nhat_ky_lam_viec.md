@@ -4,6 +4,20 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.186: Việc của tôi — hiện đủ danh sách cho quản lý, thẻ gọn, sửa lỗi khung thẻ
+
+- Yêu cầu (nguyên văn): "1. giao diện bị bug, 2. Thu gọn các ô thông tin này lại để tiết kiệm diện tích. đẩy cao lên 1 chút ben trên trống hơi nhiều" ·
+  "3. sao tôi không thấy danh sách" (ảnh: menu Tất cả việc 437, Nhập ngày DK 42, Quá ngày DK 15 nhưng 4 thẻ = 0, bảng trống).
+- **Nguyên nhân không thấy danh sách**: từ v0.181 màn mới chỉ gọi `/viec-cua-toi?pham_vi=toi` (dòng CHÍNH MÌNH đặt) trong khi số trên menu (`/viec-can-lam`) với người xem
+  toàn bộ (Admin / Theo dõi tiến độ…) đếm TOÀN HỆ THỐNG; ngoài ra "Tất cả việc" cộng mọi loại việc (CEO, AMIS, tài khoản…) và "Giải trình lỗi" = lỗi của riêng mình.
+- **Sửa**: màn mặc định **Toàn bộ** với người có quyền xem toàn bộ (người khác backend vẫn chỉ trả việc của mình) + nút **Toàn bộ / Của tôi** trên thanh trên (`?pv=toi`)
+  + cột **Người đặt** khi xem toàn bộ. Số menu Việc tôi lấy cùng nguồn với màn: Giải trình lỗi = dòng có lỗi chờ giải trình (theo phạm vi xem), Tất cả việc = tổng các mục con
+  (CEO, AMIS, tài khoản chờ duyệt… vẫn ở Tổng quan · Việc của bạn).
+- **Bug giao diện**: viền vàng thẻ đang chọn nằm ở khung bọc ngoài nên lệch khỏi thẻ và các thẻ cao thấp khác nhau → viền nằm trên chính thẻ, thẻ bằng nhau.
+- **Thẻ gọn**: mỗi thẻ 2 dòng (tên + số · các số phụ nối trên 1 dòng), bỏ khoảng trống trên; điện thoại số phụ tự xuống dòng, không tràn ngang.
+- Kiểm thử: typecheck; local dữ liệu thật: nút Toàn bộ / Của tôi gọi đúng `pham_vi`, cột Người đặt, menu Tất cả việc = tổng mục con; dữ liệu mẫu 1440 / 1280 / 390 (ảnh);
+  so ảnh demo: Tổng quan không đổi, màn Việc lệch demo 6–8% do thu gọn thẻ theo yêu cầu (chấp nhận).
+
 ## 02/12/2026 — (tài liệu, không đổi code): bổ sung SRS_tong_hop.md cho v0.177–v0.185
 
 - Yêu cầu (nguyên văn): "nhớ theo logic tạo các file md rồi push lên etx87".

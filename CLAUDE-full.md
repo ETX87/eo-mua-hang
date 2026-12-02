@@ -998,3 +998,11 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `gd/Khoi.tsx` `LuongMoc({ ds, chon, onChon })`: có onChon → `.st.bam` (con trỏ tay), mốc đang lọc `.st.loc` (vòng sáng + gạch chân tên).
 - `pages/eo/TrangPo.tsx`: state `locGd` (reset khi đổi PO), `lkLoc` / `loiLoc`, dải `.locmoc` (không dùng `.fsum` vì demo ẩn `.fsum` trên máy tính); `khoGon`.
 - `gd/bo-sung.css`: `.gd-p .box dl{grid-template-columns:auto minmax(0,1fr)}`, `dt` nowrap, `dd` overflow-wrap:anywhere; `.flow .st.bam/.loc`; `.locmoc`.
+
+## 02/12/2026 — v0.186: Việc của tôi — phạm vi Toàn bộ / Của tôi, thẻ gọn
+
+- `pages/ViecCuaToiDemo.tsx`: `pv` (`?pv=toi`, mặc định `tat_ca`) → `/viec-cua-toi?pham_vi=`; tab thanh trên chỉ khi `toan_bo`; cột `nguoi` (Người đặt) khi toàn bộ;
+  thẻ `TheViec gon on` trong `.g4.viec-the`; bấm thẻ giữ `pv`.
+- `gd/Khoi.tsx` `TheViec` thêm `gon`, `on`. `gd/bo-sung.css`: `.vc.on`, `.vc.gon`, `.viec-the`.
+- `components/AppShell.tsx` `demCua("viec:*")`: gt từ theo_doi chi_tiet "Lỗi chờ giải trình", tong = tổng gt + dk + push + qdk + yc + duyet (nút lưới điện thoại vẫn dùng tổng mọi việc).
+- So ảnh `viec` lệch demo 6–8% (thẻ gọn theo yêu cầu chủ hệ thống) — không chụp lại ảnh chuẩn demo.

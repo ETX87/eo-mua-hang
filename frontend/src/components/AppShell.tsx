@@ -123,8 +123,11 @@ export function AppShell({ children }: { children: ReactNode }) {
     if (k.startsWith("viec:")) {
       if (!viec.data) return null;
       const t = k.slice(5);
-      return t === "tong" ? viec.data.tong : t === "gt" ? vKey("vi_pham")?.count ?? 0 : t === "dk" ? vCt("Cần nhập ngày dự kiến") : t === "push" ? vCt("Cần push")
-        : t === "qdk" ? vCt("Quá ngày dự kiến") : t === "yc" ? vKey("yeu_cau")?.count ?? 0 : t === "duyet" ? vKey("duyet")?.count ?? 0
+      // v0.186: so menu Viec toi = CUNG nguon man Viec cua toi - gt = dong co loi cho giai trinh (theo pham vi xem, nhu bang); "Tat ca viec" = tong cac muc con
+      // (truoc: tong = MOI loai viec he thong (CEO, AMIS, tai khoan...) va gt = loi cua rieng ban -> menu 437 ma bang trong)
+      const gt = vKey("theo_doi") ? vCt("Lỗi chờ giải trình") : vKey("vi_pham")?.count ?? 0;
+      const con = { gt, dk: vCt("Cần nhập ngày dự kiến"), push: vCt("Cần push"), qdk: vCt("Quá ngày dự kiến"), yc: vKey("yeu_cau")?.count ?? 0, duyet: vKey("duyet")?.count ?? 0 };
+      return t === "tong" ? Object.values(con).reduce((x, y) => x + y, 0) : t in con ? con[t as keyof typeof con]
         : t === "amis_ck" ? vKey("amis_khong_eo")?.count ?? 0 : 0;
     }
     if (k === "so_gt") return soGtQ.data ? soGtQ.data.rows.length : null;

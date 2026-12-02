@@ -16,11 +16,13 @@ export function Kpi({ l, v, s, cls, onClick }: { l: ReactNode; v: ReactNode; s?:
   );
 }
 
-export function TheViec({ l, c, cam, dong, onClick }: { l: ReactNode; c: number; cam?: boolean; dong: [ReactNode, ReactNode][]; onClick?: () => void }) {
+/** v0.186: gon = 2 dong (tieu de + so · cac dong phu noi tren 1 dong) cho man Viec cua toi; on = the dang chon (vien vang tren chinh the) */
+export function TheViec({ l, c, cam, dong, onClick, gon, on }: { l: ReactNode; c: number; cam?: boolean; dong: [ReactNode, ReactNode][]; onClick?: () => void; gon?: boolean; on?: boolean }) {
   return (
-    <div className="vc" onClick={onClick} role="button">
+    <div className={`vc${gon ? " gon" : ""}${on ? " on" : ""}`} onClick={onClick} role="button" aria-pressed={on}>
       <div className="h">{l}<b className={cam ? "cam" : ""}>{c}</b></div>
-      {dong.map(([a, b], i) => <div key={i} className="r"><span>{a}</span><b>{b}</b></div>)}
+      {gon ? <div className="r">{dong.map(([a, b], i) => <span key={i}>{i > 0 && " · "}{a} <b>{b}</b></span>)}</div>
+        : dong.map(([a, b], i) => <div key={i} className="r"><span>{a}</span><b>{b}</b></div>)}
     </div>
   );
 }
