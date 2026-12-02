@@ -132,6 +132,18 @@ export function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
       <div className="g3" style={{ gridTemplateColumns: "repeat(3,1fr)", gap: 10 }}>
         <Kpi l="Đặt" v={soVN(x.dat)} /><Kpi l="Đã về" v={soVN(x.ve)} cls="ok" /><Kpi l="Thiếu" v={soVN(x.thieu)} cls={x.thieu > 0 ? "cam" : ""} />
       </div>
+      {/* v0.193 (chu he thong 02/12 "mo UI chi tiet len van hien thieu thong tin co ban de doc"): thong tin co ban cua don dat */}
+      <div className="sec">Thông tin đơn</div>
+      <TheHop tieuDe={null} dong={[
+        ["PO", <span title={eo.tieu_de ?? ""}>{po}{eo.tieu_de ? <span className="muted"> · {eo.tieu_de}</span> : null}</span>],
+        ["Người đặt", ten(eo.created_by) || "—"],
+        ["Ngày tạo · ban hành", `${ngayVN(eo.created_at)} · ${eo.issued_at ? ngayVN(eo.issued_at) : "chưa ban hành"}`],
+        ["Lý do phát sinh", r.reason || "—"],
+        ["ID CRM", r.crm_id || "—"],
+        ["ID đặt hàng", r.order_id || "—"],
+        ["Đơn giá · thành tiền", r.don_gia_du_kien ? `${soVN(r.don_gia_du_kien)} · ${soVN(r.don_gia_du_kien * (r.current_qty ?? 0))} đ` : "—"],
+        ["Ghi chú", r.ghi_chu || "—", "", "dam"],
+      ]} />
       <div className="sec">3 loại ngày</div>
       <TheHop tieuDe={null} dong={[["Ngày NCC cam kết", ngayVN(t.ngay_nm_cam_ket)], ["Ngày dự kiến (hiện tại)", ngayVN(x.dk), x.dk && x.dk < today ? "red" : ""],
         ["Số lần lùi ngày DK", t.so_lan_lui ?? 0], ["Hạn nhập / cập nhật", ngayVN(t.han_cap_nhat_lai ?? t.han_ngay_du_kien), "", "dam"]]} />

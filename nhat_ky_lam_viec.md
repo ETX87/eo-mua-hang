@@ -4,6 +4,13 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.193: Tấm đơn hàng (chi tiết 1 dòng LK) thêm khối "Thông tin đơn"
+
+- Yêu cầu (nguyên văn): "2. mở UI chi tiết lên vẫn hiện thiếu thông tin cơ bản để đọc" (ảnh tấm đơn hàng 3003030299 — chỉ có 3 ô số, 3 loại ngày, lỗi, công cụ).
+- Thêm khối **Thông tin đơn** ngay dưới 3 ô số: PO (mã + tiêu đề), Người đặt, Ngày tạo · ban hành, Lý do phát sinh, ID CRM, ID đặt hàng, Đơn giá · thành tiền, Ghi chú.
+- Thẻ "Trình duyệt đang chặn thông báo" ẩn khi đang mở tấm trượt (trước đè lên nội dung tấm).
+- Kiểm thử: typecheck; local PO #9 dòng đầu: khối hiện "PO 3TDO-000002 · Mua linh kiện bảo hành tháng 10/2026 - Kho Đà Nẵng · Người đặt · Ngày tạo · ban hành 13/10/2026 · 13/10/2026…".
+
 ## 02/12/2026 — v0.192: Menu Đơn PO — PO tồn trên cùng, PO tổng cuối nhóm
 
 - Yêu cầu (nguyên văn): "PO tồn ưu tiên ở trên, PO tổng dưới cùng ds".

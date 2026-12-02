@@ -105,3 +105,4 @@ body:has(.srch input:focus) .the-noi{display:none}
 .gd-p .chip.qchip{background:var(--brand-soft);color:var(--brand-dk)}
 .gd-p .gtxem .nd.du{-webkit-line-clamp:unset;display:block}
 .gd-p .o-gon{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
+body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
