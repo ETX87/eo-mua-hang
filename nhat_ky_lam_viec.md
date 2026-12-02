@@ -13,6 +13,7 @@
 - Kiểm thử: typecheck; dữ liệu mẫu 1680px: khung phải tìm "push" 1/9, "tran minh" (không dấu) 4/9; tab nhật ký chọn Kế hoạch 2/9, thêm Lỗi 3/9; điện thoại 390 không tràn ngang.
 - Câu hỏi kèm "đã xem được ảnh giải trình chưa? gửi tôi 1 mã giải trình có ảnh": phiên làm việc không được phép đọc CSDL bản thật nên chưa lấy được mã GT có ảnh —
   hướng dẫn tự tra: Lỗi PO › Sổ giải trình › cột "Ảnh" sắp giảm dần / lọc từ 1 → bấm dòng → khối "Ảnh minh họa".
+- **Đã lên bản thật** 02/12/2026 15:26 · version ce22668e · commit 6ed34d6. Từ đây chủ hệ thống cho phép tự commit + push + deploy, không chờ duyệt bản xem thử ("tự động commit push deploy cho tôi").
 
 ## 02/12/2026 — v0.187: Cột Kho sau Tên LK ở mọi bảng linh kiện + sửa tràn bảng màn Nhập AMIS
 
