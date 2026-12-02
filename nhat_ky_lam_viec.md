@@ -13,6 +13,7 @@
   Sửa: cột co được + bảng cuộn ngang trong thẻ + màn hẹp (< ~1180px vùng nội dung) tự xếp dọc.
 - Kiểm thử: typecheck; trình duyệt tự động: Nhập AMIS 1440 / 1280 không tràn ngang (bề rộng trang = màn), 2 thẻ xếp dọc ở 1280; trang PO + LK tồn (dữ liệu mẫu) tiêu đề
   cột "Mã LK · Tên LK · Kho · …". So ảnh demo các màn có bảng linh kiện lệch thêm do cột Kho mới theo yêu cầu (chấp nhận).
+- **Đã lên bản thật** 02/12/2026 15:11 · version 8ec03216 · commit fefab1d (chủ hệ thống duyệt "Deploy v0.187").
 
 ## 02/12/2026 — Ghi nhận đưa lên bản thật (deploy) v0.182 → v0.186
 
