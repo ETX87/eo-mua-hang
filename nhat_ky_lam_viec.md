@@ -10,6 +10,7 @@
 - Thêm khối **Thông tin đơn** ngay dưới 3 ô số: PO (mã + tiêu đề), Người đặt, Ngày tạo · ban hành, Lý do phát sinh, ID CRM, ID đặt hàng, Đơn giá · thành tiền, Ghi chú.
 - Thẻ "Trình duyệt đang chặn thông báo" ẩn khi đang mở tấm trượt (trước đè lên nội dung tấm).
 - Kiểm thử: typecheck; local PO #9 dòng đầu: khối hiện "PO 3TDO-000002 · Mua linh kiện bảo hành tháng 10/2026 - Kho Đà Nẵng · Người đặt · Ngày tạo · ban hành 13/10/2026 · 13/10/2026…".
+- **Đã lên bản thật** 02/12/2026 18:43 · version a9be08ec · commit 54a9338.
 
 ## 02/12/2026 — v0.192: Menu Đơn PO — PO tồn trên cùng, PO tổng cuối nhóm
 
