@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — (tài liệu, không đổi code): bổ sung SRS_tong_hop.md cho v0.177–v0.185
+
+- Yêu cầu (nguyên văn): "nhớ theo logic tạo các file md rồi push lên etx87".
+- Rà bộ tài liệu: nhật ký / TONG_HOP_LOGIC / CLAUDE-full đã cập nhật đủ từng đợt v0.177–v0.185; **SRS_tong_hop.md còn dừng ở 01/12** → bổ sung: yêu cầu "giống 100% demo"
+  và tiêu chí nghiệm thu so ảnh, menu hiện hành, tìm nhanh toàn hệ thống, bấm mốc lọc trên trang PO, thẻ tổng hợp không tràn, cột Excel Đơn PO, AMIS 3 tab,
+  yêu cầu điện thoại, hướng dẫn sử dụng theo giao diện mới, thẻ thông báo đẩy.
+- Đẩy `origin` + `etx87` (ghi rõ etx87).
+
 ## 02/12/2026 — v0.185: Bấm mốc luồng PO để lọc + thẻ "Tiền & mốc" không tràn dòng
 
 - Yêu cầu (nguyên văn): "3. cho phép ấn vào ô tròn trên thanh quy trình để tạo filter cho danh sách bên dưới, mục tiền và mốc bị lỗi tràn xong => fix lại tên cho gọn

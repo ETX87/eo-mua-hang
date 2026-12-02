@@ -1,6 +1,6 @@
 # SRS tổng hợp — App EO Mua hàng
 
-> Đặc tả yêu cầu **đã chốt** (theo code + `CLAUDE.md` tới 18/11/2026). Logic chi tiết: `TONG_HOP_LOGIC.md`; quyền:
+> Đặc tả yêu cầu **đã chốt** (theo code + `CLAUDE.md`, cập nhật tới v0.185 — 02/12/2026). Logic chi tiết: `TONG_HOP_LOGIC.md`; quyền:
 > `../PERMISSION_SPEC.md`; quy tắc theo dõi: `../THEO_DOI_LINH_KIEN_DAT.md`.
 
 ## 1. Mục tiêu
@@ -20,7 +20,27 @@ Ai cũng xem được mọi dữ liệu; quyền chỉ áp lên thao tác.
 > **v0.174**: chi tiết PO là trang riêng + thanh việc ghim đáy; **phiếu yêu cầu thay đổi đơn** (Hủy PO / Hủy dòng / Đổi mã tương đương / Giảm SL) — người tạo /
 > KH cung ứng gửi (lý do + ảnh), người duyệt mua duyệt, hệ thống tự áp dụng; chờ duyệt tạm dừng tính lỗi; menu Đơn PO › Yêu cầu thay đổi.
 
-(menu v0.129: Việc của tôi · Tổng quan › [Tổng quan · Điều hành · Báo cáo đặt LK] · Đơn PO › [Theo PO · Theo LK · PO chờ tôi · PO tồn CEO · PO cảnh báo · Lỗi đối tác · Lỗi nội bộ] · Vi phạm & GT › [Cần giải trình · Vi phạm · Đã xử lý · Lỗi đối tác · Lỗi nội bộ · Tổng hợp theo mã lỗi · Bảng mã lỗi] · Nhập AMIS · Cài đặt)
+> **Giống 100% bản demo đã duyệt (v0.177–v0.183, chủ hệ thống 01–02/12/2026 "giao diện sau chỉnh sửa phải giống 100% mẫu demo")**: demo `demo-full-eo-mua-hang.html`
+> là bản gốc duy nhất — CSS + cấu trúc HTML chép từ demo (`frontend/src/gd/`), mọi màn dựng từ thành phần dùng chung (bảng Excel, thẻ số, luồng mốc, thẻ tổng hợp, tấm trượt,
+> thanh việc ghim đáy). Nghiệm thu bằng so ảnh với dữ liệu mẫu ở 3 khổ 1440 · 1280 · 390 (≤ 1% điểm ảnh khác, trừ phần đã chấp nhận: form có trường thật khác demo,
+> ma trận quyền thật, nút demo chưa có chức năng). Chức năng app có mà demo không có → ≡ BỘ LỌC, thanh việc, ⋯ hoặc "▾ Xem chi tiết" / `?cu=1` (bản đầy đủ cũ).
+> Phần chi tiết các màn ở bảng dưới là yêu cầu nghiệp vụ (vẫn đúng); vị trí menu / nút theo khung mới.
+
+(menu hiện hành, v0.177: **Tổng quan** › [Tổng quan · Điều hành (8 tab) · Báo cáo đặt LK: Giai đoạn đơn hàng · Tiến độ tuần (KH KRF) · Lũy kế năm] · **Việc tôi** › [Tất cả việc ·
+theo loại việc] · **Lỗi PO** › [Theo PO / giai đoạn / linh kiện / mã lỗi / ai lỗi · Lỗi đối tác · Lỗi nội bộ · Cần giải trình · Sắp hết hạn GT · Tính vi phạm · Giải trình & nhắc ·
+Đã xử lý · Sổ giải trình · Bảng mã lỗi] · **Đơn PO** › [PO tồn · LK tồn · PO chờ tôi · Yêu cầu thay đổi · PO tồn CEO · PO chờ giải trình · PO sắp hết hạn GT · PO tính vi phạm ·
+PO cần chú ý · Kế hoạch tuần KRF · + Tạo EO mới] · **AMIS** › [Nhập & đối chiếu · Chứng từ chưa khớp · Lô đã nhập] · **Cài đặt** (Admin) › [Người dùng · Phân quyền · Danh mục ·
+Cấu hình hệ thống · ETX nhân sự])
+
+- **Tìm nhanh toàn hệ thống** (v0.184, chủ hệ thống 02/12/2026 "nút tìm kiếm ở góc trên bên phải sẽ hỗ trợ tìm kiếm nhanh toàn hệ thống và trả về kết quả như mã linh kiện,
+  mã PO, mã id.... theo danh sách để người dùng chọn"): ô tìm trên thanh trên (mọi màn) gõ ≥ 2 ký tự → danh sách chia nhóm PO · Mã linh kiện · ID CRM · ID đặt hàng (kể cả id dòng
+  "EOI-n") · NCC · Chứng từ AMIS; chọn bằng chuột / chạm hoặc ↑ ↓ + Enter → mở trang PO / popup mã LK / popup dòng đơn hàng / Đơn PO lọc NCC. Ô tìm vẫn lọc bảng trang đang mở.
+- **Trang PO — bấm mốc để lọc** (v0.185, "cho phép ấn vào ô tròn trên thanh quy trình để tạo filter cho danh sách bên dưới"): bấm ô tròn G1…G8 = lọc tab Linh kiện (dòng đang ở
+  bước đó + dòng có lỗi ở bước đó) / tab Lỗi (lỗi của bước đó); dải "Đang lọc … · Bỏ lọc ×"; bấm lại = bỏ lọc.
+- **Thẻ tổng hợp không tràn dòng** (v0.185, "mục tiền và mốc bị lỗi tràn"): nhãn bên trái luôn 1 dòng, giá trị dài xuống dòng bên phải; nhiều kho → kho đầu + "+n".
+- **Excel Đơn PO** (v0.184): luôn có cột Mã EO, Mã PO (3TDO), Kho, ID CRM, ID đặt hàng, Ghi chú, Ngày tạo, Ngày ban hành, Ngày DK sớm nhất, Ngày về gần nhất (AMIS),
+  kể cả khi cột đang ẩn trên bảng.
+- **AMIS** (v0.182): 3 tab — Nhập & đối chiếu (các bước 1-2-3), Chứng từ chưa khớp (Hủy CT có lý do), Lô đã nhập (Hủy lô có lý do).
 
 - **Lỗi theo PO** (v0.138, Giám đốc 27/11/2026 "1s phải biết ngay mắc lỗi gì… lỗi đối tác / nội bộ… lọc theo mã lỗi… đơn giản hoá"): 1 màn duy nhất,
   mỗi PO 1 dòng: giai đoạn · thiếu · đáp ứng (về / đặt) · số lần lỗi đối tác · nội bộ · lỗi gì (mã × lần) · ai lỗi (× lần) · cần GT / vi phạm. 4 cách xem
@@ -92,7 +112,10 @@ Ai cũng xem được mọi dữ liệu; quyền chỉ áp lên thao tác.
   quy đổi 24h = 8h làm việc. Chỉ áp dụng từ 19/11/2026 — lỗi ghi trước giữ hạn cũ. Chỉ số hoạt động (im lặng, thúc NCC 7 ngày) vẫn theo ngày lịch.
 - Số trên Tổng quan phải khớp danh sách khi bấm vào.
 - Bộ lọc cá nhân lưu trên máy người dùng (Đơn PO: ★ Đã lưu, đặt 1 bộ làm mặc định khi mở).
-- Hướng dẫn sử dụng HTML theo vai trò ở `/huong-dan/` (nút 📘 Hướng dẫn), có ảnh minh hoạ thao tác.
+- Hướng dẫn sử dụng HTML theo vai trò ở `/huong-dan/` (nút 📘 Hướng dẫn), có ảnh minh hoạ thao tác — ảnh chụp từ giao diện mới bằng dữ liệu mẫu (không lộ dữ liệu thật),
+  có mục "Giao diện mới" (5W1H + bảng chỗ cũ → chỗ mới) (v0.183).
+- **Điện thoại** (v0.183): mọi màn không tràn ngang; bảng thành thẻ có tick chọn; thanh việc chỉ hiện nút chính, nút khác ở ⋯; tấm trượt từ dưới lên; ô lọc cột đóng bằng Esc / nền mờ.
+- Thẻ mời bật / bật lại thông báo đẩy nằm trên thanh việc (không che nút), ẩn khi đang gõ ô tìm.
 - Đơn PO có cột Đối tác (1 tên / "Nhiều đối tác") và nút Giải trình hàng loạt cho các PO đang lọc (tick vi phạm cùng loại → giải trình chung).
 - R1 chưa có ngày dự kiến được ghi lại mỗi thứ 3 / thứ 6 tới khi có ngày dự kiến. Tên giai đoạn: G5 "Chờ ngày DK", G6 "Chờ giao hàng".
 - Ca CEO chia 3 mức độ hot (rất hot / giảm hot / đã xong, gồm cả ca đã về đủ) có màu, số đếm, lọc; API đọc trả kèm mức.
