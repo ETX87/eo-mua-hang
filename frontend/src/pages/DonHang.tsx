@@ -320,6 +320,7 @@ function DanhSach() {
   const rows = moc ? base.filter((r) => r.gd_hien_tai === moc) : base;
   const today = homNay();
   const lienKet = Object.entries(loc).filter(([k, v]) => v && LOC_LIEN_KET[k] && !(k === "gd" && tachDs(v).length <= 1)).map(([k, v]) => ({ k, l: LOC_LIEN_KET[k](v) }));
+  const gon = (v: string) => (v ? <span className="o-gon" title={v}>{v}</span> : "—");
   const cotDl: CotBang<Row>[] = [
     { k: "po", l: "PO", t: "text", v: (r) => r.ma_phe_duyet || r.eo_code, r: (r) => <span className="lk mono">{r.ma_phe_duyet || r.eo_code}</span>, m: "title" },
     { k: "ma", l: "Mã LK", t: "text", v: (r) => r.part_code, r: (r) => <b>{r.part_code}</b>, m: "sub" },
@@ -337,7 +338,11 @@ function DanhSach() {
     { k: "loi", l: "Lỗi", t: "set", v: (r) => (loiCua.get(r.item_id)?.length ? loiCua.get(r.item_id)!.map((l) => l.ma.slice(6)) : "Không"), m: "badge",
       r: (r) => (loiCua.get(r.item_id)?.length ? loiCua.get(r.item_id)!.map((l, i) => <MaLoi key={i} ma={l.ma} ncc={l.ben === "NCC"} ten={l.ten} />) : "—") },
     // moi cot cua man cu (an mac dinh - bat o Cot ▾)
-    ...defs.filter((d) => !["ma_phe_duyet", "part_code", "part_name", "kho", "doi_tac", "so_luong_dat", "con_thieu", "nguoi_tao"].includes(d.k))
+    // v0.191 (chu he thong 02/12 "thieu cac cot thong tin nhu ghi chu ..."): hien san Ghi chu, ID CRM, ID dat hang (khoa moi -> hien ca voi nguoi da luu Cot)
+    { k: "gcDl", l: "Ghi chú", t: "text", v: (r) => r.ghi_chu ?? "", r: (r) => gon(r.ghi_chu ?? "") },
+    { k: "crmDl", l: "ID CRM", t: "text", v: (r) => r.id_crm ?? "" },
+    { k: "datDl", l: "ID đặt hàng", t: "text", v: (r) => r.id_dat_hang ?? "" },
+    ...defs.filter((d) => !["ma_phe_duyet", "part_code", "part_name", "kho", "doi_tac", "so_luong_dat", "con_thieu", "nguoi_tao", "ghi_chu", "id_crm", "id_dat_hang"].includes(d.k))
       .map((d) => ({ k: `x_${d.k}`, l: d.l, t: "text" as const, v: (r: Row) => d.get(r) ?? "", r: d.render ? (r: Row) => d.render!(r) : undefined })),
   ];
   const anMacDinh = cotDl.filter((c) => c.k.startsWith("x_")).map((c) => c.k);

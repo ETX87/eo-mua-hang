@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 02/12/2026 — v0.191: Hiện sẵn cột Ghi chú / ID CRM / ID đặt hàng ở bảng PO và đơn LK
+
+- Yêu cầu (nguyên văn): "thiếu các cột thông tin như ghi chú trong thông tin PO hơn đơn LK".
+- **Trang PO › Linh kiện** và **Đơn PO › LK tồn**: hiện sẵn 3 cột **Ghi chú** (ghi chú dòng, dài thì "…" rê chuột xem đủ), **ID CRM**, **ID đặt hàng** (trước: ẩn trong "Cột ▾" hoặc không có).
+- **Danh sách PO** (PO tổng / PO tồn / PO chờ tôi / cảnh báo): hiện sẵn **Kho** + **Ghi chú** (ghi chú PO + ghi chú các dòng); Mã EO, 3TDO, ID CRM, ID đặt hàng, ngày về vẫn ẩn (bật ở Cột ▾, luôn có trong Excel).
+- Sửa kèm: bảng PO ở **Điều hành** (Điểm nóng / Theo PO / Duyệt treo) từ v0.184 lỡ hiện thêm 7 cột Excel → ẩn lại cho gọn như demo.
+- Dùng khoá cột mới nên người đã lưu "Cột ▾" trước đây vẫn thấy cột mới.
+- Kiểm thử: typecheck; local: tiêu đề cột trang PO "… Đơn giá · Ghi chú · ID CRM · ID đặt hàng", LK tồn "… Lỗi · Ghi chú · ID CRM · ID đặt hàng", PO tổng "… Tiền DK · Kho · Ghi chú",
+  Điều hành Theo PO trở lại 11 cột gốc.
+
 ## 02/12/2026 — v0.190: Menu Đơn PO thêm "PO tổng"
 
 - Yêu cầu (nguyên văn): "Menu đơn PO thiếu thẻ PO tổng".

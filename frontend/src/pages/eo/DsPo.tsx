@@ -93,7 +93,7 @@ export default function DsPo() {
       {man.ghiChu && <div className={`note${man.ghiChu[0] ? " " + man.ghiChu[0] : ""}`} style={{ marginBottom: 14 }}>{man.ghiChu[1]}</div>}
       <DaiLuong tieuDe="Tiến trình PO" defs={MOC} dem={dem} loi={loi} chon={moc} onChon={setMoc} />
       <BangDemo id={`po-${chip}`} tieuDe={man.l} cot={cot} dong={dong} bam={moPo} tenFile={`PO_${chip}`}
-        anMacDinh={["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet", "maEo", "ma3tdo", "kho", "crm", "idDat", "gc", "veCuoi"]}
+        anMacDinh={["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet", "maEo", "ma3tdo", "crm", "idDat", "veCuoi"]}
         chon={man.chon ? chon : undefined} onChon={man.chon ? setChon : undefined}
         tongTxt={(rs) => tien(rs.reduce((s, r) => s + (r.tien_dk ?? 0), 0)) + (soBoLoc(bl) ? ` · ${soBoLoc(bl)} bộ lọc khác` : "")}
         congCu={<>
@@ -153,10 +153,12 @@ export function cotDsPo(): CotBang<any>[] {
     // v0.184 (chu he thong 02/12 "file excel tai ve them cot ma PO, Kho, ID CRM, ID Dat hang, ghi chu, ngay tao, ngay..."): an tren bang, LUON co trong Excel
     { k: "maEo", l: "Mã EO", t: "text", v: (r) => r.eo_code ?? "", xls: true },
     { k: "ma3tdo", l: "Mã PO (3TDO)", t: "text", v: (r) => r.approval_code ?? "", xls: true },
-    { k: "kho", l: "Kho", t: "set", v: (r) => r.kho ?? [], xls: true },
+    { k: "khoPo", l: "Kho", t: "set", v: (r) => r.kho ?? [], xls: true },
     { k: "crm", l: "ID CRM", t: "text", v: (r) => r.crm ?? [], xls: true },
     { k: "idDat", l: "ID đặt hàng", t: "text", v: (r) => r.id_dat ?? [], xls: true },
-    { k: "gc", l: "Ghi chú", t: "text", v: (r) => [r.ghi_chu, ...(r.ghi_chu_dong ?? [])].filter(Boolean).join(" | "), xls: true },
+    // v0.191: Ghi chu (PO + dong) + Kho hien san tren bang (khoa moi)
+    { k: "gcPo", l: "Ghi chú", t: "text", v: (r) => [r.ghi_chu, ...(r.ghi_chu_dong ?? [])].filter(Boolean).join(" | "), xls: true,
+      r: (r) => { const v = [r.ghi_chu, ...(r.ghi_chu_dong ?? [])].filter(Boolean).join(" | "); return v ? <span className="o-gon" title={v}>{v}</span> : "—"; } },
     { k: "veCuoi", l: "Ngày về gần nhất (AMIS)", t: "date", v: (r) => r.ngay_ve_cuoi ?? "", xls: true },
   ];
 }

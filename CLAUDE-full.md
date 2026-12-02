@@ -1029,3 +1029,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 ## 02/12/2026 — v0.190: Menu Đơn PO › PO tổng
 
 - `lib/nav.ts`: mục `{ to: "/eo?chip=tat_ca", label: "PO tổng", icon: "file", dem: "tat_ca", con: mocCua("tat_ca", true) }` đầu nhóm "Theo dõi". `pages/eo/DsPo.tsx` MAN.tat_ca nhãn "PO tổng".
+
+## 02/12/2026 — v0.191: Cột Ghi chú / ID CRM / ID đặt hàng hiện sẵn
+
+- `pages/eo/TrangPo.tsx` cột `gcLk`, `crmLk`, `datLk` (bỏ `gc` ẩn cũ); `pages/DonHang.tsx` cột `gcDl`, `crmDl`, `datDl` (loại `ghi_chu`, `id_crm`, `id_dat_hang` khỏi nhóm cột cũ `x_*`);
+  `pages/eo/DsPo.tsx` khoá `khoPo`, `gcPo` (hiện), `pages/DieuHanhDemo.tsx` `AN_PO` thêm các cột Đơn PO. Class `.o-gon` (cắt "…" 220px, title đầy đủ).
+

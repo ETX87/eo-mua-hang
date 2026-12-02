@@ -212,12 +212,15 @@ export default function TrangPo() {
     { k: "loi", l: "Lỗi", t: "set", v: (x) => (x.loi.length ? x.loi.map((l: any) => String(l.ma_loi).slice(6)) : "Không"), m: "badge",
       r: (x) => (x.loi.length ? x.loi.map((l: any, i: number) => <span key={l.id}>{i > 0 && " "}<MaLoi ma={l.ma_loi} ncc={l.ben === "NCC"} ten={l.ten_ma} /><BadgeTT t={l.tt} /></span>) : "—") },
     { k: "gia", l: "Đơn giá", t: "num", al: "r", r: (x) => tien(x.gia) },
+    // v0.191: hien san Ghi chu, ID CRM, ID dat hang cua dong (khoa moi)
+    { k: "gcLk", l: "Ghi chú", t: "text", v: (x) => x.r.ghi_chu ?? "", r: (x) => (x.r.ghi_chu ? <span className="o-gon" title={x.r.ghi_chu}>{x.r.ghi_chu}</span> : "—") },
+    { k: "crmLk", l: "ID CRM", t: "text", v: (x) => x.r.crm_id ?? "" },
+    { k: "datLk", l: "ID đặt hàng", t: "text", v: (x) => x.r.order_id ?? "" },
     // cot them (an mac dinh - bat o Cot ▾)
     { k: "ncc", l: "Đối tác", t: "set", v: (x) => x.r.supplier ?? "" },
     { k: "nm", l: "Ngày NM cam kết", t: "date", v: (x) => x.t?.ngay_nm_cam_ket ?? "" },
     { k: "lui", l: "Lùi ngày DK", t: "num", al: "r", v: (x) => x.t?.so_lan_lui ?? 0 },
     { k: "ceo", l: "Cấp CEO", t: "set", v: (x) => (x.t?.ceo_ly_do?.length ? x.t.ceo_ly_do.join(" · ") : "—") },
-    { k: "gc", l: "Ghi chú", t: "text", v: (x) => x.r.ghi_chu ?? "" },
   ];
   const chonDong = [...chon].map(Number).filter((k) => itemBy.has(k));
   // loc theo moc: dong dang o moc do + dong co loi phat sinh o moc do; tab Loi: loi cua moc do
@@ -381,7 +384,7 @@ export default function TrangPo() {
   </>;
 
   let tb: ReactNode = null;
-  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["poMa", "ncc", "nm", "lui", "ceo", "gc"]}
+  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["poMa", "ncc", "nm", "lui", "ceo"]}
     chon={chon} onChon={setChon} bam={(x) => setTamDong(x.id)} tenFile={`PO_${tieuDe}`}
     chanCot={(rs) => ({ dat: soVN(rs.reduce((s, x) => s + x.dat, 0)), ve: soVN(rs.reduce((s, x) => s + x.ve, 0)), thieu: soVN(rs.reduce((s, x) => s + x.thieu, 0)) })} />;
   if (tab === "hv") tb = <BangDemo id="pd-hv" tieuDe="Phiếu nhập MISA của PO" cot={cotHv} dong={phieu} khoa={(x: any) => x.r.id} trong="Chưa có phiếu nhập MISA."
