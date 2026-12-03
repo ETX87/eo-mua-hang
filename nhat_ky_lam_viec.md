@@ -25,6 +25,7 @@
   **📅 Nhập ngày DK hàng loạt** (gộp dòng đang hiệu lực của tối đa 40 PO đã ban hành vào bảng nhập kế hoạch hàng loạt), ⇪ Import kế hoạch Excel, 📅 Kế hoạch tuần KRF.
 - Kiểm thử: typecheck; local: thanh trên 6 màn × 1440 / 1280 không tràn; Lỗi theo PO (mẫu) thẻ gọn + công cụ trên thanh trên; trang PO 7 tab hiện lại đủ; menu Việc tôi đúng thứ tự;
   tab Kế hoạch về (PO #9: 5 đợt); danh sách PO tick 1 PO → Nhập ngày DK hàng loạt mở đúng dòng, Giải trình hàng loạt đúng phạm vi; rà điện thoại không lỗi; kit skill biên dịch 0 lỗi.
+- **Đã lên bản thật** 03/12/2026 21:14 · version 39a02ca1 · commit 180e553.
 
 ## 03/12/2026 — (không đổi mã app): tách bộ giao diện thành skill dùng chung `khung-giao-dien-3t`
 
