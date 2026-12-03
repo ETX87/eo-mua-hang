@@ -12,11 +12,12 @@ import { Spinner } from "../../components/ui";
 import { ThanhViec } from "../../components/ThanhViec";
 import { BangDemo, type CotBang, soVN, ngayVN } from "../../gd/Bang";
 import { BadgeGd, DaiLuong } from "../../gd/Khoi";
-import { useThanhTren, useToast } from "../../gd/ThanhTren";
+import { useThanhTren, useToast, TamTruot } from "../../gd/ThanhTren";
 import { NganBoLoc, BO_LOC_TRONG, soBoLoc, type GtBoLoc } from "../../gd/BoLoc";
 import { ten } from "../../lib/format";
 import { useGoiYDong } from "../../lib/goiY";
-import { ApprovalActionModal } from "./eoActions";
+import { ApprovalActionModal, BulkPlanModal } from "./eoActions";
+import { KeHoachExcelModal } from "../donhang/KeHoachExcelModal";
 import { GiaiTrinhHangLoatModal } from "./GiaiTrinhHangLoat";
 import { NutCongNhiemVu } from "./NutCongNhiemVu";
 import { homNay, tenGd } from "./TamDongPo";
@@ -27,7 +28,7 @@ const MAN: Record<string, { l: string; ghiChu?: [string, string]; chon?: boolean
   po_cho_gt: { l: "PO chờ giải trình", gt: true }, po_qua_han: { l: "PO sắp hết hạn GT", gt: true }, po_tinh_vp: { l: "PO tính vi phạm" },
   po_do: { l: "PO cần chú ý", ghiChu: ["", "Cảnh báo — chưa chắc có lỗi: cấp CEO, quá ngày DK, trễ nhập ngày DK, im lặng ≥ 7 ngày."] },
   // nhom cu (link tu man khac) - van mo duoc
-  tat_ca: { l: "PO tổng" }, nhap_cua_toi: { l: "Nháp / bị trả về của tôi" }, dang_tham_dinh: { l: "Đang thẩm định" }, cho_duyet_cuoi: { l: "Chờ duyệt mua" },
+  tat_ca: { l: "Tất cả PO" }, sau_bh_cho_toi: { l: "Chờ duyệt thêm LK", ghiChu: ["blue", "Dòng linh kiện thêm sau ban hành đang chờ bạn (người duyệt mua của PO) duyệt — bấm PO, mở dòng có nhãn \"Thêm sau BH · chờ duyệt\" để duyệt / từ chối."] }, nhap_cua_toi: { l: "Nháp / bị trả về của tôi" }, dang_tham_dinh: { l: "Đang thẩm định" }, cho_duyet_cuoi: { l: "Chờ duyệt mua" },
   da_ban_hanh: { l: "Đã ban hành (còn chờ hàng)" }, done: { l: "Đủ hàng" }, sau_bh_cho: { l: "Có dòng thêm sau BH chờ duyệt" }, po_im_lang: { l: "PO im lặng ≥ 7 ngày" },
   po_loi_cho: { l: "PO có lỗi chờ giải trình", gt: true }, po_ceo: { l: "PO cấp CEO" }, loi_doi_tac: { l: "Lỗi đối tác (chưa xử lý)" }, loi_noi_bo: { l: "Lỗi nội bộ (chưa xử lý)" },
   tu_choi_huy: { l: "Từ chối / Đã hủy" },
@@ -52,6 +53,8 @@ export default function DsPo() {
   const [chon, setChon] = useState<Set<string | number>>(new Set());
   const [duyet, setDuyet] = useState<{ row: any; action: string } | null>(null);
   const [gtLoat, setGtLoat] = useState(false);
+  const [ndkLoat, setNdkLoat] = useState(false);
+  const [khExcel, setKhExcel] = useState(false);
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
   const goiY = useGoiYDong();
   const khoQ = useQuery({ queryKey: ["dm-kho"], queryFn: () => api.get<any[]>("/danh-muc/kho") });
@@ -76,6 +79,7 @@ export default function DsPo() {
   const choToi = chip === "cho_toi_duyet";
   const coPhieu = dong.filter((r) => r.phieu_cho_toi_id);
   const daChon = dong.filter((r) => chon.has(r.id) && r.phieu_cho_toi_id);
+  const chonPo = dong.filter((r) => chon.has(r.id));
   const duyetLoat = async (action: "approve" | "reject") => {
     let comment: string | undefined;
     if (action === "reject") { comment = prompt(`Lý do từ chối ${daChon.length} PO:`) ?? undefined; if (!comment?.trim()) return; }
@@ -94,12 +98,20 @@ export default function DsPo() {
       <DaiLuong tieuDe="Tiến trình PO" defs={MOC} dem={dem} loi={loi} chon={moc} onChon={setMoc} />
       <BangDemo id={`po-${chip}`} tieuDe={man.l} cot={cot} dong={dong} bam={moPo} tenFile={`PO_${chip}`}
         anMacDinh={["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet", "maEo", "ma3tdo", "crm", "idDat", "veCuoi"]}
-        chon={man.chon ? chon : undefined} onChon={man.chon ? setChon : undefined}
+        chon={chon} onChon={setChon}
         tongTxt={(rs) => tien(rs.reduce((s, r) => s + (r.tien_dk ?? 0), 0)) + (soBoLoc(bl) ? ` · ${soBoLoc(bl)} bộ lọc khác` : "")}
-        congCu={<>
-          {choToi && <NutCongNhiemVu />}
-          {man.gt && <button className="btn sm xls" onClick={() => setGtLoat(true)}>Giải trình hàng loạt</button>}
-        </>} />
+        congCu={choToi ? <NutCongNhiemVu /> : undefined} />
+      {/* v0.195 (chu he thong 03/12 "o man hinh danh sach PO thieu cac button va chuc nang giai trinh hang loat, nhap ngay du kien hang loat... (dang co o ban cu)") */}
+      {!choToi && (chonPo.length ? (
+        <ThanhViec buoc={`Đã chọn ${chonPo.length} PO`} buocXanh vaiTro="PO" moTa="Giải trình / nhập ngày DK cho các PO đã tick"
+          chinh={{ label: `✎ Giải trình hàng loạt (${chonPo.length} PO) ›`, onClick: () => setGtLoat(true) }}
+          phu={[{ label: "📅 Nhập ngày DK hàng loạt", onClick: () => setNdkLoat(true) }, { label: "Bỏ chọn", onClick: () => setChon(new Set()) }]} />
+      ) : (
+        <ThanhViec buoc={man.l} vaiTro="KH cung ứng" moTa="Tick PO để làm hàng loạt — không tick = áp cho mọi PO đang lọc"
+          chinh={dong.length ? { label: "✎ Giải trình hàng loạt ›", onClick: () => setGtLoat(true) } : null}
+          phu={[{ label: "📅 Nhập ngày DK hàng loạt", onClick: () => setNdkLoat(true) }, { label: "⇪ Import kế hoạch Excel", onClick: () => setKhExcel(true) },
+            { label: "📅 Kế hoạch tuần KRF", onClick: () => nav("/don-hang/ke-hoach-tuan") }]} />
+      ))}
       {choToi && (daChon.length ? (
         <ThanhViec buoc={`Đã chọn ${daChon.length}`} buocXanh vaiTro="PO" moTa="Thao tác áp cho mọi mục đã chọn"
           chinh={{ label: `Duyệt ${daChon.length} PO ›`, onClick: () => duyetLoat("approve") }}
@@ -113,7 +125,10 @@ export default function DsPo() {
         nhom={[["kho", "Kho", khoDs], ["ncc", "Đối tác", goiY.data?.doi_tac ?? []], ["ly", "Lý do phát sinh", goiY.data?.ly_do ?? []]]}
         ngay={NGAY} co={[["cuaToi", "Chỉ đơn của tôi"]]} />}
       {duyet && <ApprovalActionModal act={duyet} onClose={() => setDuyet(null)} onDone={() => { setDuyet(null); qc.invalidateQueries(); }} />}
-      {gtLoat && <GiaiTrinhHangLoatModal params={p} moTa={`${man.l}: ${dong.length} PO`} onClose={() => { setGtLoat(false); qc.invalidateQueries(); }} />}
+      {gtLoat && <GiaiTrinhHangLoatModal params={p} ids={(chonPo.length ? chonPo : dong).map((r) => r.id)} moTa={`${man.l}: ${(chonPo.length ? chonPo : dong).length} PO${chonPo.length ? " đã tick" : " đang lọc"}`}
+        onClose={() => { setGtLoat(false); qc.invalidateQueries(); }} />}
+      {ndkLoat && <NgayDkHangLoatPo ids={(chonPo.length ? chonPo : dong).map((r) => r.id)} onClose={() => setNdkLoat(false)} onSaved={(n) => { setNdkLoat(false); setChon(new Set()); qc.invalidateQueries(); toast(`Đã lưu kế hoạch ${n} dòng`); }} />}
+      {khExcel && <KeHoachExcelModal onClose={() => setKhExcel(false)} onDone={() => qc.invalidateQueries()} />}
     </div>
   );
 }
@@ -162,3 +177,31 @@ export function cotDsPo(): CotBang<any>[] {
     { k: "veCuoi", l: "Ngày về gần nhất (AMIS)", t: "date", v: (r) => r.ngay_ve_cuoi ?? "", xls: true },
   ];
 }
+
+/**
+ * v0.195 NHAP NGAY DK HANG LOAT nhieu PO (tu danh sach PO): lay cac dong dang hieu luc cua PO DA BAN HANH (toi da 40 PO) roi dung lai
+ * BulkPlanModal (luu /plans/bulk theo tung eo_item_id - khong phu thuoc PO); ten dong ghi kem ma PO de phan biet.
+ */
+function NgayDkHangLoatPo({ ids, onClose, onSaved }: { ids: number[]; onClose: () => void; onSaved: (n: number) => void }) {
+  const ds = ids.slice(0, 40);
+  const q = useQuery({
+    queryKey: ["ndk-hang-loat", ds.join(",")],
+    queryFn: async () => {
+      const rs = await Promise.all(ds.map((id) => api.get<any>(`/eo/${id}`).catch(() => null)));
+      const items: any[] = [], plans: any[] = [];
+      for (const d of rs) {
+        if (!d?.eo || d.eo.trang_thai !== "ISSUED") continue;
+        const ma = d.eo.approval_code || d.eo.eo_code;
+        for (const i of d.items as any[]) if (i.line_status === "ACTIVE") items.push({ ...i, part_name: `${ma} · ${i.part_name ?? ""}` });
+        plans.push(...(d.plans as any[]));
+      }
+      return { items, plans, boQua: ds.length - rs.filter((d) => d?.eo?.trang_thai === "ISSUED").length };
+    },
+  });
+  if (q.isLoading) return <TamTruot tieuDe="Nhập ngày DK hàng loạt" onClose={onClose}><Spinner /></TamTruot>;
+  if (!q.data?.items.length) return <TamTruot tieuDe="Nhập ngày DK hàng loạt" onClose={onClose}>
+    <div className="note">Không có dòng nào để nhập: chỉ PO đã ban hành mới lập kế hoạch hàng về{ids.length > 40 ? " (tối đa 40 PO mỗi lần — tick bớt)" : ""}.</div></TamTruot>;
+  return <BulkPlanModal po={`${ds.length - q.data.boQua} PO${q.data.boQua ? ` (bỏ qua ${q.data.boQua} PO chưa ban hành)` : ""}`} items={q.data.items} plans={q.data.plans}
+    onClose={onClose} onSaved={onSaved} />;
+}
+

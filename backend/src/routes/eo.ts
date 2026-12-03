@@ -106,6 +106,8 @@ const CHIP_EO: Record<string, (r: DongEo, n: NguCanh) => boolean> = {
   da_ban_hanh: (r) => r.trang_thai === "ISSUED" && !r.xong,
   done: (r) => r.xong,
   sau_bh_cho: (r) => r.trang_thai === "ISSUED" && r.so_dong_cho_duyet > 0,
+  // v0.195 menu Viec toi "Cho duyet them LK": dong them sau ban hanh dang cho CHINH toi (nguoi duyet mua cua PO)
+  sau_bh_cho_toi: (r, n) => r.trang_thai === "ISSUED" && r.final_approver_email === n.email && r.so_dong_cho_duyet > 0,
   tu_choi_huy: (r) => ["REJECTED", "CANCELLED"].includes(r.trang_thai),
   // v0.084 (bang dieu hanh): PO co dong DO / im lang >= 7 ngay / co loi cho giai trinh - chi dong trong pham vi theo doi
   po_do: (r) => (r.dh?.do ?? 0) > 0,

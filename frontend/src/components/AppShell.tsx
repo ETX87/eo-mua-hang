@@ -126,7 +126,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       // v0.186: so menu Viec toi = CUNG nguon man Viec cua toi - gt = dong co loi cho giai trinh (theo pham vi xem, nhu bang); "Tat ca viec" = tong cac muc con
       // (truoc: tong = MOI loai viec he thong (CEO, AMIS, tai khoan...) va gt = loi cua rieng ban -> menu 437 ma bang trong)
       const gt = vKey("theo_doi") ? vCt("Lỗi chờ giải trình") : vKey("vi_pham")?.count ?? 0;
+      const vDuyet = (dau: string) => vKey("duyet")?.chi_tiet?.find((x) => x.label.startsWith(dau))?.count ?? 0;
       const con = { gt, dk: vCt("Cần nhập ngày dự kiến"), push: vCt("Cần push"), qdk: vCt("Quá ngày dự kiến"), yc: vKey("yeu_cau")?.count ?? 0, duyet: vKey("duyet")?.count ?? 0 };
+      if (t === "td") return vDuyet("Thẩm định");
+      if (t === "sbh") return vDuyet("Dòng thêm sau ban hành");
       return t === "tong" ? Object.values(con).reduce((x, y) => x + y, 0) : t in con ? con[t as keyof typeof con]
         : t === "amis_ck" ? vKey("amis_khong_eo")?.count ?? 0 : 0;
     }
@@ -234,8 +237,11 @@ export function AppShell({ children }: { children: ReactNode }) {
             )}
             <div className="sp" />
             {tren?.sau}
+            {/* v0.195: o cong cu bang chinh (ten + so dong + Bo loc / Cot / Excel) - gd/ThanhTren useChiemTb */}
+            {/* trang co tab chu tren thanh tren (trang PO: 7 tab) -> uu tien tab, cong cu bang o lai ngay tren bang */}
+            {!tabsTren && <div className="tb-tren" id="tb-tren" />}
             <NutTaiLai />
-            <button className="rl" title="Giải thích số liệu & cách nhập" onClick={() => setTam("giaithich")}>? Giải thích</button>
+            <button className="rl gt" title="Giải thích số liệu & cách nhập" onClick={() => setTam("giaithich")}>? Giải thích</button>
             <label className="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg>
               <input placeholder="Tìm PO / mã LK / ID CRM / NCC…" value={q} aria-autocomplete="list"
                 onChange={(e) => { setQ(e.target.value); setTnMo(true); setTnChi(0); }} onFocus={() => setTnMo(true)} onBlur={() => setTnMo(false)}

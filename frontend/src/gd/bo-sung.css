@@ -106,3 +106,24 @@ body:has(.srch input:focus) .the-noi{display:none}
 .gd-p .gtxem .nd.du{-webkit-line-clamp:unset;display:block}
 .gd-p .o-gon{display:inline-block;max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:bottom}
 body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
+
+/* v0.195 cong cu bang chinh tren thanh tren (tim / loc o tren, tac dong / xac nhan o thanh viec day) */
+.gd .tb-tren{display:flex;align-items:center;min-width:0;flex:0 1 auto}
+.gd .tb-tren:empty{display:none}
+.gd .tb-noi{display:flex;align-items:center;gap:6px;min-width:0;white-space:nowrap}
+.gd .tb-noi .sec{margin:0;font-size:11.5px;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.gd .tb-noi .cnt{font-size:12px;color:var(--ink5);margin-right:4px}
+.gd .tb-noi .btn.sm{min-height:28px;padding:3px 10px;font-size:12.5px}
+.gd-p .tbar.tbar-gon{margin:10px 2px 8px}
+@media (max-width:1400px){.gd .tb-noi .sec{display:none}.gd .srch input{width:170px}}
+@media (max-width:979px){.gd .tb-tren{display:none}}
+/* v0.195 (chu he thong 03/12 "cac o thong tin so card thu gon lai, uu tien hien thi cac table danh sach"): the so gon */
+.gd-p .kpi{padding:9px 14px;border-radius:14px}
+.gd-p .kpi b{font-size:21px;line-height:1.15;margin-top:1px}
+.gd-p .kpi .s{font-size:11.5px}
+.gd-p .g4,.gd-p .g3{gap:10px}
+/* thanh tren co tab chu (trang PO) + o cong cu bang: tab co lai va cuon ngang, cong cu giu nguyen */
+.gd .tb-tren{flex:none}
+@media (max-width:1400px){.gd .top .rl.gt{font-size:0;padding-left:8px;padding-right:8px}.gd .top .rl.gt::before{content:"?";font-size:14px;font-weight:600}}
+.gd .top .ttl{flex:0 100 auto;min-width:145px}
+.gd .top .tabs{flex:0 1 auto}

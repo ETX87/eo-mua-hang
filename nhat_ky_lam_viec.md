@@ -4,6 +4,28 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 03/12/2026 — v0.195: Công cụ lọc lên thanh trên, thẻ số gọn, menu Chờ tôi duyệt, tab Kế hoạch về, giải trình / nhập ngày DK hàng loạt ở danh sách PO
+
+- Yêu cầu (nguyên văn): "1. PO chờ tôi duyệt ưu tiên lên trên, thêm PO chờ thẩm định, chờ duyệt thêm lk 2. các công cụ tìm kiếm. filter đang hiện ở giữa giao diện, nút dẩy lên header
+  trên cùng (các công cụ tác động, xác nhận... hiện ở bottom, công cụ tìm kiếm, lọc... hiện ở top baner => lưu và skill giao diện chung 3. Các ô thông tin số card thu gọn lại, ưu tiên
+  hiện thị các table danh sách=> lưu và skill giao diện chung 4. vùng 1 +2 đẩy lên top banner 5. po tổng => đổi tên thành "Tất cả" 6. kiểm tra mảng dữ liệu "đơn kế hoạch show kế hoạch
+  theo tuần như thế nào? cách nhập như thế nào" trên giao diện mới? hiện tại tôi chỉ thấy dự kiến và kế hoạch về lần đầu 7. ở màn hình danh sách PO thiếu các button và chức năng
+  giải trình hàng loạt, nhập ngày dự kiến hàng loạt... (đang có ở bản cũ)".
+- **1. Menu Việc tôi**: nhóm **Chờ tôi duyệt** đứng đầu — PO chờ tôi duyệt · **PO chờ thẩm định** (mốc G2) · **Chờ duyệt thêm LK** (dòng thêm sau ban hành chờ chính bạn, nhóm PO mới
+  `sau_bh_cho_toi`) · Duyệt yêu cầu hủy / đổi mã; sau đó nhóm Theo loại việc. Số đếm tách từ `/viec-can-lam` (Thẩm định / Duyệt mua / Dòng thêm sau ban hành).
+- **2 + 4. Công cụ lọc lên thanh trên**: bảng chính của mỗi màn đưa tên bảng + "x / y dòng" + ☆ Bộ lọc · Cột ▾ · ↓ Excel lên thanh trên (máy tính); chip đang lọc + nút tác động
+  (Thêm, Đồng bộ…) ở lại ngay trên bảng; bảng nhảy lên sát thẻ số. Trang PO (7 tab trên thanh trên) giữ công cụ ngay trên bảng để không mất tab; tiêu đề co trước tab.
+  Quy tắc chung: tìm / lọc ở trên, tác động / xác nhận ở thanh việc đáy — đã ghi vào skill `khung-giao-dien-3t`.
+- **3. Thẻ số gọn** (mọi màn): đệm 9×14px, số 21px, khoảng cách 10px — dành chỗ cho bảng. Ghi vào skill.
+- **5.** Menu Đơn PO "PO tổng" → **"Tất cả"** (tiêu đề "Tất cả PO").
+- **6. Kế hoạch theo tuần**: trang PO thêm tab **Kế hoạch về**: ghi chú 2 loại kế hoạch + cách nhập (Theo ngày: tấm dòng LK › Kế hoạch nhiều đợt / Kế hoạch theo ngày nhiều dòng /
+  Import Excel · Theo tuần (đơn KH tháng KRF): "Kế hoạch tuần KRF" lưới tuần × LK, mẫu Excel theo tuần); bảng **Kế hoạch theo tuần** (mỗi LK 1 dòng, mỗi tuần 1 cột SL, dòng cộng)
+  khi PO có kế hoạch tuần; bảng **Các đợt kế hoạch** (loại, tuần, ngày dự kiến, SL, ngày NCC cam kết, ghi chú, người / lúc nhập); nút mở thẳng Kế hoạch tuần KRF của PO (`?eo=`).
+- **7. Danh sách PO**: mọi danh sách cho tick; thanh việc: không tick = áp mọi PO đang lọc, có tick = PO đã tick — **✎ Giải trình hàng loạt** (mở bảng vi phạm chờ GT của các PO đó),
+  **📅 Nhập ngày DK hàng loạt** (gộp dòng đang hiệu lực của tối đa 40 PO đã ban hành vào bảng nhập kế hoạch hàng loạt), ⇪ Import kế hoạch Excel, 📅 Kế hoạch tuần KRF.
+- Kiểm thử: typecheck; local: thanh trên 6 màn × 1440 / 1280 không tràn; Lỗi theo PO (mẫu) thẻ gọn + công cụ trên thanh trên; trang PO 7 tab hiện lại đủ; menu Việc tôi đúng thứ tự;
+  tab Kế hoạch về (PO #9: 5 đợt); danh sách PO tick 1 PO → Nhập ngày DK hàng loạt mở đúng dòng, Giải trình hàng loạt đúng phạm vi; rà điện thoại không lỗi; kit skill biên dịch 0 lỗi.
+
 ## 03/12/2026 — (không đổi mã app): tách bộ giao diện thành skill dùng chung `khung-giao-dien-3t`
 
 - Yêu cầu (nguyên văn): "tạo skill cho giao diện này để dùng chung cho tất cả các dự án claude sau này".

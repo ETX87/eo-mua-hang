@@ -18,11 +18,17 @@ type L = Record<string, any>;
 interface Vp { khoa: string; x: L; ds: L[] }
 const LOAI: Record<string, string> = { R5: "Chậm duyệt (người duyệt)", R1: "Chưa có ngày DK (8h/16h LV)", R3: "Không push NCC (thứ 2/4)", R4: "Quá ngày DK không cập nhật", TAY: "Lỗi ghi tay" };
 
-export function GiaiTrinhHangLoatModal({ params, moTa, onClose }: { params: URLSearchParams; moTa: string; onClose: () => void }) {
+/** v0.195: ids = chi cac PO nay (PO da tick / dang loc tren man moi) - bo qua goi /eo theo params */
+export function GiaiTrinhHangLoatModal({ params, moTa, onClose, ids: idsCho }: { params: URLSearchParams; moTa: string; onClose: () => void; ids?: number[] }) {
   const qc = useQueryClient();
   const q = useQuery({
-    queryKey: ["gt-hang-loat", params.toString()],
+    queryKey: ["gt-hang-loat", params.toString(), idsCho?.join(",") ?? ""],
     queryFn: async () => {
+      if (idsCho) {
+        const vp0 = await api.get<{ rows: L[]; co_the_gt: boolean }>("/vi-pham");
+        const s0 = new Set(idsCho);
+        return { soPo: idsCho.length, coTheGt: vp0.co_the_gt, rows: vp0.rows.filter((l) => s0.has(l.eo_id) && l.trang_thai === "CHO_GIAI_TRINH") };
+      }
       const p = new URLSearchParams(params);
       p.set("limit", "500");
       const ids = new Set<number>();

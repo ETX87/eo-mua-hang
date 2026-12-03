@@ -55,18 +55,19 @@ app.get("/", async (c) => {
     chi_tiet: [{ label: "Bị trả về / rút về sửa", count: nhap.tra_ve ?? 0 }, { label: "Nháp chưa gửi", count: nhap.n - (nhap.tra_ve ?? 0) }] });
 
   // 2. Viec can duyet (giong /approvals/count)
+  // v0.195: tach tham dinh (REVIEW) / duyet mua (FINAL) - menu Viec toi "PO cho tham dinh", "Cho duyet them LK"
   const [pa, pi] = await Promise.all([
     db.prepare(
-      `SELECT COUNT(*) n FROM eo_approval a JOIN eo_submission s ON s.id = a.submission_id
+      `SELECT COUNT(*) n, SUM(a.step_type = 'REVIEW') td, SUM(a.step_type = 'FINAL') dm FROM eo_approval a JOIN eo_submission s ON s.id = a.submission_id
        WHERE a.approver_email = ? AND a.status = 'PENDING' AND s.status = 'PENDING'`,
-    ).bind(u.email).first<{ n: number }>(),
+    ).bind(u.email).first<{ n: number; td: number | null; dm: number | null }>(),
     db.prepare(
       `SELECT COUNT(*) n FROM eo_item i JOIN eo e ON e.id = i.eo_id
        WHERE ${CHO_DUYET_SAU_BH_SQL("i")} AND e.trang_thai = 'ISSUED' AND e.final_approver_email = ?`,
     ).bind(u.email).first<{ n: number }>(),
   ]);
   if ((pa?.n ?? 0) + (pi?.n ?? 0) > 0) out.push({ key: "duyet", to: "/eo?chip=cho_toi_duyet", label: "Phiếu chờ bạn duyệt", count: (pa?.n ?? 0) + (pi?.n ?? 0),
-    chi_tiet: [{ label: "Thẩm định / duyệt mua", count: pa?.n ?? 0 }, { label: "Dòng thêm sau ban hành", count: pi?.n ?? 0 }] });
+    chi_tiet: [{ label: "Thẩm định", count: pa?.td ?? 0 }, { label: "Duyệt mua", count: pa?.dm ?? 0 }, { label: "Dòng thêm sau ban hành", count: pi?.n ?? 0 }] });
 
   // 2b. v0.174 phieu yeu cau thay doi don (huy / doi ma / giam SL) cho toi duyet - qua 8h LV = da thanh loi R5 (do)
   const yc = (await db.prepare(

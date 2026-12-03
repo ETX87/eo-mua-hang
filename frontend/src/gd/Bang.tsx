@@ -7,9 +7,9 @@
  *  - chon nhieu (chon): o tick dau dong + "chon tat ca"; trang doc ds da chon de doi thanh viec.
  * Bang phan trang phia server: truyen `ngoai` (dong da loc san) - dot sau.
  */
-import { Fragment, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { gocGd, KhungCtx, TamTruot, useTimKiem, useToast } from "./ThanhTren";
+import { gocGd, KhungCtx, TamTruot, useChiemTb, useMayTinh, useTimKiem, useToast } from "./ThanhTren";
 import { exportRowsToXlsx } from "../lib/exportXlsx";
 
 export type KieuCot = "text" | "set" | "num" | "date";
@@ -35,7 +35,7 @@ export const ngayVN = (s?: string | null) => { if (!s) return "—"; const [y, m
 
 const docLS = <T,>(k: string, mac: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : mac; } catch { return mac; } };
 
-export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [] }: {
+export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [], lenTren = true }: {
   id: string; cot: CotBang<R>[]; dong: R[];
   tieuDe?: ReactNode; khoa?: (r: R) => string | number;
   /** chon nhieu: tap khoa dang chon + doi */
@@ -48,6 +48,8 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   chanCot?: (rs: R[]) => Record<string, ReactNode>;
   /** cot an mac dinh (nguoi dung bat lai o Cot ▾) */
   anMacDinh?: string[];
+  /** v0.195: bang chinh dua ten + so dong + Bo loc / Cot / Excel len thanh tren (mac dinh co; bang phu dat false) */
+  lenTren?: boolean;
   tongTxt?: (rs: R[]) => string;
   /** nut them tren thanh bang (truoc ↓ Excel) */
   congCu?: ReactNode;
@@ -56,6 +58,9 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   const q = useTimKiem();
   // v0.189 (chu he thong 02/12 "nhan vien vao xem lk ton nhung lai ko nhin thay gi ca"): o tim thanh tren dang loc bang -> hien ro + xoa 1 cham
   const { datQ } = useContext(KhungCtx);
+  const uid = useId();
+  const mayTinh = useMayTinh();
+  const slot = useChiemTb(`${id}${uid}`, lenTren && mayTinh);
   const toast = useToast();
   const [F, setF] = useState<Loc>(() => docLS<{ ten: string; F: Loc; mac?: boolean }[]>(`bang-luu:${id}`, []).find((x) => x.mac)?.F ?? {});
   const [S, setS] = useState<{ k: string | null; d: 1 | -1 }>({ k: null, d: 1 });
@@ -117,19 +122,24 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
     : trong ?? "Không có dòng nào khớp bộ lọc";
   return (
     <>
-      <div className="tbar">
-        <div className="sec">{tieuDe}</div>
-        <span className="cnt tnum">{rs.length} / {dong.length} dòng{tongTxt ? " · " + tongTxt(rs) : ""}{rs.length > shown.length ? ` · hiện ${shown.length}` : ""}</span>
-        <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }} className="chipsx">
+      {(() => {
+        const ten = <><div className="sec">{tieuDe}</div>
+          <span className="cnt tnum" title={tongTxt ? tongTxt(rs) : undefined}>{rs.length} / {dong.length} dòng{!slot && tongTxt ? " · " + tongTxt(rs) : ""}{rs.length > shown.length ? ` · hiện ${shown.length}` : ""}</span></>;
+        const chips = (q && !noq) || cot.some((c) => F[c.k]) ? <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }} className="chipsx">
           {q && !noq && <span className="chip qchip" title="Chữ đang gõ ở ô tìm trên cùng cũng lọc bảng này">Ô tìm: “{q}”<button onClick={() => datQ("")} aria-label="Xoá ô tìm">×</button></span>}
           {cot.filter((c) => F[c.k]).map((c) => <span key={c.k} className="chip">{c.l}: {fs(c)}<button onClick={() => xoa(c.k)} aria-label="Xoá lọc">×</button></span>)}
-        </span>
-        <div className="sp" />
-        <button className="btn sm xls" title="Bộ lọc cá nhân lưu trên máy" onClick={() => setTam("luu")}>☆ Bộ lọc</button>
-        <button className="btn sm xls" title="Chọn cột hiển thị" onClick={() => setTam("cot")}>Cột ▾</button>
-        {congCu}
-        <button className="btn sm xls" onClick={() => { xuat(); toast("Đã xuất Excel đúng các dòng đang lọc"); }}>↓ Excel</button>
-      </div>
+        </span> : null;
+        const nutLoc = <>
+          <button className="btn sm xls" title="Bộ lọc cá nhân lưu trên máy" onClick={() => setTam("luu")}>☆ Bộ lọc</button>
+          <button className="btn sm xls" title="Chọn cột hiển thị" onClick={() => setTam("cot")}>Cột ▾</button>
+          <button className="btn sm xls" title="Xuất Excel mọi cột, đúng các dòng đang lọc" onClick={() => { xuat(); toast("Đã xuất Excel đúng các dòng đang lọc"); }}>↓ Excel</button>
+        </>;
+        if (slot) return <>
+          {createPortal(<div className="tb-noi">{ten}{nutLoc}</div>, slot)}
+          {(chips || congCu) && <div className="tbar tbar-gon">{chips}<div className="sp" />{congCu}</div>}
+        </>;
+        return <div className="tbar">{ten}{chips}<div className="sp" />{nutLoc}{congCu}</div>;
+      })()}
       <div className="mfil">
         {(() => { const c0 = sc ?? cot.find((c) => c.t); return c0 ? <button className={sc ? "so" : ""} onClick={(e) => moPop(c0.k, e.currentTarget)}>⇅ {sc ? sc.l + (S.d > 0 ? " ▲" : " ▼") : "Sắp xếp"}</button> : null; })()}
         {cot.filter((c) => c.t).map((c) => <button key={c.k} className={F[c.k] ? "on" : ""} onClick={(e) => moPop(c.k, e.currentTarget)}>{c.l}{F[c.k] ? ": " + fs(c) : ""} ▾</button>)}

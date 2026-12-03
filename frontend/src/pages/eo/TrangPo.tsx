@@ -38,7 +38,7 @@ const THU_TU = GD8.map((g) => g[0]);
 const gioPhut = (s?: string | null) => String(s ?? "").slice(11, 16);
 const tien = (n: number) => soVN(n) + " đ";
 const pctTron = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
-type Tab = "lk" | "hv" | "loi" | "yc" | "file" | "nk";
+type Tab = "lk" | "kh" | "hv" | "loi" | "yc" | "file" | "nk";
 type Nhom = "duyet" | "capnhat" | "kehoach" | "loi" | "mail" | "binhluan";
 const MAU_NK: Record<Nhom, string> = { duyet: "#ff9500", capnhat: "#0a84ff", kehoach: "#2fb350", loi: "#ff3b30", mail: "#af52de", binhluan: "#6e6e73" };
 const NHOM_NK: [Nhom, string][] = [["duyet", "Duyệt"], ["capnhat", "Cập nhật"], ["kehoach", "Kế hoạch"], ["loi", "Lỗi"], ["mail", "Mail & push"], ["binhluan", "Bình luận"]];
@@ -60,7 +60,7 @@ export default function TrangPo() {
   const qc = useQueryClient();
   const toast = useToast();
   const [sp, setSp] = useSearchParams();
-  const tab = (["lk", "hv", "loi", "yc", "file", "nk"].includes(sp.get("tab") ?? "") ? sp.get("tab") : "lk") as Tab;
+  const tab = (["lk", "kh", "hv", "loi", "yc", "file", "nk"].includes(sp.get("tab") ?? "") ? sp.get("tab") : "lk") as Tab;
   const doiTab = (t: string) => setSp(t === "lk" ? {} : { tab: t }, { replace: true });
   const goc = useQuery({ queryKey: ["eo", String(id)], queryFn: () => api.get<any>(`/eo/${id}`), enabled: id > 0 });
   const bs = useQuery({ queryKey: ["eo-bo-sung", id], queryFn: () => api.get<any>(`/xem/eo/${id}/bo-sung`), enabled: id > 0 });
@@ -130,6 +130,8 @@ export default function TrangPo() {
   const vt = ds.indexOf(id);
   const tabs = d ? [
     { k: "lk", l: "Linh kiện", c: items.length },
+    // v0.195 (chu he thong 03/12 "don ke hoach show ke hoach theo tuan nhu the nao? cach nhap nhu the nao"): tab ke hoach ve (theo ngay + theo tuan KRF)
+    { k: "kh", l: "Kế hoạch về", c: (d.plans as any[]).length },
     { k: "hv", l: "Hàng về MISA", c: phieu.length },
     { k: "loi", l: "Lỗi & giải trình", c: loi.length, red: loi.some((l) => ["CHO", "QUA_HAN"].includes(l.tt)) },
     { k: "yc", l: "Yêu cầu thay đổi", c: ycRows.length, red: ycRows.some((y) => y.trang_thai === "CHO_DUYET") },
@@ -396,6 +398,47 @@ export default function TrangPo() {
     <BangDemo id="pd-yc" tieuDe="Phiếu yêu cầu của PO" cot={cotYcPo} dong={ycRows} bam={setXemYc} trong="PO chưa có yêu cầu thay đổi."
       congCu={!["DRAFT", "CANCELLED"].includes(eo.trang_thai) ? <button className="btn sm pri" onClick={() => setMoYc({ loai: eo.trang_thai === "ISSUED" ? "DOI_MA" : "HUY_PO" })}>+ Tạo yêu cầu</button> : undefined} />
   </>;
+  if (tab === "kh") {
+    const pl = (d.plans as any[]).map((p0) => { const it = itemBy.get(p0.eo_item_id); return { ...p0, ma: it?.part_code ?? "", ten: it?.part_name ?? "", kho: it?.warehouse ?? "",
+      la: p0.loai === "TUAN" ? "Theo tuần" : "Theo ngày", tuanNhan: p0.tuan ?? (p0.loai === "TUAN" ? String(p0.planned_date).slice(0, 10) : "") }; });
+    const tuan = pl.filter((x) => x.loai === "TUAN");
+    const tuans = [...new Set(tuan.map((x) => x.tuanNhan))].sort();
+    const dongTuan = song.filter((r) => tuan.some((x) => x.eo_item_id === r.id)).map((r) => ({ id: r.id, r, ma: r.part_code, ten: r.part_name, kho: r.warehouse,
+      dat: r.current_qty ?? 0, ve: r.da_dat ?? 0, w: Object.fromEntries(tuans.map((w) => [w, tuan.filter((x) => x.eo_item_id === r.id && x.tuanNhan === w).reduce((a: number, x) => a + (x.planned_qty ?? 0), 0)])) as Record<string, number> }));
+    type Dt = (typeof dongTuan)[number];
+    const cotTuan: CotBang<Dt>[] = [
+      { k: "ma", l: "Mã LK", t: "text", r: (x) => <b>{x.ma}</b>, m: "title" }, { k: "ten", l: "Tên LK", t: "text", m: "sub" }, { k: "kho", l: "Kho", t: "set", m: "meta" },
+      { k: "dat", l: "SL đặt", t: "num", al: "r", m: "meta" }, { k: "ve", l: "Đã về", t: "num", al: "r", m: "meta" },
+      { k: "tong", l: "Tổng KH tuần", t: "num", al: "r", v: (x) => Object.values(x.w).reduce((a, b) => a + b, 0), m: "amt" },
+      ...tuans.map((w) => ({ k: `w_${w}`, l: w, t: "num" as const, al: "r" as const, v: (x: Dt) => x.w[w] ?? 0, r: (x: Dt) => (x.w[w] ? <b>{soVN(x.w[w])}</b> : <span className="muted">·</span>) })),
+    ];
+    type Pl = (typeof pl)[number];
+    const cotKh: CotBang<Pl>[] = [
+      { k: "ma", l: "Mã LK", t: "text", r: (x) => <b>{x.ma}</b>, m: "title" }, { k: "ten", l: "Tên LK", t: "text", m: "sub" }, { k: "kho", l: "Kho", t: "set", m: "meta" },
+      { k: "la", l: "Loại", t: "set", r: (x) => <span className={`badge ${x.loai === "TUAN" ? "b-vio" : "b-info"}`}>{x.la}</span>, m: "badge" },
+      { k: "tuanNhan", l: "Tuần", t: "set", m: "meta" },
+      { k: "planned_date", l: "Ngày dự kiến về", t: "date", v: (x) => String(x.planned_date ?? "").slice(0, 10), m: "meta" },
+      { k: "planned_qty", l: "SL kế hoạch", t: "num", al: "r", m: "amt" },
+      { k: "factory_committed_date", l: "Ngày NCC cam kết", t: "date", v: (x) => String(x.factory_committed_date ?? "").slice(0, 10) },
+      { k: "ghi_chu", l: "Ghi chú", t: "text", v: (x) => x.ghi_chu ?? "" },
+      { k: "nguoi", l: "Người nhập", t: "set", v: (x) => ten(x.created_by) }, { k: "luc", l: "Lúc nhập", t: "date", v: (x) => String(x.created_at ?? "").slice(0, 10) },
+    ];
+    const nutKh = <>
+      <button className="btn sm" onClick={() => nav(`/don-hang/ke-hoach-tuan?eo=${id}`)}>📅 Kế hoạch tuần KRF</button>
+      {P.issued && P.canEditPlan && <button className="btn sm" onClick={() => setMd({ k: "bulk" })}>📅 Kế hoạch theo ngày</button>}
+      {P.issued && P.canEditPlan && <button className="btn sm" onClick={() => setKhExcel(true)}>⇪ Import Excel</button>}
+    </>;
+    tb = <>
+      <div className="note blue" style={{ marginTop: 14 }}><b>2 loại kế hoạch hàng về:</b> <b>Theo ngày</b> — mỗi đợt 1 ngày dự kiến + SL (nhập ở tấm dòng LK › "📅 Kế hoạch nhiều đợt",
+        nút "📅 Kế hoạch theo ngày" cho nhiều dòng, hoặc Import Excel). <b>Theo tuần</b> — đơn kế hoạch tháng KRF chia SL theo tuần (CN–T7, nhãn năm-tuần):
+        nhập ở "📅 Kế hoạch tuần KRF" (lưới tuần × linh kiện, tải mẫu Excel theo tuần rồi nhập lại). Ngày hàng về thực tế luôn lấy từ AMIS.</div>
+      {tuans.length > 0 && <BangDemo id="pd-kh-tuan" tieuDe={`Kế hoạch theo tuần (${tuans.length} tuần)`} cot={cotTuan} dong={dongTuan} khoa={(x) => x.id} tenFile={`KH_tuan_${tieuDe}`}
+        chanCot={(rs) => ({ dat: soVN(rs.reduce((a, x) => a + x.dat, 0)), tong: soVN(rs.reduce((a, x) => a + Object.values(x.w).reduce((m, n) => m + n, 0), 0)),
+          ...Object.fromEntries(tuans.map((w) => [`w_${w}`, soVN(rs.reduce((a, x) => a + (x.w[w] ?? 0), 0))])) })} congCu={nutKh} />}
+      <BangDemo id="pd-kh" tieuDe="Các đợt kế hoạch" cot={cotKh} dong={pl} khoa={(x) => x.id} tenFile={`KH_ve_${tieuDe}`} congCu={tuans.length ? undefined : nutKh}
+        trong="PO chưa có kế hoạch hàng về — dùng các nút bên phải để nhập." anMacDinh={["nguoi", "luc"]} />
+    </>;
+  }
   if (tab === "file") tb = <TaiLieu eoId={id} files={d.files} xoaDuoc={P.canDeleteFile} onDoi={() => qc.invalidateQueries({ queryKey: ["eo", String(id)] })} />;
   if (tab === "nk") tb = <>
     <div className="sec">Nhật ký & trao đổi</div>

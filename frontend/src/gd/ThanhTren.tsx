@@ -80,3 +80,28 @@ export function TamTruot({ tieuDe, onClose, children, chan, nutOk, onOk, okCls =
     </div>
   </>, gocGd());
 }
+
+/**
+ * v0.195 (chu he thong 03/12 "cac cong cu tim kiem, filter dang hien o giua giao dien, day len header tren cung - cong cu tac dong / xac nhan o bottom,
+ * cong cu tim kiem / loc o top banner"): O "tb-tren" tren thanh tren. Bang CHINH (bang dau tien dang ky) cua trang dua ten bang + so dong + ☆ Bo loc + Cot + Excel len do.
+ * Chi may tinh (>= 980px); dien thoai giu tren bang.
+ */
+const tbChu: string[] = [];
+const tbNghe = new Set<() => void>();
+export function useMayTinh() {
+  const mq = typeof window !== "undefined" ? window.matchMedia("(min-width:980px)") : null;
+  const [ok, setOk] = useState(!!mq?.matches);
+  useEffect(() => { if (!mq) return; const h = () => setOk(mq.matches); mq.addEventListener("change", h); return () => mq.removeEventListener("change", h); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return ok;
+}
+export function useChiemTb(id: string, bat: boolean): HTMLElement | null {
+  const [, ve] = useState(0);
+  useEffect(() => {
+    if (!bat) return;
+    const ping = () => ve((x) => x + 1);
+    tbChu.push(id); tbNghe.add(ping); tbNghe.forEach((g) => g());
+    return () => { const i = tbChu.indexOf(id); if (i >= 0) tbChu.splice(i, 1); tbNghe.delete(ping); tbNghe.forEach((g) => g()); };
+  }, [id, bat]);
+  return bat && tbChu[0] === id ? document.getElementById("tb-tren") : null;
+}
+

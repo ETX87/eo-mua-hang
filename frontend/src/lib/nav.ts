@@ -80,12 +80,15 @@ export const NAV: NavItem[] = [
   // Viec cua toi: cot 2 = tat ca viec + theo loai viec (demo VIEC) - so dem tu /viec-can-lam
   { to: "/viec-cua-toi", label: "Việc tôi", tienTo: "Việc của tôi", icon: "check", dem: "viec:tong", children: [
     { to: "/viec-cua-toi", label: "Tất cả việc", icon: "check", dem: "viec:tong", mau: "red", tieuDe: "Việc của tôi" },
+    // v0.195 (chu he thong 03/12 "PO cho toi duyet uu tien len tren, them PO cho tham dinh, cho duyet them lk"): nhom Duyet dung dau
+    { to: "/eo?chip=cho_toi_duyet&tu=viec", label: "PO chờ tôi duyệt", icon: "check", dem: "viec:duyet", mau: "red", nhom: "Chờ tôi duyệt" },
+    { to: "/eo?chip=cho_toi_duyet&moc=G2&tu=viec", label: "PO chờ thẩm định", icon: "check", dem: "viec:td", mau: "red", nhom: "Chờ tôi duyệt" },
+    { to: "/eo?chip=sau_bh_cho_toi&tu=viec", label: "Chờ duyệt thêm LK", icon: "check", dem: "viec:sbh", mau: "red", nhom: "Chờ tôi duyệt" },
+    { to: "/yeu-cau?tu=viec", label: "Duyệt yêu cầu hủy / đổi mã", icon: "edit", dem: "viec:yc", mau: "red", nhom: "Chờ tôi duyệt" },
     { to: "/viec-cua-toi?loai=gt", label: "Giải trình lỗi", icon: "edit", dem: "viec:gt", mau: "red", nhom: "Theo loại việc" },
     { to: "/viec-cua-toi?loai=dk", label: "Nhập ngày dự kiến", icon: "edit", dem: "viec:dk", mau: "red", nhom: "Theo loại việc" },
     { to: "/viec-cua-toi?loai=push", label: "Push NCC hôm nay", icon: "edit", dem: "viec:push", nhom: "Theo loại việc" },
     { to: "/viec-cua-toi?loai=qdk", label: "Quá ngày DK — ngày mới", icon: "edit", dem: "viec:qdk", mau: "red", nhom: "Theo loại việc" },
-    { to: "/yeu-cau?tu=viec", label: "Duyệt yêu cầu hủy / đổi mã", icon: "edit", dem: "viec:yc", mau: "red", nhom: "Theo loại việc" },
-    { to: "/eo?chip=cho_toi_duyet&tu=viec", label: "PO chờ tôi duyệt", icon: "check", dem: "viec:duyet", mau: "red", nhom: "Theo loại việc" },
   ] },
   { to: "/loi-po", label: "Lỗi PO", tienTo: "Lỗi theo PO", icon: "trend", dem: "loi:QUA_HAN", children: [
     { to: "/loi-po", label: "Theo PO", icon: "clipboard", dem: "loi:", nhom: "Cách xem" },
@@ -108,8 +111,8 @@ export const NAV: NavItem[] = [
     { to: "/don-hang", label: "LK tồn", icon: "list", dem: "lk_ton", con: GD_LK, nhom: "Theo dõi" },
     { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", mau: "red", con: mocCua("cho_toi_duyet", true), nhom: "Theo dõi" },
     { to: "/yeu-cau", label: "Yêu cầu thay đổi", icon: "edit", dem: "yc_cho_toi", mau: "red", nhom: "Theo dõi" },
-    // v0.190 (chu he thong 02/12 "Menu don PO thieu the PO tong"); v0.192 "PO ton uu tien o tren, PO tong duoi cung ds" -> cuoi nhom Theo doi: moi PO (ca da du hang / tu choi / huy), cap 2 = moc tien trinh co PO
-    { to: "/eo?chip=tat_ca", label: "PO tổng", icon: "file", dem: "tat_ca", con: mocCua("tat_ca", true), nhom: "Theo dõi" },
+    // v0.190 (chu he thong 02/12 "Menu don PO thieu the PO tong"); v0.192 "PO ton uu tien o tren, PO tong duoi cung ds" -> cuoi nhom Theo doi; v0.195 doi ten "Tat ca": moi PO (ca da du hang / tu choi / huy), cap 2 = moc tien trinh co PO
+    { to: "/eo?chip=tat_ca", label: "Tất cả", icon: "file", tieuDe: "Đơn PO · Tất cả PO", dem: "tat_ca", con: mocCua("tat_ca", true), nhom: "Theo dõi" },
     { to: "/ca-ceo", label: "PO tồn CEO", icon: "shield", dem: "po_ceo", mau: "red", nhom: "Cảnh báo", con: [
       { to: "/ca-ceo?ma=ER.MH-201", label: "201 · Lùi ngày DK ≥ 3 lần", dem: "ceo_ma:ER.MH-201" }, { to: "/ca-ceo?ma=ER.MH-202", label: "202 · Ngày DK ≥ 30 ngày", dem: "ceo_ma:ER.MH-202" },
       { to: "/ca-ceo?ma=ER.MH-203", label: "203 · ≥ 3 lỗi", dem: "ceo_ma:ER.MH-203" },

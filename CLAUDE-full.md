@@ -1046,3 +1046,15 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 ## 02/12/2026 — v0.194: Excel bảng dùng chung xuất đủ cột
 
 - `gd/Bang.tsx` `xuat`: `cot.filter((c) => c.l && (c.t || c.v || c.x))` (trước: chỉ cột không ẩn + cột `xls`). Cờ `xls` giờ chỉ còn ý nghĩa ghi chú.
+
+## 03/12/2026 — v0.195: Công cụ bảng lên thanh trên, thẻ số gọn, menu Chờ tôi duyệt, tab Kế hoạch về, hàng loạt ở danh sách PO
+
+- `gd/ThanhTren.tsx`: `useMayTinh()`, `useChiemTb(id, bat)` (bảng đầu tiên đăng ký giữ ô `#tb-tren`). `gd/Bang.tsx`: prop `lenTren` (mặc định true) → portal tên + số dòng + Bộ lọc / Cột / Excel
+  vào `#tb-tren`; chip + `congCu` ở `.tbar.tbar-gon`. `components/AppShell.tsx`: `<div className="tb-tren" id="tb-tren" />` trước NutTaiLai, KHÔNG render khi trang có tab chữ; nút "? Giải thích" class `rl gt`.
+- `gd/bo-sung.css`: `.tb-tren`, `.tb-noi`, `.kpi` gọn, `.top .ttl{flex:0 100 auto;min-width:145px}`, `.top .tabs{flex:0 1 auto}`, ≤ 1400px ẩn tên bảng + "?" thay "? Giải thích".
+- `lib/nav.ts`: nhóm "Chờ tôi duyệt" (dem `viec:duyet`, `viec:td`, `viec:sbh`, `viec:yc`); "Tất cả". `AppShell` `demCua` thêm `td`, `sbh` từ chi_tiet "duyet".
+  Backend `viecCanLam.ts` tách `td` / `dm`; `routes/eo.ts` CHIP_EO `sau_bh_cho_toi`.
+- `pages/eo/TrangPo.tsx` tab `kh` (BangDemo `pd-kh-tuan` pivot tuần + `pd-kh` các đợt). `pages/eo/DsPo.tsx`: tick mọi danh sách, ThanhViec hàng loạt, `NgayDkHangLoatPo` (BulkPlanModal nhiều PO),
+  `KeHoachExcelModal`; `GiaiTrinhHangLoatModal` thêm prop `ids`.
+- Skill `~/.claude/skills/khung-giao-dien-3t` cập nhật kit (Bang, ThanhTren, Khoi, bo-sung.css, mẫu AppShell / nav) + luật vị trí công cụ, thẻ số gọn, menu, hàng loạt.
+
