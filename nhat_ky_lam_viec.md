@@ -4,6 +4,15 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 03/12/2026 — (không đổi mã app): tách bộ giao diện thành skill dùng chung `khung-giao-dien-3t`
+
+- Yêu cầu (nguyên văn): "tạo skill cho giao diện này để dùng chung cho tất cả các dự án claude sau này".
+- Tạo skill máy cá nhân `~/.claude/skills/khung-giao-dien-3t/` (ngoài repo): `kit/` = `gd/` (demo.css, bo-sung.css, Bang, Khoi, ThanhTren, BoLoc) + ThanhViec, ChonNhieu, exportXlsx, icons
+  (đã kiểm biên dịch độc lập — 0 lỗi); `mau-app/` = mẫu AppShell, nav, TimNhanh, mau.ts; `cong-cu/` = các script so ảnh / rà điện thoại / chụp hướng dẫn;
+  SKILL.md ghi cách cài, API, luật đã chốt (bảng, Excel đủ cột, ô tìm có chip, phạm vi Toàn bộ, thông tin đơn, điện thoại…), cách kiểm tra, quy trình bàn giao, bẫy đã gặp.
+- Nối skill `giao-dien-apple` (phong cách) ↔ `khung-giao-dien-3t` (mã), thêm 1 dòng vào CLAUDE.md toàn cục để mọi dự án React sau dùng bộ này.
+- Sửa giao diện ở app này về sau nên cập nhật lại kit trong skill (chép `frontend/src/gd/*` + các luật mới) để các dự án khác dùng bản mới nhất.
+
 ## 02/12/2026 — v0.194: Nút ↓ Excel của mọi bảng xuất ĐỦ cột (kể cả cột đang ẩn)
 
 - Yêu cầu (nguyên văn): "file excel tải về thiếu các cột" (ảnh file Excel bảng dòng LK của trang PO: chỉ Mã LK, Tên LK, Lý do PS, Giai đoạn, SL đặt, Đã về, Thiếu, Ngày DK, Lỗi, Đơn giá).
