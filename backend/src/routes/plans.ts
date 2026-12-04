@@ -135,13 +135,31 @@ app.get("/lines", async (c) => {
   let rows = lines.results;
   if (conLai || phamVi === "chua_kh") rows = rows.filter((r) => r.current_qty - r.da_len_kh > 0);
   if (phamVi === "cho_hang") rows = rows.filter((r) => r.current_qty - r.da_ve > 0);
+  // v0.197 kem_ve=1 (man Ke hoach tuan KRF, xem theo ma LK): them hang ve THUC TE (phieu AMIS da khop dong) + MOI ke hoach (ngay + tuan) cua cac dong
+  // -> FE gom theo tuan CN-T7 (ngay chung tu) de so ke hoach tung tuan voi thuc te.
+  const kemVe = c.req.query("kem_ve") === "1";
+  let them: { ve?: unknown[]; kh_all?: unknown[] } = {};
+  if (kemVe && rows.length) {
+    const ids = JSON.stringify(rows.map((r) => r.id));
+    const [ve, kh] = await c.env.DB.batch([
+      c.env.DB.prepare(
+        `SELECT matched_eo_item_id eo_item_id, doc_date, SUM(qty_in) qty FROM amis_receipt
+         WHERE match_status = 'MATCHED_EO' AND voided_at IS NULL AND matched_eo_item_id IN (SELECT value FROM json_each(?)) GROUP BY matched_eo_item_id, doc_date`,
+      ).bind(ids),
+      c.env.DB.prepare(
+        `SELECT eo_item_id, planned_date, planned_qty, loai, tuan FROM item_plan
+         WHERE deleted_at IS NULL AND eo_item_id IN (SELECT value FROM json_each(?)) ORDER BY eo_item_id, planned_date`,
+      ).bind(ids),
+    ]);
+    them = { ve: ve.results, kh_all: kh.results };
+  }
   if (kemKh && !eoId) {
     const ids = JSON.stringify(rows.map((r) => r.id));
     const pl = await c.env.DB.prepare(
       `SELECT id, eo_item_id, planned_date, planned_qty, factory_committed_date, ghi_chu, tuan, loai FROM item_plan
        WHERE deleted_at IS NULL AND loai = ? AND eo_item_id IN (SELECT value FROM json_each(?)) ORDER BY eo_item_id, planned_date, id`,
     ).bind(loai, ids).all();
-    return c.json({ lines: rows, plans: pl.results });
+    return c.json({ lines: rows, plans: pl.results, ...them });
   }
   const plans = eoId
     ? (await c.env.DB.prepare(
@@ -149,7 +167,7 @@ app.get("/lines", async (c) => {
          WHERE i.eo_id = ? AND p.deleted_at IS NULL AND p.loai = ? ORDER BY p.eo_item_id, p.planned_date`,
       ).bind(eoId, loai).all()).results
     : [];
-  return c.json({ lines: rows, plans });
+  return c.json({ lines: rows, plans, ...them });
 });
 
 interface BulkRow {

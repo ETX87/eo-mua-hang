@@ -24,7 +24,7 @@ const GD8 = ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8"].map((k) => ({ k, l:
 const TON = (m: string) => !["XONG", "TU_CHOI", "DA_HUY"].includes(m);
 const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 // v0.191: an ca cac cot them cho Don PO (v0.184 / v0.191) - Dieu hanh giu gon nhu demo
-const AN_PO = ["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet", "maEo", "ma3tdo", "khoPo", "crm", "idDat", "gcPo", "veCuoi"];
+const AN_PO = ["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet", "maEo", "ma3tdo", "khoPo", "crm", "idDat", "gcPo", "veCuoi", "slKh", "chuaKh", "veKh"];
 
 export default function DieuHanhDemo() {
   const [sp, setSp] = useSearchParams();

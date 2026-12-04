@@ -148,6 +148,14 @@ export function cotDsPo(): CotBang<any>[] {
     { k: "dong", l: "Dòng", t: "num", al: "r", v: (r) => r.so_dong, m: "meta" },
     { k: "ve", l: "Về / đặt", t: "num", al: "r", v: (r) => pct(r.sl_ve, r.tong_sl), m: "meta",
       r: (r) => <><b>{pct(r.sl_ve, r.tong_sl)}%</b><div className="muted" style={{ fontSize: 11 }}>{soVN(r.sl_ve)}/{soVN(r.tong_sl)}</div></> },
+    // v0.197 (chu he thong 04/12 "PO chung hien sl da len ke hoach, sl chua len ke hoach, ty le ve theo ke hoach")
+    { k: "slKh", l: "Đã lên KH", t: "num", al: "r", v: (r) => r.sl_kh ?? 0 },
+    { k: "chuaKh", l: "Chưa lên KH", t: "num", al: "r", v: (r) => Math.max(0, (r.tong_sl ?? 0) - (r.sl_kh ?? 0)),
+      r: (r) => { const c = Math.max(0, (r.tong_sl ?? 0) - (r.sl_kh ?? 0)); return c > 0 ? <b style={{ color: "var(--amber-600)" }}>{soVN(c)}</b> : <span style={{ color: "var(--teal-600)" }}>0</span>; } },
+    { k: "veKh", l: "Về / KH đến hạn", t: "num", al: "r", v: (r) => (r.sl_kh_den_han > 0 ? Math.round((Math.min(r.sl_ve ?? 0, r.sl_kh_den_han) / r.sl_kh_den_han) * 100) : -1),
+      x: (r) => (r.sl_kh_den_han > 0 ? `${Math.round((Math.min(r.sl_ve ?? 0, r.sl_kh_den_han) / r.sl_kh_den_han) * 100)}%` : ""),
+      r: (r) => { if (!(r.sl_kh_den_han > 0)) return <span className="muted">—</span>; const p = Math.round((Math.min(r.sl_ve ?? 0, r.sl_kh_den_han) / r.sl_kh_den_han) * 100);
+        return <b title={`Đã về ${soVN(r.sl_ve)} / KH đến hạn ${soVN(r.sl_kh_den_han)}`} style={{ color: p >= 100 ? "var(--teal-600)" : p >= 70 ? "var(--amber-600)" : "var(--coral-600)" }}>{p}%</b>; } },
     { k: "ndk", l: "Ngày DK sớm nhất", t: "date", v: (r) => r.ndk_som ?? "", m: "meta", xls: true,
       r: (r) => (r.ndk_som ? <span style={{ color: r.ndk_som < today ? "var(--coral-600)" : "inherit", fontWeight: r.ndk_som < today ? 650 : 400 }}>{ngayVN(r.ndk_som)}</span> : "—") },
     { k: "loiCho", l: "Lỗi chờ GT", t: "num", al: "r", v: (r) => r.vp?.cho ?? 0, m: "amt", r: (r) => (r.vp?.cho ? <b style={{ color: "var(--amber-600)" }}>{r.vp.cho}</b> : "—") },

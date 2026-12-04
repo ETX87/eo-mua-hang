@@ -7,7 +7,7 @@ import { useThanhTren, useToast } from "../gd/ThanhTren";
 import { ThanhViec } from "../components/ThanhViec";
 import { PlanImportModal } from "../components/PlanImportModal";
 import { BangDemo, type CotBang, soVN, ngayVN } from "../gd/Bang";
-import { nextWeeks, todayISO, weekSat, weekStartOf } from "../lib/excel";
+import { nextWeeks, todayISO, weekLabelOf, weekSat, weekStartOf } from "../lib/excel";
 import { maPO, parseWeeklyFile, weeklyTemplate, type Parsed, type PlanLine } from "../lib/planExcel";
 
 /**
@@ -30,7 +30,7 @@ export default function KeHoachTuan() {
   const eoId = sp.get("eo") ? Number(sp.get("eo")) : null;
   const q = useQuery({
     queryKey: ["plan-tuan", eoId ?? "all"],
-    queryFn: () => api.get<{ lines: PlanLine[]; plans: any[] }>(`/plans/lines?loai=TUAN&kem_ke_hoach=1&${eoId ? `eo_id=${eoId}` : "pham_vi=cho_hang"}`),
+    queryFn: () => api.get<{ lines: PlanLine[]; plans: any[]; ve?: any[]; kh_all?: any[] }>(`/plans/lines?loai=TUAN&kem_ke_hoach=1&kem_ve=1&${eoId ? `eo_id=${eoId}` : "pham_vi=cho_hang"}`),
   });
   const lines = q.data?.lines ?? [];
   const plans = useMemo(() => (q.data?.plans ?? []).filter((p: any) => !p.loai || p.loai === "TUAN"), [q.data]);
@@ -49,7 +49,11 @@ export default function KeHoachTuan() {
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => setCells(orig), [orig]);
   const po1 = eoId && lines[0] ? maPO(lines[0]) : null;
-  useThanhTren({ tieuDe: "Kế hoạch tuần KRF", phu: po1 ? `PO ${po1}` : "mọi dòng chưa về đủ", back: () => ((window.history.state?.idx ?? 0) > 0 ? nav(-1) : nav("/don-hang")) }, [po1]);
+  // v0.197 (chu he thong 04/12 "giao dien xem theo ma lk, hien ca ke hoach theo tung tuan da len va ket qua thuc te, so luong con chua len ke hoach ve"): 2 che do tren thanh tren
+  const xem = sp.get("xem") === "ma" ? "ma" : "nhap";
+  useThanhTren({ tieuDe: "Kế hoạch tuần KRF", phu: po1 ? `PO ${po1}` : "mọi dòng chưa về đủ", back: () => ((window.history.state?.idx ?? 0) > 0 ? nav(-1) : nav("/don-hang")),
+    tabs: [{ k: "nhap", l: "Nhập theo dòng" }, { k: "ma", l: "Xem theo mã LK" }], tab: xem,
+    onTab: (k) => setSp((x) => { const y = new URLSearchParams(x); if (k === "ma") y.set("xem", "ma"); else y.delete("xem"); return y; }, { replace: true }) }, [po1, xem]);
 
   const tuans = dsTuan(plans, extra);
   const khNgay = (l: PlanLine) => l.da_len_kh - l.da_len_kh_loai;
@@ -115,6 +119,7 @@ ${ngayVN(weekStartOf(weekSat(w))).slice(0, 5)}–${ngayVN(weekSat(w)).slice(0, 5
   ];
 
   if (q.isLoading) return <Spinner />;
+  if (xem === "ma") return <XemTheoMa lines={lines} khAll={q.data?.kh_all ?? []} ve={q.data?.ve ?? []} eoId={eoId} po1={po1} boPo={() => setSp((x) => { const y = new URLSearchParams(x); y.delete("eo"); return y; }, { replace: true })} />;
   return (
     <div className="gd-p">
       <div className="note blue">
@@ -129,7 +134,7 @@ ${ngayVN(weekStartOf(weekSat(w))).slice(0, 5)}–${ngayVN(weekSat(w)).slice(0, 5
           <li>Đơn thường (NCC báo ngày từng đợt) nhập theo ngày ở tấm dòng LK › 📅 Kế hoạch nhiều đợt — không cần màn này.</li>
         </ol>}
       </div>
-      <BangDemo id={`krf${eoId ? "-po" : ""}`} tieuDe="Kế hoạch theo tuần" cot={cot} dong={dong} khoa={(l) => l.id} max={400} tenFile="ke_hoach_tuan_KRF"
+      <BangDemo id={`krf${eoId ? "-po" : ""}`} tieuDe="Kế hoạch theo tuần" cot={cot} dong={dong} khoa={(l) => l.id} soDongTrang={[10, 20, 50, 100, 200]} tenFile="ke_hoach_tuan_KRF"
         anMacDinh={["khn"]} trong={eoId ? "PO không có dòng đang hiệu lực." : "Không còn dòng nào chưa về đủ."}
         chanCot={(rs) => ({ dat: soVN(rs.reduce((a, l) => a + l.current_qty, 0)), ve: soVN(rs.reduce((a, l) => a + l.da_ve, 0)), tong: soVN(rs.reduce((a, l) => a + tong(l.id), 0)),
           ...Object.fromEntries(tuans.map((w) => [`w_${w}`, soVN(rs.reduce((a, l) => a + so(cells[`${l.id}|${w}`]), 0))])) })} />
@@ -145,3 +150,68 @@ ${ngayVN(weekStartOf(weekSat(w))).slice(0, 5)}–${ngayVN(weekSat(w)).slice(0, 5
     </div>
   );
 }
+
+/**
+ * v0.197 XEM THEO MA LK (chi doc): moi ma LK 1 dong (gop moi PO / dong dang xem) — SL dat, da ve, da len KH (ngay + tuan), CHUA len KH, % ve / KH den han,
+ * tung tuan: KH (ke hoach theo tuan + ke hoach theo ngay roi vao tuan do) tren, THUC TE (phieu AMIS khop dong, theo ngay chung tu) duoi.
+ */
+function XemTheoMa({ lines, khAll, ve, eoId, po1, boPo }: { lines: PlanLine[]; khAll: any[]; ve: any[]; eoId: number | null; po1: string | null; boPo: () => void }) {
+  const homNay = todayISO();
+  const ma = new Map<number, string>(lines.map((l) => [l.id, l.part_code]));
+  const tuanKh = (p: any): string => (p.loai === "TUAN" && p.tuan ? p.tuan : weekLabelOf(String(p.planned_date).slice(0, 10)));
+  const tuanCo = new Set<string>([...khAll.map(tuanKh), ...nextWeeks(homNay, 4)]);
+  const tuMin = khAll.length ? [...khAll.map(tuanKh)].sort((a, b) => weekSat(a).localeCompare(weekSat(b)))[0] : weekLabelOf(homNay);
+  for (const r of ve) { const w = weekLabelOf(String(r.doc_date).slice(0, 10)); if (weekSat(w) >= weekSat(tuMin)) tuanCo.add(w); }
+  const tuans = [...tuanCo].sort((a, b) => weekSat(a).localeCompare(weekSat(b)));
+  type G = { id: string; ma: string; ten: string; po: Set<string>; dat: number; daVe: number; kh: number; khDenHan: number; w: Record<string, { kh: number; tt: number }> };
+  const g = new Map<string, G>();
+  for (const l of lines) {
+    const x = g.get(l.part_code) ?? { id: l.part_code, ma: l.part_code, ten: l.part_name, po: new Set<string>(), dat: 0, daVe: 0, kh: 0, khDenHan: 0, w: {} };
+    x.po.add(maPO(l)); x.dat += l.current_qty; x.daVe += l.da_ve; x.kh += l.da_len_kh; g.set(l.part_code, x);
+  }
+  for (const p of khAll) {
+    const x = g.get(ma.get(p.eo_item_id) ?? ""); if (!x) continue;
+    const w = tuanKh(p); (x.w[w] ??= { kh: 0, tt: 0 }).kh += p.planned_qty ?? 0;
+    if (String(p.planned_date).slice(0, 10) <= homNay) x.khDenHan += p.planned_qty ?? 0;
+  }
+  for (const r of ve) {
+    const x = g.get(ma.get(r.eo_item_id) ?? ""); if (!x) continue;
+    const w = weekLabelOf(String(r.doc_date).slice(0, 10)); (x.w[w] ??= { kh: 0, tt: 0 }).tt += r.qty ?? 0;
+  }
+  const dong = [...g.values()].map((x) => ({ ...x, soPo: x.po.size, chua: Math.max(0, x.dat - x.kh), tyLe: x.khDenHan > 0 ? Math.round((Math.min(x.daVe, x.khDenHan) / x.khDenHan) * 100) : null }));
+  type D = (typeof dong)[number];
+  const cot: CotBang<D>[] = [
+    { k: "ma", l: "Mã LK", t: "text", v: (x) => `${x.ma} ${x.ten ?? ""}`, m: "title",
+      r: (x) => <><b>{x.ma}</b><div className="muted" style={{ fontSize: 11.5, maxWidth: 220, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }} title={x.ten}>{x.ten}</div></> },
+    { k: "soPo", l: "Số PO", t: "num", al: "r", v: (x) => x.soPo, r: (x) => <span title={[...x.po].join(", ")}>{x.soPo}</span>, x: (x) => [...x.po].join(", "), m: "meta" },
+    { k: "dat", l: "SL đặt", t: "num", al: "r", m: "meta" },
+    { k: "daVe", l: "Đã về", t: "num", al: "r", m: "meta" },
+    { k: "kh", l: "Đã lên KH", t: "num", al: "r" },
+    { k: "chua", l: "Chưa lên KH", t: "num", al: "r", m: "amt", r: (x) => (x.chua > 0 ? <b style={{ color: "var(--amber-600)" }}>{soVN(x.chua)}</b> : <span style={{ color: "var(--teal-600)" }}>0</span>) },
+    { k: "tyLe", l: "Về / KH đến hạn", t: "num", al: "r", v: (x) => x.tyLe ?? -1, x: (x) => (x.tyLe == null ? "" : `${x.tyLe}%`),
+      r: (x) => (x.tyLe == null ? <span className="muted">—</span> : <b style={{ color: x.tyLe >= 100 ? "var(--teal-600)" : x.tyLe >= 70 ? "var(--amber-600)" : "var(--coral-600)" }}>{x.tyLe}%</b>) },
+    ...tuans.map((w): CotBang<D> => {
+      const qua = weekSat(w) < homNay;
+      return {
+        k: `w_${w}`, l: `Tuần ${Number(w.split("W")[1])}\n${ngayVN(weekStartOf(weekSat(w))).slice(0, 5)}–${ngayVN(weekSat(w)).slice(0, 5)}`, t: "num", al: "r",
+        v: (x) => x.w[w]?.kh ?? 0, x: (x) => (x.w[w] ? `KH ${x.w[w].kh} / TT ${x.w[w].tt}` : ""),
+        r: (x) => {
+          const c = x.w[w]; if (!c) return <span className="muted">·</span>;
+          const mau = c.tt >= c.kh && c.kh > 0 ? "var(--teal-600)" : qua && c.tt < c.kh ? "var(--coral-600)" : "var(--ink6)";
+          return <span className="o-kt" title={`Tuần ${w}: kế hoạch ${c.kh} · thực tế về ${c.tt}`}><span>KH <b>{soVN(c.kh)}</b></span><span style={{ color: mau }}>TT <b>{soVN(c.tt)}</b></span></span>;
+        },
+      };
+    }),
+  ];
+  return (
+    <div className="gd-p">
+      <div className="note blue">Mỗi mã linh kiện 1 dòng (gộp các PO). Mỗi tuần: <b>KH</b> = SL kế hoạch về (kế hoạch tuần + kế hoạch theo ngày rơi vào tuần đó), <b>TT</b> = SL thực tế về
+        theo phiếu nhập AMIS (ngày chứng từ) — xanh = đủ, đỏ = tuần đã qua mà về thiếu. <b>Chưa lên KH</b> = SL đặt − tổng đã lên kế hoạch.
+        {eoId && <> Đang xem <b>PO {po1}</b> · <button className="lnk" onClick={boPo}>Xem mọi PO ×</button></>}</div>
+      <BangDemo id={`krf-ma${eoId ? "-po" : ""}`} tieuDe="Kế hoạch & thực tế theo mã LK" cot={cot} dong={dong} khoa={(x) => x.id} soDongTrang={[10, 20, 50, 100, 200]} tenFile="ke_hoach_tuan_theo_ma_LK"
+        trong="Không có mã linh kiện nào." chanCot={(rs) => ({ dat: soVN(rs.reduce((a, x) => a + x.dat, 0)), daVe: soVN(rs.reduce((a, x) => a + x.daVe, 0)), kh: soVN(rs.reduce((a, x) => a + x.kh, 0)),
+          chua: soVN(rs.reduce((a, x) => a + x.chua, 0)) })} />
+    </div>
+  );
+}
+

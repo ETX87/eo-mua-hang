@@ -4,6 +4,20 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 04/12/2026 — v0.197: Kế hoạch tuần KRF — phân trang + xem theo mã LK (KH / thực tế từng tuần); PO hiện SL đã / chưa lên KH + tỷ lệ về theo KH
+
+- Yêu cầu (nguyên văn): "1. màn kế hoạch cho phép chọn số dòng hiện thị, 20,50,10,200... mặc định 20 2. giao diện xem theo mã lk, hiện cả kế hoạch theo từng tuần đã lên và kết quả
+  thực tế, số lượng còn chưa lên kế hoạch về" · "3. PO chung hiện sl đã lên kế hoạch, sl chưa lên kế hoạch, tỷ lệ về theo kế hoach".
+- **1. Phân trang**: bảng dùng chung có tuỳ chọn `soDongTrang` — chọn 10 / 20 / 50 / 100 / 200 dòng mỗi trang (mặc định 20, máy nhớ theo bảng), « ‹ Trang x / y › », đổi lọc về trang 1.
+  Bật cho 2 bảng màn Kế hoạch tuần KRF.
+- **2. Xem theo mã LK** (thanh trên màn KRF: "Nhập theo dòng" | "Xem theo mã LK", `?xem=ma`): mỗi mã LK 1 dòng gộp các PO — Số PO, SL đặt, Đã về, Đã lên KH, **Chưa lên KH**,
+  **Về / KH đến hạn** (%), và từng tuần ô **KH** (kế hoạch tuần + kế hoạch theo ngày rơi vào tuần) / **TT** (thực tế về theo phiếu AMIS khớp dòng, theo ngày chứng từ; xanh = đủ,
+  đỏ = tuần đã qua về thiếu). Excel xuất "KH x / TT y". Backend `/plans/lines?kem_ve=1` trả thêm phiếu nhập đã khớp (ngày CT, SL) + mọi kế hoạch của các dòng.
+- **3. PO**: danh sách PO thêm cột **Đã lên KH**, **Chưa lên KH**, **Về / KH đến hạn** (%; rê chuột xem số); trang PO › thẻ "1. Số lượng" thêm 3 dòng tương ứng.
+  Tỷ lệ về theo KH = min(đã về, KH đến hạn) / KH đến hạn; KH đến hạn = tổng SL các đợt kế hoạch có ngày dự kiến ≤ hôm nay (dòng đang hiệu lực). Màn Điều hành ẩn 3 cột này.
+- Kiểm thử: typecheck; local: KRF có tab 2 chế độ + thanh phân trang; theo mã LK PIN-A52-3T-NEW: đặt 40 · về 15 · KH 40 · chưa 0 · 38% · tuần "KH 15 / TT 15", "KH 25 / TT 0";
+  danh sách PO 3TDO-000002: Đã lên KH 72 · Chưa 0 · 21%; trang PO #9 thẻ số lượng: Đã lên KH 72 · Chưa 0 · Về / KH đến hạn 21% (15/72).
+
 ## 04/12/2026 — v0.196: Dựng lại màn Kế hoạch tuần KRF theo demo + khung Nhật ký trang PO mặc định đóng
 
 - Yêu cầu (nguyên văn): "Sửa lại giao diện Kế hoạch tuần KRF" · "2. Mặc định nhật ký chung sẽ ở chế độ tắt, ai cần mới mở ra xem".

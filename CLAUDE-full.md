@@ -1064,3 +1064,12 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   `ThanhViec` (Lưu · Nhập Excel · Tải mẫu · Thêm tuần · Hoàn tác); bỏ WeekGrid / chọn EO. Backend `routes/plans.ts` `/lines` kem_ke_hoach SELECT thêm `tuan, loai`.
 - `pages/eo/TrangPo.tsx`: khoá `po-jr2` (mặc định đóng). `gd/bo-sung.css`: `.o-tuan`, `.dt-only`, `.tbl th .s{white-space:pre}`, ô tìm 170px ≤ 1600px.
 
+## 04/12/2026 — v0.197: Phân trang bảng, KRF xem theo mã LK, cột kế hoạch PO
+
+- `gd/Bang.tsx`: prop `soDongTrang` (state `coTrang` lưu `bang-trang:<id>`, `trang`; thanh `.tpg`). Không truyền = như cũ (tối đa `max`).
+- `pages/KeHoachTuan.tsx`: tab thanh trên `nhap` / `ma` (`?xem=ma`), `XemTheoMa` (gộp theo part_code, cột tuần render `.o-kt` KH / TT). Query thêm `kem_ve=1`.
+- Backend `routes/plans.ts` `/lines`: `kem_ve=1` → `ve` (matched_eo_item_id, doc_date, SUM qty, bỏ phiếu hủy) + `kh_all` (mọi item_plan còn hiệu lực).
+- Backend `routes/eo.ts` dsEo: CTE `kh` thêm `q`, `qh` → `sl_kh`, `sl_kh_den_han`; cache `eo:ds-v6` `dateSensitive`. FE `pages/eo/DsPo.tsx` cột `slKh`, `chuaKh`, `veKh`;
+  `pages/DieuHanhDemo.tsx` AN_PO ẩn; `pages/eo/TrangPo.tsx` thẻ Số lượng thêm 3 dòng (`khTong`, `khChua`, `khDenHan`).
+- Skill `khung-giao-dien-3t` cập nhật Bang.tsx + bo-sung.css + mô tả `soDongTrang`.
+

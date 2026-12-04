@@ -136,3 +136,11 @@ body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
 @media (max-width:979px){.gd-p .dt-only{display:block}}
 @media (max-width:1600px){.gd .srch input{width:170px}}
 .gd-p .tbl th .s{white-space:pre;text-align:inherit;line-height:1.25}
+/* v0.197 thanh phan trang bang dung chung */
+.gd-p .tpg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 2px 4px;font-size:13px}
+.gd-p .tpg select.inp{width:auto;padding:4px 26px 4px 10px;min-height:30px}
+.gd-p .tpg .btn.sm{min-width:32px}
+/* v0.197 o "KH / TT" tung tuan (xem theo ma LK) */
+.gd-p .o-kt{display:inline-flex;flex-direction:column;align-items:flex-end;line-height:1.25;font-size:12px;color:var(--ink5)}
+.gd-p .o-kt b{color:inherit;font-weight:650}
+.gd-p .o-kt span:first-child b{color:var(--ink)}

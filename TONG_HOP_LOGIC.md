@@ -139,6 +139,9 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Kế hoạch & tỷ lệ về theo KH (v0.197)**: Đã lên KH = tổng SL mọi đợt kế hoạch (ngày + tuần) của dòng đang hiệu lực; Chưa lên KH = SL đặt − đã lên KH (≥ 0);
+  Về / KH đến hạn = min(đã về đúng EO, KH đến hạn) / KH đến hạn, KH đến hạn = SL các đợt có ngày dự kiến ≤ hôm nay (giờ VN; cache danh sách PO đổi theo ngày).
+  Xem theo mã LK (màn KRF): KH tuần = kế hoạch tuần (nhãn tuần) + kế hoạch theo ngày quy về tuần CN–T7; TT = phiếu AMIS khớp dòng theo ngày chứng từ.
 - **Kế hoạch tuần KRF (v0.196)**: danh sách = dòng đang hiệu lực của PO đã ban hành chưa về đủ (hoặc 1 PO); tuần hiện có kế hoạch + 5 tuần tới; Còn lại = SL đặt − KH theo ngày − tổng tuần; lưu = thay toàn bộ kế hoạch TUAN của các dòng đã sửa.
 - **Menu Việc tôi (v0.195)**: "Chờ tôi duyệt" = phiếu thẩm định / duyệt mua đang chờ bạn + dòng thêm sau ban hành của PO bạn là người duyệt mua; "PO chờ thẩm định" = phiếu REVIEW;
   "Chờ duyệt thêm LK" = PO đã ban hành có dòng thêm sau BH chờ duyệt mà bạn là người duyệt mua (`chip=sau_bh_cho_toi`).

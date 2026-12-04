@@ -189,6 +189,11 @@ export default function TrangPo() {
   const ndkSom = song.map(ndkCua).filter(Boolean).sort()[0] as string | undefined;
   const dsKho = [...new Set(song.map((r) => r.warehouse).filter(Boolean))] as string[];
   const kho = dsKho.join(", ");
+  const songIds = new Set(song.map((r) => r.id));
+  const khSong = (d.plans as any[]).filter((p0) => songIds.has(p0.eo_item_id));
+  const khTong = khSong.reduce((a, p0) => a + (p0.planned_qty ?? 0), 0);
+  const khDenHan = khSong.filter((p0) => String(p0.planned_date).slice(0, 10) <= today).reduce((a, p0) => a + (p0.planned_qty ?? 0), 0);
+  const khChua = Math.max(0, song.reduce((a, r) => a + (r.current_qty ?? 0), 0) - khTong);
   // v0.185: nhieu kho -> kho dau + "+n" (re chuot xem du) de the "Tien & moc" khong tran dong
   const khoGon = dsKho.length ? dsKho[0] + (dsKho.length > 1 ? ` +${dsKho.length - 1}` : "") : "—";
 
@@ -378,7 +383,11 @@ export default function TrangPo() {
     <div className="sec">Tổng hợp</div>
     <div className="g3">
       <TheHop tieuDe={`1. Số lượng (${t.so_dong} dòng)`} dong={[["SL đặt", soVN(t.tong_sl_dat)], ["Đã về (đúng EO)", soVN(t.sl_da_dat), "grn"],
-        ["Còn thiếu", soVN(t.sl_chua_dat), t.sl_chua_dat > 0 ? "cam" : ""], ["Đáp ứng", `${pctTron(t.sl_da_dat, t.tong_sl_dat)}%`, "big", true]]} />
+        ["Còn thiếu", soVN(t.sl_chua_dat), t.sl_chua_dat > 0 ? "cam" : ""],
+        // v0.197 (chu he thong 04/12): SL da len KH / chua len KH / ty le ve theo KH den han
+        ["Đã lên kế hoạch", soVN(khTong)], ["Chưa lên kế hoạch", soVN(khChua), khChua > 0 ? "cam" : "grn"],
+        ["Về / KH đến hạn", khDenHan > 0 ? `${pctTron(Math.min(t.sl_da_dat, khDenHan), khDenHan)}% (${soVN(Math.min(t.sl_da_dat, khDenHan))}/${soVN(khDenHan)})` : "—"],
+        ["Đáp ứng", `${pctTron(t.sl_da_dat, t.tong_sl_dat)}%`, "big", true]]} />
       <TheHop tieuDe="2. Lỗi (từ 20/11/2026)" dong={[["Lỗi đối tác (NCC)", loi.filter((l) => l.ben === "NCC").length], ["Lỗi nội bộ", loi.filter((l) => l.ben !== "NCC").length],
         ["Đã giải trình / tự khắc phục", loi.filter((l) => ["DA_GT", "TU"].includes(l.tt)).length, "grn"], ["Chờ giải trình", loiChoN, loiChoN ? "red" : "", true]]} />
       <TheHop tieuDe="3. Tiền & mốc" dong={[["Tiền dự kiến", tien(t.tong_tien_du_kien), "big"], ["Ngày ban hành", ngayVN(eo.issued_at)],

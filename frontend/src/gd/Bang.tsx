@@ -35,7 +35,7 @@ export const ngayVN = (s?: string | null) => { if (!s) return "—"; const [y, m
 
 const docLS = <T,>(k: string, mac: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : mac; } catch { return mac; } };
 
-export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [], lenTren = true }: {
+export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [], lenTren = true, soDongTrang }: {
   id: string; cot: CotBang<R>[]; dong: R[];
   tieuDe?: ReactNode; khoa?: (r: R) => string | number;
   /** chon nhieu: tap khoa dang chon + doi */
@@ -50,6 +50,8 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   anMacDinh?: string[];
   /** v0.195: bang chinh dua ten + so dong + Bo loc / Cot / Excel len thanh tren (mac dinh co; bang phu dat false) */
   lenTren?: boolean;
+  /** v0.197 phan trang: cac lua chon so dong / trang (vd [10, 20, 50, 100, 200]); mac dinh 20 (neu co) hoac phan tu dau. Khong truyen = hien toi da `max` dong nhu cu */
+  soDongTrang?: number[];
   tongTxt?: (rs: R[]) => string;
   /** nut them tren thanh bang (truoc ↓ Excel) */
   congCu?: ReactNode;
@@ -100,7 +102,13 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dong, F, S, q, cot]);
   const cols = cot.filter((c) => !an.includes(c.k));
-  const shown = rs.slice(0, max);
+  // v0.197 phan trang (soDongTrang): so dong / trang luu tren may theo id bang; doi bo loc / sap xep / o tim -> ve trang 1
+  const [coTrang, setCoTrang] = useState<number>(() => { const v = Number(localStorage.getItem(`bang-trang:${id}`)); return soDongTrang?.includes(v) ? v : soDongTrang?.includes(20) ? 20 : soDongTrang?.[0] ?? max; });
+  const [trang, setTrang] = useState(0);
+  useEffect(() => { setTrang(0); }, [F, S, q, dong.length]);
+  const soTrang = soDongTrang ? Math.max(1, Math.ceil(rs.length / coTrang)) : 1;
+  const trangDung = Math.min(trang, soTrang - 1);
+  const shown = soDongTrang ? rs.slice(trangDung * coTrang, trangDung * coTrang + coTrang) : rs.slice(0, max);
   const sel = chon ?? new Set<string | number>();
   const doiChon = (k: string | number, on: boolean) => { if (!onChon) return; const s = new Set(sel); on ? s.add(k) : s.delete(k); onChon(s); };
   const allOn = rs.length > 0 && rs.every((r) => sel.has(khoa(r)));
@@ -124,7 +132,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
     <>
       {(() => {
         const ten = <><div className="sec">{tieuDe}</div>
-          <span className="cnt tnum" title={tongTxt ? tongTxt(rs) : undefined}>{rs.length} / {dong.length} dòng{!slot && tongTxt ? " · " + tongTxt(rs) : ""}{rs.length > shown.length ? ` · hiện ${shown.length}` : ""}</span></>;
+          <span className="cnt tnum" title={tongTxt ? tongTxt(rs) : undefined}>{rs.length} / {dong.length} dòng{!slot && tongTxt ? " · " + tongTxt(rs) : ""}{!soDongTrang && rs.length > shown.length ? ` · hiện ${shown.length}` : ""}</span></>;
         const chips = (q && !noq) || cot.some((c) => F[c.k]) ? <span style={{ display: "flex", gap: 6, flexWrap: "wrap" }} className="chipsx">
           {q && !noq && <span className="chip qchip" title="Chữ đang gõ ở ô tìm trên cùng cũng lọc bảng này">Ô tìm: “{q}”<button onClick={() => datQ("")} aria-label="Xoá ô tìm">×</button></span>}
           {cot.filter((c) => F[c.k]).map((c) => <span key={c.k} className="chip">{c.l}: {fs(c)}<button onClick={() => xoa(c.k)} aria-label="Xoá lọc">×</button></span>)}
@@ -185,6 +193,21 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
           </div>); })
           : <div className="empty">{rongTxt}</div>}
       </div>
+      {soDongTrang && rs.length > 0 && (
+        <div className="tpg">
+          <span className="muted">Hiển thị {trangDung * coTrang + 1}–{Math.min(rs.length, (trangDung + 1) * coTrang)} / {rs.length}</span>
+          <select className="inp" value={coTrang} aria-label="Số dòng mỗi trang"
+            onChange={(e) => { const v = Number(e.target.value); setCoTrang(v); setTrang(0); localStorage.setItem(`bang-trang:${id}`, String(v)); }}>
+            {soDongTrang.map((n) => <option key={n} value={n}>{n}</option>)}
+          </select><span className="muted">dòng / trang</span>
+          <div className="sp" />
+          <button className="btn sm" disabled={trangDung === 0} onClick={() => setTrang(0)} aria-label="Trang đầu">«</button>
+          <button className="btn sm" disabled={trangDung === 0} onClick={() => setTrang(trangDung - 1)} aria-label="Trang trước">‹</button>
+          <span className="tnum">Trang {trangDung + 1} / {soTrang}</span>
+          <button className="btn sm" disabled={trangDung >= soTrang - 1} onClick={() => setTrang(trangDung + 1)} aria-label="Trang sau">›</button>
+          <button className="btn sm" disabled={trangDung >= soTrang - 1} onClick={() => setTrang(soTrang - 1)} aria-label="Trang cuối">»</button>
+        </div>
+      )}
 
       {pop && <PopLoc c={cot.find((c) => c.k === pop.k)!} x={pop.x} y={pop.y} f={F[pop.k]} sapDang={S.k === pop.k ? S.d : 0}
         demGiaTri={() => { const n: Record<string, number> = {}; const c = cot.find((x) => x.k === pop.k)!;

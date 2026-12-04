@@ -42,6 +42,8 @@ interface DongEo {
   tien_dk: number; ndk_som: string | null;
   /** v0.184 (Excel Don PO - chu he thong 02/12): ID CRM, ID dat hang, ghi chu dong (dong song, khong trung), ghi chu PO, ngay ve gan nhat (AMIS khop) */
   crm: string[]; id_dat: string[]; ghi_chu_dong: string[]; ghi_chu: string | null; ngay_ve_cuoi: string | null;
+  /** v0.197 (chu he thong 04/12 "PO chung hien sl da len ke hoach, sl chua len ke hoach, ty le ve theo ke hoach"): SL ke hoach (dong song) + SL ke hoach den han (ngay DK <= hom nay) */
+  sl_kh: number; sl_kh_den_han: number;
   /** canh bao dieu hanh (lib/dieuHanh, v0.084) - gan luc request, KHONG nam trong cache eo:ds */
   dh?: DhPo | null;
   /** so dong dang o tung giai doan (v0.086, cot Tien trinh) */
@@ -55,7 +57,8 @@ const tachDs = (s: string | null) => [...new Set(String(s ?? "").split("\u001f")
 async function dsEo(env: Env): Promise<DongEo[]> {
   const rs = await env.DB.prepare(
     `WITH ve AS (SELECT matched_eo_item_id id, SUM(qty_in) q, MAX(doc_date) d FROM amis_receipt WHERE match_status = 'MATCHED_EO' AND matched_eo_item_id IS NOT NULL GROUP BY matched_eo_item_id),
-     kh AS (SELECT eo_item_id id, MAX(planned_date) d FROM item_plan WHERE deleted_at IS NULL GROUP BY eo_item_id),
+     kh AS (SELECT eo_item_id id, MAX(planned_date) d, SUM(planned_qty) q, SUM(CASE WHEN substr(planned_date, 1, 10) <= date('now', '+7 hours') THEN planned_qty ELSE 0 END) qh
+            FROM item_plan WHERE deleted_at IS NULL GROUP BY eo_item_id),
      it AS (
        SELECT i.eo_id, COUNT(*) so_dong, COALESCE(SUM(i.current_qty), 0) tong_sl,
               SUM(i.created_after_issue = 1) so_dong_sau_bh, SUM(${CHO_DUYET_SAU_BH_SQL("i")}) so_dong_cho_duyet,
@@ -71,7 +74,9 @@ async function dsEo(env: Env): Promise<DongEo[]> {
               GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.crm_id END, char(31)) crm,
               GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.order_id END, char(31)) id_dat,
               GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.ghi_chu END, char(31)) gc_dong,
-              MAX(ve.d) ve_cuoi
+              MAX(ve.d) ve_cuoi,
+              SUM(CASE WHEN i.line_status = 'ACTIVE' THEN COALESCE(kh.q, 0) ELSE 0 END) sl_kh,
+              SUM(CASE WHEN i.line_status = 'ACTIVE' THEN COALESCE(kh.qh, 0) ELSE 0 END) sl_kh_den_han
        FROM eo_item i LEFT JOIN ve ON ve.id = i.id LEFT JOIN kh ON kh.id = i.id GROUP BY i.eo_id)
      SELECT e.id, e.eo_code, e.approval_code, e.tieu_de, e.loai_hinh, e.phong_ban, e.trang_thai, e.final_approver_email,
             e.created_by, e.created_at, e.issued_at, e.ghi_chu e_ghi_chu, it.*
@@ -90,6 +95,7 @@ async function dsEo(env: Env): Promise<DongEo[]> {
       doi_tac_po: ((ds) => (ds.length === 1 ? ds[0] : ds.length > 1 ? "Nhiều đối tác" : null))(tachDs(r.ncc_song).length ? tachDs(r.ncc_song) : tachDs(r.ncc)),
       tien_dk: r.tien_dk ?? 0, ndk_som: r.ndk_som ?? null,
       crm: tachDs(r.crm), id_dat: tachDs(r.id_dat), ghi_chu_dong: tachDs(r.gc_dong), ghi_chu: r.e_ghi_chu ?? null, ngay_ve_cuoi: r.ve_cuoi ?? null,
+      sl_kh: r.sl_kh ?? 0, sl_kh_den_han: r.sl_kh_den_han ?? 0,
     };
   });
 }
@@ -199,7 +205,7 @@ async function nguCanh(c: any): Promise<NguCanh> {
 /** Danh sach EO (cache) + canh bao dieu hanh theo PO (lib/dieuHanh - loi thi bo qua, khong lam hong danh sach). */
 async function dsEoDh(env: Env): Promise<DongEo[]> {
   const [ds, dh] = await Promise.all([
-    cachedReport(env.DB, "eo:ds-v5", ["eo", "amis"], () => dsEo(env)), // v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som · v5 (v0.184): crm, id_dat, ghi chu, ngay_ve_cuoi
+    cachedReport(env.DB, "eo:ds-v6", ["eo", "amis"], () => dsEo(env), { dateSensitive: true }), // v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som · v5 (v0.184): crm, id_dat, ghi chu, ngay_ve_cuoi · v6 (v0.197): sl_kh, sl_kh_den_han (doi theo ngay)
     tomTatTheoPo(env).catch((e) => { console.error("dieuHanh", e); return { dh: new Map<number, DhPo>(), gd: new Map<number, GdPo>(), vp: new Map<number, VpPo>() }; }),
   ]);
   return ds.map((r) => ({ ...r, dh: dh.dh.get(r.id) ?? null, gd: dh.gd.get(r.id) ?? null, vp: dh.vp.get(r.id) ?? null }));
