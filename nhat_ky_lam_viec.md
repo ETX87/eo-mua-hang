@@ -15,6 +15,7 @@
 - **Nhật ký trang PO**: khung "Nhật ký xử lý" bên phải mặc định ĐÓNG cho mọi người; bấm "☰ Nhật ký" trên thanh trên để mở (máy nhớ lựa chọn của người đã mở). Tab Nhật ký & trao đổi vẫn như cũ.
 - Sửa kèm: ô tìm thanh trên thu 170px ở màn ≤ 1600px (thanh trên màn KRF lố 12px); tiêu đề cột bảng cho phép xuống dòng có chủ đích ("\n").
 - Kiểm thử: typecheck; dữ liệu mẫu + local: lưới 7 dòng × 7 tuần, PO #9 (`?eo=9`) 3 dòng; gõ 3 → ô vàng + "Lưu kế hoạch (1)"; gõ 99999 + Lưu → 5 ô đỏ, không gửi; 7 màn × 1280 / 1440 / 1600 không tràn ngang.
+- **Đã lên bản thật** 04/12/2026 07:34 · version 5bdfb68e · commit 6f97576.
 
 ## 03/12/2026 — v0.195: Công cụ lọc lên thanh trên, thẻ số gọn, menu Chờ tôi duyệt, tab Kế hoạch về, giải trình / nhập ngày DK hàng loạt ở danh sách PO
 
