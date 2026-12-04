@@ -3,6 +3,23 @@ import { I } from "../lib/icons";
 import { createPortal } from "react-dom";
 import { Clip } from "./Clip";
 import { boDau } from "../lib/tonDong";
+import { exportRowsToXlsx } from "../lib/exportXlsx";
+
+/** v0.199: chu hien thi cua 1 o (ReactNode) - lay chu trong cay phan tu (span / b / div...), bo qua ham / doi tuong khac. Dung xuat Excel khi cot khong co `gt`. */
+const chuText = (n: unknown): string => {
+  if (n == null || typeof n === "boolean") return "";
+  if (typeof n === "string" || typeof n === "number") return String(n);
+  if (Array.isArray(n)) return n.map(chuText).join("");
+  if (typeof n === "object" && n !== null && "props" in (n as Record<string, unknown>)) {
+    const pr = (n as { props?: Record<string, unknown> }).props ?? {};
+    const c = chuText(pr.children);
+    // phan tu thanh phan (vd <Kho t="..." />, <Clip text="..." />) khong co children: lay gia tri chu trong props hay dung
+    if (c) return c;
+    for (const k of ["t", "text", "ma", "v", "value", "title"]) if (typeof pr[k] === "string" || typeof pr[k] === "number") return String(pr[k]);
+    return "";
+  }
+  return "";
+};
 
 /** Chuoi tim kiem cua 1 dong: moi gia tri nguyen thuy (1 cap long nhau), bo dau. */
 const chuoiTim = (row: unknown): string => {
@@ -101,9 +118,12 @@ export function locVaSap<T>(rows: T[], cols: Col<T>[], loc?: LocCot, sap?: SapCo
 export function DataTable<T>({
   cols: colsIn, rows: rowsIn, keyOf, totalRow: totalRowIn, empty = "Không có dữ liệu", onRowClick, minWidth, pageSize, timKiem = true,
   loc: locNgoai, onLoc, sap: sapNgoai, onSap, ngoai, tuyChon, rowsGoc, tongGoc, tongSauLoc, nhom, khungCao, q: qNgoai, luuSoDong, thanhTren, congCu, rowClass, coSo, moRong,
+  tenFile, xuatExcel = true,
 }: {
   cols: Col<T>[];
   rows: T[];
+  /** v0.199 (chu he thong 04/12 "bo sung them chuc nang tai cho cac bang nay"): nut ↓ Excel tren thanh bang - ten file (mac dinh "bang_du_lieu"); xuatExcel=false de an */
+  tenFile?: string; xuatExcel?: boolean;
   keyOf: (row: T, i: number) => string | number;
   totalRow?: ReactNode[];
   empty?: string;
@@ -255,7 +275,7 @@ export function DataTable<T>({
 
   return (
     <>
-      {(coTim || soLoc > 0 || nhom || congCu) && (
+      {(coTim || soLoc > 0 || nhom || congCu || (xuatExcel && rowsIn.length > 0)) && (
         <div style={{ display: "flex", justifyContent: "flex-end", alignItems: "center", gap: 8, marginBottom: 8, flexWrap: "wrap" }}>
           {congCu && <span style={{ display: "inline-flex", gap: 6, alignItems: "center", marginRight: soLoc > 0 || nhom ? undefined : "auto" }}>{congCu}</span>}
           {soLoc > 0 && (
@@ -279,6 +299,20 @@ export function DataTable<T>({
             {q && <span className="muted" style={{ fontSize: 12 }}>{rows.length} / {rowsIn.length} dòng</span>}
             <input className="input tb" style={{ width: 260 }} placeholder="🔍 Tìm nhanh trong bảng (không dấu)…" value={q} onChange={(e) => { setQ(e.target.value); setPage(0); }} />
           </>}
+          {xuatExcel && rowsIn.length > 0 && (
+            <button className="btn sm" title={ngoai ? "Xuất Excel các dòng đang hiện (bảng phân trang phía máy chủ)" : "Xuất Excel mọi dòng sau lọc / tìm (tất cả các trang)"}
+              onClick={() => {
+                const cx = colsIn.filter((c) => c.key !== "act" && c.key !== "tick" && (chuText(c.header) || "").trim());
+                exportRowsToXlsx(rows, cx.map((c) => ({ header: chuText(c.header).trim() || c.key,
+                  get: (r: T) => {
+                    if (c.gt) { const v = c.gt(r); return Array.isArray(v) ? v.join(", ") : (v as string | number | null | undefined); }
+                    // so dang hien kieu VN co dau cham nghin ("31.331", "-1.200,5") -> so that de Excel cong / loc duoc; ma, ngay, chu giu nguyen
+                    const t = chuText(c.render(r)).trim();
+                    return /^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(t) ? Number(t.replace(/\./g, "").replace(",", ".")) : t;
+                  } })),
+                  `${tenFile ?? "bang_du_lieu"}.xlsx`);
+              }}>↓ Excel</button>
+          )}
         </div>
       )}
       {(khungCao || thanhTren) && rongBang > 0 && (

@@ -4,6 +4,15 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 04/12/2026 — v0.199: Nút ↓ Excel cho mọi bảng kiểu cũ (báo cáo Tiến độ tuần, AMIS, Điều hành…)
+
+- Yêu cầu (nguyên văn): "bổ sung thêm chức năng tải cho các bảng này" (ảnh Báo cáo · Tiến độ tuần (KH KRF) › "▾ Xem chi tiết": bảng "Chỉ tiêu / Giá trị" + bảng chi tiết theo tuần).
+- Bảng dùng chung kiểu cũ (`components/DataTable`, còn dùng ở 15 màn: báo cáo chi tiết, AMIS lịch sử import / chưa ghép, Điều hành bảng cũ, popup xem nhanh…) thêm nút **↓ Excel**
+  cạnh ô "Tìm nhanh trong bảng": xuất MỌI dòng sau tìm / lọc cột (mọi trang), mọi cột thông tin (bỏ cột thao tác). Giá trị lấy từ giá trị gốc của cột nếu có, không thì chữ đang hiện;
+  số dạng "31.331" chuyển thành số thật. Màn đã có nút Excel riêng (Điểm nóng Điều hành, kế hoạch / MISA popup, AMIS không EO, danh sách EO cũ, trách nhiệm) giữ nút cũ, không nhân đôi.
+- Báo cáo Tiến độ tuần: bảng "Tóm tắt 7 ngày gần nhất" thêm ↓ Excel; bảng chi tiết đặt tên file theo mã PO / kỳ, cột số xuất số thật.
+- Kiểm thử: typecheck; tải thật (local, PO 3TDO-000002): `tien_do_tuan_3TDO-000002.xlsx` 17 cột (Kho "Kho Đà Nẵng", SL 40 / 15, tỷ lệ 0.375), `tom_tat_7_ngay.xlsx` 5 dòng.
+
 ## 04/12/2026 — v0.198: Mọi màn đưa dòng tiêu đề bảng + lọc / lưu bộ lọc lên thanh trên (kể cả trang có tab) + lưu nguyên tắc vào skill
 
 - Yêu cầu (nguyên văn): "1. lưu nguyên tắc toàn bộ nút filter, tìm kiếm đẩy hết lên button cho skill giao diện apple 2. => đẩy tất cả dòng tiêu đề và lọc, bộ lọc, lưu bộ lọc lên

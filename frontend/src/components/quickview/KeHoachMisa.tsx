@@ -132,7 +132,7 @@ export function TabHangVe({ eo, items, plans, phieu, tim, onMoDong, onXemKh }: {
         {soChuan > 0 && <button className={`btn sm${xemChuan ? " primary" : ""}`} onClick={() => setXemChuan(!xemChuan)}>{xemChuan ? `Ẩn ${soChuan} phiếu khớp chuẩn` : `Xem thêm ${soChuan} phiếu khớp chuẩn`}</button>}
         <button className="btn sm" onClick={xuat} disabled={!rows.length}><I.download width={13} height={13} /> Tải Excel</button>
       </div>
-      <DataTable timKiem={false} q={tim} coSo={1200} cols={cols.map((c) => ({ ...c, width: W_HV[c.key] ?? c.width }))} rows={rows} keyOf={(x) => x.r.id} pageSize={10}
+      <DataTable xuatExcel={false} timKiem={false} q={tim} coSo={1200} cols={cols.map((c) => ({ ...c, width: W_HV[c.key] ?? c.width }))} rows={rows} keyOf={(x) => x.r.id} pageSize={10}
         onRowClick={(x) => x.item && onMoDong(x.item.id)}
         rowClass={(x) => (x.tt === "DA_HUY" ? "r-huy" : undefined)}
         empty={ds.length ? (xemChuan ? "Không có phiếu khớp bộ lọc" : `Không có phiếu nào có vấn đề — ${soChuan} phiếu khớp chuẩn (bấm "Xem thêm")`) : eo.approval_code ? "Chưa có phiếu nhập MISA nào cho PO này" : "PO chưa ban hành — chưa có phiếu MISA"} />

@@ -49,6 +49,7 @@ Cấu hình hệ thống · ETX nhân sự])
 - **Việc tôi** (v0.195): nhóm Chờ tôi duyệt đứng đầu (PO chờ tôi duyệt, PO chờ thẩm định, Chờ duyệt thêm LK, Duyệt yêu cầu). Đơn PO › "Tất cả" (thay "PO tổng").
 - **Kế hoạch về** (v0.195): trang PO có tab xem kế hoạch theo ngày + theo tuần (đơn KH tháng KRF) và chỉ cách nhập.
 - **Hàng loạt ở danh sách PO** (v0.195): giải trình hàng loạt, nhập ngày DK hàng loạt, import kế hoạch Excel cho PO đã tick hoặc mọi PO đang lọc (như bản cũ).
+- **Mọi bảng có tải Excel** (v0.199, "bổ sung thêm chức năng tải cho các bảng này"): cả bảng kiểu cũ (báo cáo chi tiết, AMIS, Điều hành bản cũ…) có nút ↓ Excel đúng dòng đang lọc.
 - **Excel đủ cột** (v0.194, "file excel tải về thiếu các cột"): nút ↓ Excel của mọi bảng xuất mọi cột thông tin (kể cả cột đang ẩn), theo đúng các dòng đang lọc.
 - **Tấm đơn hàng — thông tin cơ bản** (v0.193, "mở UI chi tiết lên vẫn hiện thiếu thông tin cơ bản để đọc"): luôn có PO + tiêu đề, người đặt, ngày tạo / ban hành, lý do PS, ID CRM, ID đặt hàng, đơn giá · thành tiền, ghi chú.
 - **Cột thông tin** (v0.191, "thiếu các cột thông tin như ghi chú trong thông tin PO hơn đơn LK"): bảng dòng LK (trang PO, LK tồn) hiện sẵn Ghi chú, ID CRM, ID đặt hàng; danh sách PO hiện sẵn Kho, Ghi chú.

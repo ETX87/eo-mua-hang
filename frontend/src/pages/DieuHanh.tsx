@@ -353,7 +353,7 @@ function DiemNong({ rows, dmTen, empty }: { rows: Dong[]; dmTen: (loai: string, 
     { header: "Im lặng (ngày)", get: (r) => r.im_lang }, { header: "Bị nhắc", get: (r) => r.nhac },
   ], "diem_nong.xlsx", "Diem nong");
   return (
-    <DataTable cols={cols} rows={rows} keyOf={(r) => r.id} pageSize={20} onRowClick={(r) => qv.openDong(r.id)} empty={empty ?? "Không có dòng nào khớp — tốt!"}
+    <DataTable xuatExcel={false} cols={cols} rows={rows} keyOf={(r) => r.id} pageSize={20} onRowClick={(r) => qv.openDong(r.id)} empty={empty ?? "Không có dòng nào khớp — tốt!"}
       congCu={<><button className="btn sm" style={{ padding: "0 9px" }} onClick={xuat} title="Xuất Excel danh sách đang lọc"><I.download width={14} height={14} /></button>
         <span className="muted" style={{ cursor: "help" }} title="Sắp theo mức độ ưu tiên (đỏ → vàng, cấp CEO, quá DK, lỗi chờ, im lặng, tồn). Bấm dòng → popup đơn hàng.">ⓘ</span></>} />
   );

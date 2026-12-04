@@ -35,7 +35,7 @@ export default function ReportAmisKhongEo({ nhung }: { nhung?: boolean }) {
           <div style={{ flex: 1 }} />
           <button className="btn sm" onClick={() => exportRowsToXlsx(rows, EXPORT_COLS, "amis-khong-eo.xlsx")}><I.download width={14} height={14} /> Xuất Excel</button>
         </div>
-        <DataTable
+        <DataTable xuatExcel={false}
           pageSize={PAGE_SIZE}
           cols={cols} rows={q.data?.rows ?? []} keyOf={(_r, i) => i}
           totalRow={[<b key="t">TỔNG</b>, "", "", "", "", <b key="s">{soLuong(q.data?.tong?.so_luong_nhap)}</b>, <b key="n">{soLuong(q.data?.tong?.so_dong)} dòng</b>]}

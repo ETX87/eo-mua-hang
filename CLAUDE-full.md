@@ -1079,3 +1079,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `gd/bo-sung.css`: `.tb-tren.hang2` (padding 6×22, nền kính mờ như `.top`, viền dưới); hiện tên bảng ở dải này.
 - Skill `giao-dien-apple` thêm mục "Vị trí công cụ"; skill `khung-giao-dien-3t` cập nhật; CLAUDE.md toàn cục thêm 1 dòng.
 
+## 04/12/2026 — v0.199: ↓ Excel cho DataTable (bảng kiểu cũ)
+
+- `components/DataTable.tsx`: props `tenFile`, `xuatExcel` (mặc định true); `chuText(ReactNode)` lấy chữ hiển thị (children, hoặc props t / text / ma / v / value / title của thành phần);
+  số "1.234,5" → số. Nút đặt trên thanh công cụ bảng (điều kiện hiện thanh thêm `xuatExcel && rowsIn.length`).
+- `xuatExcel={false}`: DieuHanh (bảng có `xuat`), KeHoachMisa, ReportAmisKhongEo, EoListInner, BangTrachNhiem (bảng chi tiết). `pages/reports/ReportTuan.tsx`: `gt` số thô, `tenFile`, Excel bảng tóm tắt.
+

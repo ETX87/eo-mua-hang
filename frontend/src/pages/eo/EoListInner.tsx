@@ -367,7 +367,7 @@ export default function EoListInner({ compact, actions }: { compact?: boolean; a
         {actions}
       </FilterBar>
 
-      <DataTable timKiem={false} cols={cols} rows={rows} keyOf={(r) => r.id} onRowClick={(r) => qv.openEo(r.id)} empty="Chưa có EO nào khớp bộ lọc"
+      <DataTable xuatExcel={false} timKiem={false} cols={cols} rows={rows} keyOf={(r) => r.id} onRowClick={(r) => qv.openEo(r.id)} empty="Chưa có EO nào khớp bộ lọc"
         ngoai loc={loc} onLoc={(l) => { setLoc(l); setOffset(0); }} sap={sap} onSap={(s) => { setSap(s); setOffset(0); }}
         tuyChon={list.data?.tuy_chon} tongGoc={list.data?.tong_truoc_loc} tongSauLoc={list.data?.total} />
       {gtLoat && <GiaiTrinhHangLoatModal params={filterParams()} onClose={() => setGtLoat(false)}

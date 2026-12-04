@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { exportRowsToXlsx } from "../../lib/exportXlsx";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { PageHeader, Card, Spinner } from "../../components/ui";
@@ -22,14 +23,15 @@ export default function ReportTuan({ nhung }: { nhung?: boolean }) {
     { key: "gcnm", header: "Ghi chú nhà máy", render: (r) => r.ghi_chu_nha_may || "" },
     { key: "ky", header: "Kỳ tính", render: (r) => r.ky_tinh },
     { key: "tuan", header: "Tuần", render: (r) => r.tuan },
-    { key: "1", header: "SL LK trên EO (1)", align: "right", render: (r) => soLuong(r.sl_lk_eo) },
-    { key: "2", header: "SL đã lên KH tuần (2)", align: "right", render: (r) => soLuong(r.sl_ke_hoach_tuan) },
-    { key: "3", header: "SL về AMIS theo mốc (3)", align: "right", render: (r) => soLuong(r.sl_ve_amis_theo_moc) },
-    { key: "4", header: "SL AMIS về sau KH cuối (4)", align: "right", render: (r) => soLuong(r.sl_amis_sau_ke_hoach) },
-    { key: "5", header: "Cân bằng đúng KH (5)", align: "right", render: (r) => soLuong(r.can_bang) },
-    { key: "6", header: "% KH tuần/EO (6)", align: "right", render: (r) => pct(r.pc_ke_hoach_tuan_tren_eo) },
-    { key: "7", header: "% hàng về/Tổng EO (7)", align: "right", render: (r) => pct(r.pc_hang_ve_tren_eo) },
-    { key: "8", header: "% hàng về cân đối (8)", align: "right", render: (r) => pct(r.pc_hang_ve_can_doi) },
+    // v0.199: gt = so tho -> Excel nhan so that
+    { key: "1", header: "SL LK trên EO (1)", align: "right", gt: (r) => r.sl_lk_eo, render: (r) => soLuong(r.sl_lk_eo) },
+    { key: "2", header: "SL đã lên KH tuần (2)", align: "right", gt: (r) => r.sl_ke_hoach_tuan, render: (r) => soLuong(r.sl_ke_hoach_tuan) },
+    { key: "3", header: "SL về AMIS theo mốc (3)", align: "right", gt: (r) => r.sl_ve_amis_theo_moc, render: (r) => soLuong(r.sl_ve_amis_theo_moc) },
+    { key: "4", header: "SL AMIS về sau KH cuối (4)", align: "right", gt: (r) => r.sl_amis_sau_ke_hoach, render: (r) => soLuong(r.sl_amis_sau_ke_hoach) },
+    { key: "5", header: "Cân bằng đúng KH (5)", align: "right", gt: (r) => r.can_bang, render: (r) => soLuong(r.can_bang) },
+    { key: "6", header: "% KH tuần/EO (6)", align: "right", gt: (r) => r.pc_ke_hoach_tuan_tren_eo, render: (r) => pct(r.pc_ke_hoach_tuan_tren_eo) },
+    { key: "7", header: "% hàng về/Tổng EO (7)", align: "right", gt: (r) => r.pc_hang_ve_tren_eo, render: (r) => pct(r.pc_hang_ve_tren_eo) },
+    { key: "8", header: "% hàng về cân đối (8)", align: "right", gt: (r) => r.pc_hang_ve_can_doi, render: (r) => pct(r.pc_hang_ve_can_doi) },
   ];
 
   return (
@@ -37,7 +39,11 @@ export default function ReportTuan({ nhung }: { nhung?: boolean }) {
       {!nhung && <PageHeader title="Báo cáo – Tiến độ tuần" />}
       {tomtat.data && (
         <Card style={{ marginBottom: 16, maxWidth: 420 }}>
-          <div style={{ fontWeight: 700, fontSize: 13, marginBottom: 10 }}>Tóm tắt 7 ngày gần nhất</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}><b style={{ fontSize: 13 }}>Tóm tắt 7 ngày gần nhất</b><span style={{ flex: 1 }} />
+            <button className="btn sm" onClick={() => exportRowsToXlsx([
+              ["Số EO tạo mới", tomtat.data.so_eo_tao_moi], ["Số EO ban hành", tomtat.data.so_eo_ban_hanh], ["Số dòng đặt hàng", tomtat.data.so_dong],
+              ["Tổng SL đặt", tomtat.data.tong_sl], ["Tỷ lệ hoàn thành (%)", tomtat.data.ty_le_hoan_thanh],
+            ] as [string, number][], [{ header: "Chỉ tiêu", get: (x) => x[0] }, { header: "Giá trị", get: (x) => x[1] }], "tom_tat_7_ngay.xlsx")}>↓ Excel</button></div>
           <table className="tbl">
             <thead><tr><th>Chỉ tiêu</th><th className="right">Giá trị</th></tr></thead>
             <tbody>
@@ -59,7 +65,7 @@ export default function ReportTuan({ nhung }: { nhung?: boolean }) {
         </div>
         {rep.isLoading ? <Spinner /> : (
           <DataTable
-            minWidth={1900} pageSize={PAGE_SIZE}
+            minWidth={1900} pageSize={PAGE_SIZE} tenFile={`tien_do_tuan${ma ? "_" + ma : ""}${ky ? "_" + ky : ""}`}
             cols={cols} rows={rep.data?.rows ?? []} keyOf={(_r, i) => i}
             totalRow={["TỔNG", "", "", "", "", "", "", "", "", soLuong(rep.data?.tong?.sl_ke_hoach_tuan), soLuong(rep.data?.tong?.sl_ve_amis_theo_moc), soLuong(rep.data?.tong?.sl_amis_sau_ke_hoach), soLuong(rep.data?.tong?.can_bang), "", "", ""]}
             empty="Chọn mã phê duyệt để xem tiến độ tuần."

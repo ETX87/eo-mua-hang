@@ -295,7 +295,7 @@ function DanhSachDong({ hang, tc, onClose }: { hang: Hang; tc: TieuChi; onClose:
   return (
     <Modal title={`${tc.l} — ${hang.nhomTxt} (${rows.length} dòng)`} onClose={onClose} width={1200}
       footer={<><button className="btn" onClick={xuat}>⬇ Excel</button><button className="btn primary" onClick={onClose}>Đóng</button></>}>
-      <DataTable cols={cols} rows={rows} keyOf={(r) => r.id} pageSize={20} onRowClick={(r) => qv.openDong(r.id)} empty="Không có dòng nào." />
+      <DataTable xuatExcel={false} cols={cols} rows={rows} keyOf={(r) => r.id} pageSize={20} onRowClick={(r) => qv.openDong(r.id)} empty="Không có dòng nào." />
     </Modal>
   );
 }

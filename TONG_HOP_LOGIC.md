@@ -148,6 +148,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   "Chờ duyệt thêm LK" = PO đã ban hành có dòng thêm sau BH chờ duyệt mà bạn là người duyệt mua (`chip=sau_bh_cho_toi`).
 - **Hàng loạt ở danh sách PO (v0.195)**: không tick = mọi PO đang lọc trên màn; giải trình hàng loạt chỉ lấy vi phạm CHO_GIAI_TRINH của các PO đó; nhập ngày DK hàng loạt chỉ PO đã ban hành, dòng đang hiệu lực, ≤ 40 PO / lần, lưu `/plans/bulk` loại NGAY.
 - **Kế hoạch về trên trang PO (v0.195)**: `item_plan.loai` = NGAY (theo ngày) / TUAN (theo tuần, nhãn `tuan`); bảng tuần cộng SL kế hoạch tuần theo dòng LK; ngày về thực tế chỉ từ AMIS.
+- **Xuất Excel bảng kiểu cũ (v0.199)**: `DataTable` xuất các dòng sau tìm / lọc cột (bảng phân trang phía máy chủ: chỉ trang đang hiện), mọi cột trừ thao tác.
 - **Xuất Excel bảng (v0.194)**: xuất các dòng ĐANG LỌC (bộ lọc cột + ô tìm), với MỌI cột thông tin của bảng kể cả cột ẩn.
 - **Tấm đơn hàng (v0.193)**: khối Thông tin đơn lấy từ EO (`tieu_de`, `created_by`, `created_at`, `issued_at`) + dòng (`reason`, `crm_id`, `order_id`, `don_gia_du_kien` × `current_qty`, `ghi_chu`).
 - **Cột ghi chú / ID (v0.191)**: Ghi chú dòng = `eo_item.ghi_chu`; ghi chú ở danh sách PO = ghi chú PO (`eo.ghi_chu`) + ghi chú các dòng đang hiệu lực (nối " | "); ID CRM = `eo_item.crm_id`, ID đặt hàng = `eo_item.order_id`.
