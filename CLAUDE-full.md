@@ -1058,3 +1058,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   `KeHoachExcelModal`; `GiaiTrinhHangLoatModal` thêm prop `ids`.
 - Skill `~/.claude/skills/khung-giao-dien-3t` cập nhật kit (Bang, ThanhTren, Khoi, bo-sung.css, mẫu AppShell / nav) + luật vị trí công cụ, thẻ số gọn, menu, hàng loạt.
 
+## 04/12/2026 — v0.196: Kế hoạch tuần KRF dựng lại + Nhật ký PO mặc định đóng
+
+- `pages/KeHoachTuan.tsx` viết lại: 1 `BangDemo` (`id` "krf" / "krf-po"), cột tuần `w_<Yyy-Wnn>` render `<input className="inp o-tuan">`, state `cells` / `orig`, `luu()` → `/plans/bulk` loai TUAN thay_the;
+  `ThanhViec` (Lưu · Nhập Excel · Tải mẫu · Thêm tuần · Hoàn tác); bỏ WeekGrid / chọn EO. Backend `routes/plans.ts` `/lines` kem_ke_hoach SELECT thêm `tuan, loai`.
+- `pages/eo/TrangPo.tsx`: khoá `po-jr2` (mặc định đóng). `gd/bo-sung.css`: `.o-tuan`, `.dt-only`, `.tbl th .s{white-space:pre}`, ô tìm 170px ≤ 1600px.
+

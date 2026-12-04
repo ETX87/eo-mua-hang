@@ -67,8 +67,10 @@ export default function TrangPo() {
   const sdh = useQuery({ queryKey: ["so-don-hang", "eo", id], queryFn: () => api.get<{ rows: any[] }>(`/so-don-hang?eo_id=${id}`), enabled: id > 0 });
   const ycQ = useQuery({ queryKey: ["yeu-cau", id, ""], queryFn: () => api.get<{ rows: any[] }>(`/yeu-cau?eo_id=${id}&xem=tat_ca`), enabled: id > 0 });
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
-  const [jr, setJr] = useState(() => localStorage.getItem("po-jr") !== "0");
-  const datJr = (v: boolean) => { setJr(v); localStorage.setItem("po-jr", v ? "1" : "0"); };
+  // v0.196 (chu he thong 03/12 "mac dinh nhat ky chung se o che do tat, ai can moi mo ra xem"): khung Nhat ky xu ly mac dinh DONG (khoa moi po-jr2),
+  // bam "☰ Nhat ky" tren thanh tren de mo; nguoi da mo thi may nho lua chon.
+  const [jr, setJr] = useState(() => localStorage.getItem("po-jr2") === "1");
+  const datJr = (v: boolean) => { setJr(v); localStorage.setItem("po-jr2", v ? "1" : "0"); };
   const [vd, setVd] = useState(false);
   // v0.185 (chu he thong 02/12 "cho phep an vao o tron tren thanh quy trinh de tao filter cho danh sach ben duoi"): moc dang loc
   const [locGd, setLocGd] = useState<string | null>(null);

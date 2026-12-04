@@ -138,7 +138,7 @@ app.get("/lines", async (c) => {
   if (kemKh && !eoId) {
     const ids = JSON.stringify(rows.map((r) => r.id));
     const pl = await c.env.DB.prepare(
-      `SELECT id, eo_item_id, planned_date, planned_qty, factory_committed_date, ghi_chu FROM item_plan
+      `SELECT id, eo_item_id, planned_date, planned_qty, factory_committed_date, ghi_chu, tuan, loai FROM item_plan
        WHERE deleted_at IS NULL AND loai = ? AND eo_item_id IN (SELECT value FROM json_each(?)) ORDER BY eo_item_id, planned_date, id`,
     ).bind(loai, ids).all();
     return c.json({ lines: rows, plans: pl.results });

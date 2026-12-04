@@ -40,6 +40,7 @@ Cấu hình hệ thống · ETX nhân sự])
 - **Thẻ tổng hợp không tràn dòng** (v0.185, "mục tiền và mốc bị lỗi tràn"): nhãn bên trái luôn 1 dòng, giá trị dài xuống dòng bên phải; nhiều kho → kho đầu + "+n".
 - **Việc của tôi** (v0.186, "sao tôi không thấy danh sách"): người xem toàn bộ (Admin / Theo dõi tiến độ…) mặc định thấy **Toàn bộ** việc hệ thống, có nút Toàn bộ / Của tôi
   và cột Người đặt; số trên menu Việc tôi phải khớp số dòng trên màn. 4 thẻ việc gọn 2 dòng (tiết kiệm diện tích), thẻ đang chọn viền vàng trên chính thẻ.
+- **Kế hoạch tuần KRF** (v0.196): 1 lưới mọi dòng chưa về đủ (lọc NCC / PO / kho) nhập SL theo tuần, lưu ở thanh việc đáy, nhập / tải mẫu Excel. Nhật ký xử lý trang PO mặc định đóng.
 - **Vị trí công cụ** (v0.195): công cụ tìm / lọc / xem (tên bảng, số dòng, Bộ lọc, Cột, Excel, ô tìm, BỘ LỌC) ở thanh trên; công cụ tác động / xác nhận ở thanh việc đáy.
   Thẻ số thu gọn, ưu tiên diện tích cho bảng danh sách.
 - **Việc tôi** (v0.195): nhóm Chờ tôi duyệt đứng đầu (PO chờ tôi duyệt, PO chờ thẩm định, Chờ duyệt thêm LK, Duyệt yêu cầu). Đơn PO › "Tất cả" (thay "PO tổng").

@@ -4,6 +4,18 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 04/12/2026 — v0.196: Dựng lại màn Kế hoạch tuần KRF theo demo + khung Nhật ký trang PO mặc định đóng
+
+- Yêu cầu (nguyên văn): "Sửa lại giao diện Kế hoạch tuần KRF" · "2. Mặc định nhật ký chung sẽ ở chế độ tắt, ai cần mới mở ra xem".
+- **Kế hoạch tuần KRF** (Đơn PO › Công cụ › Kế hoạch tuần KRF): bỏ bước "chọn EO ở cột trái" + thẻ hướng dẫn to; nay là **1 lưới duy nhất** như demo — mọi dòng LK chưa về đủ
+  (hoặc 1 PO khi mở từ trang PO `?eo=`, có nút "Xem mọi PO ×"): PO · Mã LK (+ tên) · Kho · NCC · SL đặt · Đã về · ô nhập từng tuần ("Tuần 49" / ngày CN–T7) · Tổng tuần · Còn lại.
+  Dùng bảng Excel chung (lọc NCC / PO / kho, sắp xếp, ↓ Excel lên thanh trên, dòng cộng). Ô vàng = đã sửa, ô đỏ = vượt SL đặt (không lưu). Thanh việc đáy: **Lưu kế hoạch (n)** ·
+  ⇪ Nhập từ Excel · ↓ Tải mẫu Excel (đúng các dòng + tuần đang thấy) · + Thêm tuần · Hoàn tác. Hướng dẫn gọn trong ghi chú "▾ Cách nhập". Điện thoại: nhập qua Excel.
+  Backend: `/plans/lines?kem_ke_hoach=1` trả thêm `tuan`, `loai` của kế hoạch.
+- **Nhật ký trang PO**: khung "Nhật ký xử lý" bên phải mặc định ĐÓNG cho mọi người; bấm "☰ Nhật ký" trên thanh trên để mở (máy nhớ lựa chọn của người đã mở). Tab Nhật ký & trao đổi vẫn như cũ.
+- Sửa kèm: ô tìm thanh trên thu 170px ở màn ≤ 1600px (thanh trên màn KRF lố 12px); tiêu đề cột bảng cho phép xuống dòng có chủ đích ("\n").
+- Kiểm thử: typecheck; dữ liệu mẫu + local: lưới 7 dòng × 7 tuần, PO #9 (`?eo=9`) 3 dòng; gõ 3 → ô vàng + "Lưu kế hoạch (1)"; gõ 99999 + Lưu → 5 ô đỏ, không gửi; 7 màn × 1280 / 1440 / 1600 không tràn ngang.
+
 ## 03/12/2026 — v0.195: Công cụ lọc lên thanh trên, thẻ số gọn, menu Chờ tôi duyệt, tab Kế hoạch về, giải trình / nhập ngày DK hàng loạt ở danh sách PO
 
 - Yêu cầu (nguyên văn): "1. PO chờ tôi duyệt ưu tiên lên trên, thêm PO chờ thẩm định, chờ duyệt thêm lk 2. các công cụ tìm kiếm. filter đang hiện ở giữa giao diện, nút dẩy lên header

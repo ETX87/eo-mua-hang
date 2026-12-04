@@ -127,3 +127,12 @@ body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
 @media (max-width:1400px){.gd .top .rl.gt{font-size:0;padding-left:8px;padding-right:8px}.gd .top .rl.gt::before{content:"?";font-size:14px;font-weight:600}}
 .gd .top .ttl{flex:0 100 auto;min-width:145px}
 .gd .top .tabs{flex:0 1 auto}
+/* v0.196 Ke hoach tuan KRF: o nhap SL tung tuan trong bang dung chung */
+.gd-p .o-tuan{width:64px;padding:4px 6px;text-align:right;font-size:13px;min-height:0}
+.gd-p .o-tuan::placeholder{color:var(--ink4);text-align:center}
+.gd-p .o-tuan.doi{background:#fff6e8;box-shadow:0 0 0 1.5px var(--brand-ring)}
+.gd-p .o-tuan.loi{background:#fff2f1;box-shadow:0 0 0 1.5px var(--coral-500,#ff3b30)}
+.gd-p .dt-only{display:none}
+@media (max-width:979px){.gd-p .dt-only{display:block}}
+@media (max-width:1600px){.gd .srch input{width:170px}}
+.gd-p .tbl th .s{white-space:pre;text-align:inherit;line-height:1.25}
