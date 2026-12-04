@@ -17,6 +17,7 @@
   Tỷ lệ về theo KH = min(đã về, KH đến hạn) / KH đến hạn; KH đến hạn = tổng SL các đợt kế hoạch có ngày dự kiến ≤ hôm nay (dòng đang hiệu lực). Màn Điều hành ẩn 3 cột này.
 - Kiểm thử: typecheck; local: KRF có tab 2 chế độ + thanh phân trang; theo mã LK PIN-A52-3T-NEW: đặt 40 · về 15 · KH 40 · chưa 0 · 38% · tuần "KH 15 / TT 15", "KH 25 / TT 0";
   danh sách PO 3TDO-000002: Đã lên KH 72 · Chưa 0 · 21%; trang PO #9 thẻ số lượng: Đã lên KH 72 · Chưa 0 · Về / KH đến hạn 21% (15/72).
+- **Đã lên bản thật** 04/12/2026 08:01 · version 36478856 · commit 278da64.
 
 ## 04/12/2026 — v0.196: Dựng lại màn Kế hoạch tuần KRF theo demo + khung Nhật ký trang PO mặc định đóng
 
