@@ -15,6 +15,7 @@
   skill `khung-giao-dien-3t` (kit + mẫu AppShell) và CLAUDE.md toàn cục.
 - Kiểm thử: typecheck; trang PO (4 tab) + KRF (2 chế độ) ở 1440 / 1280: thanh trên 57px + dải công cụ 42px, không còn thanh công cụ giữa trang, không tràn ngang;
   Lỗi theo PO / Đơn PO vẫn ở hàng 1; rà điện thoại không lỗi.
+- **Đã lên bản thật** 04/12/2026 08:11 · version 3f65b5b6 · commit 8198a66.
 
 ## 04/12/2026 — v0.197: Kế hoạch tuần KRF — phân trang + xem theo mã LK (KH / thực tế từng tuần); PO hiện SL đã / chưa lên KH + tỷ lệ về theo KH
 
