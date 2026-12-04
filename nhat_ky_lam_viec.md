@@ -12,6 +12,7 @@
   số dạng "31.331" chuyển thành số thật. Màn đã có nút Excel riêng (Điểm nóng Điều hành, kế hoạch / MISA popup, AMIS không EO, danh sách EO cũ, trách nhiệm) giữ nút cũ, không nhân đôi.
 - Báo cáo Tiến độ tuần: bảng "Tóm tắt 7 ngày gần nhất" thêm ↓ Excel; bảng chi tiết đặt tên file theo mã PO / kỳ, cột số xuất số thật.
 - Kiểm thử: typecheck; tải thật (local, PO 3TDO-000002): `tien_do_tuan_3TDO-000002.xlsx` 17 cột (Kho "Kho Đà Nẵng", SL 40 / 15, tỷ lệ 0.375), `tom_tat_7_ngay.xlsx` 5 dòng.
+- **Đã lên bản thật** 04/12/2026 17:05 · version 2d182712 · commit de39576.
 
 ## 04/12/2026 — v0.198: Mọi màn đưa dòng tiêu đề bảng + lọc / lưu bộ lọc lên thanh trên (kể cả trang có tab) + lưu nguyên tắc vào skill
 
