@@ -139,6 +139,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Khung 3 cột (v0.173)**: cột 1 thanh icon vàng = menu gốc (Tổng quan · Việc tôi · Lỗi PO · Đơn PO · AMIS · Cài đặt chỉ Admin), số đỏ / cam = việc của bạn;
   cột 2 = menu phụ của menu gốc đang chọn, chia nhóm (`nhom` trong `nav.ts`), cấp 2 xổ dưới mục đang chọn; cột 3 = trang. Điện thoại: thanh vàng + viên thuốc.
   Cách tính số đếm, mục đang chọn, đường dẫn giữ nguyên như dưới.
+- **Bố cục công cụ (v0.198)**: tìm / lọc / lưu bộ lọc / tiêu đề bảng + số dòng / Cột / Excel luôn ở thanh trên (màn có tab: dải thứ 2 ngay dưới); tác động / xác nhận ở thanh việc đáy.
 - **Kế hoạch & tỷ lệ về theo KH (v0.197)**: Đã lên KH = tổng SL mọi đợt kế hoạch (ngày + tuần) của dòng đang hiệu lực; Chưa lên KH = SL đặt − đã lên KH (≥ 0);
   Về / KH đến hạn = min(đã về đúng EO, KH đến hạn) / KH đến hạn, KH đến hạn = SL các đợt có ngày dự kiến ≤ hôm nay (giờ VN; cache danh sách PO đổi theo ngày).
   Xem theo mã LK (màn KRF): KH tuần = kế hoạch tuần (nhãn tuần) + kế hoạch theo ngày quy về tuần CN–T7; TT = phiếu AMIS khớp dòng theo ngày chứng từ.

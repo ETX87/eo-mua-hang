@@ -1073,3 +1073,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   `pages/DieuHanhDemo.tsx` AN_PO ẩn; `pages/eo/TrangPo.tsx` thẻ Số lượng thêm 3 dòng (`khTong`, `khChua`, `khDenHan`).
 - Skill `khung-giao-dien-3t` cập nhật Bang.tsx + bo-sung.css + mô tả `soDongTrang`.
 
+## 04/12/2026 — v0.198: Công cụ bảng lên thanh trên cả ở trang có tab
+
+- `components/AppShell.tsx`: trang có `tabsTren` → `<div className="tb-tren hang2 gd-p" id="tb-tren" />` ngay SAU `</header>` (không đặt trong header: flex-wrap làm hàng tab vỡ nhiều dòng).
+- `gd/bo-sung.css`: `.tb-tren.hang2` (padding 6×22, nền kính mờ như `.top`, viền dưới); hiện tên bảng ở dải này.
+- Skill `giao-dien-apple` thêm mục "Vị trí công cụ"; skill `khung-giao-dien-3t` cập nhật; CLAUDE.md toàn cục thêm 1 dòng.
+

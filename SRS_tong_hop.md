@@ -44,7 +44,7 @@ Cấu hình hệ thống · ETX nhân sự])
   và thực tế về (AMIS), SL chưa lên kế hoạch, tỷ lệ về / KH đến hạn.
 - **PO — kế hoạch** (v0.197): danh sách PO + trang PO hiện SL đã lên KH, SL chưa lên KH, tỷ lệ về theo KH đến hạn.
 - **Kế hoạch tuần KRF** (v0.196): 1 lưới mọi dòng chưa về đủ (lọc NCC / PO / kho) nhập SL theo tuần, lưu ở thanh việc đáy, nhập / tải mẫu Excel. Nhật ký xử lý trang PO mặc định đóng.
-- **Vị trí công cụ** (v0.195): công cụ tìm / lọc / xem (tên bảng, số dòng, Bộ lọc, Cột, Excel, ô tìm, BỘ LỌC) ở thanh trên; công cụ tác động / xác nhận ở thanh việc đáy.
+- **Vị trí công cụ** (v0.195; v0.198 áp cả màn có tab): công cụ tìm / lọc / xem (tên bảng, số dòng, Bộ lọc, lưu bộ lọc, Cột, Excel, ô tìm, BỘ LỌC) ở thanh trên — màn có tab trên thanh trên dùng dải thứ 2 ngay dưới; công cụ tác động / xác nhận ở thanh việc đáy.
   Thẻ số thu gọn, ưu tiên diện tích cho bảng danh sách.
 - **Việc tôi** (v0.195): nhóm Chờ tôi duyệt đứng đầu (PO chờ tôi duyệt, PO chờ thẩm định, Chờ duyệt thêm LK, Duyệt yêu cầu). Đơn PO › "Tất cả" (thay "PO tổng").
 - **Kế hoạch về** (v0.195): trang PO có tab xem kế hoạch theo ngày + theo tuần (đơn KH tháng KRF) và chỉ cách nhập.

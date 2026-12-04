@@ -4,6 +4,18 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 04/12/2026 — v0.198: Mọi màn đưa dòng tiêu đề bảng + lọc / lưu bộ lọc lên thanh trên (kể cả trang có tab) + lưu nguyên tắc vào skill
+
+- Yêu cầu (nguyên văn): "1. lưu nguyên tắc toàn bộ nút filter, tìm kiếm đẩy hết lên button cho skill giao diện apple 2. => đẩy tất cả dòng tiêu đề và lọc, bộ lọc, lưu bộ lọc lên
+  top banner giống bên đơn PO".
+- Trước: màn có tab chữ trên thanh trên (trang PO 7 tab, Kế hoạch tuần KRF 2 chế độ) để tiêu đề bảng + ☆ Bộ lọc / Cột / Excel ngay trên bảng (ưu tiên tab).
+  Nay: các màn này có **dải mỏng thứ 2 ngay dưới thanh trên** (cùng nền kính mờ, viền) chứa tên bảng + "x / y dòng" + ☆ Bộ lọc + Cột ▾ + ↓ Excel — giống Đơn PO; hàng tab giữ nguyên 1 dòng.
+  Màn không có tab giữ như v0.195 (ngay trên hàng 1). Điện thoại không đổi (hàng nút lọc trên thẻ).
+- Lưu nguyên tắc "tìm / lọc / lưu bộ lọc / tiêu đề bảng ở thanh trên — tác động / xác nhận ở thanh đáy — thẻ số gọn" vào skill `giao-dien-apple` (mục mới đầu file),
+  skill `khung-giao-dien-3t` (kit + mẫu AppShell) và CLAUDE.md toàn cục.
+- Kiểm thử: typecheck; trang PO (4 tab) + KRF (2 chế độ) ở 1440 / 1280: thanh trên 57px + dải công cụ 42px, không còn thanh công cụ giữa trang, không tràn ngang;
+  Lỗi theo PO / Đơn PO vẫn ở hàng 1; rà điện thoại không lỗi.
+
 ## 04/12/2026 — v0.197: Kế hoạch tuần KRF — phân trang + xem theo mã LK (KH / thực tế từng tuần); PO hiện SL đã / chưa lên KH + tỷ lệ về theo KH
 
 - Yêu cầu (nguyên văn): "1. màn kế hoạch cho phép chọn số dòng hiện thị, 20,50,10,200... mặc định 20 2. giao diện xem theo mã lk, hiện cả kế hoạch theo từng tuần đã lên và kết quả

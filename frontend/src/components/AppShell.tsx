@@ -238,7 +238,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div className="sp" />
             {tren?.sau}
             {/* v0.195: o cong cu bang chinh (ten + so dong + Bo loc / Cot / Excel) - gd/ThanhTren useChiemTb */}
-            {/* trang co tab chu tren thanh tren (trang PO: 7 tab) -> uu tien tab, cong cu bang o lai ngay tren bang */}
+            {/* v0.198 (chu he thong 04/12 "day tat ca dong tieu de va loc, bo loc, luu bo loc len top banner giong ben don PO"): trang KHONG co tab -> o cong cu bang
+                nam tren hang 1; trang CO tab chu (trang PO, KRF) -> hang 2 mong cua thanh tren (sau BO LOC) de khong chen tab */}
             {!tabsTren && <div className="tb-tren" id="tb-tren" />}
             <NutTaiLai />
             <button className="rl gt" title="Giải thích số liệu & cách nhập" onClick={() => setTam("giaithich")}>? Giải thích</button>
@@ -258,6 +259,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <button className="sbtn" aria-label="Tìm" onClick={() => setTimMo((v) => !v)}><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4-4" /></svg></button>
             <button className="fbtn" aria-label="Bộ lọc" onClick={() => (tren?.boLoc ? tren.boLoc() : toast("Màn này lọc ngay trên tiêu đề cột của bảng"))}>≡<span>BỘ LỌC</span></button>
           </header>
+          {/* v0.198: trang co tab chu -> o cong cu bang chinh = dai mong ngay duoi thanh tren (cung nen / vien), khong chen hang tab */}
+          {tabsTren && <div className="tb-tren hang2 gd-p" id="tb-tren" />}
           <div className="scroll">
             {dai}
             <PageTitleCtx.Provider value={setPageTitle}>{children}</PageTitleCtx.Provider>
