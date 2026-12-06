@@ -13,6 +13,7 @@
   sớm nhất trước; số kỳ tính phiếu tới hết ngày `den` (tháng cũ không đổi), đợt trễ tính mọi phiếu tới hiện tại. Cache theo version eo + amis + ngày.
 - Kiểm thử local (khoá thử; tạm gán nhãn cho 7 dòng mẫu rồi trả lại): thiếu khoá 401, 2026-02-30 → 400, tu > den → 400; tháng 10: Karofi 2 PO · KH 139 · về 75 · 6 đợt trễ,
   Livotec 1 PO · KH 115 · về 5 · 4 đợt trễ — khớp tính tay; typecheck.
+- **Đã lên bản thật** 06/12/2026 · version 5083a750 · commit 4a96bf4. Kiểm thật: thiếu / sai khoá → 401.
 
 ## 04/12/2026 — v0.199: Nút ↓ Excel cho mọi bảng kiểu cũ (báo cáo Tiến độ tuần, AMIS, Điều hành…)
 
