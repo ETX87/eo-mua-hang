@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 06/12/2026 — v0.200: Cổng hàng về theo kế hoạch cho App Mục tiêu (`GET /api/partner/ke-hoach-ve`)
+
+- Yêu cầu (nguyên văn, từ phiên DVBH): "https://muctieu.web.app/thiet-ke/viec-nho-anh-thai.html triển khai api cho giám đốc theo yêu cầu này" → "Làm tiếp 2 cổng"
+  (việc 4: cổng hàng về so với kế hoạch theo nhãn — mục tiêu BS-12 "Tiến độ cấp hàng đơn kế hoạch nhãn hàng").
+- Đã làm: `lib/keHoachVe.ts` + route `/ke-hoach-ve` ở `routes/partner.ts` (khoá `DOC_API_KEY`, cùng khoá cổng `/ca-ceo`). Trả `tinh_luc`, `nhan[]` (Karofi / Livotec / Korihome:
+  `so_po`, `sl_kh_den_han`, `sl_da_ve`, `dot_qua_ngay`) và `dot_tre[]` (≤ 50, trễ lâu nhất lên đầu, `so_lan_lui` dùng lại bộ đếm lùi ngày `demLui`). Hàng về phân bổ cho đợt
+  sớm nhất trước; số kỳ tính phiếu tới hết ngày `den` (tháng cũ không đổi), đợt trễ tính mọi phiếu tới hiện tại. Cache theo version eo + amis + ngày.
+- Kiểm thử local (khoá thử; tạm gán nhãn cho 7 dòng mẫu rồi trả lại): thiếu khoá 401, 2026-02-30 → 400, tu > den → 400; tháng 10: Karofi 2 PO · KH 139 · về 75 · 6 đợt trễ,
+  Livotec 1 PO · KH 115 · về 5 · 4 đợt trễ — khớp tính tay; typecheck.
+
 ## 04/12/2026 — v0.199: Nút ↓ Excel cho mọi bảng kiểu cũ (báo cáo Tiến độ tuần, AMIS, Điều hành…)
 
 - Yêu cầu (nguyên văn): "bổ sung thêm chức năng tải cho các bảng này" (ảnh Báo cáo · Tiến độ tuần (KH KRF) › "▾ Xem chi tiết": bảng "Chỉ tiêu / Giá trị" + bảng chi tiết theo tuần).

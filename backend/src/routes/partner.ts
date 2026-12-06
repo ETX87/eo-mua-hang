@@ -9,6 +9,9 @@ import { danhGiaQuyTac } from "../lib/theoDoi";
 import { versionTag } from "../lib/dataVersions";
 import { dongCacheTheo } from "../lib/dongCache";
 import { TRANG_THAI_DONG } from "./reports";
+import { tinhKeHoachVe } from "../lib/keHoachVe";
+import { nowVN } from "../lib/vnTime";
+import { cachedReport } from "../lib/reportCache";
 
 /**
  * /api/partner - API cho he ngoai, KHONG dung session (mount TRUOC verifySessionMiddleware o index.ts).
@@ -125,6 +128,7 @@ app.post("/mail-events", async (c) => {
 //  GET /ca-ceo                    dong dang mo cap CEO kem ma 201-203 + dien giai
 //  GET /loi/tong-hop              tong hop theo ma: so loi, cho / da giai trinh, % giai trinh, so dong / PO, nguoi bi gan, nguyen nhan (Ai)
 //  GET /loi?ma=&po=&trang_thai=&tu=&den=&limit=&offset=   chi tiet tung loi + giai trinh (ma / po nhieu gia tri noi "|"; tu/den theo han YYYY-MM-DD)
+//  GET /ke-hoach-ve?tu=&den=      (v0.200) hang ve so voi ke hoach theo nhan Karofi / Livotec / Korihome (App Muc tieu) - lib/keHoachVe.ts
 //  GET /theo-id?ids=&po_lk=       (v0.108) ket qua mua hang theo ID case / ID don app linh kien - xem routes "theo-id" ben duoi
 const docKey = async (c: any, next: () => Promise<void>) => {
   const key = c.env.DOC_API_KEY;
@@ -140,6 +144,19 @@ app.get("/ca-ceo", docKey, async (c) => {
   // v0.100: ca = PO + ma CEO (gop nhieu dong); dem theo ca / dong / PO
   const ca = gomCaCeo(rows).map(({ dong, ...x }) => ({ ...x, item_ids: dong.map((r) => r.item_id) }));
   return c.json({ so_ca: ca.length, so_dong: rows.length, dem: demTheoMuc(rows), ca, rows });
+});
+// GET /ke-hoach-ve?tu=YYYY-MM-DD&den=YYYY-MM-DD (v0.200, App Muc tieu - "Viec nho anh Thai" viec 4): hang ve so voi ke hoach theo nhan Karofi / Livotec /
+// Korihome + cac dot tre (lib/keHoachVe.ts). Bo trong: dau thang cua hom qua -> hom qua. Cache theo version eo + amis + ngay.
+const ngayThat = (s: string) => /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`)) && new Date(`${s}T00:00:00Z`).toISOString().slice(0, 10) === s;
+app.get("/ke-hoach-ve", docKey, async (c) => {
+  const homNay = nowVN().slice(0, 10);
+  const homQua = new Date(Date.parse(`${homNay}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+  const den = (c.req.query("den") ?? "").trim() || homQua;
+  const tu = (c.req.query("tu") ?? "").trim() || `${den.slice(0, 7)}-01`;
+  if (!ngayThat(tu) || !ngayThat(den)) return c.json({ error: "INVALID_NGAY", message: "tu / den dang YYYY-MM-DD" }, 400);
+  if (tu > den) return c.json({ error: "TU_SAU_DEN" }, 400);
+  if ((Date.parse(`${den}T00:00:00Z`) - Date.parse(`${tu}T00:00:00Z`)) / 86_400_000 >= 366) return c.json({ error: "KHOANG_QUA_DAI", max_ngay: 366 }, 400);
+  return c.json(await cachedReport(c.env.DB, `doi-tac:ke-hoach-ve:${tu}:${den}`, ["eo", "amis"], () => tinhKeHoachVe(c.env.DB, tu, den), { dateSensitive: true }));
 });
 app.get("/loi/tong-hop", docKey, async (c) => {
   await danhGiaQuyTac(c.env).catch(() => {});

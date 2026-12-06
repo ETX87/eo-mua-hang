@@ -1085,3 +1085,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   số "1.234,5" → số. Nút đặt trên thanh công cụ bảng (điều kiện hiện thanh thêm `xuatExcel && rowsIn.length`).
 - `xuatExcel={false}`: DieuHanh (bảng có `xuat`), KeHoachMisa, ReportAmisKhongEo, EoListInner, BangTrachNhiem (bảng chi tiết). `pages/reports/ReportTuan.tsx`: `gt` số thô, `tenFile`, Excel bảng tóm tắt.
 
+## 06/12/2026 — v0.200: Cổng hàng về theo kế hoạch cho App Mục tiêu
+
+- `GET /api/partner/ke-hoach-ve?tu=&den=` (docKey) → `lib/keHoachVe.ts` `tinhKeHoachVe()`; bọc `cachedReport("doi-tac:ke-hoach-ve:<tu>:<den>", ["eo","amis"], dateSensitive)`.
+- Nhãn: `nhanCua(supplier)` — `khoa()` chứa karofi / livotec / korihome hoặc bằng krf / lvt / krh. Kế hoạch: `item_plan` chưa xoá (NGAY + TUAN), ngày ≤ min(den, hôm nay).
+- FIFO mỗi dòng: `q_den` (phiếu `doc_date <= den`) cho số kỳ, `q_tat_ca` (mọi phiếu) cho đợt trễ; đợt trước `tu` tiêu hàng về trước. Trễ = ngày dự kiến < hôm nay và chưa đủ.
+- `so_lan_lui` = `demLui()` (lib/theoDoi.ts) trên event_log ADD/UPDATE/DELETE/BULK_PLAN của các dòng trong top 50 (theo dòng LK, không theo đợt). Trả thêm `so_ngay_tre`, `tong_dot_tre`, `kh_den_han_toi`.
