@@ -11,6 +11,7 @@
   + quy định đúng, phải tick "Tôi đã kiểm tra và chắc chắn không sai phân quyền" mới bấm được "Vẫn gửi trình / Vẫn tạo PO" (hoặc "Quay lại sửa người duyệt").
   Chi tiết PO + danh sách PO đổi cảnh báo sang đỏ.
 - Kiểm thử local: khung đỏ hiện; hộp xác nhận khoá nút tới khi tick; tick → gửi được, PO mới hiện khung đỏ; typecheck.
+- **Đã lên bản thật** 07/12/2026 08:59 · version 5b4a39b1 · commit 25b744f.
 
 ## 07/12/2026 — v0.201: Bảng phân quyền thẩm định / duyệt theo loại hình PO + cảnh báo "có thể sai phân quyền"
 
