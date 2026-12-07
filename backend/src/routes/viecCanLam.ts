@@ -71,7 +71,7 @@ app.get("/", async (c) => {
 
   // 2b. v0.174 phieu yeu cau thay doi don (huy / doi ma / giam SL) cho toi duyet - qua 8h LV = da thanh loi R5 (do)
   const yc = (await db.prepare(
-    `SELECT loai, tao_luc FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND (${u.vai_tro === "Admin" ? "nguoi_duyet IS NULL OR " : ""}(LOWER(nguoi_duyet) = LOWER(?1) AND LOWER(nguoi_tao) <> LOWER(?1)))`,
+    `SELECT loai, tao_luc FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND (${u.vai_tro === "Admin" ? "nguoi_duyet IS NULL OR " : ""}LOWER(nguoi_duyet) = LOWER(?1))`,
   ).bind(u.email).all<{ loai: string; tao_luc: string }>()).results;
   if (yc.length) {
     const tre = yc.filter((y) => congGioLV(y.tao_luc, 8) < nowVN()).length;

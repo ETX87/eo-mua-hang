@@ -31,7 +31,7 @@ const LOI: Record<string, string> = {
   BAD_QTY: "SL mới phải nhỏ hơn SL đặt hiện tại (≥ 0).", DANG_CO_PHIEU: "Dòng / PO này đang có phiếu chờ duyệt", DUNG_TRUC_TIEP: "EO còn nháp — sửa / hủy trực tiếp, không cần phiếu.",
   BAD_STATE: "PO đang ở trạng thái không gửi phiếu loại này được (đổi dòng chỉ khi đã ban hành).", FORBIDDEN: "Bạn không có quyền gửi phiếu cho PO này.",
   USE_REJECT: "Dòng thêm sau ban hành đang chờ duyệt — dùng Từ chối dòng.", DONG_KHONG_HOP_LE: "Dòng không còn hiệu lực.",
-  ONLY_APPROVER: "Chỉ người duyệt mua của PO (hoặc Admin) được duyệt.", KHONG_TU_DUYET: "Bạn là người gửi — không tự duyệt phiếu của mình.",
+  ONLY_APPROVER: "Chỉ người duyệt mua của PO (hoặc Admin) được duyệt.", 
   Y_KIEN_REQUIRED: "Nhập ý kiến khi từ chối.", DA_XU_LY: "Phiếu đã được xử lý.", GOOGLE_DRIVE_NOT_CONNECTED: "Chưa kết nối Google Drive (Admin › Cấu hình).",
 };
 const loiTxt = (e: any) => { const c = e?.body?.error; const x = LOI[c] ?? (c === "KHONG_AP_DUNG_DUOC" ? `Đã duyệt nhưng không áp dụng được (${e?.body?.loi}) — người gửi cần kiểm tra lại.` : "Lỗi, thử lại."); return c === "DANG_CO_PHIEU" && e?.body?.ma ? `${x} (${e.body.ma}).` : x; };
@@ -66,7 +66,9 @@ export function YeuCauModal({ eo, dongs, loai: loai0, chon, slMoi, onClose, onDo
       catch (e: any) { setErr(loiTxt(e)); }
     }
   };
-  const nguoiDuyet = eo.final_approver_email && eo.final_approver_email !== me.data?.email ? ten(eo.final_approver_email) : "Admin (bạn là người duyệt mua — không tự duyệt)";
+  // v0.203: người gửi chính là người duyệt mua của PO -> tự duyệt + áp dụng ngay; PO chưa có người duyệt mua -> Admin
+  const tuDuyet = !!eo.final_approver_email && eo.final_approver_email.toLowerCase() === (me.data?.email ?? "").toLowerCase();
+  const nguoiDuyet = eo.final_approver_email ? ten(eo.final_approver_email) : "Admin (PO chưa có người duyệt mua)";
   const gui = async () => {
     setErr("");
     if (loai !== "HUY_PO" && !ids.size) return setErr(LOI.ITEM_REQUIRED);
@@ -78,7 +80,10 @@ export function YeuCauModal({ eo, dongs, loai: loai0, chon, slMoi, onClose, onDo
       const r = await api.post<any>("/yeu-cau", { eo_id: eo.id, loai, item_ids: [...ids], ly_do_ma: lyDoMa, ly_do: lyDo.trim(), ma_moi: maMoi.trim() || undefined,
         ten_moi: tenMoi.trim() || undefined, sl_moi: loai === "DOI_SL" ? Number(sl) : undefined, hinh_anh: anh });
       qc.invalidateQueries({ queryKey: ["yeu-cau"] }); qc.invalidateQueries({ queryKey: ["eo-dem"] }); qc.invalidateQueries({ queryKey: ["inbox-count"] });
-      alert(`Đã gửi ${r.ma} — chờ ${r.nguoi_duyet ? ten(r.nguoi_duyet) : "Admin"} duyệt. Trong lúc chờ, dòng tạm dừng tính lỗi.`);
+      qc.invalidateQueries({ queryKey: ["eo"] });
+      alert(r.tu_duyet
+        ? (r.loi_ap_dung ? `${r.ma}: bạn là người duyệt mua nên phiếu đã tự duyệt, nhưng không áp dụng được (${r.loi_ap_dung}) — kiểm tra lại dòng.` : `${r.ma}: bạn là người duyệt mua của PO — phiếu đã tự duyệt và áp dụng ngay.`)
+        : `Đã gửi ${r.ma} — chờ ${r.nguoi_duyet ? ten(r.nguoi_duyet) : "Admin"} duyệt. Trong lúc chờ, dòng tạm dừng tính lỗi.`);
       onDone?.(); onClose();
     } catch (e: any) { setErr(loiTxt(e)); setBusy(false); }
   };
@@ -123,7 +128,7 @@ export function YeuCauModal({ eo, dongs, loai: loai0, chon, slMoi, onClose, onDo
         {anh.length > 0 && <button className="btn sm ghost" onClick={() => setAnh([])}>Bỏ ảnh</button>}
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { upload(e.target.files); e.target.value = ""; }} />
       </div>
-      <div className="qv-alert info" style={{ marginTop: 12 }}>Gửi tới <b>{nguoiDuyet}</b> · hạn duyệt 8 giờ làm việc · trong lúc chờ, các dòng của phiếu tạm dừng tính lỗi.</div>
+      <div className="qv-alert info" style={{ marginTop: 12 }}>{tuDuyet ? <>Bạn là <b>người duyệt mua của PO</b> — phiếu sẽ <b>tự duyệt và áp dụng ngay</b> khi gửi.</> : <>Gửi tới <b>{nguoiDuyet}</b> · hạn duyệt 8 giờ làm việc · trong lúc chờ, các dòng của phiếu tạm dừng tính lỗi.</>}</div>
       {err && <div style={{ color: "var(--danger-ink)", fontSize: 12.5, marginTop: 8 }}>{err}</div>}
     </Modal>
   );

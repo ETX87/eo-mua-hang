@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 07/12/2026 — v0.203: Phiếu yêu cầu thay đổi — người gửi là người duyệt PO thì tự duyệt luôn
+
+- Yêu cầu (nguyên văn): "YC-00002 — Hủy dòng LK · 3TDO-000883 — mã yêu cầu hủy này tại sao lại đẩy sang cho admin? đẩy cho chính người duyệt PO duyệt.
+  nếu người đề xuất chính là người duyệt PO thì tự duyệt luôn".
+- Nguyên nhân: quy tắc cũ cấm tự duyệt — người gửi trùng người duyệt mua của PO thì phiếu để trống người duyệt → rơi về Admin (YC-00002 do chính người duyệt PO gửi).
+- Đã làm: phiếu luôn giao **người duyệt mua của PO**; người gửi trùng người duyệt PO → **tự duyệt + áp dụng ngay khi gửi** (không thông báo / đẩy cho chính mình).
+  Chỉ PO chưa có người duyệt mua mới về Admin. Bỏ lọc "người gửi ≠ người duyệt" ở danh sách chờ tôi, số đếm menu, Việc cần làm. Form gửi phiếu báo trước "sẽ tự duyệt".
+  Phiếu cũ đang chờ (gửi trước v0.203, đang ở Admin) được gán lại cho người duyệt PO để họ bấm Duyệt.
+- Kiểm thử: typecheck.
+
 ## 07/12/2026 — v0.202: Cảnh báo sai phân quyền màu đỏ + hộp xác nhận lần 2
 
 - Yêu cầu (nguyên văn): "hiện cảnh báo đỏ, nguy hiểm khi chọn sai phân quyền, khi ấn tạo lại hiện 1 cảnh báo nữa xác nhận chắc chắn không sai phân quyền chứ".

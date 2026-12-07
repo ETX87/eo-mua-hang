@@ -239,7 +239,7 @@ app.get("/dem", async (c) => {
   {
     const u = c.get("user");
     const r = await c.env.DB.prepare(
-      `SELECT COUNT(*) n FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND (${u.vai_tro === "Admin" ? "nguoi_duyet IS NULL OR " : ""}(LOWER(nguoi_duyet) = LOWER(?1) AND LOWER(nguoi_tao) <> LOWER(?1)))`,
+      `SELECT COUNT(*) n FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND (${u.vai_tro === "Admin" ? "nguoi_duyet IS NULL OR " : ""}LOWER(nguoi_duyet) = LOWER(?1))`,
     ).bind(u.email).first<{ n: number }>();
     out.yc_cho_toi = r?.n ?? 0;
   }

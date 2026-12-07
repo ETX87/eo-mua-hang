@@ -146,7 +146,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 ## 7a. Phiếu yêu cầu thay đổi đơn (v0.174)
 
 - Từ khi EO **gửi trình**: hủy PO; từ khi **ban hành**: hủy dòng / đổi mã tương đương / giảm SL → phải gửi phiếu (`POST /api/yeu-cau`), **người duyệt mua của PO** duyệt
-  (người gửi chính là người duyệt mua / PO chưa có người duyệt → Admin). EO nháp: người tạo sửa / hủy ngay. Tăng SL: như cũ. Admin vẫn làm trực tiếp (xử lý khẩn).
+  (v0.203: **người gửi chính là người duyệt mua của PO → tự duyệt + áp dụng ngay lúc gửi**; chỉ PO chưa có người duyệt mua → Admin). EO nháp: người tạo sửa / hủy ngay. Tăng SL: như cũ. Admin vẫn làm trực tiếp (xử lý khẩn).
 - Phiếu: lý do chọn sẵn + mô tả bắt buộc, ảnh ≤ 5; 1 dòng chỉ 1 phiếu chờ; trạng thái Chờ duyệt → Đã duyệt (tự áp dụng, cùng hàm `lib/thayDoiDon.ts`) /
   Từ chối (bắt buộc ý kiến) / Rút / Lỗi áp dụng (dòng đã đổi trong lúc chờ → báo người gửi).
 - Trong lúc chờ: lỗi R1 / R3 / R4 của các dòng trong phiếu có hạn rơi vào [gửi, xử lý] **không ghi**; quá 8h LV chưa duyệt → lỗi R5 (chậm duyệt) cho người duyệt,

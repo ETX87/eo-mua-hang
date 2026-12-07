@@ -12,7 +12,8 @@ import { apDoiMa, apGiamSl, apHuyDong, apHuyEo, type ApDung } from "../lib/thayD
 /**
  * v0.174 PHIEU YEU CAU THAY DOI DON (/api/yeu-cau) - chu he thong 01/12/2026, chot "theo de xuat" (../PHUONG_AN_GIAO_DIEN_3_COT.md muc 7.3 / 7.6):
  *  - Tu khi EO GUI TRINH: huy PO (HUY_PO), huy dong (HUY_DONG), doi ma tuong duong (DOI_MA), giam SL (DOI_SL) phai gui phieu; nguoi duyet mua
- *    cua EO duyet (nguoi gui = nguoi duyet / EO chua co nguoi duyet -> Admin). Ly do chon san + mo ta bat buoc; anh minh hoa tuy chon (<= 5).
+ *    cua PO duyet. v0.203 (chu he thong 07/12): nguoi gui CHINH LA nguoi duyet PO -> TU DUYET + ap dung ngay luc gui (truoc day day Admin);
+ *    chi PO chua co nguoi duyet mua moi roi ve Admin. Ly do chon san + mo ta bat buoc; anh minh hoa tuy chon (<= 5).
  *  - Duyet -> he thong tu ap dung (lib/thayDoiDon - cung ham voi duong Admin xu ly khan). Tu choi bat buoc y kien. Nguoi gui rut duoc khi con cho.
  *  - Cho duyet: dong cua phieu tam dung tinh loi R1/R3/R4; qua 8h LV -> loi R5 (lib/theoDoi). Viec can lam / Cong nhiem vu / thong bao day.
  *  - Moi action "giu cho" bang 1 UPDATE co dieu kien trang_thai = 'CHO_DUYET' (meta.changes = 0 -> 409, chong bam dup).
@@ -23,9 +24,9 @@ const LOAI = ["HUY_PO", "HUY_DONG", "DOI_MA", "DOI_SL"] as const;
 type Loai = (typeof LOAI)[number];
 const TEN_LOAI: Record<Loai, string> = { HUY_PO: "Hủy PO", HUY_DONG: "Hủy dòng LK", DOI_MA: "Đổi mã tương đương", DOI_SL: "Giảm SL" };
 const laAdmin = (u: AppUser) => u.vai_tro === "Admin";
-/** nguoi duoc duyet phieu: dung nguoi_duyet; phieu khong co nguoi duyet (tu duyet) -> Admin. Admin luon duyet duoc. */
-const duocDuyet = (u: AppUser, y: { nguoi_duyet: string | null; nguoi_tao: string }) =>
-  laAdmin(u) || (!!y.nguoi_duyet && y.nguoi_duyet.toLowerCase() === u.email.toLowerCase() && y.nguoi_tao.toLowerCase() !== u.email.toLowerCase());
+/** nguoi duoc duyet phieu: dung nguoi_duyet (= nguoi duyet mua cua PO, ke ca khi trung nguoi gui - v0.203); PO khong co nguoi duyet -> Admin. Admin luon duyet duoc. */
+const duocDuyet = (u: AppUser, y: { nguoi_duyet: string | null }) =>
+  laAdmin(u) || (!!y.nguoi_duyet && y.nguoi_duyet.toLowerCase() === u.email.toLowerCase());
 
 const SELECT = `SELECT y.*, e.eo_code, e.approval_code, e.tieu_de, e.trang_thai eo_status, e.final_approver_email FROM eo_yeu_cau y JOIN eo e ON e.id = y.eo_id`;
 
@@ -55,7 +56,7 @@ app.get("/", async (c) => {
   if (eoId) { where.push("y.eo_id = ?"); vals.push(eoId); }
   if (xem === "cho_toi") {
     where.push("y.trang_thai = 'CHO_DUYET'");
-    if (!laAdmin(u)) { where.push("LOWER(y.nguoi_duyet) = LOWER(?) AND LOWER(y.nguoi_tao) <> LOWER(?)"); vals.push(u.email, u.email); }
+    if (!laAdmin(u)) { where.push("LOWER(y.nguoi_duyet) = LOWER(?)"); vals.push(u.email); }
   } else if (xem === "toi") {
     where.push("(LOWER(y.nguoi_tao) = LOWER(?) OR LOWER(y.nguoi_duyet) = LOWER(?)" + (laAdmin(u) ? " OR y.nguoi_duyet IS NULL" : "") + ")");
     vals.push(u.email, u.email);
@@ -71,7 +72,7 @@ app.get("/dem", async (c) => {
   const u = c.get("user");
   const r = laAdmin(u)
     ? await c.env.DB.prepare("SELECT COUNT(*) n FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND (nguoi_duyet IS NULL OR LOWER(nguoi_duyet) = LOWER(?))").bind(u.email).first<{ n: number }>()
-    : await c.env.DB.prepare("SELECT COUNT(*) n FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND LOWER(nguoi_duyet) = LOWER(?) AND LOWER(nguoi_tao) <> LOWER(?)").bind(u.email, u.email).first<{ n: number }>();
+    : await c.env.DB.prepare("SELECT COUNT(*) n FROM eo_yeu_cau WHERE trang_thai = 'CHO_DUYET' AND LOWER(nguoi_duyet) = LOWER(?)").bind(u.email).first<{ n: number }>();
   return c.json({ cho_toi: r?.n ?? 0 });
 });
 
@@ -130,7 +131,8 @@ app.post("/", async (c) => {
   ).bind(eo.id, loai, JSON.stringify(itemIds)).first<{ ma: string }>();
   if (trung) return c.json({ error: "DANG_CO_PHIEU", ma: trung.ma }, 409);
   const anh = (Array.isArray(b.hinh_anh) ? b.hinh_anh : []).filter((x: any) => x && typeof x.url === "string").slice(0, 5);
-  const nguoiDuyet = eo.final_approver_email && eo.final_approver_email.toLowerCase() !== u.email.toLowerCase() ? eo.final_approver_email : null;
+  const nguoiDuyet: string | null = eo.final_approver_email || null;
+  const tuDuyet = !!nguoiDuyet && nguoiDuyet.toLowerCase() === u.email.toLowerCase(); // v0.203: nguoi gui = nguoi duyet PO -> tu duyet luon
   const now = nowVN();
   const ins = await db.prepare(
     `INSERT INTO eo_yeu_cau (eo_id, loai, item_ids, du_lieu, ly_do_ma, ly_do, hinh_anh, nguoi_tao, tao_luc, nguoi_duyet)
@@ -142,10 +144,14 @@ app.post("/", async (c) => {
   const stmts = [
     db.prepare("UPDATE eo_yeu_cau SET ma = ? WHERE id = ?").bind(ma, id),
     eventStmt(db, { entity_type: "eo", entity_id: eo.id, eo_id: eo.id, event_type: "YEU_CAU_TAO", user_email: u.email, at: now,
-      after: { ma, loai, item_ids: itemIds, ...duLieu }, metadata: { ly_do_ma: lyDoMa, ly_do: lyDo, so_anh: anh.length, nguoi_duyet: nguoiDuyet } }),
+      after: { ma, loai, item_ids: itemIds, ...duLieu }, metadata: { ly_do_ma: lyDoMa, ly_do: lyDo, so_anh: anh.length, nguoi_duyet: nguoiDuyet, tu_duyet: tuDuyet } }),
   ];
-  if (nguoiDuyet) stmts.push(notifyStmt(db, { email: nguoiDuyet, loai: "YEU_CAU", noi_dung: noiDung, eo_id: eo.id, at: now }));
+  if (nguoiDuyet && !tuDuyet) stmts.push(notifyStmt(db, { email: nguoiDuyet, loai: "YEU_CAU", noi_dung: noiDung, eo_id: eo.id, at: now }));
   await db.batch(stmts);
+  if (tuDuyet) {
+    const kq = await duyetVaApDung(c, (await layPhieu(db, id))!, u, "Tự duyệt — người gửi là người duyệt mua của PO");
+    return c.json({ ok: true, id, ma, nguoi_duyet: nguoiDuyet, tu_duyet: true, ...(kq.ok ? {} : { loi_ap_dung: kq.loi ?? kq.error }) });
+  }
   if (nguoiDuyet) c.executionCtx.waitUntil(sendPushToUser(c.env, nguoiDuyet, { title: `Phiếu ${TEN_LOAI[loai].toLowerCase()} chờ bạn duyệt`, body: noiDung, url: `/eo/${eo.id}` }).catch(() => {}));
   await bumpVersions(db, ["eo"]);
   return c.json({ ok: true, id, ma, nguoi_duyet: nguoiDuyet });
@@ -157,20 +163,25 @@ async function layPhieu(db: D1Database, id: number) {
 
 // ------------------------------------------------------------------ POST /:id/duyet { y_kien? } - duyet + tu ap dung
 app.post("/:id/duyet", async (c) => {
-  const db = c.env.DB;
   const u = c.get("user");
-  const id = Number(c.req.param("id"));
-  const y = await layPhieu(db, id);
+  const y = await layPhieu(c.env.DB, Number(c.req.param("id")));
   if (!y) return c.json({ error: "NOT_FOUND" }, 404);
-  if (!duocDuyet(u, y)) return c.json({ error: y.nguoi_tao.toLowerCase() === u.email.toLowerCase() ? "KHONG_TU_DUYET" : "ONLY_APPROVER" }, 403);
+  if (!duocDuyet(u, y)) return c.json({ error: "ONLY_APPROVER" }, 403);
   const b = (await c.req.json().catch(() => ({}))) as { y_kien?: string };
-  const yKien = String(b.y_kien ?? "").trim() || null;
+  const kq = await duyetVaApDung(c, y, u, String(b.y_kien ?? "").trim() || null);
+  return kq.ok ? c.json({ ok: true }) : c.json(kq, 409);
+});
+
+/** Duyet phieu + ap dung thay doi (dung chung: nut Duyet va tu duyet luc gui khi nguoi gui = nguoi duyet PO). */
+async function duyetVaApDung(c: any, y: any, u: AppUser, yKien: string | null): Promise<{ ok: boolean; error?: string; loi?: string }> {
+  const db: D1Database = c.env.DB;
+  const id: number = y.id;
+  const tu = y.nguoi_tao.toLowerCase() === u.email.toLowerCase();
   const now = nowVN();
   // giu cho: chi 1 lan duyet thang (chong bam dup / 2 nguoi cung duyet)
   const claim = await db.prepare("UPDATE eo_yeu_cau SET trang_thai = 'DA_DUYET', xu_ly_boi = ?, xu_ly_luc = ?, y_kien = ? WHERE id = ? AND trang_thai = 'CHO_DUYET'")
     .bind(u.email, now, yKien, id).run();
-  if (!claim.meta.changes) return c.json({ error: "DA_XU_LY" }, 409);
-
+  if (!claim.meta.changes) return { ok: false, error: "DA_XU_LY" };
   const ids: number[] = JSON.parse(y.item_ids || "[]");
   const dl = JSON.parse(y.du_lieu || "{}");
   const meta = { yeu_cau: y.ma, duyet_boi: u.email };
@@ -207,18 +218,19 @@ app.post("/:id/duyet", async (c) => {
       notifyStmt(db, { email: y.nguoi_tao, loai: "YEU_CAU", noi_dung: `${y.ma} · ${ten}: đã duyệt nhưng không áp dụng được (${ap.loi}) — kiểm tra lại dòng và gửi phiếu mới`, eo_id: y.eo_id, at: now }),
     ]);
     await bumpVersions(db, ["eo"]);
-    return c.json({ error: "KHONG_AP_DUNG_DUOC", loi: ap.loi }, 409);
+    return { ok: false, error: "KHONG_AP_DUNG_DUOC", loi: ap.loi };
   }
   await db.batch([
     ...ap.stmts,
     eventStmt(db, { entity_type: "eo", entity_id: y.eo_id, eo_id: y.eo_id, event_type: "YEU_CAU_DUYET", user_email: u.email, at: now, metadata: { ma: y.ma, loai: y.loai, y_kien: yKien } }),
-    notifyStmt(db, { email: y.nguoi_tao, loai: "YEU_CAU", noi_dung: `${y.ma} · ${TEN_LOAI[y.loai as Loai]} · ${ten} đã được duyệt và áp dụng`, eo_id: y.eo_id, at: now }),
+    ...(tu ? [] : [notifyStmt(db, { email: y.nguoi_tao, loai: "YEU_CAU", noi_dung: `${y.ma} · ${TEN_LOAI[y.loai as Loai]} · ${ten} đã được duyệt và áp dụng`, eo_id: y.eo_id, at: now })]),
   ]);
   if (ap.recompute && y.approval_code) await recomputeMatch(db, [y.approval_code]);
   await bumpVersions(db, ap.recompute ? ["eo", "amis"] : ["eo"]);
-  c.executionCtx.waitUntil(sendPushToUser(c.env, y.nguoi_tao, { title: `${y.ma} đã được duyệt`, body: `${TEN_LOAI[y.loai as Loai]} · ${ten} — đã áp dụng`, url: `/eo/${y.eo_id}` }).catch(() => {}));
-  return c.json({ ok: true });
-});
+  if (!tu) c.executionCtx.waitUntil(sendPushToUser(c.env, y.nguoi_tao, { title: `${y.ma} đã được duyệt`, body: `${TEN_LOAI[y.loai as Loai]} · ${ten} — đã áp dụng`, url: `/eo/${y.eo_id}` }).catch(() => {}));
+  return { ok: true };
+}
+
 
 // ------------------------------------------------------------------ POST /:id/tu-choi { y_kien } (bat buoc)
 app.post("/:id/tu-choi", async (c) => {
