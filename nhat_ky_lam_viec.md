@@ -12,7 +12,8 @@
 - Đã làm: phiếu luôn giao **người duyệt mua của PO**; người gửi trùng người duyệt PO → **tự duyệt + áp dụng ngay khi gửi** (không thông báo / đẩy cho chính mình).
   Chỉ PO chưa có người duyệt mua mới về Admin. Bỏ lọc "người gửi ≠ người duyệt" ở danh sách chờ tôi, số đếm menu, Việc cần làm. Form gửi phiếu báo trước "sẽ tự duyệt".
   Phiếu cũ đang chờ (gửi trước v0.203, đang ở Admin) được gán lại cho người duyệt PO để họ bấm Duyệt.
-- Kiểm thử: typecheck.
+- Kiểm thử: typecheck. Bản thật: `/api/yeu-cau/dem` chưa đăng nhập → 401 (route chạy); 5 phiếu cũ (YC-00001, 00002, 00004, 00005, 00006) đã gán lại người duyệt PO trên D1 thật.
+- **Đã lên bản thật** 07/12/2026 · version f3ca50b1 · commit d0855a4.
 
 ## 07/12/2026 — v0.202: Cảnh báo sai phân quyền màu đỏ + hộp xác nhận lần 2
 
