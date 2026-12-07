@@ -117,7 +117,7 @@ Cấu hình hệ thống · ETX nhân sự])
 - Đính kèm: Excel / ảnh / PDF / Word ≤ 20MB; xoá là xoá mềm.
 
 - **Phân quyền thẩm định / duyệt theo loại hình PO (v0.201, chủ hệ thống 07/12/2026)**: hệ thống khoá cứng bảng phân quyền (D2–D3, D101–103, D401, D402, D501–502, D6, D7, XXX/C;
-  KTT = Kế toán trưởng). Người tạo chọn sai → KHÔNG chặn, PO hiện cảnh báo "có thể sai phân quyền" cho mọi người xem PO. D402 phải ghi mã phê duyệt D401 tham chiếu.
+  KTT = Kế toán trưởng). Người tạo chọn sai → KHÔNG chặn, PO hiện cảnh báo "có thể sai phân quyền" cho mọi người xem PO. Cảnh báo màu ĐỎ (nguy hiểm); bấm tạo / gửi phải xác nhận lần 2 bằng tick "chắc chắn không sai phân quyền" (v0.202). D402 phải ghi mã phê duyệt D401 tham chiếu.
   Chi tiết bảng: `TONG_HOP_LOGIC.md` mục 3a.
 
 ## 5. Yêu cầu chung / phi chức năng

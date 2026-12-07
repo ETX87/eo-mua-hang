@@ -54,8 +54,9 @@ Admin gán **vai trò duyệt** cho từng người ở Cài đặt › Người
 | D7 (`D7xx`) | TP + GĐ Khối | GĐ Công ty |
 
 - **Không chặn gửi trình.** Lệch bảng (thiếu vai trò thẩm định, người thẩm định / duyệt không đúng vai trò, người chưa gán vai trò, 1 người vừa thẩm định vừa duyệt,
-  D402 thiếu mã D401, loại hình không thuộc nhóm nào) → form hiện cảnh báo + hỏi xác nhận; gửi xong lưu `eo.canh_bao_pq` (JSON) + ghi vào `event_log` SUBMIT_EO.
-- PO có cảnh báo: chi tiết PO hiện badge "⚠ Có thể sai phân quyền" + khung liệt kê; danh sách PO cột "Phân quyền" (Đúng / Có thể sai / Chưa kiểm = PO gửi trước v0.201). Gửi lại thì tính lại.
+  D402 thiếu mã D401, loại hình không thuộc nhóm nào) → form hiện **khung ĐỎ "NGUY HIỂM — CÓ THỂ SAI PHÂN QUYỀN"**; bấm Gửi trình (hoặc Lưu nháp khi tạo mới) → hộp xác nhận đỏ
+  lần nữa, phải tick "Tôi đã kiểm tra và chắc chắn không sai phân quyền" mới bấm được "Vẫn gửi trình / Vẫn tạo PO" (v0.202). Gửi xong lưu `eo.canh_bao_pq` (JSON) + ghi vào `event_log` SUBMIT_EO.
+- PO có cảnh báo: chi tiết PO hiện badge đỏ "⛔ Có thể sai phân quyền" + khung đỏ liệt kê; danh sách PO cột "Phân quyền" (Đúng / Có thể sai / Chưa kiểm = PO gửi trước v0.201). Gửi lại thì tính lại.
 
 ## 4. Kế hoạch hàng về & 3 loại ngày
 

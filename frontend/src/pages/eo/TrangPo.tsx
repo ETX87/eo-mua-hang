@@ -369,10 +369,10 @@ export default function TrangPo() {
       <div className="fhead"><h3>Tiến trình PO</h3>
         {gdPo === "XONG" ? <span className="badge b-ok">✓ Đủ hàng</span> : gdPo === "HUY" ? <span className="badge b-err">Đã hủy</span> : <span className="badge b-warn">Đang ở {gdPo} · {tenGd(gdPo)}</span>}
         {ceoMa && MA_CEO[ceoMa] && <span className="badge b-err" title={ceoDong.map((x) => (x.ceo_ly_do ?? []).join(" · ")).join("\n")}>🚩 CEO {MA_CEO[ceoMa][0]} · {MA_CEO[ceoMa][1]}</span>}
-        {cbPq.length > 0 && <span className="badge b-warn" title={cbPq.join("\n")}>⚠ Có thể sai phân quyền</span>}
+        {cbPq.length > 0 && <span className="badge b-err" title={cbPq.join("\n")}>⛔ Có thể sai phân quyền</span>}
         <div className="sp" /><button className="lnk" onClick={() => setVd((v) => !v)}>{vd ? "▴ Thu gọn" : "▾ Xem chi tiết"}</button></div>
-      {cbPq.length > 0 && <div style={{ margin: "4px 0 10px", fontSize: 12.5, padding: "8px 12px", borderRadius: 10, background: "#fff1dc", color: "#8a4b00" }}>
-        <b>⚠ PO này có thể sai phân quyền thẩm định / duyệt — cần lưu ý:</b>
+      {cbPq.length > 0 && <div role="alert" style={{ margin: "4px 0 10px", fontSize: 13, padding: "10px 14px", borderRadius: 12, background: "var(--danger-bg)", color: "var(--danger-ink)", border: "1.5px solid var(--danger)" }}>
+        <b>⛔ NGUY HIỂM — PO này có thể SAI PHÂN QUYỀN thẩm định / duyệt, cần lưu ý:</b>
         <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{cbPq.map((x) => <li key={x}>{x}</li>)}</ul></div>}
       <LuongMoc ds={luong} chon={locGd} onChon={(k) => { setLocGd(k); if (k && tab !== "lk" && tab !== "loi") doiTab("lk"); }} />
       {locGd && <div className="locmoc"><span className="badge b-info">Đang lọc: {locGd} · {tenGd(locGd)} — {tab === "loi" ? `${loiLoc.length} lỗi` : `${lkLoc.length} dòng`}</span>

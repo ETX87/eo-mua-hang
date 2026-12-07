@@ -1106,3 +1106,12 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Form (`EoForm`): ô chọn người chia nhóm "✓ Đúng vai trò" / "Khác (sẽ cảnh báo)", dòng yêu cầu của nhóm, khung cảnh báo, confirm trước khi gửi nếu còn cảnh báo.
 - Kiểm thử local: D101 đúng → 0 cảnh báo; sai người → 3 cảnh báo; D402 thiếu mã 3TDO → cảnh báo, có mã → hết; `PO.D302.Khác/C` → nhóm XXX/C; `PO.MISHIO` → không thuộc nhóm;
   gửi trình PO nháp → lưu 3 cảnh báo, chi tiết PO + cột danh sách hiển thị đúng.
+
+## 07/12/2026 — v0.202: Cảnh báo sai phân quyền màu đỏ + xác nhận lần 2
+
+- Yêu cầu (nguyên văn): "hiện cảnh báo đỏ, nguy hiểm khi chọn sai phân quyền, khi ấn tạo lại hiện 1 cảnh báo nữa xác nhận chắc chắn không sai phân quyền chứ".
+- `EoForm`: khung cảnh báo đổi sang đỏ (`--danger-bg` / `--danger-ink`, viền `--danger`, `role="alert"`); `submit(send, daXacNhanPq)` — còn cảnh báo và chưa xác nhận
+  (gửi trình: luôn; lưu nháp: chỉ khi tạo mới) → mở `Modal` đỏ (danh sách cảnh báo + quy định đúng + checkbox bắt buộc "Tôi đã kiểm tra và chắc chắn không sai phân quyền"),
+  nút "Vẫn gửi trình / Vẫn tạo PO" khoá tới khi tick → gọi lại `submit(send, true)`. Bỏ `confirm()` trình duyệt của v0.201.
+- `TrangPo`: badge `b-err` "⛔ Có thể sai phân quyền" + khung đỏ; `DsPo` cột Phân quyền badge đỏ.
+- Kiểm thử local: chọn sai người → khung đỏ; bấm Gửi trình → hộp xác nhận, nút khoá; tick → gửi được, PO mở ra có khung đỏ.

@@ -3,7 +3,7 @@ import { Hoi } from "../../lib/thuatNgu";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
-import { PageHeader, Spinner } from "../../components/ui";
+import { PageHeader, Spinner, Modal } from "../../components/ui";
 import { ThanhViec } from "../../components/ThanhViec";
 import { useThanhTren } from "../../gd/ThanhTren";
 import { type Col } from "../../components/DataTable";
@@ -324,7 +324,9 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
     setImportMsg({ ok: ok.length, errs, canhBao });
   };
 
-  const submit = async (send: boolean) => {
+  const [xacNhanPq, setXacNhanPq] = useState<boolean | null>(null); // v0.202: dang hoi xac nhan sai phan quyen (gia tri = send)
+  const [chacChan, setChacChan] = useState(false);
+  const submit = async (send: boolean, daXacNhanPq = false) => {
     setErr("");
     const its = payloadItems();
     if (!tieuDe.trim()) return setErr("Nhập tiêu đề.");
@@ -340,7 +342,8 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
       if (!phongBan) return setErr("Chọn phòng ban.");
       if (!noiDung.trim()) return setErr("Nhập nội dung / lý do trình.");
     }
-    if (send && pq?.canh_bao.length && !confirm(`PO này CÓ THỂ SAI PHÂN QUYỀN thẩm định / duyệt:\n- ${pq.canh_bao.join("\n- ")}\n\nVẫn gửi trình? (PO sẽ hiện cảnh báo cho người thẩm định / duyệt)`)) return;
+    // v0.202 (chu he thong 07/12): chon sai phan quyen -> bam Tao / Gui hien hop CANH BAO DO xac nhan lan nua (gui trinh: luon; luu nhap: chi khi tao moi)
+    if (pq?.canh_bao.length && !daXacNhanPq && (send || mode === "create")) { setChacChan(false); setXacNhanPq(send); return; }
     setBusy(true);
     try {
       try {
@@ -396,6 +399,23 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
         chinh={{ label: busy ? "Đang lưu…" : "Gửi trình duyệt ›", onClick: () => submit(true), tat: busy }}
         phu={[{ label: "Lưu nháp", onClick: () => submit(false) }, { label: "Hủy", onClick: () => nav(-1) }]} />
 
+      {xacNhanPq !== null && pq && (
+        <Modal title="⛔ Xác nhận: PO có thể SAI PHÂN QUYỀN" onClose={() => setXacNhanPq(null)}
+          footer={<><button className="btn" onClick={() => setXacNhanPq(null)}>Quay lại sửa người duyệt</button>
+            <button className="btn danger" style={{ background: "var(--danger)", color: "#fff", opacity: chacChan ? 1 : 0.45 }} disabled={!chacChan}
+              onClick={() => { const s0 = xacNhanPq; setXacNhanPq(null); submit(s0, true); }}>{xacNhanPq ? "Vẫn gửi trình" : "Vẫn tạo PO"}</button></>}>
+          <div role="alert" style={{ fontSize: 13, padding: "10px 14px", borderRadius: 12, background: "var(--danger-bg)", color: "var(--danger-ink)", border: "1.5px solid var(--danger)" }}>
+            <b>Người thẩm định / duyệt mua bạn chọn KHÔNG khớp bảng phân quyền{pq.ten_nhom ? ` nhóm ${pq.ten_nhom}` : ""}:</b>
+            <ul style={{ margin: "6px 0 0", paddingLeft: 18 }}>{pq.canh_bao.map((x) => <li key={x}>{x}</li>)}</ul>
+          </div>
+          {pq.yeu_cau && <div style={{ fontSize: 12.5, marginTop: 10 }}><b>Đúng quy định:</b> Thẩm định: {pq.yeu_cau.tham_dinh.join(" + ")} · Duyệt: {pq.yeu_cau.duyet}</div>}
+          <div style={{ fontSize: 12.5, marginTop: 10 }}>Nếu vẫn tiếp tục, PO sẽ mang <b style={{ color: "var(--danger-ink)" }}>cảnh báo đỏ "Có thể sai phân quyền"</b> cho mọi người xem PO và được ghi vào nhật ký.</div>
+          <label style={{ display: "flex", gap: 8, alignItems: "flex-start", marginTop: 12, fontSize: 13, fontWeight: 600, cursor: "pointer" }}>
+            <input type="checkbox" checked={chacChan} onChange={(e) => setChacChan(e.target.checked)} style={{ marginTop: 2 }} />
+            Tôi đã kiểm tra và chắc chắn không sai phân quyền (hoặc đây là trường hợp ngoại lệ đã được đồng ý).
+          </label>
+        </Modal>
+      )}
       {copyId && (
         <div className="note blue" style={{ marginBottom: 12 }}>
           {copyQ.isLoading ? "Đang lấy thông tin EO nguồn…" : copyQ.isError ? "Không lấy được EO nguồn — nhập thông tin như tạo mới." : <>
@@ -561,8 +581,8 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
               </div>
             )}
             {!!pq?.canh_bao.length && (
-              <div style={{ marginTop: 8, fontSize: 12.5, padding: "8px 12px", borderRadius: 10, background: "#fff1dc", color: "#8a4b00" }}>
-                <b>⚠ Có thể sai phân quyền</b> (vẫn gửi được, PO sẽ hiện cảnh báo):
+              <div role="alert" style={{ marginTop: 8, fontSize: 13, padding: "10px 14px", borderRadius: 12, background: "var(--danger-bg)", color: "var(--danger-ink)", border: "1.5px solid var(--danger)" }}>
+                <b style={{ fontSize: 13.5 }}>⛔ NGUY HIỂM — CÓ THỂ SAI PHÂN QUYỀN</b> <span>(gửi trình sẽ phải xác nhận lần nữa; PO lưu cảnh báo đỏ):</span>
                 <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{pq.canh_bao.map((x) => <li key={x}>{x}</li>)}</ul>
               </div>
             )}

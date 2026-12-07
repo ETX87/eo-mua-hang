@@ -162,7 +162,7 @@ export function cotDsPo(): CotBang<any>[] {
     { k: "ceo", l: "Cảnh báo", t: "set", v: (r) => (r.ceo_ma ? "CEO " + r.ceo_ma.slice(6) : "—"), m: "badge", r: (r) => (r.ceo_ma ? <span className="cb r">🚩 CEO {r.ceo_ma.slice(6)}</span> : "—") },
     // v0.201: canh bao phan quyen tham dinh / duyet luc gui trinh (backend lib/phanQuyenDuyet; null = PO gui truoc v0.201)
     { k: "pq", l: "Phân quyền", t: "set", v: (r) => (r.so_cb_pq == null ? "Chưa kiểm" : r.so_cb_pq > 0 ? "Có thể sai phân quyền" : "Đúng phân quyền"), m: "badge",
-      r: (r) => (r.so_cb_pq > 0 ? <span className="badge b-warn" title="Mở PO để xem chi tiết cảnh báo">⚠ Có thể sai ({r.so_cb_pq})</span> : r.so_cb_pq === 0 ? <span className="badge b-ok">Đúng</span> : <span className="muted">—</span>) },
+      r: (r) => (r.so_cb_pq > 0 ? <span className="badge b-err" title="Mở PO để xem chi tiết cảnh báo">⛔ Có thể sai ({r.so_cb_pq})</span> : r.so_cb_pq === 0 ? <span className="badge b-ok">Đúng</span> : <span className="muted">—</span>) },
     { k: "tien", l: "Tiền DK", t: "num", al: "r", v: (r) => r.tien_dk ?? 0, r: (r) => tien(r.tien_dk ?? 0) },
     // cot them (an mac dinh)
     { k: "loai", l: "Loại hình", t: "set", v: (r) => r.loai_hinh ?? "" },

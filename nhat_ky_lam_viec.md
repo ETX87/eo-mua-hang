@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 07/12/2026 — v0.202: Cảnh báo sai phân quyền màu đỏ + hộp xác nhận lần 2
+
+- Yêu cầu (nguyên văn): "hiện cảnh báo đỏ, nguy hiểm khi chọn sai phân quyền, khi ấn tạo lại hiện 1 cảnh báo nữa xác nhận chắc chắn không sai phân quyền chứ".
+- Đã làm: form tạo / sửa PO hiện khung ĐỎ "⛔ NGUY HIỂM — CÓ THỂ SAI PHÂN QUYỀN" ngay khi chọn lệch bảng; bấm Gửi trình (hoặc Lưu nháp khi tạo mới) → hộp xác nhận đỏ liệt kê sai phạm
+  + quy định đúng, phải tick "Tôi đã kiểm tra và chắc chắn không sai phân quyền" mới bấm được "Vẫn gửi trình / Vẫn tạo PO" (hoặc "Quay lại sửa người duyệt").
+  Chi tiết PO + danh sách PO đổi cảnh báo sang đỏ.
+- Kiểm thử local: khung đỏ hiện; hộp xác nhận khoá nút tới khi tick; tick → gửi được, PO mới hiện khung đỏ; typecheck.
+
 ## 07/12/2026 — v0.201: Bảng phân quyền thẩm định / duyệt theo loại hình PO + cảnh báo "có thể sai phân quyền"
 
 - Yêu cầu (nguyên văn, kèm ảnh bảng Phân loại / Thẩm định / Duyệt): "dựa vào phân quyền này. khi tạo PO khóa cứng các phân quyền này. nếu người tạo chọn sai phân quyền,
