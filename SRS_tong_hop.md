@@ -116,6 +116,10 @@ Cấu hình hệ thống · ETX nhân sự])
 - Hủy dòng, kết thúc sớm, hủy dữ liệu AMIS, từ chối dòng thêm sau ban hành: bắt buộc lý do. Người duyệt chậm (thẩm định / duyệt mua / dòng sau BH quá 8 giờ làm việc) bị ghi lỗi R5 và tự giải trình (v0.125). Giải trình: bắt buộc chọn **Do ai** (gợi ý theo giai đoạn — chờ ngày DK / quá ngày DK = nhà cung cấp, không thúc NCC = nội bộ) + lỗi gì + nội dung; ảnh / thư bằng chứng tuỳ chọn (v0.121).
 - Đính kèm: Excel / ảnh / PDF / Word ≤ 20MB; xoá là xoá mềm.
 
+- **Phân quyền thẩm định / duyệt theo loại hình PO (v0.201, chủ hệ thống 07/12/2026)**: hệ thống khoá cứng bảng phân quyền (D2–D3, D101–103, D401, D402, D501–502, D6, D7, XXX/C;
+  KTT = Kế toán trưởng). Người tạo chọn sai → KHÔNG chặn, PO hiện cảnh báo "có thể sai phân quyền" cho mọi người xem PO. D402 phải ghi mã phê duyệt D401 tham chiếu.
+  Chi tiết bảng: `TONG_HOP_LOGIC.md` mục 3a.
+
 ## 5. Yêu cầu chung / phi chức năng
 
 - **Giao diện kiểu Apple** (v0.140, chủ hệ thống 27/11/2026 "chuyển đổi toàn bộ giao diện app sang skill apple đang lưu"): toàn app theo skill `giao-dien-apple` —

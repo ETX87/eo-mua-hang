@@ -1091,3 +1091,18 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Nhãn: `nhanCua(supplier)` — `khoa()` chứa karofi / livotec / korihome hoặc bằng krf / lvt / krh. Kế hoạch: `item_plan` chưa xoá (NGAY + TUAN), ngày ≤ min(den, hôm nay).
 - FIFO mỗi dòng: `q_den` (phiếu `doc_date <= den`) cho số kỳ, `q_tat_ca` (mọi phiếu) cho đợt trễ; đợt trước `tu` tiêu hàng về trước. Trễ = ngày dự kiến < hôm nay và chưa đủ.
 - `so_lan_lui` = `demLui()` (lib/theoDoi.ts) trên event_log ADD/UPDATE/DELETE/BULK_PLAN của các dòng trong top 50 (theo dòng LK, không theo đợt). Trả thêm `so_ngay_tre`, `tong_dot_tre`, `kh_den_han_toi`.
+
+## 07/12/2026 — v0.201: Bảng phân quyền thẩm định / duyệt theo loại hình PO
+
+- Yêu cầu (nguyên văn, kèm ảnh bảng Phân loại / Thẩm định / Duyệt): "dựa vào phân quyền này. khi tạo PO khóa cứng các phân quyền này. nếu người tạo chọn sai phân quyền,
+  PO đó sẽ hiện cảnh báo có thể sai phân quyền. cần lưu ý. KTT = Kế toán trưởng".
+- `backend/src/lib/phanQuyenDuyet.ts` = NƠI ĐỊNH NGHĨA DUY NHẤT: `VAI_TRO_DUYET` (8 mã), `MA_TRAN_PQ`, `quyTacCuaLoaiHinh` (regex `D(\d+)`; `/C` ưu tiên; 101–103, 401, 402, 501–502 riêng;
+  còn lại theo chữ số đầu 2/3 → D2_D3, 6 → D6, 7 → D7), `kiemTraPhanQuyen` (thuần, không đọc DB), `docVaiTroDuyet` (users + Gmail phụ). FE KHÔNG chép ma trận.
+- Cách đọc bảng (giả định đã chốt khi làm): dấu phẩy / xuống dòng trong ô Thẩm định = các nhóm đều bắt buộc; "/" = hoặc. "TP TN/Trợ lý vận hành" (duyệt D101) = TP/TN vận hành hoặc Trợ lý vận hành.
+- Migration `0031_phan_quyen_duyet.sql`: `users.vai_tro_duyet` (CSV), `eo.canh_bao_pq` (JSON; NULL = chưa kiểm).
+- API: `POST /api/eo/kiem-tra-phan-quyen` (form gọi trực tiếp, debounce 400ms), `GET /api/users/vai-tro-duyet`, `PUT /api/users/:email/vai-tro-duyet` (Admin, event `SET_VAI_TRO_DUYET`),
+  `/users/directory` trả thêm `vai_tro_duyet`. `POST /eo/:id/submit` tính + lưu `canh_bao_pq`, metadata SUBMIT_EO có `nhom_pq`, `canh_bao_pq`; trả `canh_bao_pq`.
+- Danh sách PO: `DongEo.so_cb_pq`, cột lọc `pq` (cache `eo:ds-v7`); FE `cotDsPo` cột "Phân quyền". Chi tiết PO (`TrangPo`): badge + khung cảnh báo trong thẻ Tiến trình.
+- Form (`EoForm`): ô chọn người chia nhóm "✓ Đúng vai trò" / "Khác (sẽ cảnh báo)", dòng yêu cầu của nhóm, khung cảnh báo, confirm trước khi gửi nếu còn cảnh báo.
+- Kiểm thử local: D101 đúng → 0 cảnh báo; sai người → 3 cảnh báo; D402 thiếu mã 3TDO → cảnh báo, có mã → hết; `PO.D302.Khác/C` → nhóm XXX/C; `PO.MISHIO` → không thuộc nhóm;
+  gửi trình PO nháp → lưu 3 cảnh báo, chi tiết PO + cột danh sách hiển thị đúng.

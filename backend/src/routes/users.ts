@@ -5,6 +5,8 @@ import { bumpVersions } from "../lib/dataVersions";
 import { nowVN } from "../lib/vnTime";
 import { linkOneUser } from "../lib/etxNhanSu";
 import { layTenNguoiDung } from "../lib/tenNguoiDung";
+import { VAI_TRO_DUYET, tachVaiTroDuyet } from "../lib/phanQuyenDuyet";
+import { eventStmt } from "../lib/audit";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -57,14 +59,33 @@ app.delete("/:email/gmail-phu/:gmail", requireAdmin, async (c) => {
   return c.json({ ok: true });
 });
 
+// GET /api/users/vai-tro-duyet - danh muc vai tro duyet (v0.201, ma tran phan quyen PO - lib/phanQuyenDuyet)
+app.get("/vai-tro-duyet", (c) => c.json(Object.entries(VAI_TRO_DUYET).map(([ma, ten]) => ({ ma, ten }))));
+
+// PUT /api/users/:email/vai-tro-duyet { vai_tro_duyet: string[] } - Admin gan vai tro duyet (co event_log)
+app.put("/:email/vai-tro-duyet", requireAdmin, async (c) => {
+  const email = decodeURIComponent(c.req.param("email") ?? "").toLowerCase();
+  const b = (await c.req.json().catch(() => ({}))) as { vai_tro_duyet?: string[] };
+  const ds = tachVaiTroDuyet((b.vai_tro_duyet ?? []).join(","));
+  const cu = await c.env.DB.prepare("SELECT vai_tro_duyet FROM users WHERE email = ?").bind(email).first<{ vai_tro_duyet: string | null }>();
+  if (!cu) return c.json({ error: "NOT_FOUND" }, 404);
+  const now = nowVN();
+  await c.env.DB.batch([
+    c.env.DB.prepare("UPDATE users SET vai_tro_duyet = ? WHERE email = ?").bind(ds.length ? ds.join(",") : null, email),
+    eventStmt(c.env.DB, { entity_type: "user", entity_id: 0, eo_id: null, event_type: "SET_VAI_TRO_DUYET", user_email: c.get("user").email, at: now, before: tachVaiTroDuyet(cu.vai_tro_duyet), after: ds, metadata: { email } }),
+  ]);
+  await bumpVersions(c.env.DB, ["users"]);
+  return c.json({ ok: true, vai_tro_duyet: ds });
+});
+
 // GET /api/users/directory - moi tai khoan da duyet: danh sach toi thieu de chon nguoi tham dinh/duyet cuoi khi tao EO
 app.get("/directory", async (c) => {
   const rows = await c.env.DB.prepare(
-    "SELECT email, ho_ten FROM users WHERE trang_thai_duyet = 'Da duyet' AND active = 1 ORDER BY ho_ten, email",
-  ).all<{ email: string; ho_ten: string }>();
+    "SELECT email, ho_ten, vai_tro_duyet FROM users WHERE trang_thai_duyet = 'Da duyet' AND active = 1 ORDER BY ho_ten, email",
+  ).all<{ email: string; ho_ten: string; vai_tro_duyet: string | null }>();
   // ten hien thi uu tien ETX (lib/tenNguoiDung)
   const ten = await layTenNguoiDung(c.env.DB);
-  return c.json(rows.results.map((r) => ({ ...r, ho_ten: ten[r.email.toLowerCase()] ?? r.email.split("@")[0] }))
+  return c.json(rows.results.map((r) => ({ ...r, vai_tro_duyet: tachVaiTroDuyet(r.vai_tro_duyet), ho_ten: ten[r.email.toLowerCase()] ?? r.email.split("@")[0] }))
     .sort((a, b) => a.ho_ten.localeCompare(b.ho_ten, "vi")));
 });
 

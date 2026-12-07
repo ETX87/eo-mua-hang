@@ -57,6 +57,7 @@ npm run deploy            # build + wrangler deploy (Worker THẬT)
 | 3 loại ngày của dòng LK | `frontend/src/lib/ngay.tsx` |
 | Thuật ngữ số liệu | `frontend/src/lib/thuatNgu.tsx` |
 | Cần giải trình / vi phạm, hạn GT | `backend/src/lib/theoDoi.ts` (`hanGiaiTrinh`) ↔ FE `frontend/src/lib/giaiTrinh.tsx` (phải khớp) |
+| Ma trận phân quyền thẩm định / duyệt theo loại hình PO | `backend/src/lib/phanQuyenDuyet.ts` |
 | Cổng nhiệm vụ eOffice | `backend/src/lib/congNhiemVu.ts` (đổi điều kiện "chờ duyệt" ở `approvals.ts` thì sửa cả `gomViecChoDuyet`) |
 
 ## Kết nối hệ khác

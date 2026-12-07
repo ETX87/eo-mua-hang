@@ -37,6 +37,26 @@ duyệt cuối → `ISSUED` (cấp mã `3TDO-NNNNNN`). Từ chối → về ngư
   **kết thúc sớm** (0 < đã về < SL đặt → SL đặt = SL đã về, cắt kế hoạch), giảm SL đặt (tự cắt đợt kế hoạch xa nhất), thay mã tương đương
   (`part_code` = mã đang dùng, `part_code_goc` = mã duyệt gốc).
 
+### 3a. Bảng phân quyền thẩm định / duyệt theo loại hình (v0.201)
+
+Ma trận khoá cứng trong `backend/src/lib/phanQuyenDuyet.ts` (nơi định nghĩa duy nhất). Nhóm lấy từ số `D…` trong mã loại hình (vd `PO.D101.KRF` → D101).
+Admin gán **vai trò duyệt** cho từng người ở Cài đặt › Người dùng (TP, GĐ Khối, Trợ lý vận hành, Kế toán kho, Kho, TP/TN vận hành, KTT = Kế toán trưởng, GĐ Công ty; 1 người nhiều vai trò).
+
+| Nhóm (loại hình) | Thẩm định (mỗi ô = bắt buộc có ≥ 1 người) | Duyệt mua |
+|---|---|---|
+| D2, D3 (mọi `D2xx`, `D3xx`) | TP + GĐ Khối | GĐ Công ty |
+| D101, 102, 103 | Kế toán kho | TP/TN vận hành hoặc Trợ lý vận hành |
+| D401 – Hạn mức tồn kho | TP + GĐ Khối + Trợ lý vận hành | GĐ Công ty |
+| D6 – Trả hàng (`D6xx`) | Kho + Kế toán kho | GĐ Công ty |
+| D402 – Đơn bổ sung theo hạn mức D401 | Kế toán kho + TP/TN vận hành (phải ghi mã PD D401 `3TDO-…` trong tiêu đề / nội dung) | KTT |
+| D501, 502 | Kế toán kho + TP/TN vận hành + Kho | KTT |
+| Mã đơn XXX/C (mã có `/C`, ưu tiên trước số D) | Kế toán kho + KTT + Kho | GĐ Công ty |
+| D7 (`D7xx`) | TP + GĐ Khối | GĐ Công ty |
+
+- **Không chặn gửi trình.** Lệch bảng (thiếu vai trò thẩm định, người thẩm định / duyệt không đúng vai trò, người chưa gán vai trò, 1 người vừa thẩm định vừa duyệt,
+  D402 thiếu mã D401, loại hình không thuộc nhóm nào) → form hiện cảnh báo + hỏi xác nhận; gửi xong lưu `eo.canh_bao_pq` (JSON) + ghi vào `event_log` SUBMIT_EO.
+- PO có cảnh báo: chi tiết PO hiện badge "⚠ Có thể sai phân quyền" + khung liệt kê; danh sách PO cột "Phân quyền" (Đúng / Có thể sai / Chưa kiểm = PO gửi trước v0.201). Gửi lại thì tính lại.
+
 ## 4. Kế hoạch hàng về & 3 loại ngày
 
 - `item_plan`: `NGAY` (ngày về cụ thể) hoặc `TUAN` (đơn KH tháng KRF theo tuần). Tổng SL kế hoạch ≤ SL đặt. Import Excel tất cả-hoặc-không.

@@ -115,6 +115,19 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
     setItems((rows) => rows.map((r, j) => (j === i ? { ...r, part_code: v, part_name: tenKhiDoiMa(goiY.tenTheoMa, r.part_code, v, r.part_name) } : r)));
   const tongSL = items.reduce((s, r) => s + (Number(r.current_qty) || 0), 0);
 
+  // v0.201: doi chieu ma tran phan quyen tham dinh / duyet theo loai hinh (backend lib/phanQuyenDuyet) - kiem truc tiep, KHONG chan gui
+  const [pq, setPq] = useState<{ ten_nhom: string | null; yeu_cau: { tham_dinh: string[]; duyet: string } | null; hop_le_tham_dinh: string[]; hop_le_duyet: string[]; canh_bao: string[] } | null>(null);
+  useEffect(() => {
+    if (!loaiHinh) { setPq(null); return; }
+    const t = setTimeout(() => {
+      api.post<any>("/eo/kiem-tra-phan-quyen", { loai_hinh: loaiHinh, tieu_de: tieuDe, noi_dung: noiDung, reviewers, final_approver_email: finalApprover || undefined })
+        .then(setPq).catch(() => setPq(null));
+    }, 400);
+    return () => clearTimeout(t);
+  }, [loaiHinh, tieuDe, noiDung, reviewers, finalApprover]);
+  const vtdCua = (email: string): string[] => (users.data ?? []).find((u: any) => u.email === email)?.vai_tro_duyet ?? [];
+  const hopTD = (email: string) => !!pq?.hop_le_tham_dinh.length && vtdCua(email).some((k) => pq.hop_le_tham_dinh.includes(k));
+  const hopDuyet = (email: string) => !!pq?.hop_le_duyet.length && vtdCua(email).some((k) => pq.hop_le_duyet.includes(k));
   const userOpts = (users.data ?? []).map((u: any) => u.email);
   const noReviewer = reviewers.length === 0;
   const tenNguoi = (email: string) => { const x = (users.data ?? []).find((u: any) => u.email === email); return x?.ho_ten ? `${x.ho_ten} — ${email}` : email; };
@@ -327,6 +340,7 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
       if (!phongBan) return setErr("Chọn phòng ban.");
       if (!noiDung.trim()) return setErr("Nhập nội dung / lý do trình.");
     }
+    if (send && pq?.canh_bao.length && !confirm(`PO này CÓ THỂ SAI PHÂN QUYỀN thẩm định / duyệt:\n- ${pq.canh_bao.join("\n- ")}\n\nVẫn gửi trình? (PO sẽ hiện cảnh báo cho người thẩm định / duyệt)`)) return;
     setBusy(true);
     try {
       try {
@@ -514,7 +528,10 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
                 <label className="field-label">Người thẩm định <span className="muted">(có thể để trống)</span></label>
                 <select className="select" value="" onChange={(e) => { const v = e.target.value; if (v && !reviewers.includes(v)) setReviewers([...reviewers, v]); }}>
                   <option value="">Chọn người thẩm định</option>
-                  {userOpts.filter((u) => !reviewers.includes(u)).map((u) => <option key={u} value={u}>{tenNguoi(u)}</option>)}
+                  {pq?.hop_le_tham_dinh.length ? <>
+                    <optgroup label="✓ Đúng vai trò thẩm định">{userOpts.filter((u) => !reviewers.includes(u) && hopTD(u)).map((u) => <option key={u} value={u}>✓ {tenNguoi(u)}</option>)}</optgroup>
+                    <optgroup label="Khác (sẽ cảnh báo sai phân quyền)">{userOpts.filter((u) => !reviewers.includes(u) && !hopTD(u)).map((u) => <option key={u} value={u}>{tenNguoi(u)}</option>)}</optgroup>
+                  </> : userOpts.filter((u) => !reviewers.includes(u)).map((u) => <option key={u} value={u}>{tenNguoi(u)}</option>)}
                 </select>
                 {reviewers.length > 0 && (
                   <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
@@ -531,10 +548,24 @@ export default function EoForm({ mode }: { mode: "create" | "edit" }) {
                 <label className="field-label" title="Bước duyệt mua trên hệ thống (trước đây gọi là duyệt cuối)">Người duyệt mua <span className="req">*</span></label>
                 <select className="select" value={finalApprover} onChange={(e) => setFinalApprover(e.target.value)}>
                   <option value="">Chọn người duyệt mua</option>
-                  {userOpts.map((u) => <option key={u} value={u}>{tenNguoi(u)}</option>)}
+                  {pq?.hop_le_duyet.length ? <>
+                    <optgroup label="✓ Đúng vai trò duyệt">{userOpts.filter(hopDuyet).map((u) => <option key={u} value={u}>✓ {tenNguoi(u)}</option>)}</optgroup>
+                    <optgroup label="Khác (sẽ cảnh báo sai phân quyền)">{userOpts.filter((u) => !hopDuyet(u)).map((u) => <option key={u} value={u}>{tenNguoi(u)}</option>)}</optgroup>
+                  </> : userOpts.map((u) => <option key={u} value={u}>{tenNguoi(u)}</option>)}
                 </select>
               </div>
             </div>
+            {pq?.yeu_cau && (
+              <div style={{ marginTop: 12, fontSize: 12.5, padding: "8px 12px", borderRadius: 10, background: "#f5f5f7" }}>
+                <b>Bảng phân quyền — nhóm {pq.ten_nhom}:</b> Thẩm định: {pq.yeu_cau.tham_dinh.join(" + ")} · Duyệt: {pq.yeu_cau.duyet}
+              </div>
+            )}
+            {!!pq?.canh_bao.length && (
+              <div style={{ marginTop: 8, fontSize: 12.5, padding: "8px 12px", borderRadius: 10, background: "#fff1dc", color: "#8a4b00" }}>
+                <b>⚠ Có thể sai phân quyền</b> (vẫn gửi được, PO sẽ hiện cảnh báo):
+                <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{pq.canh_bao.map((x) => <li key={x}>{x}</li>)}</ul>
+              </div>
+            )}
           </div>
 
           <div className="card card-pad">

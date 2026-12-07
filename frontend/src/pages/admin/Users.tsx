@@ -39,6 +39,9 @@ export default function Users() {
   const [sua, setSua] = useState<any>(null);
   const [chon, setChon] = useState<Set<string | number>>(new Set());
   const q = useQuery({ queryKey: ["admin-users"], queryFn: () => api.get<any[]>("/users") });
+  // v0.201: vai tro duyet (ma tran phan quyen PO - backend lib/phanQuyenDuyet)
+  const vtdQ = useQuery({ queryKey: ["vai-tro-duyet"], queryFn: () => api.get<{ ma: string; ten: string }[]>("/users/vai-tro-duyet"), staleTime: Infinity });
+  const tenVtd = (csv: string | null | undefined) => String(csv ?? "").split(",").filter(Boolean).map((m) => vtdQ.data?.find((x) => x.ma === m)?.ten ?? m);
   if (tab === "etx") return <div className="gd-p"><EtxTab /></div>;
   if (q.isLoading) return <Spinner />;
   const patch = async (email: string, body: any) => {
@@ -48,13 +51,14 @@ export default function Users() {
   const ttCua = (r: any) => (r.trang_thai_duyet === "Cho duyet" ? "Chờ duyệt" : r.trang_thai_duyet === "Tu choi" ? "Từ chối" : !r.active ? "Ngừng hoạt động" : "Đã duyệt");
   // v0.182 (dot 6 "giong 100% demo", man "u"): bang Excel dung chung (ho ten, email, vai tro, phong ban, trang thai, Gan nhan su ETX / Gmail dang nhap);
   // bam dong = tam sua (vai tro, ngung / kich hoat, duyet); tick nhieu tai khoan cho duyet -> duyet hang loat; thanh viec "Duyet tai khoan".
-  const rows = (q.data ?? []).map((r) => ({ ...r, id: r.email, ten: ten(r.email), vt: roleDisplay(r), pb: r.phong_ban ?? r.chuc_danh ?? "", tt: ttCua(r) }));
+  const rows = (q.data ?? []).map((r) => ({ ...r, id: r.email, ten: ten(r.email), vt: roleDisplay(r), pb: r.phong_ban ?? r.chuc_danh ?? "", tt: ttCua(r), vtd: tenVtd(r.vai_tro_duyet) }));
   type R = (typeof rows)[number];
   const cot: CotBang<R>[] = [
     { k: "ten", l: "Họ tên", t: "text", m: "title" },
     { k: "email", l: "Email", t: "text", m: "sub" },
     { k: "vt", l: "Vai trò", t: "set", r: (r) => <span className="badge b-info">{r.vt}</span>, m: "badge" },
     { k: "pb", l: "Phòng ban", t: "set", m: "sub" },
+    { k: "vtd", l: "Vai trò duyệt", t: "set", v: (r) => (r.vtd.length ? r.vtd : ["Chưa gán"]), r: (r) => r.vtd.length ? <>{r.vtd.map((x: string) => <span key={x} className="badge b-ok" style={{ marginRight: 4 }}>{x}</span>)}</> : <span className="muted">—</span> },
     { k: "tt", l: "Trạng thái", t: "set", r: (r) => <span className={`badge ${r.tt === "Đã duyệt" ? "b-ok" : r.tt === "Chờ duyệt" ? "b-warn" : "b-err"}`}>{r.tt}</span>, m: "badge" },
     { k: "act", l: "", r: (r) => <><button className="btn sm" onClick={(e) => { e.stopPropagation(); setGan(r); }}>Gán nhân sự ETX</button>{" "}
       <button className="btn sm" onClick={(e) => { e.stopPropagation(); setPhu(r); }}>Gmail đăng nhập</button></> },
@@ -87,6 +91,22 @@ export default function Users() {
           <option value="">{sua.vai_tro ? "— Bỏ vai trò —" : roleDisplay(sua)}</option>
           {ROLE_OPTS.map((o) => <option key={o} value={o}>{ROLE_LABEL[o]}</option>)}
         </select>
+        <div className="sec">Vai trò duyệt PO</div>
+        <div className="muted" style={{ fontSize: 12, marginBottom: 6 }}>Dùng để đối chiếu bảng phân quyền thẩm định / duyệt theo loại hình PO (D2–D7, XXX/C). PO chọn người không đúng vai trò sẽ hiện cảnh báo "có thể sai phân quyền".</div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: "4px 14px" }}>
+          {(vtdQ.data ?? []).map((v) => {
+            const ds = String(sua.vai_tro_duyet ?? "").split(",").filter(Boolean);
+            const co = ds.includes(v.ma);
+            return <label key={v.ma} style={{ display: "inline-flex", gap: 6, alignItems: "center", fontSize: 13, cursor: "pointer" }}>
+              <input type="checkbox" checked={co} onChange={async () => {
+                const moi = co ? ds.filter((x) => x !== v.ma) : [...ds, v.ma];
+                setSua({ ...sua, vai_tro_duyet: moi.join(",") || null });
+                await api.put(`/users/${encodeURIComponent(sua.email)}/vai-tro-duyet`, { vai_tro_duyet: moi });
+                qc.invalidateQueries({ queryKey: ["admin-users"] }); qc.invalidateQueries({ queryKey: ["users-min"] });
+              }} /> {v.ten}
+            </label>;
+          })}
+        </div>
         <div className="sec">Nhân sự ETX</div>
         <div className="box"><dl><dt>Mã nhân sự</dt><dd>{sua.ma_nhan_su || "Chưa liên kết"}</dd><dt>Chức danh</dt><dd>{sua.chuc_danh || "—"}</dd>
           <dt className="k">Gmail phụ</dt><dd className="k">{sua.gmail_phu || "—"}</dd></dl></div>

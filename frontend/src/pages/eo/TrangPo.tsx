@@ -361,13 +361,19 @@ export default function TrangPo() {
     try { await api.post(`/eo/${id}/comments`, { noi_dung: cmt.trim() }); setCmt(""); qc.invalidateQueries({ queryKey: ["eo", String(id)] }); } catch { toast("Lỗi gửi bình luận"); }
   };
 
+  // v0.201: canh bao "co the sai phan quyen" luu luc gui trinh (backend lib/phanQuyenDuyet) - con hien den khi PO gui lai dung
+  const cbPq: string[] = (() => { try { return eo.canh_bao_pq ? JSON.parse(eo.canh_bao_pq) : []; } catch { return []; } })();
   // ---------- noi dung ----------
   const head = (
     <div className="card" style={{ padding: "16px 18px 12px" }}>
       <div className="fhead"><h3>Tiến trình PO</h3>
         {gdPo === "XONG" ? <span className="badge b-ok">✓ Đủ hàng</span> : gdPo === "HUY" ? <span className="badge b-err">Đã hủy</span> : <span className="badge b-warn">Đang ở {gdPo} · {tenGd(gdPo)}</span>}
         {ceoMa && MA_CEO[ceoMa] && <span className="badge b-err" title={ceoDong.map((x) => (x.ceo_ly_do ?? []).join(" · ")).join("\n")}>🚩 CEO {MA_CEO[ceoMa][0]} · {MA_CEO[ceoMa][1]}</span>}
+        {cbPq.length > 0 && <span className="badge b-warn" title={cbPq.join("\n")}>⚠ Có thể sai phân quyền</span>}
         <div className="sp" /><button className="lnk" onClick={() => setVd((v) => !v)}>{vd ? "▴ Thu gọn" : "▾ Xem chi tiết"}</button></div>
+      {cbPq.length > 0 && <div style={{ margin: "4px 0 10px", fontSize: 12.5, padding: "8px 12px", borderRadius: 10, background: "#fff1dc", color: "#8a4b00" }}>
+        <b>⚠ PO này có thể sai phân quyền thẩm định / duyệt — cần lưu ý:</b>
+        <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{cbPq.map((x) => <li key={x}>{x}</li>)}</ul></div>}
       <LuongMoc ds={luong} chon={locGd} onChon={(k) => { setLocGd(k); if (k && tab !== "lk" && tab !== "loi") doiTab("lk"); }} />
       {locGd && <div className="locmoc"><span className="badge b-info">Đang lọc: {locGd} · {tenGd(locGd)} — {tab === "loi" ? `${loiLoc.length} lỗi` : `${lkLoc.length} dòng`}</span>
         <button className="lnk" onClick={() => setLocGd(null)}>Bỏ lọc ×</button></div>}

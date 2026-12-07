@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 07/12/2026 — v0.201: Bảng phân quyền thẩm định / duyệt theo loại hình PO + cảnh báo "có thể sai phân quyền"
+
+- Yêu cầu (nguyên văn, kèm ảnh bảng Phân loại / Thẩm định / Duyệt): "dựa vào phân quyền này. khi tạo PO khóa cứng các phân quyền này. nếu người tạo chọn sai phân quyền,
+  PO đó sẽ hiện cảnh báo có thể sai phân quyền. cần lưu ý. KTT = Kế toán trưởng".
+- Đã làm: khoá cứng ma trận 8 nhóm (D2–D3, D101–103, D401, D6, D402, D501–502, XXX/C, D7) trong `lib/phanQuyenDuyet.ts`; Admin gán **vai trò duyệt** cho từng người
+  (Cài đặt › Người dùng › bấm người › "Vai trò duyệt PO", cột "Vai trò duyệt" trong bảng). Form tạo / sửa PO: hiện yêu cầu của nhóm, đánh dấu ✓ người đúng vai trò, cảnh báo trực tiếp,
+  hỏi xác nhận trước khi gửi. Gửi lệch bảng vẫn được — PO lưu cảnh báo, hiện badge + khung ở chi tiết PO, cột "Phân quyền" ở danh sách PO. D402 thiếu mã PD D401 cũng cảnh báo.
+- Kiểm thử local: các tình huống đúng / sai / D402 / XXX/C / loại hình lạ trả đúng cảnh báo; gửi trình PO nháp lưu cảnh báo, hiện đúng ở chi tiết + danh sách; typecheck.
+- Còn dở: Admin cần **gán vai trò duyệt** cho người thật trên bản thật (chưa gán thì mọi PO gửi mới sẽ cảnh báo "chưa được gán vai trò duyệt"). PO gửi trước v0.201 hiện "Chưa kiểm".
+
 ## 06/12/2026 — v0.200: Cổng hàng về theo kế hoạch cho App Mục tiêu (`GET /api/partner/ke-hoach-ve`)
 
 - Yêu cầu (nguyên văn, từ phiên DVBH): "https://muctieu.web.app/thiet-ke/viec-nho-anh-thai.html triển khai api cho giám đốc theo yêu cầu này" → "Làm tiếp 2 cổng"

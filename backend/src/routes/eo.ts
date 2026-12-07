@@ -14,6 +14,8 @@ import { tomTatTheoPo, IM_LANG_DO, VP_TT_TEN, type DhPo, type GdPo, type VpPo } 
 import { CHO_DUYET_SAU_BH_SQL } from "../lib/choDuyetSauBh";
 import { dsCaCeoXuLy, gomCaCeo } from "../lib/caCeo";
 import { apDoiMa, apHuyDong, apHuyEo, catKeHoach } from "../lib/thayDoiDon";
+import { kiemTraPhanQuyen, docVaiTroDuyet } from "../lib/phanQuyenDuyet";
+import { layTenNguoiDung } from "../lib/tenNguoiDung";
 
 /** Doi tac / ly do PS khong nam trong danh muc chuan (migration 0020) -> 400 kem gia tri sai de FE bao ro. */
 const loiChuan = (loi: { loai: string; gia_tri: string }[]) => ({ error: "GIA_TRI_KHONG_CHUAN", loi });
@@ -44,6 +46,8 @@ interface DongEo {
   crm: string[]; id_dat: string[]; ghi_chu_dong: string[]; ghi_chu: string | null; ngay_ve_cuoi: string | null;
   /** v0.197 (chu he thong 04/12 "PO chung hien sl da len ke hoach, sl chua len ke hoach, ty le ve theo ke hoach"): SL ke hoach (dong song) + SL ke hoach den han (ngay DK <= hom nay) */
   sl_kh: number; sl_kh_den_han: number;
+  /** v0.201 so canh bao "co the sai phan quyen" luc gui trinh (null = PO gui truoc v0.201 / chua gui) */
+  so_cb_pq: number | null;
   /** canh bao dieu hanh (lib/dieuHanh, v0.084) - gan luc request, KHONG nam trong cache eo:ds */
   dh?: DhPo | null;
   /** so dong dang o tung giai doan (v0.086, cot Tien trinh) */
@@ -79,7 +83,7 @@ async function dsEo(env: Env): Promise<DongEo[]> {
               SUM(CASE WHEN i.line_status = 'ACTIVE' THEN COALESCE(kh.qh, 0) ELSE 0 END) sl_kh_den_han
        FROM eo_item i LEFT JOIN ve ON ve.id = i.id LEFT JOIN kh ON kh.id = i.id GROUP BY i.eo_id)
      SELECT e.id, e.eo_code, e.approval_code, e.tieu_de, e.loai_hinh, e.phong_ban, e.trang_thai, e.final_approver_email,
-            e.created_by, e.created_at, e.issued_at, e.ghi_chu e_ghi_chu, it.*
+            e.created_by, e.created_at, e.issued_at, e.ghi_chu e_ghi_chu, e.canh_bao_pq, it.*
      FROM eo e LEFT JOIN it ON it.eo_id = e.id ORDER BY e.created_at DESC, e.id DESC`,
   ).all<any>();
   return rs.results.map((r) => {
@@ -96,6 +100,7 @@ async function dsEo(env: Env): Promise<DongEo[]> {
       tien_dk: r.tien_dk ?? 0, ndk_som: r.ndk_som ?? null,
       crm: tachDs(r.crm), id_dat: tachDs(r.id_dat), ghi_chu_dong: tachDs(r.gc_dong), ghi_chu: r.e_ghi_chu ?? null, ngay_ve_cuoi: r.ve_cuoi ?? null,
       sl_kh: r.sl_kh ?? 0, sl_kh_den_han: r.sl_kh_den_han ?? 0,
+      so_cb_pq: r.canh_bao_pq ? (() => { try { return (JSON.parse(r.canh_bao_pq) as unknown[]).length; } catch { return null; } })() : null,
     };
   });
 }
@@ -168,6 +173,8 @@ const COT_EO: Record<string, { kieu: "chu" | "chon" | "ngay" | "so"; gt: (r: Don
   pct: { kieu: "so", gt: pct },
   final: { kieu: "chon", gt: (r) => r.final_approver_email },
   doi_tac_po: { kieu: "chon", gt: (r) => r.doi_tac_po },
+  // v0.201: phan quyen tham dinh / duyet luc gui trinh
+  pq: { kieu: "chon", gt: (r) => (r.so_cb_pq == null ? "Chưa kiểm" : r.so_cb_pq > 0 ? "Có thể sai phân quyền" : "Đúng phân quyền"), sap: (r) => r.so_cb_pq },
   canh_bao: { kieu: "so", gt: (r) => r.dh?.do ?? null, sap: (r) => (r.dh ? r.dh.do * 10000 + r.dh.vang : null) },
   loi_cho: { kieu: "so", gt: (r) => r.dh?.loi_cho ?? null },
   // v0.104: loc theo trang thai vi pham; sap: CEO > cho GT > da xu ly > khong, cung muc thi nhieu vi pham cho / tong truoc
@@ -205,7 +212,7 @@ async function nguCanh(c: any): Promise<NguCanh> {
 /** Danh sach EO (cache) + canh bao dieu hanh theo PO (lib/dieuHanh - loi thi bo qua, khong lam hong danh sach). */
 async function dsEoDh(env: Env): Promise<DongEo[]> {
   const [ds, dh] = await Promise.all([
-    cachedReport(env.DB, "eo:ds-v6", ["eo", "amis"], () => dsEo(env), { dateSensitive: true }), // v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som · v5 (v0.184): crm, id_dat, ghi chu, ngay_ve_cuoi · v6 (v0.197): sl_kh, sl_kh_den_han (doi theo ngay)
+    cachedReport(env.DB, "eo:ds-v7", ["eo", "amis"], () => dsEo(env), { dateSensitive: true }), // v7 (v0.201): so_cb_pq · v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som · v5 (v0.184): crm, id_dat, ghi chu, ngay_ve_cuoi · v6 (v0.197): sl_kh, sl_kh_den_han (doi theo ngay)
     tomTatTheoPo(env).catch((e) => { console.error("dieuHanh", e); return { dh: new Map<number, DhPo>(), gd: new Map<number, GdPo>(), vp: new Map<number, VpPo>() }; }),
   ]);
   return ds.map((r) => ({ ...r, dh: dh.dh.get(r.id) ?? null, gd: dh.gd.get(r.id) ?? null, vp: dh.vp.get(r.id) ?? null }));
@@ -589,6 +596,17 @@ app.patch("/items/:itemId", async (c) => {
   return c.json({ ok: true });
 });
 
+// ------------------------------------------------------------------ POST /kiem-tra-phan-quyen (v0.201)
+// Form tao / sua PO goi truc tiep: { loai_hinh, tieu_de, noi_dung, reviewers, final_approver_email } -> yeu cau theo ma tran + canh bao (KHONG chan).
+app.post("/kiem-tra-phan-quyen", async (c) => {
+  const b = (await c.req.json().catch(() => ({}))) as { loai_hinh?: string; tieu_de?: string; noi_dung?: string; reviewers?: string[]; final_approver_email?: string };
+  return c.json(await kiemTraPq(c.env.DB, { loai_hinh: b.loai_hinh, tieu_de: b.tieu_de, noi_dung: b.noi_dung, reviewers: b.reviewers ?? [], final: b.final_approver_email }));
+});
+async function kiemTraPq(db: D1Database, p: Parameters<typeof kiemTraPhanQuyen>[0]) {
+  const [vt, tenMap] = await Promise.all([docVaiTroDuyet(db, [...p.reviewers, p.final ?? ""]), layTenNguoiDung(db)]);
+  return kiemTraPhanQuyen(p, vt, (e) => tenMap[e] ?? e);
+}
+
 // ------------------------------------------------------------------ POST /:id/submit
 app.post("/:id/submit", async (c) => {
   const id = Number(c.req.param("id"));
@@ -614,6 +632,8 @@ app.post("/:id/submit", async (c) => {
   ).bind(id).first<any>();
   const version = (prevSub?.version ?? 0) + 1;
   const skipReview = reviewers.length === 0;
+  // v0.201: doi chieu ma tran phan quyen (lib/phanQuyenDuyet) - khong chan, luu canh bao vao PO
+  const pq = await kiemTraPq(c.env.DB, { loai_hinh: eo.loai_hinh, tieu_de: eo.tieu_de, noi_dung: eo.noi_dung, reviewers, final: finalApprover });
 
   const subIns = await c.env.DB.prepare(
     `INSERT INTO eo_submission (eo_id, version, skip_review, status, submitted_by, submitted_at)
@@ -665,13 +685,13 @@ app.post("/:id/submit", async (c) => {
     stmts.push(c.env.DB.prepare("UPDATE eo_submission SET status = 'SUPERSEDED', closed_at = ? WHERE id = ?").bind(now, prevSub.id));
   }
   stmts.push(
-    c.env.DB.prepare("UPDATE eo SET trang_thai = ?, current_submission_id = ?, final_approver_email = ?, updated_by = ?, updated_at = ? WHERE id = ?")
-      .bind(newStatus, subId, finalApprover, c.get("user").email, now, id),
-    eventStmt(c.env.DB, { entity_type: "eo_submission", entity_id: subId, eo_id: id, event_type: version === 1 ? "SUBMIT_EO" : "RESUBMIT_EO", user_email: c.get("user").email, at: now, metadata: { version, reviewers, skip_review: skipReview, carried: [...carried] } }),
+    c.env.DB.prepare("UPDATE eo SET trang_thai = ?, current_submission_id = ?, final_approver_email = ?, canh_bao_pq = ?, updated_by = ?, updated_at = ? WHERE id = ?")
+      .bind(newStatus, subId, finalApprover, JSON.stringify(pq.canh_bao), c.get("user").email, now, id),
+    eventStmt(c.env.DB, { entity_type: "eo_submission", entity_id: subId, eo_id: id, event_type: version === 1 ? "SUBMIT_EO" : "RESUBMIT_EO", user_email: c.get("user").email, at: now, metadata: { version, reviewers, skip_review: skipReview, carried: [...carried], nhom_pq: pq.nhom, canh_bao_pq: pq.canh_bao } }),
   );
   await c.env.DB.batch(stmts);
   await bumpVersions(c.env.DB, ["eo"]);
-  return c.json({ ok: true, submission_id: subId, version, trang_thai: newStatus });
+  return c.json({ ok: true, submission_id: subId, version, trang_thai: newStatus, canh_bao_pq: pq.canh_bao });
 });
 
 // ------------------------------------------------------------------ POST /:id/cancel
