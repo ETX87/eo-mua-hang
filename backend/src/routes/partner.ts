@@ -7,7 +7,8 @@ import { layBangMaLoi } from "../lib/maLoi";
 import { dsCaCeoXuLy, demTheoMuc, gomCaCeo } from "../lib/caCeo";
 import { danhGiaQuyTac } from "../lib/theoDoi";
 import { versionTag } from "../lib/dataVersions";
-import { dongCacheTheo } from "../lib/dongCache";
+import { dongCacheTheo, damBaoDongCache, lamTuoi } from "../lib/dongCache";
+import { xayDongSdh } from "./soDonHang";
 import { TRANG_THAI_DONG } from "./reports";
 import { tinhKeHoachVe } from "../lib/keHoachVe";
 import { nowVN } from "../lib/vnTime";
@@ -128,6 +129,7 @@ app.post("/mail-events", async (c) => {
 //  GET /ca-ceo                    dong dang mo cap CEO kem ma 201-203 + dien giai
 //  GET /loi/tong-hop              tong hop theo ma: so loi, cho / da giai trinh, % giai trinh, so dong / PO, nguoi bi gan, nguyen nhan (Ai)
 //  GET /loi?ma=&po=&trang_thai=&tu=&den=&limit=&offset=   chi tiet tung loi + giai trinh (ma / po nhieu gia tri noi "|"; tu/den theo han YYYY-MM-DD)
+//  GET /so-don-hang?tu=&den=&theo=&trang_thai=&gd=&po=&trang=&so_dong=  (v0.201) full danh sach dong LK nhu tai Excel So don hang
 //  GET /ke-hoach-ve?tu=&den=      (v0.200) hang ve so voi ke hoach theo nhan Karofi / Livotec / Korihome (App Muc tieu) - lib/keHoachVe.ts
 //  GET /theo-id?ids=&po_lk=       (v0.108) ket qua mua hang theo ID case / ID don app linh kien - xem routes "theo-id" ben duoi
 const docKey = async (c: any, next: () => Promise<void>) => {
@@ -157,6 +159,60 @@ app.get("/ke-hoach-ve", docKey, async (c) => {
   if (tu > den) return c.json({ error: "TU_SAU_DEN" }, 400);
   if ((Date.parse(`${den}T00:00:00Z`) - Date.parse(`${tu}T00:00:00Z`)) / 86_400_000 >= 366) return c.json({ error: "KHOANG_QUA_DAI", max_ngay: 366 }, 400);
   return c.json(await cachedReport(c.env.DB, `doi-tac:ke-hoach-ve:${tu}:${den}`, ["eo", "amis"], () => tinhKeHoachVe(c.env.DB, tu, den), { dateSensitive: true }));
+});
+// GET /so-don-hang (v0.201, 2026-12-07, Giam doc: "lay full danh sach nhu the tai du lieu ve ... goi ca danh sach theo khoang ngay hoac trang thai") -
+// moi dong linh kien cua "So don hang" (CUNG du lieu man Quan ly don hang tai ve: bao cao 0.1 + EO + giai doan G1-G8 + theo doi), doc tu dong_cache.
+//   tu, den (YYYY-MM-DD, ca 2 dau) + theo = tao (mac dinh, ngay_tao) | dat_hang (ngay_dat_hang) | ve (ngay_nhap_kho_amis_theo_eo) | cap_nhat (ngay_cap_nhat_dong);
+//   trang_thai = ma (nhieu, cach "," / "|"): hang_chua_ve | chua_du_hang | ket_thuc | ket_thuc_som | chua_ban_hanh | huy | ton (chua xong) | dong (da xong / huy);
+//   gd = G1..G8 | XONG | HUY (giai doan hien tai, nhieu); po = ma PO / ma EO (nhieu). Khong co ngay lan trang thai / gd / po -> dau thang hom qua -> hom qua (theo ngay tao).
+//   trang (>= 1), so_dong (<= 2000, mac dinh 1000). Sap theo cot ngay da chon tang dan roi item_id.
+const TT_SDH: Record<string, string[]> = {
+  hang_chua_ve: ["Hàng chưa về"], chua_du_hang: ["Chưa đủ hàng"], ket_thuc: ["Kết thúc"], ket_thuc_som: ["Kết thúc sớm"], chua_ban_hanh: ["Chưa ban hành"],
+  huy: ["Đơn trên EO bị hủy"], ton: ["Hàng chưa về", "Chưa đủ hàng", "Chưa ban hành"], dong: [...TRANG_THAI_DONG],
+};
+const COT_NGAY_SDH: Record<string, string> = { tao: "ngay_tao", dat_hang: "ngay_dat_hang", ve: "ngay_nhap_kho_amis_theo_eo", cap_nhat: "ngay_cap_nhat_dong" };
+app.get("/so-don-hang", docKey, async (c) => {
+  const q = (k: string) => (c.req.query(k) ?? "").trim();
+  const ds = (k: string) => q(k).split(/[,|]/).map((x) => x.trim()).filter(Boolean);
+  const theo = q("theo") || "tao";
+  const cot = COT_NGAY_SDH[theo];
+  if (!cot) return c.json({ error: "INVALID_THEO", hop_le: Object.keys(COT_NGAY_SDH) }, 400);
+  const maTt = ds("trang_thai");
+  const saiTt = maTt.filter((m) => !TT_SDH[m]);
+  if (saiTt.length) return c.json({ error: "INVALID_TRANG_THAI", sai: saiTt, hop_le: Object.keys(TT_SDH) }, 400);
+  const gd = ds("gd").map((x) => x.toUpperCase());
+  const saiGd = gd.filter((g) => !/^(G[1-8]|XONG|HUY)$/.test(g));
+  if (saiGd.length) return c.json({ error: "INVALID_GD", sai: saiGd, hop_le: ["G1", "G2", "G3", "G4", "G5", "G6", "G7", "G8", "XONG", "HUY"] }, 400);
+  const po = ds("po").map((x) => x.toUpperCase());
+  let tu = q("tu"), den = q("den");
+  if (!tu && !den && !maTt.length && !gd.length && !po.length) {
+    den = new Date(Date.parse(`${nowVN().slice(0, 10)}T00:00:00Z`) - 86_400_000).toISOString().slice(0, 10);
+    tu = `${den.slice(0, 7)}-01`;
+  }
+  if ((tu && !ngayThat(tu)) || (den && !ngayThat(den))) return c.json({ error: "INVALID_NGAY", message: "tu / den dang YYYY-MM-DD" }, 400);
+  if (tu && den && tu > den) return c.json({ error: "TU_SAU_DEN" }, 400);
+  const trang = Math.max(1, Number(q("trang")) || 1);
+  const soDong = Math.min(2000, Math.max(1, Number(q("so_dong")) || 1000));
+
+  await damBaoDongCache(c.env, () => xayDongSdh(c.env));
+  const tatCa = lamTuoi((await c.env.DB.prepare("SELECT data, mo, nguon_now FROM dong_cache ORDER BY item_id").all<{ data: string; mo: number; nguon_now: string | null }>()).results);
+  const tt = new Set(maTt.flatMap((m) => TT_SDH[m]));
+  const loc = tatCa
+    .filter((r: any) => {
+      const d = String(r[cot] ?? "").slice(0, 10);
+      if (tu && (!d || d < tu)) return false;
+      if (den && (!d || d > den)) return false;
+      if (tt.size && !tt.has(r.trang_thai_don_hang)) return false;
+      if (gd.length && !gd.includes(r.gd_hien_tai)) return false;
+      if (po.length && !po.includes(String(r.ma_phe_duyet ?? "").toUpperCase()) && !po.includes(String(r.eo_code ?? "").toUpperCase())) return false;
+      return true;
+    })
+    .sort((a: any, b: any) => String(a[cot] ?? "").localeCompare(String(b[cot] ?? "")) || a.item_id - b.item_id);
+  const tong = loc.length;
+  return c.json({
+    tu: tu || null, den: den || null, theo, trang_thai: maTt, gd, po, thoi_diem_lay: nowVN(),
+    tong, trang, so_dong: soDong, con_nua: trang * soDong < tong, rows: loc.slice((trang - 1) * soDong, trang * soDong),
+  });
 });
 app.get("/loi/tong-hop", docKey, async (c) => {
   await danhGiaQuyTac(c.env).catch(() => {});

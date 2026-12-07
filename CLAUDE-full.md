@@ -1115,3 +1115,8 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   nút "Vẫn gửi trình / Vẫn tạo PO" khoá tới khi tick → gọi lại `submit(send, true)`. Bỏ `confirm()` trình duyệt của v0.201.
 - `TrangPo`: badge `b-err` "⛔ Có thể sai phân quyền" + khung đỏ; `DsPo` cột Phân quyền badge đỏ.
 - Kiểm thử local: chọn sai người → khung đỏ; bấm Gửi trình → hộp xác nhận, nút khoá; tick → gửi được, PO mở ra có khung đỏ.
+
+## 07/12/2026 — v0.201: API full danh sách Sổ đơn hàng
+
+- `GET /api/partner/so-don-hang` (docKey) ở `routes/partner.ts`: `damBaoDongCache(xayDongSdh)` rồi đọc toàn bộ `dong_cache` (`lamTuoi`), lọc trong JS (`TT_SDH` mã → `trang_thai_don_hang`,
+  `COT_NGAY_SDH` theo → cột ngày, `gd_hien_tai`, `ma_phe_duyet` / `eo_code`), sắp theo cột ngày + item_id, cắt trang. Trả `tong`, `con_nua`, `rows` (đủ trường dòng Sổ đơn hàng).
