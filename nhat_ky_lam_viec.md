@@ -12,6 +12,7 @@
   sau `damBaoDongCache`). Lọc `tu` / `den` theo `theo` = tao | dat_hang | ve | cap_nhat; `trang_thai` (hang_chua_ve, chua_du_hang, ket_thuc, ket_thuc_som, chua_ban_hanh,
   huy, ton, dong); `gd` (G1–G8, XONG, HUY); `po`; chia trang `trang` / `so_dong` (≤ 2.000). Không truyền gì → đầu tháng hôm qua → hôm qua theo ngày tạo.
 - Kiểm thử local (khoá thử): thiếu khoá 401; năm 2026 = 20 dòng; `trang_thai=ton` 18; `gd=G6,G7` 2; `dong` 2; `po=3TDO-000001` 5; ngày / gd sai → 400; 72 cột / dòng. Typecheck.
+- **Đã lên bản thật** 07/12/2026 · v0.204 · version 0560f7b2 · commit f7c44f8 (code ở e163766). Kiểm thật: thiếu khoá → 401.
 
 ## 07/12/2026 — v0.203: Phiếu yêu cầu thay đổi — người gửi là người duyệt PO thì tự duyệt luôn
 
