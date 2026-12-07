@@ -4,6 +4,15 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 07/12/2026 — v0.204: API full danh sách Sổ đơn hàng cho hệ thống Giám đốc (`GET /api/partner/so-don-hang`)
+
+- Yêu cầu (nguyên văn): "giám đốc cần api mua hàng, tiếp nhận khiếu nại để lấy full danh sách như thể tải dữ liệu về => vẫn dùng key đó, thêm 1 cách gọi cả danh sách
+  theo khoảng ngày hoặc trạng thái ở 2 hệ thống".
+- Đã làm: route `/so-don-hang` ở `routes/partner.ts` (khoá `DOC_API_KEY`): mỗi dòng LK của Sổ đơn hàng (cùng dữ liệu màn Quản lý đơn hàng tải Excel, đọc `dong_cache`
+  sau `damBaoDongCache`). Lọc `tu` / `den` theo `theo` = tao | dat_hang | ve | cap_nhat; `trang_thai` (hang_chua_ve, chua_du_hang, ket_thuc, ket_thuc_som, chua_ban_hanh,
+  huy, ton, dong); `gd` (G1–G8, XONG, HUY); `po`; chia trang `trang` / `so_dong` (≤ 2.000). Không truyền gì → đầu tháng hôm qua → hôm qua theo ngày tạo.
+- Kiểm thử local (khoá thử): thiếu khoá 401; năm 2026 = 20 dòng; `trang_thai=ton` 18; `gd=G6,G7` 2; `dong` 2; `po=3TDO-000001` 5; ngày / gd sai → 400; 72 cột / dòng. Typecheck.
+
 ## 07/12/2026 — v0.203: Phiếu yêu cầu thay đổi — người gửi là người duyệt PO thì tự duyệt luôn
 
 - Yêu cầu (nguyên văn): "YC-00002 — Hủy dòng LK · 3TDO-000883 — mã yêu cầu hủy này tại sao lại đẩy sang cho admin? đẩy cho chính người duyệt PO duyệt.
@@ -34,15 +43,6 @@
 - Kiểm thử local: các tình huống đúng / sai / D402 / XXX/C / loại hình lạ trả đúng cảnh báo; gửi trình PO nháp lưu cảnh báo, hiện đúng ở chi tiết + danh sách; typecheck.
 - Còn dở: Admin cần **gán vai trò duyệt** cho người thật trên bản thật (chưa gán thì mọi PO gửi mới sẽ cảnh báo "chưa được gán vai trò duyệt"). PO gửi trước v0.201 hiện "Chưa kiểm".
 - **Đã lên bản thật** 07/12/2026 08:49 · version 878aa462 · commit cfe00d3 · migration 0031 đã chạy trên D1 thật. Kiểm thật: `POST /api/eo/kiem-tra-phan-quyen` chưa đăng nhập → 401 (route có).
-
-## 07/12/2026 — v0.201: API full danh sách Sổ đơn hàng cho hệ thống Giám đốc (`GET /api/partner/so-don-hang`)
-
-- Yêu cầu (nguyên văn): "giám đốc cần api mua hàng, tiếp nhận khiếu nại để lấy full danh sách như thể tải dữ liệu về => vẫn dùng key đó, thêm 1 cách gọi cả danh sách
-  theo khoảng ngày hoặc trạng thái ở 2 hệ thống".
-- Đã làm: route `/so-don-hang` ở `routes/partner.ts` (khoá `DOC_API_KEY`): mỗi dòng LK của Sổ đơn hàng (cùng dữ liệu màn Quản lý đơn hàng tải Excel, đọc `dong_cache`
-  sau `damBaoDongCache`). Lọc `tu` / `den` theo `theo` = tao | dat_hang | ve | cap_nhat; `trang_thai` (hang_chua_ve, chua_du_hang, ket_thuc, ket_thuc_som, chua_ban_hanh,
-  huy, ton, dong); `gd` (G1–G8, XONG, HUY); `po`; chia trang `trang` / `so_dong` (≤ 2.000). Không truyền gì → đầu tháng hôm qua → hôm qua theo ngày tạo.
-- Kiểm thử local (khoá thử): thiếu khoá 401; năm 2026 = 20 dòng; `trang_thai=ton` 18; `gd=G6,G7` 2; `dong` 2; `po=3TDO-000001` 5; ngày / gd sai → 400; 72 cột / dòng. Typecheck.
 
 ## 06/12/2026 — v0.200: Cổng hàng về theo kế hoạch cho App Mục tiêu (`GET /api/partner/ke-hoach-ve`)
 

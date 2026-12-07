@@ -129,7 +129,7 @@ app.post("/mail-events", async (c) => {
 //  GET /ca-ceo                    dong dang mo cap CEO kem ma 201-203 + dien giai
 //  GET /loi/tong-hop              tong hop theo ma: so loi, cho / da giai trinh, % giai trinh, so dong / PO, nguoi bi gan, nguyen nhan (Ai)
 //  GET /loi?ma=&po=&trang_thai=&tu=&den=&limit=&offset=   chi tiet tung loi + giai trinh (ma / po nhieu gia tri noi "|"; tu/den theo han YYYY-MM-DD)
-//  GET /so-don-hang?tu=&den=&theo=&trang_thai=&gd=&po=&trang=&so_dong=  (v0.201) full danh sach dong LK nhu tai Excel So don hang
+//  GET /so-don-hang?tu=&den=&theo=&trang_thai=&gd=&po=&trang=&so_dong=  (v0.204) full danh sach dong LK nhu tai Excel So don hang
 //  GET /ke-hoach-ve?tu=&den=      (v0.200) hang ve so voi ke hoach theo nhan Karofi / Livotec / Korihome (App Muc tieu) - lib/keHoachVe.ts
 //  GET /theo-id?ids=&po_lk=       (v0.108) ket qua mua hang theo ID case / ID don app linh kien - xem routes "theo-id" ben duoi
 const docKey = async (c: any, next: () => Promise<void>) => {
@@ -160,7 +160,7 @@ app.get("/ke-hoach-ve", docKey, async (c) => {
   if ((Date.parse(`${den}T00:00:00Z`) - Date.parse(`${tu}T00:00:00Z`)) / 86_400_000 >= 366) return c.json({ error: "KHOANG_QUA_DAI", max_ngay: 366 }, 400);
   return c.json(await cachedReport(c.env.DB, `doi-tac:ke-hoach-ve:${tu}:${den}`, ["eo", "amis"], () => tinhKeHoachVe(c.env.DB, tu, den), { dateSensitive: true }));
 });
-// GET /so-don-hang (v0.201, 2026-12-07, Giam doc: "lay full danh sach nhu the tai du lieu ve ... goi ca danh sach theo khoang ngay hoac trang thai") -
+// GET /so-don-hang (v0.204, 2026-12-07, Giam doc: "lay full danh sach nhu the tai du lieu ve ... goi ca danh sach theo khoang ngay hoac trang thai") -
 // moi dong linh kien cua "So don hang" (CUNG du lieu man Quan ly don hang tai ve: bao cao 0.1 + EO + giai doan G1-G8 + theo doi), doc tu dong_cache.
 //   tu, den (YYYY-MM-DD, ca 2 dau) + theo = tao (mac dinh, ngay_tao) | dat_hang (ngay_dat_hang) | ve (ngay_nhap_kho_amis_theo_eo) | cap_nhat (ngay_cap_nhat_dong);
 //   trang_thai = ma (nhieu, cach "," / "|"): hang_chua_ve | chua_du_hang | ket_thuc | ket_thuc_som | chua_ban_hanh | huy | ton (chua xong) | dong (da xong / huy);
