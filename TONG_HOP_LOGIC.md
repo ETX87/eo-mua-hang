@@ -428,3 +428,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   Không tự sửa được (quyền bị thu hồi / chặn, đăng ký lỗi) → thẻ đáy màn hình "Thông báo trên máy này đã ngừng" + nút "Bật lại thông báo";
   "Để sau" chỉ ẩn trong phiên, lần mở sau vẫn nhắc tới khi bật lại hoặc người dùng tự tắt.
 - Bấm "Bật thông báo" khi máy còn đăng ký khoá cũ → huỷ đăng ký cũ trước rồi mới đăng ký khoá mới.
+
+## MAY-00789 — Nút "Từ chối mua hàng" ở bước Chọn nhà cung cấp (09/12/2026)
+- MAY-00789: không đổi logic, chỉ lưu BRD đã duyệt (`docs/yeu-cau/MAY-00789.md`). Màn "Mua sắm — bước 2: Chọn nhà cung cấp" (lần mua 3TMS-…) là của app Eoffice;
+  app EO mua hàng không có quy trình mua sắm 6 bước (0/1.112 EO mang mã 3TMS, đọc D1 thật 09/12/2026). Việc làm nút + hồ sơ "Đề nghị dừng mua" chuyển sang Eoffice.
