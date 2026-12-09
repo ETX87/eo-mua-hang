@@ -4,6 +4,11 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 09/12/2026 — MAY-00789 · Nút "Từ chối mua hàng" ở bước Chọn nhà cung cấp — không sửa mã app này
+
+- Theo BRD đã duyệt: màn trong ảnh là trang Mua sắm của **app Eoffice**, app EO mua hàng không sửa gì; việc chuyển sang Eoffice.
+- Đã làm: lưu nguyên văn BRD vào `docs/yeu-cau/MAY-00789.md`; ghi 1 dòng ở TONG_HOP_LOGIC.md. Kiểm D1 thật (chỉ đọc): 1.112 EO (1.033 đã ban hành, 56 đã huỷ, 23 bị từ chối), 0 EO mang mã 3TMS.
+
 ## 07/12/2026 — v0.204: API full danh sách Sổ đơn hàng cho hệ thống Giám đốc (`GET /api/partner/so-don-hang`)
 
 - Yêu cầu (nguyên văn): "giám đốc cần api mua hàng, tiếp nhận khiếu nại để lấy full danh sách như thể tải dữ liệu về => vẫn dùng key đó, thêm 1 cách gọi cả danh sách
