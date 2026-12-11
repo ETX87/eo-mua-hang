@@ -74,7 +74,23 @@ export function TamDongPo({ eoId, itemId, onClose }: { eoId: number; itemId: num
   };
   return <>
     {!md && !lh && !yc && <TamDong x={x} po={po} P={P} eo={eo} ycTag={ycTag} onClose={onClose} onTool={onTool}
-      onLuu={async (body) => { await api.post("/plans", { eo_item_id: itemId, ...body }); qc.invalidateQueries(); toast("Đã lưu ngày dự kiến"); }} />}
+      onLuu={async (body) => {
+        // v0.205 (bug PLAN_EXCEEDS_QTY): con cho trong SL dat -> them dot moi; da len du ke hoach -> day la LUI NGAY:
+        // sua dot dang chot ngay DK hien tai (dot thuong co ngay muon nhat), SL dot = toi da phan con duoc len
+        const kh = (await api.get<any[]>(`/plans/item/${itemId}`)) ?? [];
+        const tong = kh.reduce((s, p) => s + (p.planned_qty || 0), 0);
+        const slDat = r.current_qty ?? 0;
+        if (tong + body.planned_qty <= slDat) await api.post("/plans", { eo_item_id: itemId, ...body });
+        else {
+          const thuong = kh.filter((p) => p.loai !== "TUAN");
+          const dot = thuong.filter((p) => p.planned_date === dk).pop() ?? [...thuong].sort((a, b) => String(a.planned_date).localeCompare(String(b.planned_date))).pop();
+          if (!dot) throw { body: { message: `Đã lên kế hoạch đủ ${soVN(tong)} / ${soVN(slDat)} bằng đợt theo tuần — dùng 📅 Kế hoạch nhiều đợt để sửa.` } };
+          const toiDa = slDat - (tong - (dot.planned_qty || 0));
+          if (toiDa <= 0) throw { body: { message: `Các đợt khác đã đủ ${soVN(slDat)} — dùng 📅 Kế hoạch nhiều đợt để sửa.` } };
+          await api.patch(`/plans/${dot.id}`, { planned_date: body.planned_date, planned_qty: Math.min(body.planned_qty, toiDa), ...(body.ghi_chu ? { ghi_chu: body.ghi_chu } : {}) });
+        }
+        qc.invalidateQueries(); toast("Đã lưu ngày dự kiến");
+      }} />}
     {md?.k === "ndk" && <NgayHangVeModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}
     {md?.k === "gt" && <GiaiTrinhModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}
     {md?.k === "ls" && <LichSuModal dong={md.x} onClose={() => setMd(null)} />}
@@ -110,7 +126,12 @@ export function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
     if (!(Number(sl) > 0)) return setErr("Nhập SL đợt này > 0.");
     setBusy(true);
     try { await onLuu({ planned_date: dk, planned_qty: Number(sl), ghi_chu: ly.trim() || null }); onClose(); }
-    catch (e: any) { setErr(e?.body?.message ?? e?.body?.error ?? "Không lưu được — dùng 📅 Kế hoạch nhiều đợt để sửa đợt đã có."); }
+    catch (e: any) {
+      const ma = e?.body?.error;
+      setErr(e?.body?.message ?? (ma === "PLAN_EXCEEDS_QTY" ? `Vượt SL đặt — đã lên kế hoạch ${soVN(e.body.planned_sum ?? 0)} / ${soVN(e.body.current_qty ?? x.dat)}. Dùng 📅 Kế hoạch nhiều đợt để sửa đợt cũ.`
+        : ma === "READ_ONLY" ? "Bạn không có quyền cập nhật kế hoạch dòng này." : ma === "WEEK_PLAN_DATE_LOCKED" ? "Đợt theo tuần không đổi ngày được — dùng 📅 Kế hoạch nhiều đợt."
+        : "Không lưu được — dùng 📅 Kế hoạch nhiều đợt để sửa đợt đã có."));
+    }
     finally { setBusy(false); }
   };
   const today = homNay();

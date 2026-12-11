@@ -1120,3 +1120,8 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 
 - `GET /api/partner/so-don-hang` (docKey) ở `routes/partner.ts`: `damBaoDongCache(xayDongSdh)` rồi đọc toàn bộ `dong_cache` (`lamTuoi`), lọc trong JS (`TT_SDH` mã → `trang_thai_don_hang`,
   `COT_NGAY_SDH` theo → cột ngày, `gd_hien_tai`, `ma_phe_duyet` / `eo_code`), sắp theo cột ngày + item_id, cắt trang. Trả `tong`, `con_nua`, `rows` (đủ trường dòng Sổ đơn hàng).
+
+## 11/12/2026 — v0.205: Tấm đơn đặt — Lưu ngày DK khi đã lên đủ kế hoạch
+
+- `TamDongPo` `onLuu`: đọc `GET /plans/item/:id`; tổng + SL ≤ SL đặt → `POST /plans`; ngược lại chọn đợt `loai <> 'TUAN'` có `planned_date` = ngày DK hiện tại (dự phòng: đợt muộn nhất)
+  → `PATCH /plans/:id` { planned_date, planned_qty = min(SL, SL đặt − tổng đợt khác), ghi_chu nếu có }. `TamDong.luu` map mã lỗi (`PLAN_EXCEEDS_QTY`, `READ_ONLY`, `WEEK_PLAN_DATE_LOCKED`) sang tiếng Việt.

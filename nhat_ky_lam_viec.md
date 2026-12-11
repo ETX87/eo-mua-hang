@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 11/12/2026 — v0.205: Sửa lỗi "PLAN_EXCEEDS_QTY" khi nhập ngày dự kiến mới ở tấm đơn đặt
+
+- Yêu cầu: ảnh chụp tấm đơn đặt 2013100254 (Bình tản nhiệt KAD-X58 V2) — nhập ngày DK 15/12, SL đợt 2, lý do "NCC lùi ngày…" → bấm Lưu ngày DK hiện mã thô `PLAN_EXCEEDS_QTY`.
+- Nguyên nhân: ô "Nhập ngày dự kiến mới" ở tấm đơn đặt LUÔN thêm 1 đợt kế hoạch mới; dòng đã lên kế hoạch đủ SL đặt nên backend chặn vượt SL, màn hiện nguyên mã lỗi.
+- Đã làm (`TamDongPo.tsx`): còn chỗ trong SL đặt → thêm đợt như cũ; đã lên đủ → coi là **lùi ngày**: sửa đợt đang giữ ngày DK hiện tại (không có thì đợt thường muộn nhất),
+  SL đợt = min(SL nhập, phần còn được lên), lý do ghi vào ghi chú đợt. Chỉ có đợt theo tuần → báo dùng 📅 Kế hoạch nhiều đợt. Lỗi hiện tiếng Việt (vượt SL / không quyền / đợt tuần khoá ngày), không lộ mã.
+- Kiểm thử: typecheck.
+
 ## 07/12/2026 — v0.204: API full danh sách Sổ đơn hàng cho hệ thống Giám đốc (`GET /api/partner/so-don-hang`)
 
 - Yêu cầu (nguyên văn): "giám đốc cần api mua hàng, tiếp nhận khiếu nại để lấy full danh sách như thể tải dữ liệu về => vẫn dùng key đó, thêm 1 cách gọi cả danh sách
