@@ -11,6 +11,7 @@
 - Đã làm (`TamDongPo.tsx`): còn chỗ trong SL đặt → thêm đợt như cũ; đã lên đủ → coi là **lùi ngày**: sửa đợt đang giữ ngày DK hiện tại (không có thì đợt thường muộn nhất),
   SL đợt = min(SL nhập, phần còn được lên), lý do ghi vào ghi chú đợt. Chỉ có đợt theo tuần → báo dùng 📅 Kế hoạch nhiều đợt. Lỗi hiện tiếng Việt (vượt SL / không quyền / đợt tuần khoá ngày), không lộ mã.
 - Kiểm thử: typecheck.
+- **Đã lên bản thật** 11/12/2026 · v0.205 · version f43b3ee4 · commit c9e7cb7.
 
 ## 07/12/2026 — v0.204: API full danh sách Sổ đơn hàng cho hệ thống Giám đốc (`GET /api/partner/so-don-hang`)
 
