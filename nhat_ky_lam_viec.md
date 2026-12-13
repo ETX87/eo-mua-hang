@@ -13,6 +13,7 @@
   (bảng chống trùng theo `nguon` + `ma_ngoai`, lưu nguyên văn gói nhận). Logic chi tiết ở `TONG_HOP_LOGIC.md` mục 9.
 - Kiểm thử local (khoá thử): tạo Nháp 201; gửi lại cùng mã → trả kết quả cũ `trung: true`; tạo đã duyệt → ISSUED + 3TDO, 1 lần trình APPROVED "Duyệt ngoài", cảnh báo phân quyền lưu đúng;
   thiếu loại hình → 400; người không tồn tại → 400; thêm dòng vào PO đã BH (mới tạo → chờ duyệt, đã duyệt → APPROVED); thêm vào PO Nháp; PO không có → 404; sai khoá → 401. Typecheck.
+- **Đã lên bản thật** 13/12/2026 · v0.206 · version 2ae3d1af · commit a888f3b (migration 0032 đã chạy). Kiểm thật: chưa nạp khoá → 503 NOT_CONFIGURED.
 - Còn dở: nạp khoá `TAO_PO_API_KEY` trên bản thật (chủ hệ thống tự đặt) rồi gửi khoá cho bên eOffice.
 
 ## 11/12/2026 — v0.205: Sửa lỗi "PLAN_EXCEEDS_QTY" khi nhập ngày dự kiến mới ở tấm đơn đặt
