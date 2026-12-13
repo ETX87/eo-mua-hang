@@ -35,7 +35,7 @@ npm run deploy            # build + wrangler deploy
 
 - `assets.run_worker_first: ["/api/*"]` **load-bearing** — không xóa.
 - Worker `muahang` (https://muahang.dichvu3t.workers.dev), D1 `eo-mua-hang-db` — `database_id` đã điền (production thật).
-- Secrets (`wrangler secret put`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `ETX_HR_API_KEY`, `DVBH_API_KEY`, `DOC_API_KEY` (API đọc v0.091, chưa đặt),
+- Secrets (`wrangler secret put`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `ETX_HR_API_KEY`, `DVBH_API_KEY`, `DOC_API_KEY` (API đọc v0.091, chưa đặt), `TAO_PO_API_KEY` (API nhận đơn tạo PO v0.206),
   `THEODOI_MUAHANG_API_KEY` (chưa đặt — khi app theo-doi-mua-hang sẵn sàng), `TASK_FEED_KEY` (v0.116 Cổng nhiệm vụ eOffice, mã app `mua-hang`;
   khoá ở skill `qlbh3t-cf-integrations` Phần 4 — nạp bằng pipe, không in).
 - **Cổng nhiệm vụ (v0.116)** `lib/congNhiemVu.ts` + `routes/congNhiemVu.ts` + FE `pages/eo/NutCongNhiemVu.tsx`: ảnh chụp đủ PO chờ duyệt (cùng điều kiện
@@ -1125,3 +1125,19 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 
 - `TamDongPo` `onLuu`: đọc `GET /plans/item/:id`; tổng + SL ≤ SL đặt → `POST /plans`; ngược lại chọn đợt `loai <> 'TUAN'` có `planned_date` = ngày DK hiện tại (dự phòng: đợt muộn nhất)
   → `PATCH /plans/:id` { planned_date, planned_qty = min(SL, SL đặt − tổng đợt khác), ghi_chu nếu có }. `TamDong.luu` map mã lỗi (`PLAN_EXCEEDS_QTY`, `READ_ONLY`, `WEEK_PLAN_DATE_LOCKED`) sang tiếng Việt.
+
+## 13/12/2026 — v0.206: API nhận đơn hàng tạo PO / thêm dòng (`POST /api/partner/po`)
+
+- Yêu cầu (nguyên văn): "cần API tạo đơn hàng trên po mua hàng (gồm cả trạng thái mới tạo và đã đv duyệt rồi). Truyền đơn hàng sang".
+- `backend/src/routes/nhanPo.ts`, mount `app.route("/api/partner/po", …)` ở `index.ts` TRƯỚC `/api/partner` và session. Secret mới `TAO_PO_API_KEY` (tách khỏi `DOC_API_KEY` chỉ đọc).
+- Body: `nguon` ([a-z0-9_-] ≤40), `ma_ngoai` (≤100), `trang_thai` MOI_TAO | DA_DUYET, `po`? (eo_code hoặc approval_code), `nguoi_tao`, `nguoi_duyet`, `nguoi_tham_dinh`[],
+  `duyet_luc` (YYYY-MM-DD[ HH:MM[:SS]] giờ VN), `ghi_chu_duyet`, `tieu_de`, `noi_dung`, `loai_hinh`, `phong_ban`, `items`[{ part_code, part_name, warehouse, supplier,
+  current_qty | so_luong, reason, crm_id, order_id, ghi_chu, don_gia_du_kien }].
+- Chống trùng: `po_nhan_ngoai` UNIQUE(nguon, ma_ngoai) — INSERT giữ chỗ (eo_id NULL) trước khi ghi; lỗi → xoá giữ chỗ + xoá PO rỗng vừa tạo; trùng đang chạy → 409 DANG_XU_LY.
+- DA_DUYET tạo mới: eo chèn DRAFT (lấy id) rồi 1 batch: dòng + eo_submission v1 APPROVED (note "Duyệt ngoài…") + eo_approval REVIEW/FINAL APPROVED (assigned_at = action_at = duyet_luc)
+  + UPDATE eo ISSUED (approval_code, current_submission_id bằng subquery, canh_bao_pq, issued_by = nguoi_duyet) + event SUBMIT_EO / APPROVE_FINAL / ISSUE_EO (metadata duyet_ngoai) + notify.
+  Sau batch: `recomputeMatch`, bump eo + amis.
+- Thêm dòng: PO DRAFT / ISSUED; sau BH `created_after_issue = 1`, post_issue PENDING (notify người duyệt mua) hoặc APPROVED (by nguoi_duyet). Event IMPORT_ITEMS kèm `after_issue`.
+- Trả: `{ ok, nguon, ma_ngoai, hanh_dong: TAO_PO|THEM_DONG, eo_id, eo_code, approval_code, trang_thai, canh_bao_pq?, dong[{id, part_code, warehouse, current_qty, post_issue_status?}] }`.
+  `GET /api/partner/po?nguon=&ma_ngoai=` = kết quả đã lưu + `trang_thai_po_hien_tai`.
+- Notification loại mới `api_draft` (PO Nháp nhận qua API).

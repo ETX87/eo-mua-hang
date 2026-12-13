@@ -170,5 +170,6 @@ Cấu hình hệ thống · ETX nhân sự])
 - Bảng linh kiện trong popup PO cuộn trong khung: tiêu đề cột luôn ở trên, thanh kéo dọc + ngang luôn thấy, thêm thanh kéo ngang ở trên đầu bảng.
 - Mọi lỗi / cảnh báo hiển thị mã ER.MH và bước; mỗi đơn hàng / PO có tab "Mã lỗi & giải trình"; Vi phạm có cách xem "Theo mã lỗi" → chi tiết.
 - Popup đơn hàng: trao đổi NCC (3T thúc / NCC trả lời / cập nhật ngày DK) nằm ở khu "Tiến độ · lịch sử" (v0.131 bỏ tab riêng). Trạng thái luôn ghi kèm bước.
+- **Nhận đơn hàng từ hệ ngoài (v0.206)**: eOffice / hệ khác gọi API có khoá để tạo PO mới hoặc thêm đơn vào PO có sẵn; đơn "mới tạo" vào Nháp, đơn "đã duyệt" ban hành luôn (cấp 3TDO); gửi lại cùng mã đơn không tạo trùng.
 - API đọc có khoá cho hệ khác: ca tồn CEO, tổng hợp lỗi theo mã, chi tiết lỗi + giải trình, bảng mã.
 - Thông tin quản trị đọc được trong 3–5 giây: mọi màu cảnh báo có lý do bằng chữ; mọi tỷ lệ nguyên nhân hiện kèm độ phủ giải trình.

@@ -374,9 +374,24 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 | Hệ thống Giám đốc | Cho đọc | `GET /api/partner/so-don-hang` (khoá `DOC_API_KEY`, v0.204): full danh sách dòng LK của Sổ đơn hàng (như tải Excel màn Quản lý đơn hàng), lọc `tu` / `den` theo ngày tạo / đặt hàng / về / cập nhật, `trang_thai` (mã: hang_chua_ve, chua_du_hang, ket_thuc, ket_thuc_som, chua_ban_hanh, huy, ton, dong), `gd` (G1–G8, XONG, HUY), `po`; chia trang ≤ 2.000 dòng |
 | App Mục tiêu (Giám đốc) | Cho đọc | `GET /api/partner/ke-hoach-ve?tu=&den=` (khoá `DOC_API_KEY`, v0.200): hàng về so với kế hoạch theo nhãn Karofi / Livotec / Korihome (nhãn = đối tác của dòng). Dòng ACTIVE của PO đã ban hành; hàng về (phiếu AMIS khớp dòng) phân bổ cho đợt kế hoạch sớm nhất trước. `sl_kh_den_han` = đợt có ngày dự kiến trong [tu, min(den, hôm nay)]; `sl_da_ve` = phần phiếu tới hết ngày `den` rơi vào các đợt đó; `dot_qua_ngay` / `dot_tre` (≤ 50) = đợt quá ngày dự kiến mà tới hiện tại chưa về đủ, kèm số lần lùi ngày của dòng |
 | App linh kiện (`linhkien`) | Cho đọc | `GET /api/partner/theo-id?ids=&po_lk=` (khoá `DOC_API_KEY`, gọi qua Service Binding): trả kết quả mua hàng (PO, trạng thái, SL đặt / về / thiếu, ngày dự kiến, ngày về) theo mã. `ids` = mã đơn `DDH-…`, ticket `TLK-…`, mã case — khớp nếu mã nằm trong ô **ID CRM** HOẶC ô **ID đặt hàng** của dòng EO (tách từng mã trong ô, bỏ dấu nháy / khoảng trắng, không phân biệt hoa thường — dữ liệu thật có nhập lẫn cột, nhiều mã 1 ô). `po_lk` = cặp `3TDO-…~MÃ_LK` (ticket đã ghi mã EO) → dòng của PO đó có mã LK đó (kể cả mã gốc trước khi thay). Mỗi dòng trả 1 lần + `khop_theo`; mã không khớp ở `khong_khop`. `POST /api/partner/theo-id` { ids[], po_lk[] } = cùng kết quả, tối đa 1000 mã / 1000 cặp — app Linh kiện gọi mỗi giờ để **ghi đè ngày dự kiến của EO lên ticket thiếu hàng THB / TLK đang mở** (EO là nguồn chuẩn, v0.126) |
+| eOffice / hệ ngoài (Giám đốc) | Nhận | **Tạo PO / thêm đơn vào PO** `POST /api/partner/po` (khoá riêng `TAO_PO_API_KEY`, v0.206) — xem mục "Nhận đơn hàng từ hệ ngoài" dưới |
 | Thư ký mua hàng (`theodoimuahang`) | Nhận | Sự kiện mail NCC theo dòng (`/api/partner/mail-events`, ghi theo lô, chống trùng) |
 | ETX nhân sự | Nhận | Bấm tay đồng bộ nhân sự |
 | App Nhiệm vụ eOffice (Cổng nhiệm vụ, mã app `mua-hang`) | Đẩy đi | PO đang chờ duyệt → việc của từng người duyệt (v0.116, xem dưới) |
+
+**Nhận đơn hàng từ hệ ngoài (v0.206, `routes/nhanPo.ts`)**
+- Mỗi lần gửi có `nguon` (mã hệ gửi) + `ma_ngoai` (mã đơn bên gửi), cặp này duy nhất: gửi lại cùng mã → trả lại kết quả lần đầu (`trung: true`), không tạo thêm.
+  `GET /api/partner/po?nguon=&ma_ngoai=` tra kết quả + trạng thái PO hiện tại.
+- Không gửi `po` → **tạo PO mới** (mã MH- như tạo tay; người tạo = `nguoi_tao`, người duyệt mua = `nguoi_duyet`, cả hai phải là tài khoản đang hoạt động):
+  - `trang_thai = MOI_TAO` → PO **Nháp**; người tạo nhận thông báo để kiểm tra rồi Gửi trình như thường.
+  - `trang_thai = DA_DUYET` → **ban hành ngay**, cấp mã 3TDO. Lưu 1 lần trình đã duyệt (ghi chú "Duyệt ngoài (nguồn · mã)"), phiếu thẩm định (`nguoi_tham_dinh`) và
+    duyệt mua đã duyệt tại `duyet_luc` (mặc định lúc nhận) → không sinh lỗi chậm duyệt. Bắt buộc `loai_hinh`, `phong_ban`, `noi_dung`. Vẫn đối chiếu ma trận
+    phân quyền và lưu cảnh báo "có thể sai phân quyền" (không chặn). Khớp lại AMIS theo mã 3TDO mới.
+- Gửi `po` (MH- hoặc 3TDO-) → **thêm dòng vào PO đó**: PO Nháp → thêm dòng thường; PO đã ban hành → dòng "thêm sau ban hành" (`MOI_TAO` = chờ người duyệt mua
+  duyệt, có thông báo + việc trên App Nhiệm vụ; `DA_DUYET` = đã duyệt luôn, người duyệt = `nguoi_duyet` hoặc người duyệt mua của PO). PO đang trình / bị từ chối / đã huỷ → 409.
+- Dòng kiểm như tạo tay: mã LK, kho, SL ≥ 0 bắt buộc; đối tác / lý do phải theo danh mục chuẩn (bí danh tự quy đổi); lý do "Phát sinh" cần ID CRM hoặc ID đặt hàng; ≤ 2.000 dòng.
+- Mọi lần nhận ghi nhật ký PO (CREATE_EO / SUBMIT_EO / APPROVE_FINAL / ISSUE_EO / IMPORT_ITEMS, metadata `nguon`, `ma_ngoai`, `qua_api`); nguyên văn gói nhận lưu ở bảng `po_nhan_ngoai`.
+- Chưa nạp khoá → 503; sai khoá → 401.
 
 **Đẩy việc chờ duyệt lên App Nhiệm vụ (v0.116, `lib/congNhiemVu.ts`)**
 - Việc gửi = đúng hàng chờ "Chờ tôi duyệt": (1) phiếu thẩm định đang chờ → người thẩm định, tag "Thẩm định PO"; (2) phiếu duyệt mua đang chờ → người

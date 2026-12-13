@@ -20,6 +20,7 @@ import viecCuaToiRoutes from "./routes/viecCuaToi";
 import xemNhanhRoutes from "./routes/xemNhanh";
 import soDonHangRoutes from "./routes/soDonHang";
 import partnerRoutes from "./routes/partner";
+import nhanPoRoutes from "./routes/nhanPo";
 import viPhamRoutes from "./routes/viPham";
 import loiPoRoutes from "./routes/loiPo";
 import dieuHanhRoutes from "./routes/dieuHanh";
@@ -62,6 +63,7 @@ app.use("/api/*", async (c, next) => {
 // --- auth: khong yeu cau session ---
 app.route("/api/auth", authRoutes);
 // API he ngoai (X-API-Key rieng, khong session) - phai mount TRUOC verifySessionMiddleware
+app.route("/api/partner/po", nhanPoRoutes);   // v0.206 nhan don tu he ngoai (TAO_PO_API_KEY)
 app.route("/api/partner", partnerRoutes);
 
 // --- moi route /api/* con lai: session -> loadUser -> requireApproved (tru /users/me) -> requireWrite ---

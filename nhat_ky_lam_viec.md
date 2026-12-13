@@ -4,6 +4,17 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 13/12/2026 — v0.206: API nhận đơn hàng từ hệ ngoài → tạo PO / thêm đơn vào PO (`POST /api/partner/po`)
+
+- Yêu cầu (nguyên văn): "Giám đốc yêu cầu: cần API tạo đơn hàng trên po mua hàng (gồm cả trạng thái mới tạo và đã đv duyệt rồi). Truyền đơn hàng sang => xác định nhu cầu của giám đóc".
+- Chốt nhu cầu (hỏi lại người dùng): hệ gửi = eOffice / hệ ngoài; làm cả tạo PO mới lẫn thêm dòng vào PO có sẵn; "đã duyệt" = ban hành luôn (cấp 3TDO, ghi duyệt ngoài);
+  "mới tạo" = lưu Nháp để người tạo kiểm rồi gửi trình.
+- Đã làm: `backend/src/routes/nhanPo.ts` (mount `/api/partner/po` trước session, khoá riêng `TAO_PO_API_KEY` vì là API GHI), migration `0032_nhan_po_ngoai.sql`
+  (bảng chống trùng theo `nguon` + `ma_ngoai`, lưu nguyên văn gói nhận). Logic chi tiết ở `TONG_HOP_LOGIC.md` mục 9.
+- Kiểm thử local (khoá thử): tạo Nháp 201; gửi lại cùng mã → trả kết quả cũ `trung: true`; tạo đã duyệt → ISSUED + 3TDO, 1 lần trình APPROVED "Duyệt ngoài", cảnh báo phân quyền lưu đúng;
+  thiếu loại hình → 400; người không tồn tại → 400; thêm dòng vào PO đã BH (mới tạo → chờ duyệt, đã duyệt → APPROVED); thêm vào PO Nháp; PO không có → 404; sai khoá → 401. Typecheck.
+- Còn dở: nạp khoá `TAO_PO_API_KEY` trên bản thật (chủ hệ thống tự đặt) rồi gửi khoá cho bên eOffice.
+
 ## 11/12/2026 — v0.205: Sửa lỗi "PLAN_EXCEEDS_QTY" khi nhập ngày dự kiến mới ở tấm đơn đặt
 
 - Yêu cầu: ảnh chụp tấm đơn đặt 2013100254 (Bình tản nhiệt KAD-X58 V2) — nhập ngày DK 15/12, SL đợt 2, lý do "NCC lùi ngày…" → bấm Lưu ngày DK hiện mã thô `PLAN_EXCEEDS_QTY`.
