@@ -10,6 +10,7 @@
 - Nguyên nhân: app không có đường dẫn dạng `/EOI-<id>` → rơi vào nhánh "không khớp" của bộ định tuyến, chuyển về Tổng quan.
 - Đã làm: FE `App.tsx` thay nhánh `*` bằng `MoTheoMa` (đường dẫn `/EOI-<số>` → gọi `GET /api/xem/dong-po?ma=` → chuyển `/eo/<eo_id>?dong=<item_id>`);
   `TrangPo` đọc `?dong=` mở sẵn tấm chi tiết dòng rồi bỏ tham số khỏi URL. BE `routes/xemNhanh.ts` thêm `/dong-po` (EOI-n theo id dòng, mã khác theo `legacy_id`).
+- **Đã lên bản thật** 14/12/2026 · v0.207 · version d60f8cc0 · commit 6da3329.
 - Kiểm thử local: `/EOI-25` → `/eo/13` mở tấm CAM-A52-TRUOC của PO 3TDO-000003; `/EOI-999999` → về Tổng quan. Typecheck.
 
 ## 13/12/2026 — v0.206: API nhận đơn hàng từ hệ ngoài → tạo PO / thêm đơn vào PO (`POST /api/partner/po`)
