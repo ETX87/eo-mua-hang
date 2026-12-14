@@ -415,6 +415,12 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 
 `GET /api/cua-so` (không cần đăng nhập) → Worker gọi `csApi` eOffice bằng secret `CUA_SO_KHOA`, đệm 60 giây, kèm tranh SVG. Frontend `CuaSoThongTin` hiện mỗi lần mở app (và khi quay lại sau ≥ 10 phút ẩn), nút "Vào app" khoá theo `khoaNutGiay`. Lỗi / chậm / chưa có khoá → không hiện, vào app bình thường. Cùng 1 bộ mã ở mọi app hệ DVBH (bản gốc ở linh-kien-app).
 
+## Link mở thẳng đơn (v0.207)
+
+- `/eo/<id>` = mở PO; `/eo/<id>?dong=<id dòng>` = mở PO + tấm chi tiết đơn của dòng đó.
+- `/EOI-<id dòng>` (mã ID dòng hệ khác / file push / Excel dùng, vd `/EOI-9141`) → app tìm PO của dòng (`GET /api/xem/dong-po?ma=`) rồi mở như trên.
+  Mã không có → về Tổng quan. Chưa đăng nhập → đăng nhập xong quay lại đúng link.
+
 ## Hiển thị mã PO & số đếm menu (v0.159)
 
 - Mã PO 3TDO (`approval_code`) là định danh chính trên mọi màn; mã EO- (ID hệ thống tự sinh) là thông tin phụ để tra cứu. PO chưa ban hành chưa có 3TDO → hiện EO-.

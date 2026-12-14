@@ -41,6 +41,16 @@ function ChuyenHuong({ to, them }: { to: string; them?: string }) {
   return <Navigate to={qs ? `${to}?${qs}` : to} replace />;
 }
 
+/** v0.207: duong dan la 1 ma dong (vd /EOI-9141 - link he khac / file push gui ra) -> mo PO cua dong + tam chi tiet dong; khong ra -> ve Tong quan. */
+function MoTheoMa() {
+  const { pathname } = useLocation();
+  const ma = /^\/(EOI-\d+)\/?$/i.exec(decodeURIComponent(pathname))?.[1] ?? "";
+  const q = useQuery({ queryKey: ["dong-po", ma], queryFn: () => api.get<{ item_id: number; eo_id: number }>(`/xem/dong-po?ma=${encodeURIComponent(ma)}`), enabled: !!ma, retry: false });
+  if (!ma || q.isError) return <Navigate to="/" replace />;
+  if (!q.data) return <div className="p-8 flex justify-center"><Spinner /></div>;
+  return <Navigate to={`/eo/${q.data.eo_id}?dong=${q.data.item_id}`} replace />;
+}
+
 interface Me { email: string; ho_ten: string; vai_tro: string | null; trang_thai_duyet: string; }
 
 export default function App() {
@@ -105,7 +115,7 @@ export default function App() {
         <Route path="/admin/danh-muc" element={<DanhMuc />} />
         <Route path="/admin/cau-hinh" element={<SysConfig />} />
         <Route path="/admin/xem-cho-duyet" element={<Pending me={{ email: me.data?.email ?? "", trang_thai_duyet: "Cho duyet" }} />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
+        <Route path="*" element={<MoTheoMa />} />
       </Routes>
       </Suspense>
       </KhungLoi>

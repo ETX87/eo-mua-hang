@@ -1141,3 +1141,10 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Trả: `{ ok, nguon, ma_ngoai, hanh_dong: TAO_PO|THEM_DONG, eo_id, eo_code, approval_code, trang_thai, canh_bao_pq?, dong[{id, part_code, warehouse, current_qty, post_issue_status?}] }`.
   `GET /api/partner/po?nguon=&ma_ngoai=` = kết quả đã lưu + `trang_thai_po_hien_tai`.
 - Notification loại mới `api_draft` (PO Nháp nhận qua API).
+
+## 14/12/2026 — v0.207: Link `/EOI-<id>` → chi tiết đơn
+
+- Yêu cầu: link ngoài `https://muahang.dichvu3t.workers.dev/EOI-9141` không mở chi tiết (về Tổng quan).
+- FE `App.tsx` `MoTheoMa` (route `*`): regex `^/(EOI-\d+)/?$` → `GET /api/xem/dong-po?ma=` → `Navigate /eo/<eo_id>?dong=<item_id>`; lỗi / không khớp → `/`.
+  React Router v6 không hỗ trợ tiền tố trong 1 đoạn (`/EOI-:id`) nên bắt ở `*`.
+- `TrangPo` effect theo `[id]`: `?dong=` → `setTamDong`, xoá `dong` khỏi URL (replace). BE `xemNhanh.ts` `GET /dong-po` { item_id, eo_id } (EOI-n = eo_item.id, khác = legacy_id).

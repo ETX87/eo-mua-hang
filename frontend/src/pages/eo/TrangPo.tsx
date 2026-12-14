@@ -90,7 +90,12 @@ export default function TrangPo() {
   const [nkDen, setNkDen] = useState("");
   const [cmt, setCmt] = useState("");
   const [khExcel, setKhExcel] = useState(false);
-  useEffect(() => { setChon(new Set()); setTamDong(null); setVd(false); setLocGd(null); }, [id]);
+  // v0.207: link /eo/<id>?dong=<item_id> (vd tu link ngoai /EOI-<id>) -> mo san tam chi tiet dong, roi bo tham so khoi URL
+  useEffect(() => {
+    const d = Number(sp.get("dong"));
+    setChon(new Set()); setTamDong(d > 0 ? d : null); setVd(false); setLocGd(null);
+    if (sp.has("dong")) { const n = new URLSearchParams(sp); n.delete("dong"); setSp(n, { replace: true }); }
+  }, [id]); // eslint-disable-line react-hooks/exhaustive-deps
   // mo tu man loi (location.state.loi) -> mo san tab Loi & giai trinh
   const locSt = useLocation().state as { loi?: unknown } | null;
   useEffect(() => { if (locSt?.loi) doiTab("loi"); }, []); // eslint-disable-line react-hooks/exhaustive-deps

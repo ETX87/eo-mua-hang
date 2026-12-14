@@ -201,6 +201,18 @@ export default app;
  *   po (ma EO / 3TDO / tieu de / id PO) · lk (ma LK / ma goc / ten) · crm (ID CRM) · dat (ID dat hang / id dong "EOI-n") · ncc (doi tac) · amis (so chung tu).
  * LIKE cua SQLite khong phan biet hoa thuong voi chu ASCII (ma), chua bo dau tieng Viet (ten / tieu de go co dau moi khop).
  */
+// v0.207: link ngoai dang /EOI-<id> (hoac ID DAT LK cu, legacy_id dong) -> tim dong + PO de FE mo /eo/<eo_id>?dong=<item_id>
+app.get("/dong-po", async (c) => {
+  const ma = String(c.req.query("ma") ?? "").trim();
+  if (!ma) return c.json({ error: "THIEU_MA" }, 400);
+  const so = /^EOI-(\d+)$/i.exec(ma)?.[1];
+  const r = so
+    ? await c.env.DB.prepare("SELECT id, eo_id FROM eo_item WHERE id = ?").bind(Number(so)).first<{ id: number; eo_id: number }>()
+    : await c.env.DB.prepare("SELECT id, eo_id FROM eo_item WHERE legacy_id = ? ORDER BY id DESC LIMIT 1").bind(ma).first<{ id: number; eo_id: number }>();
+  if (!r) return c.json({ error: "NOT_FOUND" }, 404);
+  return c.json({ item_id: r.id, eo_id: r.eo_id });
+});
+
 app.get("/tim-nhanh", async (c) => {
   const q = (c.req.query("q") ?? "").trim().slice(0, 60);
   if (q.length < 2) return c.json({ po: [], lk: [], crm: [], dat: [], ncc: [], amis: [] });

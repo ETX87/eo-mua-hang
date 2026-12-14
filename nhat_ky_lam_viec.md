@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 14/12/2026 — v0.207: Link `/EOI-<id>` mở thẳng chi tiết đơn
+
+- Yêu cầu (nguyên văn): "sao mở ca ko dẫn đến thông tin ca chi tiết ví dụ link : https://muahang.dichvu3t.workers.dev/EOI-9141".
+- Nguyên nhân: app không có đường dẫn dạng `/EOI-<id>` → rơi vào nhánh "không khớp" của bộ định tuyến, chuyển về Tổng quan.
+- Đã làm: FE `App.tsx` thay nhánh `*` bằng `MoTheoMa` (đường dẫn `/EOI-<số>` → gọi `GET /api/xem/dong-po?ma=` → chuyển `/eo/<eo_id>?dong=<item_id>`);
+  `TrangPo` đọc `?dong=` mở sẵn tấm chi tiết dòng rồi bỏ tham số khỏi URL. BE `routes/xemNhanh.ts` thêm `/dong-po` (EOI-n theo id dòng, mã khác theo `legacy_id`).
+- Kiểm thử local: `/EOI-25` → `/eo/13` mở tấm CAM-A52-TRUOC của PO 3TDO-000003; `/EOI-999999` → về Tổng quan. Typecheck.
+
 ## 13/12/2026 — v0.206: API nhận đơn hàng từ hệ ngoài → tạo PO / thêm đơn vào PO (`POST /api/partner/po`)
 
 - Yêu cầu (nguyên văn): "Giám đốc yêu cầu: cần API tạo đơn hàng trên po mua hàng (gồm cả trạng thái mới tạo và đã đv duyệt rồi). Truyền đơn hàng sang => xác định nhu cầu của giám đóc".
