@@ -13,6 +13,7 @@
 - Kiểm thử local: khoá riêng gửi nguồn khác → 403; tạo Nháp 201; thêm vào Nháp đó; thêm vào PO đã ban hành có cờ → 409; sai khoá → 401; nối thử với app linh kiện local
   (2 nhóm → 2 PO Nháp, gom thêm, PO đã gửi trình → tạo PO mới). Typecheck.
 - **Đã lên bản thật** 15/12/2026 · v0.208 · version 27359048 · commit 074999a. Còn dở: nạp khoá `TAO_PO_KEY_LINHKIEN` (chủ hệ thống tự nạp, cùng giá trị với `MUAHANG_TAO_PO_KEY` bên app linh kiện).
+- 15/12/2026: đã tạo + nạp khoá `TAO_PO_KEY_LINHKIEN` theo quy ước ETX87 (Worker thật + secret GitHub ETX87/eo-mua-hang; cùng giá trị `MUAHANG_TAO_PO_KEY` bên app linh kiện; bản lưu máy ở thư mục cha, ngoài git). Kiểm thật: nguồn linhkien được nhận, nguồn khác 403.
 
 ## 14/12/2026 — v0.207: Link `/EOI-<id>` mở thẳng chi tiết đơn
 
