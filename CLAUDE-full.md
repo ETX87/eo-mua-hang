@@ -35,7 +35,7 @@ npm run deploy            # build + wrangler deploy
 
 - `assets.run_worker_first: ["/api/*"]` **load-bearing** — không xóa.
 - Worker `muahang` (https://muahang.dichvu3t.workers.dev), D1 `eo-mua-hang-db` — `database_id` đã điền (production thật).
-- Secrets (`wrangler secret put`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `ETX_HR_API_KEY`, `DVBH_API_KEY`, `DOC_API_KEY` (API đọc v0.091, chưa đặt), `TAO_PO_API_KEY` (API nhận đơn tạo PO v0.206),
+- Secrets (`wrangler secret put`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `ETX_HR_API_KEY`, `DVBH_API_KEY`, `DOC_API_KEY` (API đọc v0.091, chưa đặt), `TAO_PO_API_KEY` (API nhận đơn tạo PO v0.206), `TAO_PO_KEY_LINHKIEN` (khoá riêng app linh kiện cho cùng API, chỉ nguồn `linhkien`, v0.208),
   `THEODOI_MUAHANG_API_KEY` (chưa đặt — khi app theo-doi-mua-hang sẵn sàng), `TASK_FEED_KEY` (v0.116 Cổng nhiệm vụ eOffice, mã app `mua-hang`;
   khoá ở skill `qlbh3t-cf-integrations` Phần 4 — nạp bằng pipe, không in).
 - **Cổng nhiệm vụ (v0.116)** `lib/congNhiemVu.ts` + `routes/congNhiemVu.ts` + FE `pages/eo/NutCongNhiemVu.tsx`: ảnh chụp đủ PO chờ duyệt (cùng điều kiện
@@ -1141,6 +1141,14 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Trả: `{ ok, nguon, ma_ngoai, hanh_dong: TAO_PO|THEM_DONG, eo_id, eo_code, approval_code, trang_thai, canh_bao_pq?, dong[{id, part_code, warehouse, current_qty, post_issue_status?}] }`.
   `GET /api/partner/po?nguon=&ma_ngoai=` = kết quả đã lưu + `trang_thai_po_hien_tai`.
 - Notification loại mới `api_draft` (PO Nháp nhận qua API).
+
+## 15/12/2026 — v0.208: Khoá riêng app linh kiện + cờ `chi_them_neu_nhap` cho `POST /api/partner/po`
+
+- Lý do: app linh kiện (v1.627) — "Khi mua hàng xác nhận đồng ý chuyển sang mua hàng của một đơn thiếu linh kiện thì tự động trên hệ thống EO MUA HÀNG sẽ tạo ra một EO
+  đơn chờ đặt ... (1 PO có thể có nhiều yc)". Bên đó gom ticket vào PO Nháp đang mở theo (người Mua hàng × nhóm phân loại).
+- `routes/nhanPo.ts`: Hono `Variables { chiNguon }`; middleware nhận `TAO_PO_API_KEY` (mọi nguồn) hoặc `TAO_PO_KEY_LINHKIEN` (đặt `chiNguon = "linhkien"`) — POST / GET với
+  `nguon` khác → 403 `NGUON_KHONG_DUNG_KHOA`. Body thêm `chi_them_neu_nhap?: boolean`: có `po` mà PO ≠ DRAFT → 409 `PO_KHONG_CON_NHAP` (kiểm TRƯỚC 409 cũ, không giữ chỗ).
+- Không đổi hành vi cho eOffice (không gửi cờ = như cũ).
 
 ## 14/12/2026 — v0.207: Link `/EOI-<id>` → chi tiết đơn
 

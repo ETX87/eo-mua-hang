@@ -21,7 +21,7 @@ import { layTenNguoiDung } from "../lib/tenNguoiDung";
  *    - (nguon, ma_ngoai) duy nhat: gui lai cung ma -> tra ket qua cu + `trung: true`, khong tao them.
  *  GET  /api/partner/po?nguon=&ma_ngoai=   tra cuu ket qua + trang thai PO hien tai.
  */
-const app = new Hono<{ Bindings: Env }>();
+const app = new Hono<{ Bindings: Env; Variables: { chiNguon?: string } }>();
 
 function eqConst(a: string, b: string): boolean {
   if (a.length !== b.length) return false;
@@ -29,12 +29,21 @@ function eqConst(a: string, b: string): boolean {
   for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return r === 0;
 }
+// v0.208 (15/12/2026): them khoa RIENG cho App Dat linh kien (secret TAO_PO_KEY_LINHKIEN) - khoa nay CHI gui duoc nguon "linhkien"
+// (khoa chung TAO_PO_API_KEY van dung cho moi nguon nhu cu). Doi / thu hoi khoa 1 ben khong anh huong ben kia.
+const NGUON_KHOA_RIENG = "linhkien";
 app.use("*", async (c, next) => {
-  const key = c.env.TAO_PO_API_KEY;
-  if (!key) return c.json({ error: "NOT_CONFIGURED" }, 503);
-  if (!eqConst(c.req.header("X-API-Key") ?? "", key)) return c.json({ error: "INVALID_API_KEY" }, 401);
-  await next();
+  const chung = c.env.TAO_PO_API_KEY, rieng = c.env.TAO_PO_KEY_LINHKIEN;
+  if (!chung && !rieng) return c.json({ error: "NOT_CONFIGURED" }, 503);
+  const gui = c.req.header("X-API-Key") ?? "";
+  if (chung && eqConst(gui, chung)) return next();
+  if (rieng && eqConst(gui, rieng)) {
+    c.set("chiNguon", NGUON_KHOA_RIENG);
+    return next();
+  }
+  return c.json({ error: "INVALID_API_KEY" }, 401);
 });
+const nguonBiKhoa = (chi: string | undefined, nguon: string) => !!chi && chi !== nguon;
 
 interface DongVao {
   part_code: string; part_name?: string; warehouse: string; supplier?: string | null;
@@ -43,6 +52,8 @@ interface DongVao {
 interface NhanBody {
   nguon: string; ma_ngoai: string; trang_thai: "MOI_TAO" | "DA_DUYET";
   po?: string;
+  /** v0.208: true = chi them dong khi PO `po` con NHAP (DRAFT); PO da gui trinh / ban hanh -> 409 PO_KHONG_CON_NHAP (ben gui tu tao PO moi). */
+  chi_them_neu_nhap?: boolean;
   nguoi_tao?: string; nguoi_duyet?: string; nguoi_tham_dinh?: string[];
   duyet_luc?: string; ghi_chu_duyet?: string;
   tieu_de?: string; noi_dung?: string; loai_hinh?: string; phong_ban?: string;
@@ -71,6 +82,7 @@ app.get("/", async (c) => {
   const nguon = String(c.req.query("nguon") ?? "").trim().toLowerCase();
   const ma = String(c.req.query("ma_ngoai") ?? "").trim();
   if (!nguon || !ma) return c.json({ error: "THIEU_NGUON_HOAC_MA" }, 400);
+  if (nguonBiKhoa(c.get("chiNguon"), nguon)) return c.json({ error: "NGUON_KHONG_DUNG_KHOA" }, 403);
   const r = await c.env.DB.prepare(
     `SELECT n.*, e.eo_code, e.approval_code, e.trang_thai FROM po_nhan_ngoai n LEFT JOIN eo e ON e.id = n.eo_id WHERE n.nguon = ? AND n.ma_ngoai = ?`,
   ).bind(nguon, ma).first<any>();
@@ -85,6 +97,7 @@ app.post("/", async (c) => {
   const nguon = String(b.nguon ?? "").trim().toLowerCase();
   const maNgoai = String(b.ma_ngoai ?? "").trim();
   if (!RE_NGUON.test(nguon)) return c.json({ error: "BAD_NGUON", goi_y: "chu thuong / so / - _, toi da 40 ky tu" }, 400);
+  if (nguonBiKhoa(c.get("chiNguon"), nguon)) return c.json({ error: "NGUON_KHONG_DUNG_KHOA", goi_y: "khoa nay chi gui duoc nguon linhkien" }, 403);
   if (!maNgoai || maNgoai.length > 100) return c.json({ error: "BAD_MA_NGOAI" }, 400);
   if (b.trang_thai !== "MOI_TAO" && b.trang_thai !== "DA_DUYET") return c.json({ error: "BAD_TRANG_THAI", hop_le: ["MOI_TAO", "DA_DUYET"] }, 400);
   const daDuyet = b.trang_thai === "DA_DUYET";
@@ -124,6 +137,9 @@ app.post("/", async (c) => {
         .bind(maPo, maPo).first<{ id: number; eo_code: string; approval_code: string | null; trang_thai: string; created_by: string; final_approver_email: string | null }>()
     : null;
   if (maPo && !poCu) return c.json({ error: "PO_NOT_FOUND", po: maPo }, 404);
+  if (poCu && b.chi_them_neu_nhap === true && poCu.trang_thai !== "DRAFT") {
+    return c.json({ error: "PO_KHONG_CON_NHAP", po: maPo, trang_thai: poCu.trang_thai, goi_y: "PO da gui trinh / ban hanh - tao PO moi (bo `po`)" }, 409);
+  }
   if (poCu && !["DRAFT", "ISSUED"].includes(poCu.trang_thai)) return c.json({ error: "PO_KHONG_THEM_DONG_DUOC", trang_thai: poCu.trang_thai, goi_y: "chi them vao PO Nhap hoac da ban hanh" }, 409);
 
   const nguoiTao = email(b.nguoi_tao) || poCu?.created_by || "";

@@ -4,6 +4,15 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 15/12/2026 — v0.208: Khoá riêng app linh kiện + "chỉ thêm vào PO Nháp" cho API tạo PO
+
+- Yêu cầu (nguyên văn, phiên app linh kiện): "Khi mua hàng xác nhận đồng ý chuyển sang mua hàng của một đơn thiếu linh kiện thì tự động trên hệ thống EO MUA HÀNG sẽ tạo ra
+  một EO đơn chờ đặt với đầy đủ thông tin của đơn đặt hàng đó. Sau đó bên mua hàng sẽ vào hệ thống Eco để gửi cái đơn EO đặt mua đó. (1 PO có thể có nhiều yc) => sử dụng
+  API tạo EO bên EO mua hàng". Phương án duyệt: app linh kiện gom ticket vào PO Nháp theo người Mua hàng × nhóm phân loại; bên EO thêm khoá riêng + cờ chỉ thêm vào PO Nháp.
+- Đã làm: `routes/nhanPo.ts` — khoá `TAO_PO_KEY_LINHKIEN` (chỉ nguồn `linhkien`), cờ `chi_them_neu_nhap` (PO không còn Nháp → 409 `PO_KHONG_CON_NHAP`). eOffice không đổi.
+- Kiểm thử local: khoá riêng gửi nguồn khác → 403; tạo Nháp 201; thêm vào Nháp đó; thêm vào PO đã ban hành có cờ → 409; sai khoá → 401; nối thử với app linh kiện local
+  (2 nhóm → 2 PO Nháp, gom thêm, PO đã gửi trình → tạo PO mới). Typecheck.
+
 ## 14/12/2026 — v0.207: Link `/EOI-<id>` mở thẳng chi tiết đơn
 
 - Yêu cầu (nguyên văn): "sao mở ca ko dẫn đến thông tin ca chi tiết ví dụ link : https://muahang.dichvu3t.workers.dev/EOI-9141".

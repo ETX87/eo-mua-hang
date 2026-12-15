@@ -25,6 +25,7 @@ export interface Env {
   DOC_API_KEY?: string;
   /** v0.206 API NHAN DON tao PO tu he ngoai (routes/nhanPo.ts) - header X-API-Key; chua dat -> 503 */
   TAO_PO_API_KEY?: string;
+  TAO_PO_KEY_LINHKIEN?: string; // v0.208 khoa rieng App Dat linh kien (chi nguon "linhkien")
   /** v0.105 Web Push (lib/webPush.ts): public key + subject o vars, private key qua "wrangler secret put VAPID_SERVER_PRIVATE_KEY". */
   VAPID_SUBJECT: string;
   VAPID_SERVER_PUBLIC_KEY: string;
