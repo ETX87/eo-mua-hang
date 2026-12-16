@@ -9,6 +9,7 @@
 - Yêu cầu: Trợ lý Mây báo "3 khoá trên Cloudflare CHƯA có bản gốc trong kho khoá Google (etx87-khoa)" (muahang: TAO_PO_API_KEY, TAO_PO_KEY_LINHKIEN; linhkien: MUAHANG_TAO_PO_KEY).
 - Đã làm: `dat-khoa muahang TAO_PO_API_KEY --chi-kho`, `dat-khoa muahang TAO_PO_KEY_LINHKIEN --chi-kho --dung-chung=linhkien_muahang` (+ linhkien MUAHANG_TAO_PO_KEY) — giá trị lấy từ
   bản lưu máy, trước đó kiểm khoá còn được API nhận. Đối chiếu mã băm kho ↔ khoá đang chạy: khớp. Không đổi khoá trên Cloudflare.
+- Sau đó (chủ hệ thống "Xoá đi"): đối chiếu lại kho ↔ 3 tệp bản lưu máy (DOC_API_KEY, TAO_PO_API_KEY, TAO_PO_KEY_LINHKIEN) — khớp, rồi xoá 3 tệp. Bản gốc duy nhất giờ ở `etx87-khoa`.
 
 ## 15/12/2026 — v0.208: Khoá riêng app linh kiện + "chỉ thêm vào PO Nháp" cho API tạo PO
 
