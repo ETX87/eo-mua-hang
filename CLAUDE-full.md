@@ -35,7 +35,7 @@ npm run deploy            # build + wrangler deploy
 
 - `assets.run_worker_first: ["/api/*"]` **load-bearing** — không xóa.
 - Worker `muahang` (https://muahang.dichvu3t.workers.dev), D1 `eo-mua-hang-db` — `database_id` đã điền (production thật).
-- Secrets (`wrangler secret put`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `ETX_HR_API_KEY`, `DVBH_API_KEY`, `DOC_API_KEY` (API đọc v0.091, chưa đặt), `TAO_PO_API_KEY` (API nhận đơn tạo PO v0.206), `TAO_PO_KEY_LINHKIEN` (khoá riêng app linh kiện cho cùng API, chỉ nguồn `linhkien`, v0.208),
+- Secrets (`wrangler secret put`): `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `SESSION_SECRET`, `ETX_HR_API_KEY`, `DVBH_API_KEY`, `DOC_API_KEY` (API đọc v0.091, chưa đặt), `TAO_PO_API_KEY` (API nhận đơn tạo PO v0.206), `TAO_PO_KEY_LINHKIEN` (khoá riêng app linh kiện cho cùng API, chỉ nguồn `linhkien`, v0.208), — bản gốc 2 khoá TAO_PO_* nằm trong kho Google `etx87-khoa` (`muahang__TAO_PO_API_KEY`, `muahang__TAO_PO_KEY_LINHKIEN`; đặt / đổi bằng `dat-khoa`, kho trước Cloudflare sau),
   `THEODOI_MUAHANG_API_KEY` (chưa đặt — khi app theo-doi-mua-hang sẵn sàng), `TASK_FEED_KEY` (v0.116 Cổng nhiệm vụ eOffice, mã app `mua-hang`;
   khoá ở skill `qlbh3t-cf-integrations` Phần 4 — nạp bằng pipe, không in).
 - **Cổng nhiệm vụ (v0.116)** `lib/congNhiemVu.ts` + `routes/congNhiemVu.ts` + FE `pages/eo/NutCongNhiemVu.tsx`: ảnh chụp đủ PO chờ duyệt (cùng điều kiện
