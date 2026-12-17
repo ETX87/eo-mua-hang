@@ -9,6 +9,7 @@
 - Yêu cầu (nguyên văn, kèm ảnh màn Việc của tôi): "Thêm cột SL còn thiếu (chưa giao) cho phép tải excel về có thêm cột đó".
 - Đã làm: `ViecCuaToiDemo.tsx` thêm cột số "SL còn thiếu" (sau Người đặt, trước Mã lỗi) lấy `so_luong_con_thieu` backend đã trả sẵn (SL đặt − SL về AMIS khớp dòng);
   > 0 tô cam, 0 tô xanh. Hai nút Excel (thanh trên "↓ Excel" và thanh đáy "↓ Xuất Excel") đều xuất theo danh sách cột nên có cột mới, giá trị dạng số.
+- **Đã lên bản thật** 17/12/2026 · v0.209 · commit ec6783c.
 - Kiểm thử local: cột hiện đúng (vd CAM-A52-TRUOC 5 / 3), lọc khoảng số + sắp xếp như cột số. Typecheck.
 
 ## 16/12/2026 — Cất bản gốc khoá TAO_PO_* vào kho etx87-khoa
