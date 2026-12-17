@@ -179,6 +179,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Nhật ký xử lý trang PO (v0.188)**: chỉ lọc hiển thị trên máy (không gọi lại API): nhóm = loại sự kiện (duyệt / cập nhật / kế hoạch / lỗi / mail & push / bình luận), nhiều nhóm = HOẶC;
   các bộ lọc khác nhau = VÀ; ngày theo thời điểm sự kiện (giờ VN).
 - **Cột Kho (v0.187)**: mọi bảng có linh kiện hiện Kho ngay sau Tên LK = kho của dòng EO (`eo_item.warehouse`); bảng phiếu MISA / chứng từ AMIS = kho trên chứng từ (`warehouse_name`).
+- **Việc của tôi — cột "SL còn thiếu" (v0.209)**: mỗi việc hiện SL còn thiếu (chưa giao) của dòng = SL đặt − SL đã về (phiếu AMIS khớp dòng), lọc / sắp như cột số; có trong cả 2 nút xuất Excel.
 - **Việc của tôi (v0.186)**: phạm vi mặc định = Toàn bộ với người xem toàn bộ theo dõi (`xemToanBoTheoDoi`), Của tôi với người khác (backend quyết định). Số menu:
   Giải trình lỗi = số dòng có lỗi chờ giải trình trong phạm vi (`/viec-can-lam` theo_doi › "Lỗi chờ giải trình (dòng)"; không có thì lỗi của bạn), Nhập ngày DK / Push / Quá ngày DK
   như cũ, Tất cả việc = tổng 6 mục con (gồm duyệt yêu cầu, PO chờ duyệt).

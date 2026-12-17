@@ -4,6 +4,13 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 17/12/2026 — v0.209: Việc của tôi — thêm cột "SL còn thiếu" (cả file Excel)
+
+- Yêu cầu (nguyên văn, kèm ảnh màn Việc của tôi): "Thêm cột SL còn thiếu (chưa giao) cho phép tải excel về có thêm cột đó".
+- Đã làm: `ViecCuaToiDemo.tsx` thêm cột số "SL còn thiếu" (sau Người đặt, trước Mã lỗi) lấy `so_luong_con_thieu` backend đã trả sẵn (SL đặt − SL về AMIS khớp dòng);
+  > 0 tô cam, 0 tô xanh. Hai nút Excel (thanh trên "↓ Excel" và thanh đáy "↓ Xuất Excel") đều xuất theo danh sách cột nên có cột mới, giá trị dạng số.
+- Kiểm thử local: cột hiện đúng (vd CAM-A52-TRUOC 5 / 3), lọc khoảng số + sắp xếp như cột số. Typecheck.
+
 ## 16/12/2026 — Cất bản gốc khoá TAO_PO_* vào kho etx87-khoa
 
 - Yêu cầu: Trợ lý Mây báo "3 khoá trên Cloudflare CHƯA có bản gốc trong kho khoá Google (etx87-khoa)" (muahang: TAO_PO_API_KEY, TAO_PO_KEY_LINHKIEN; linhkien: MUAHANG_TAO_PO_KEY).

@@ -1156,3 +1156,8 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - FE `App.tsx` `MoTheoMa` (route `*`): regex `^/(EOI-\d+)/?$` → `GET /api/xem/dong-po?ma=` → `Navigate /eo/<eo_id>?dong=<item_id>`; lỗi / không khớp → `/`.
   React Router v6 không hỗ trợ tiền tố trong 1 đoạn (`/EOI-:id`) nên bắt ở `*`.
 - `TrangPo` effect theo `[id]`: `?dong=` → `setTamDong`, xoá `dong` khỏi URL (replace). BE `xemNhanh.ts` `GET /dong-po` { item_id, eo_id } (EOI-n = eo_item.id, khác = legacy_id).
+
+## 17/12/2026 — v0.209: Việc của tôi — cột "SL còn thiếu"
+
+- `frontend/src/pages/ViecCuaToiDemo.tsx`: trường `thieu` = `so_luong_con_thieu` (đã có trong mỗi phần tử `/api/viec-cua-toi` vì Viec = DongTheoDoi + han); cột `{ k: "thieu", t: "num", v }`.
+  Excel: `BangDemo` (xuat theo cot có t/v) + nút đáy `exportRowsToXlsx(rows, cot…)` → tự có cột. Không đổi backend.
