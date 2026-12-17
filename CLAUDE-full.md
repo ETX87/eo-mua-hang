@@ -1167,3 +1167,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `TrangPo` `ketQuaDuyet(k)`: từ `d.submissions` (lần trình `eo.current_submission_id`) + `d.approvals` cùng lần trình. G1: PO DRAFT/REJECTED có phiếu REJECTED/REQUEST_UPDATE → đỏ "Bị trả lại / Bị yêu cầu sửa";
   còn lại "Đã gửi trình" (`submitted_at`, `submitted_by`). G2 (REVIEW) / G3 (FINAL): tất cả APPROVED → "Đạt" / "Đã duyệt" (giờ = action_at muộn nhất); một phần → "Đang xử lý · x/y đạt";
   `skip_review` hoặc toàn SKIPPED → "Bỏ qua thẩm định". Dùng cho tooltip + ngày luồng ngang và cột trạng thái / người trong danh sách xổ.
+
+## 17/12/2026 — v0.211: Thẩm định Từ chối — hiển thị
+
+- Luật (WORKFLOW_SPEC §4, B6, giữ nguyên): REVIEW `REJECTED` vẫn mở FINAL (`approvals.ts` nhánh REVIEW, cùng đường với approve). Chỉ sửa hiển thị.
+- `gd/Khoi.tsx` `MocLuong.tc?: string` → class `st tc` (CSS `bo-sung.css` chấm đỏ ✕), nhãn `tg late` = tc. `TrangPo.ketQuaDuyet` trả `tc` + `yk` (ý kiến từng người từ chối)
+  khi có phiếu REJECTED ở REVIEW/FINAL; khung `role="alert"` khi `WAITING_FINAL_APPROVAL` và G2 có từ chối.

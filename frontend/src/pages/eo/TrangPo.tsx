@@ -183,7 +183,7 @@ export default function TrangPo() {
   const sub = (d.submissions as any[]).find((s) => s.id === eo.current_submission_id);
   const aprCur = (d.approvals as any[]).filter((a) => a.submission_id === eo.current_submission_id);
   const gioNgan = (s?: string | null) => (s ? `${ngayNgan(s)} ${String(s).slice(11, 16)}`.trim() : "");
-  const ketQuaDuyet = (k: string): { nhan: string; ngay?: string; nguoi?: string; mau?: "ok" | "do" | "xam" } | null => {
+  const ketQuaDuyet = (k: string): { nhan: string; ngay?: string; nguoi?: string; mau?: "ok" | "do" | "xam"; tc?: string; yk?: string } | null => {
     if (k === "G1") {
       const tc = ["DRAFT", "REJECTED"].includes(eo.trang_thai)
         ? aprCur.filter((a) => a.status === "REJECTED" || a.status === "REQUEST_UPDATE").sort((a, b) => String(a.action_at).localeCompare(String(b.action_at))).pop() : null;
@@ -198,6 +198,14 @@ export default function TrangPo() {
     if (!ds.length) return null;
     const dat = ds.filter((a) => a.status === "APPROVED");
     const cuoi = dat.map((a) => a.action_at).filter(Boolean).sort().pop();
+    // v0.211 (chu he thong 17/12 "nhan vien bao ho an tu choi chu khong phai duyet"): theo luat da chot (WORKFLOW_SPEC muc 4) tham dinh Tu choi
+    // KHONG dung PO - van mo duyet mua, nguoi duyet mua quyet. Truoc day G2 van hien ✓ xanh -> nay hien DO "Từ chối" + nguoi + y kien.
+    const tc = ds.filter((a) => a.status === "REJECTED");
+    if (tc.length) {
+      const yk = tc.map((a) => `${ten(a.approver_email)}: ${a.comment ? String(a.comment).replace(/\s+/g, " ") : "(không ghi ý kiến)"}`).join(" | ");
+      return { nhan: tc.length === ds.length ? "Từ chối" : `Từ chối ${tc.length}/${ds.length}`, ngay: tc.map((a) => a.action_at).filter(Boolean).sort().pop(),
+        nguoi: tc.map((a) => ten(a.approver_email)).join(", "), mau: "do", tc: "Từ chối", yk };
+    }
     if (dat.length === ds.length) return { nhan: k === "G2" ? "Đạt" : "Đã duyệt", ngay: cuoi, nguoi: dat.map((a) => ten(a.approver_email)).join(", "), mau: "ok" };
     if (dat.length) return { nhan: `Đang xử lý · ${dat.length}/${ds.length} đạt`, nguoi: ds.map((a) => ten(a.approver_email)).join(", ") };
     return null;
@@ -209,7 +217,7 @@ export default function TrangPo() {
     const e = loiGd(k).length;
     const moTa = kq && (tt === "done" || kq.mau === "do") ? `${kq.nhan}${kq.ngay ? ` ${gioNgan(kq.ngay)}` : ""}${kq.nguoi ? ` · ${kq.nguoi}` : ""}`
       : tt === "done" ? `Xong ${ngay ?? ""}` : tt === "cur" ? `Đang xử lý${ngay ? ` · hạn ${ngay}` : ""}` : "Chưa tới";
-    return { k, l, tt, ngay, loi: e, tip: `${k} · ${l} — ${moTa}${e ? ` · ${e} lỗi` : ""}` };
+    return { k, l, tt, ngay, loi: e, tc: tt === "done" ? kq?.tc : undefined, tip: `${k} · ${l} — ${moTa}${kq?.yk ? `\nÝ kiến: ${kq.yk}` : ""}${e ? ` · ${e} lỗi` : ""}` };
   });
   const loiChoN = loi.filter((l) => ["CHO", "QUA_HAN"].includes(l.tt)).length;
   const ceoDong = song.map((r) => tdBy.get(r.id) as any).filter((t) => t?.ceo_chi_tiet?.length);
@@ -406,6 +414,11 @@ export default function TrangPo() {
       {cbPq.length > 0 && <div role="alert" style={{ margin: "4px 0 10px", fontSize: 13, padding: "10px 14px", borderRadius: 12, background: "var(--danger-bg)", color: "var(--danger-ink)", border: "1.5px solid var(--danger)" }}>
         <b>⛔ NGUY HIỂM — PO này có thể SAI PHÂN QUYỀN thẩm định / duyệt, cần lưu ý:</b>
         <ul style={{ margin: "4px 0 0", paddingLeft: 18 }}>{cbPq.map((x) => <li key={x}>{x}</li>)}</ul></div>}
+      {(() => { const kq2 = eo.trang_thai === "WAITING_FINAL_APPROVAL" ? ketQuaDuyet("G2") : null; return kq2?.tc ? (
+        <div role="alert" style={{ margin: "4px 0 10px", fontSize: 13, padding: "10px 14px", borderRadius: 12, background: "var(--danger-bg)", color: "var(--danger-ink)", border: "1.5px solid var(--danger)" }}>
+          <b>✕ Người thẩm định đã TỪ CHỐI ({kq2.nguoi}{kq2.ngay ? ` · ${gioNgan(kq2.ngay)}` : ""}) — PO vẫn chuyển sang duyệt mua theo quy trình, người duyệt mua xem ý kiến trước khi quyết định:</b>
+          <div style={{ marginTop: 4, whiteSpace: "pre-wrap" }}>{aprCur.filter((a) => a.step_type === "REVIEW" && a.status === "REJECTED").map((a) => `${ten(a.approver_email)}: ${a.comment || "(không ghi ý kiến)"}`).join("\n")}</div>
+        </div>) : null; })()}
       <LuongMoc ds={luong} chon={locGd} onChon={(k) => { setLocGd(k); if (k && tab !== "lk" && tab !== "loi") doiTab("lk"); }} />
       {locGd && <div className="locmoc"><span className="badge b-info">Đang lọc: {locGd} · {tenGd(locGd)} — {tab === "loi" ? `${loiLoc.length} lỗi` : `${lkLoc.length} dòng`}</span>
         <button className="lnk" onClick={() => setLocGd(null)}>Bỏ lọc ×</button></div>}
@@ -413,10 +426,10 @@ export default function TrangPo() {
         {loiChoN ? <span className="tg late">{loiChoN} lỗi chờ GT</span> : <span className="tg ok">Đúng hạn</span>}</div>}
       <div className={`vdetail${vd ? " open" : ""}`}><ul className="vlist">
         {GD8.map(([k, l], i) => { const kq = i <= idx ? ketQuaDuyet(k) : null; return <li key={k}><b>{k}</b><span>{l}</span>
-          <span className="tnum" style={{ whiteSpace: "nowrap" }}>{kq && (i < idx || kq.mau === "do" || kq.nhan.startsWith("Đang"))
+          <span className="tnum">{kq && (i < idx || kq.mau === "do" || kq.nhan.startsWith("Đang"))
             ? <><span className={`badge ${kq.mau === "ok" ? "b-ok" : kq.mau === "do" ? "b-err" : kq.mau === "xam" ? "" : "b-warn"}`}>{kq.mau === "ok" ? "✓ " : kq.mau === "do" ? "✕ " : ""}{kq.nhan}</span>{kq.ngay ? ` ${gioNgan(kq.ngay)}` : ""}</>
             : i < idx ? `Xong ${ngayVN(ngayXong(k))}` : i === idx ? "Đang xử lý" : "—"}</span>
-          <span>{i <= idx ? (kq?.nguoi || phuTrach[k]) : ""}</span><span>{loiGd(k).map((x) => <MaLoi key={x.id} ma={x.ma_loi} ncc={x.ben === "NCC"} ten={x.ten_ma} />)}</span></li>; })}
+          <span>{i <= idx ? (kq?.nguoi || phuTrach[k]) : ""}{kq?.yk && <div style={{ color: "var(--danger-ink)", fontSize: 12.5, marginTop: 2 }}>Ý kiến — {kq.yk}</div>}</span><span>{loiGd(k).map((x) => <MaLoi key={x.id} ma={x.ma_loi} ncc={x.ben === "NCC"} ten={x.ten_ma} />)}</span></li>; })}
       </ul></div>
     </div>
   );

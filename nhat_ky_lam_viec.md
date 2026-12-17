@@ -4,6 +4,18 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 17/12/2026 — v0.211: Tiến trình PO — thẩm định "Từ chối" hiện đỏ + cảnh báo cho người duyệt mua
+
+- Yêu cầu (nguyên văn): "nhân viên báo họ ấn từ chối chứ không phải duyệt, kiểm tra xem?" (PO MH-000133).
+- Kiểm tra bản thật (chỉ đọc): phiếu thẩm định lần trình hiện tại = `REJECTED` 17/12 21:07 kèm ý kiến hủy 3 mã; PO đã sang `WAITING_FINAL_APPROVAL`, phiếu duyệt mua đang chờ.
+  Đây là **luật đã chốt** (WORKFLOW_SPEC mục 4, câu B6): thẩm định Từ chối không dừng PO — người duyệt mua quyết. Dữ liệu ghi đúng; lỗi ở hiển thị:
+  G2 vẫn hiện ✓ xanh "Xong" như đã đạt.
+- Đã làm: luồng ngang dùng chung `LuongMoc` thêm kiểu mốc `tc` (chấm đỏ ✕ + nhãn "Từ chối"); `TrangPo` G2/G3 có phiếu REJECTED → "✕ Từ chối" (hoặc "Từ chối x/y") + giờ + người + ý kiến
+  (rê chuột mốc / danh sách "Xem chi tiết"); PO đang chờ duyệt mua mà thẩm định từ chối → khung đỏ đầu thẻ "Người thẩm định đã TỪ CHỐI…" + ý kiến để người duyệt mua đọc trước khi quyết.
+  Bỏ `nowrap` cột trạng thái (v0.210) vì đè lên tên người.
+- Kiểm tra thêm "PO đã ban hành vẫn ghi Đang ở G3" (PO thử #13): KHÔNG phải lỗi — PO có dòng thêm sau ban hành đang chờ duyệt dòng, giai đoạn PO = dòng chậm nhất.
+- Kiểm thử local: PO thử #2 bấm Từ chối thẩm định → sang G3, G2 đỏ ✕ "Từ chối 17/12 21:24" + ý kiến, khung đỏ cảnh báo; typecheck.
+
 ## 17/12/2026 — v0.210: Tiến trình PO — G1–G3 ghi rõ kết quả duyệt thay chữ "Xong"
 
 - Yêu cầu (nguyên văn): "trạng xong ở đây là đồng ý hay từ chối?" (ảnh MH-000133 đang G3, G1/G2 hiện "Xong —") → "Sửa luôn".

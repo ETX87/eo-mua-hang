@@ -148,3 +148,5 @@ body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
 .gd .tb-tren.hang2{padding:6px 22px 7px;background:rgba(251,251,253,.8);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);
   border-bottom:1px solid rgba(0,0,0,.07);position:relative;z-index:4;flex:none}
 .gd .tb-tren.hang2 .tb-noi .sec{display:block;max-width:none}
+/* v0.211 moc luong: da qua nhung ket qua tu choi (tham dinh Tu choi) */
+.gd-p .flow .st.done.tc .dot{background:var(--danger);border-color:var(--danger);color:#fff}
