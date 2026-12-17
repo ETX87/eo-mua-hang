@@ -12,6 +12,7 @@
   G1 "✓ Đã gửi trình" + giờ + người gửi; PO về nháp / bị trả do có người "Yêu cầu sửa" / "Từ chối" → "✕ Bị yêu cầu sửa / Bị trả lại" + giờ + người;
   G2 "✓ Đạt" (mọi người thẩm định đạt) / "Đang xử lý · x/y đạt" / "Bỏ qua thẩm định"; G3 "✓ Đã duyệt" + giờ + người duyệt. G4–G8 giữ như cũ.
 - Kiểm thử local: PO #13 (G1 Đã gửi trình, G2 Đạt + giờ + người), #11 (Bỏ qua thẩm định), #4 (Bị yêu cầu sửa); typecheck.
+- **Đã lên bản thật** 17/12/2026 · v0.210 · version 0185a0d5 · commit 93ec85d.
 
 ## 17/12/2026 — v0.209: Việc của tôi — thêm cột "SL còn thiếu" (cả file Excel)
 
