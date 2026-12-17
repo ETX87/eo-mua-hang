@@ -178,11 +178,38 @@ export default function TrangPo() {
   const ncc = [...new Set(song.map((i) => i.supplier).filter(Boolean))].join(", ");
   const phuTrach: Record<string, string> = { G1: ten(eo.created_by), G2: nguoiTD || "Người thẩm định", G3: ten(eo.final_approver_email), G4: ten(eo.created_by), G5: ten(eo.created_by),
     G6: ncc || "NCC", G7: "Kho", G8: ncc || "NCC" };
+  // v0.210 (chu he thong 17/12 "trang thai xong o day la dong y hay tu choi?"): G1-G3 ghi ro KET QUA duyet (Da gui trinh / Dat / Da duyet / Bi tra lai)
+  // + ngay gio + nguoi bam, lay tu eo_submission + eo_approval cua lan trinh hien tai (thay chu "Xong" mo ho, khong co ngay khi PO chua ban hanh)
+  const sub = (d.submissions as any[]).find((s) => s.id === eo.current_submission_id);
+  const aprCur = (d.approvals as any[]).filter((a) => a.submission_id === eo.current_submission_id);
+  const gioNgan = (s?: string | null) => (s ? `${ngayNgan(s)} ${String(s).slice(11, 16)}`.trim() : "");
+  const ketQuaDuyet = (k: string): { nhan: string; ngay?: string; nguoi?: string; mau?: "ok" | "do" | "xam" } | null => {
+    if (k === "G1") {
+      const tc = ["DRAFT", "REJECTED"].includes(eo.trang_thai)
+        ? aprCur.filter((a) => a.status === "REJECTED" || a.status === "REQUEST_UPDATE").sort((a, b) => String(a.action_at).localeCompare(String(b.action_at))).pop() : null;
+      if (tc) {
+        return { nhan: tc?.status === "REQUEST_UPDATE" ? "Bị yêu cầu sửa — gửi lại" : "Bị trả lại — sửa và gửi lại", ngay: tc?.action_at, nguoi: tc ? ten(tc.approver_email) : undefined, mau: "do" };
+      }
+      return sub ? { nhan: "Đã gửi trình", ngay: sub.submitted_at, nguoi: ten(sub.submitted_by), mau: "ok" } : null;
+    }
+    const ds = aprCur.filter((a) => a.step_type === (k === "G2" ? "REVIEW" : "FINAL"));
+    if (k === "G2" && (sub?.skip_review || (ds.length && ds.every((a) => a.status === "SKIPPED")))) return { nhan: "Bỏ qua thẩm định", mau: "xam" };
+    if (k !== "G2" && k !== "G3") return null;
+    if (!ds.length) return null;
+    const dat = ds.filter((a) => a.status === "APPROVED");
+    const cuoi = dat.map((a) => a.action_at).filter(Boolean).sort().pop();
+    if (dat.length === ds.length) return { nhan: k === "G2" ? "Đạt" : "Đã duyệt", ngay: cuoi, nguoi: dat.map((a) => ten(a.approver_email)).join(", "), mau: "ok" };
+    if (dat.length) return { nhan: `Đang xử lý · ${dat.length}/${ds.length} đạt`, nguoi: ds.map((a) => ten(a.approver_email)).join(", ") };
+    return null;
+  };
   const luong: MocLuong[] = GD8.map(([k, l], i) => {
     const tt: MocLuong["tt"] = i < idx ? "done" : i === idx ? "cur" : "";
-    const ngay = tt === "done" ? ngayNgan(ngayXong(k)) : tt === "cur" ? ngayNgan(hanGd(k)) : undefined;
+    const kq = i <= idx ? ketQuaDuyet(k) : null;
+    const ngay = tt === "done" ? ngayNgan(kq?.ngay ?? ngayXong(k)) : tt === "cur" ? ngayNgan(hanGd(k)) : undefined;
     const e = loiGd(k).length;
-    return { k, l, tt, ngay, loi: e, tip: `${k} · ${l} — ${tt === "done" ? `Xong ${ngay ?? ""}` : tt === "cur" ? `Đang xử lý${ngay ? ` · hạn ${ngay}` : ""}` : "Chưa tới"}${e ? ` · ${e} lỗi` : ""}` };
+    const moTa = kq && (tt === "done" || kq.mau === "do") ? `${kq.nhan}${kq.ngay ? ` ${gioNgan(kq.ngay)}` : ""}${kq.nguoi ? ` · ${kq.nguoi}` : ""}`
+      : tt === "done" ? `Xong ${ngay ?? ""}` : tt === "cur" ? `Đang xử lý${ngay ? ` · hạn ${ngay}` : ""}` : "Chưa tới";
+    return { k, l, tt, ngay, loi: e, tip: `${k} · ${l} — ${moTa}${e ? ` · ${e} lỗi` : ""}` };
   });
   const loiChoN = loi.filter((l) => ["CHO", "QUA_HAN"].includes(l.tt)).length;
   const ceoDong = song.map((r) => tdBy.get(r.id) as any).filter((t) => t?.ceo_chi_tiet?.length);
@@ -385,8 +412,11 @@ export default function TrangPo() {
       {gdPo !== "XONG" && gdPo !== "HUY" && <div className="fsum"><b>{gdPo} · {tenGd(gdPo)}</b>{hanGd(gdPo) && <span>Hạn {ngayNgan(hanGd(gdPo))}</span>}
         {loiChoN ? <span className="tg late">{loiChoN} lỗi chờ GT</span> : <span className="tg ok">Đúng hạn</span>}</div>}
       <div className={`vdetail${vd ? " open" : ""}`}><ul className="vlist">
-        {GD8.map(([k, l], i) => <li key={k}><b>{k}</b><span>{l}</span><span className="tnum">{i < idx ? `Xong ${ngayVN(ngayXong(k))}` : i === idx ? "Đang xử lý" : "—"}</span>
-          <span>{i <= idx ? phuTrach[k] : ""}</span><span>{loiGd(k).map((x) => <MaLoi key={x.id} ma={x.ma_loi} ncc={x.ben === "NCC"} ten={x.ten_ma} />)}</span></li>)}
+        {GD8.map(([k, l], i) => { const kq = i <= idx ? ketQuaDuyet(k) : null; return <li key={k}><b>{k}</b><span>{l}</span>
+          <span className="tnum" style={{ whiteSpace: "nowrap" }}>{kq && (i < idx || kq.mau === "do" || kq.nhan.startsWith("Đang"))
+            ? <><span className={`badge ${kq.mau === "ok" ? "b-ok" : kq.mau === "do" ? "b-err" : kq.mau === "xam" ? "" : "b-warn"}`}>{kq.mau === "ok" ? "✓ " : kq.mau === "do" ? "✕ " : ""}{kq.nhan}</span>{kq.ngay ? ` ${gioNgan(kq.ngay)}` : ""}</>
+            : i < idx ? `Xong ${ngayVN(ngayXong(k))}` : i === idx ? "Đang xử lý" : "—"}</span>
+          <span>{i <= idx ? (kq?.nguoi || phuTrach[k]) : ""}</span><span>{loiGd(k).map((x) => <MaLoi key={x.id} ma={x.ma_loi} ncc={x.ben === "NCC"} ten={x.ten_ma} />)}</span></li>; })}
       </ul></div>
     </div>
   );

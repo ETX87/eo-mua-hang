@@ -199,7 +199,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   "Lỗi chờ GT" = lỗi cần giải trình (gồm sắp hết hạn). LK tồn mặc định = dòng chưa về đủ của PO còn tồn kể cả chưa ban hành (= số menu `lk_ton`). PO tồn CEO: 1 dòng = 1 ca
   (PO + mã CEO), mặc định ca đang theo dõi. Duyệt hàng loạt ở PO chờ tôi = gọi duyệt từng phiếu (`/approvals/:id/act`), báo số thành công.
 - **Chi tiết PO (v0.178)** `/eo/:id`: giai đoạn PO = bước chậm nhất của các dòng còn sống (nháp G1, thẩm định G2, chờ duyệt mua G3, mọi dòng xong = Đủ hàng);
-  luồng 8 mốc: ngày xong = mốc kết thúc muộn nhất của các dòng, hạn bước hiện tại = hạn sớm nhất; số lỗi theo bước = lỗi tính thống kê (từ 20/11/2026).
+  luồng 8 mốc: G1–G3 hiện kết quả duyệt của lần trình hiện tại (Đã gửi trình / Đạt / Bỏ qua thẩm định / Đã duyệt / Bị yêu cầu sửa / Bị trả lại + giờ + người); G4–G8 ngày xong = mốc kết thúc muộn nhất của các dòng, hạn bước hiện tại = hạn sớm nhất; số lỗi theo bước = lỗi tính thống kê (từ 20/11/2026).
   TỔNG HỢP: SL đặt / về / thiếu / đáp ứng; lỗi NCC / nội bộ / đã GT + tự khắc phục / chờ GT; tiền DK, ngày BH, ngày DK sớm nhất, duyệt mua, người đặt · kho.
   Tấm "đơn đặt" lưu ngày DK: còn chỗ trong SL đặt → thêm 1 đợt (`POST /plans`); đã lên đủ SL → lùi ngày = sửa đợt đang giữ ngày DK hiện tại (`PATCH /plans/:id`, SL đợt cắt theo phần còn được lên). Mọi hộp thoại hiện dạng tấm trượt.
 - **Khung giao diện (v0.177, giống demo đã duyệt)**: menu = đúng menu demo — Tổng quan (Tổng quan, Điều hành, Báo cáo đặt LK: 3 báo cáo);

@@ -4,6 +4,15 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 17/12/2026 — v0.210: Tiến trình PO — G1–G3 ghi rõ kết quả duyệt thay chữ "Xong"
+
+- Yêu cầu (nguyên văn): "trạng xong ở đây là đồng ý hay từ chối?" (ảnh MH-000133 đang G3, G1/G2 hiện "Xong —") → "Sửa luôn".
+- Nguyên nhân: cột trạng thái chỉ dựa vào thứ tự giai đoạn ("Xong") và ngày lấy từ dữ liệu hàng về — PO chưa ban hành nên trống ngày, không biết đồng ý hay từ chối.
+- Đã làm (`TrangPo.tsx`, luồng ngang + danh sách "Xem chi tiết"): lấy lần trình hiện tại (`submissions` + `approvals`):
+  G1 "✓ Đã gửi trình" + giờ + người gửi; PO về nháp / bị trả do có người "Yêu cầu sửa" / "Từ chối" → "✕ Bị yêu cầu sửa / Bị trả lại" + giờ + người;
+  G2 "✓ Đạt" (mọi người thẩm định đạt) / "Đang xử lý · x/y đạt" / "Bỏ qua thẩm định"; G3 "✓ Đã duyệt" + giờ + người duyệt. G4–G8 giữ như cũ.
+- Kiểm thử local: PO #13 (G1 Đã gửi trình, G2 Đạt + giờ + người), #11 (Bỏ qua thẩm định), #4 (Bị yêu cầu sửa); typecheck.
+
 ## 17/12/2026 — v0.209: Việc của tôi — thêm cột "SL còn thiếu" (cả file Excel)
 
 - Yêu cầu (nguyên văn, kèm ảnh màn Việc của tôi): "Thêm cột SL còn thiếu (chưa giao) cho phép tải excel về có thêm cột đó".

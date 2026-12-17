@@ -1161,3 +1161,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 
 - `frontend/src/pages/ViecCuaToiDemo.tsx`: trường `thieu` = `so_luong_con_thieu` (đã có trong mỗi phần tử `/api/viec-cua-toi` vì Viec = DongTheoDoi + han); cột `{ k: "thieu", t: "num", v }`.
   Excel: `BangDemo` (xuat theo cot có t/v) + nút đáy `exportRowsToXlsx(rows, cot…)` → tự có cột. Không đổi backend.
+
+## 17/12/2026 — v0.210: Tiến trình PO — kết quả duyệt G1–G3
+
+- `TrangPo` `ketQuaDuyet(k)`: từ `d.submissions` (lần trình `eo.current_submission_id`) + `d.approvals` cùng lần trình. G1: PO DRAFT/REJECTED có phiếu REJECTED/REQUEST_UPDATE → đỏ "Bị trả lại / Bị yêu cầu sửa";
+  còn lại "Đã gửi trình" (`submitted_at`, `submitted_by`). G2 (REVIEW) / G3 (FINAL): tất cả APPROVED → "Đạt" / "Đã duyệt" (giờ = action_at muộn nhất); một phần → "Đang xử lý · x/y đạt";
+  `skip_review` hoặc toàn SKIPPED → "Bỏ qua thẩm định". Dùng cho tooltip + ngày luồng ngang và cột trạng thái / người trong danh sách xổ.
