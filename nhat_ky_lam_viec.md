@@ -15,6 +15,7 @@
   Bỏ `nowrap` cột trạng thái (v0.210) vì đè lên tên người.
 - Kiểm tra thêm "PO đã ban hành vẫn ghi Đang ở G3" (PO thử #13): KHÔNG phải lỗi — PO có dòng thêm sau ban hành đang chờ duyệt dòng, giai đoạn PO = dòng chậm nhất.
 - Kiểm thử local: PO thử #2 bấm Từ chối thẩm định → sang G3, G2 đỏ ✕ "Từ chối 17/12 21:24" + ý kiến, khung đỏ cảnh báo; typecheck.
+- **Đã lên bản thật** 17/12/2026 · v0.211 · version 864015b5 · commit 33acc5c.
 
 ## 17/12/2026 — v0.210: Tiến trình PO — G1–G3 ghi rõ kết quả duyệt thay chữ "Xong"
 
