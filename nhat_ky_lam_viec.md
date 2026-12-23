@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 23/12/2026 — BRD bản 1: Báo cáo tỷ lệ đáp ứng theo đối tác (chờ duyệt, chưa sửa code)
+
+- Yêu cầu (nguyên văn): "bổ sung thêm báo cáo tỷ lệ % đáp ứng theo đối tác (tương tự theo tuần nhưng là theo đối tác ) cho phép chọn tuần, tháng... cần xem... phân tích lập kế hoạch rồi tạo BRD để xin".
+- Mã việc: chưa có mã MAY.
+- Đã làm: đối chiếu cách tính của báo cáo Tiến độ tuần (có thể vượt 100% vì hàng bù tuần trước cộng vào tuần này) với cách trừ dần theo đợt hẹn (`lib/keHoachVe.ts`); đề xuất dùng cách sau.
+  BRD: `thiet-ke/dap-ung-doi-tac.html` (dựng từ `.spec.py`). Kho công khai nên bản trong repo dùng số và tên đối tác minh hoạ; bản số thật lưu trên máy, ngoài repo.
+- Còn dở: khai báo trên Mây, Giám đốc chốt 5 câu ở cuối BRD, sau đó mới làm.
+
 ## 23/12/2026 — v0.213: Tự đồng bộ phiếu nhập từ hệ thống kho + nút Đồng bộ ngay
 
 - Mã việc: `3TTA-261213-219755` (tiếp v0.212).
