@@ -1173,3 +1173,10 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Luật (WORKFLOW_SPEC §4, B6, giữ nguyên): REVIEW `REJECTED` vẫn mở FINAL (`approvals.ts` nhánh REVIEW, cùng đường với approve). Chỉ sửa hiển thị.
 - `gd/Khoi.tsx` `MocLuong.tc?: string` → class `st tc` (CSS `bo-sung.css` chấm đỏ ✕), nhãn `tg late` = tc. `TrangPo.ketQuaDuyet` trả `tc` + `yk` (ý kiến từng người từ chối)
   khi có phiếu REJECTED ở REVIEW/FINAL; khung `role="alert"` khi `WAITING_FINAL_APPROVAL` và G2 có từ chối.
+
+## 23/12/2026 — v0.212: Phiếu nhập AMIS từ API hệ thống kho (3TTA-261213-219755)
+
+- `lib/amisNguon.ts`: `taiPhieuNhap` (phân trang 1.000, 409 → tải lại 1 lần, lỗi → `LoiNguonKho`), `phanLoaiDongApi` (hàm thuần: `nhap` / `can_xem`), `sangMisaRow` (về khoá cột MISA).
+- `GET /api/amis/nguon-kho?tu=&den=` (quyền `canImportAmis`, mặc định 45 ngày, CHỈ ĐỌC). Ghi vẫn qua `POST /amis/import`; `nguon: "API_KHO"` + `SYNC` → 400 `NGUON_KHONG_DONG_BO`.
+- Đặc điểm API: không báo chứng từ bị xoá / sửa; đổi mã PO thì còn cả 2 bản (bản mới có `capNhatLuc` lớn hơn); dòng giống hệt nhau bị gộp.
+- Vars `KHO_API_BASE_URL`; secret `KHO_API_KEY` (đặt bằng `dat-khoa muahang KHO_API_KEY`). API còn có tồn kho công ty / KTV — chưa dùng.

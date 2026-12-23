@@ -5,3 +5,6 @@ GOOGLE_REDIRECT_URI=http://localhost:8790/api/auth/callback
 FRONTEND_URL=http://localhost:8790
 BOOTSTRAP_ADMIN_EMAIL=smarttrade.vp@gmail.com
 LOCAL_DEV_BYPASS_AUTH=true
+
+# API phieu nhap cua App 3T Ton Kho (lib/amisNguon.ts)
+KHO_API_KEY=

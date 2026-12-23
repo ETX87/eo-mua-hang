@@ -73,6 +73,10 @@ function NhapAmis() {
   const [rows, setRows] = useState<any[] | null>(null);
   const [docInfo, setDocInfo] = useState<{ dongTieuDe: number; nhanDang: "mau" | "so_chi_tiet"; thieuCot: string[] } | null>(null);
   const [filename, setFilename] = useState("");
+  // v0.212: nguon phieu nhap = App 3T Ton Kho (API) thay cho file; null = dang dung file
+  const [nguon, setNguon] = useState<any>(null);
+  const [dangLay, setDangLay] = useState(false);
+  const [loiNguon, setLoiNguon] = useState("");
   const [result, setResult] = useState<any>(null);
   const [busy, setBusy] = useState(false);
   const [mode, setMode] = useState<"APPEND" | "SYNC">("APPEND");
@@ -124,7 +128,7 @@ function NhapAmis() {
   const refreshAll = () => { batches.refetch(); unmatched.refetch(); receipts.refetch(); tomtat.refetch(); };
 
   const onFile = (f: File) => {
-    setFilename(f.name); setResult(null); setCheck(null); setErr(""); setKyTu(""); setKyDen("");
+    setNguon(null); setLoiNguon(""); setFilename(f.name); setResult(null); setCheck(null); setErr(""); setKyTu(""); setKyDen("");
     const reader = new FileReader();
     reader.onload = (e) => {
       // dateNF: o ngay Excel -> 'YYYY-MM-DD' (mac dinh SheetJS ra 'm/d/yy' -> lech khoa chong trung / ky)
@@ -136,6 +140,17 @@ function NhapAmis() {
       setRows(kq.rows);
     };
     reader.readAsBinaryString(f);
+  };
+
+  const layTuKho = async () => {
+    setDangLay(true); setLoiNguon("");
+    try {
+      const res = await api.get<any>("/amis/nguon-kho");
+      setResult(null); setCheck(null); setErr(""); setKyTu(""); setKyDen(""); setMode("APPEND"); setDocInfo(null);
+      setFilename(`Hệ thống kho ${ngay(res.tu)} – ${ngay(res.den)}`); setNguon(res); setRows(res.rows);
+    } catch (e: any) {
+      setLoiNguon(e?.body?.thong_bao ?? "Không lấy được dữ liệu từ hệ thống kho. Thử lại sau hoặc tải file.");
+    } finally { setDangLay(false); }
   };
 
   // kiem tra truoc voi he thong ngay khi chon file: dong nao Moi / Da co (trung lan import truoc) / Khoi phuc / Bo qua
@@ -161,7 +176,7 @@ function NhapAmis() {
   const boQua = (rows?.length ?? 0) - seNhap;
 
   const payload = (dry: boolean) => ({
-    filename, rows, mode, dry_run: dry,
+    filename, rows, mode, dry_run: dry, nguon: nguon ? "API_KHO" : undefined,
     ky_tu: kyTu || undefined, ky_den: kyDen || undefined, kho: khoAll ? null : undefined, ly_do: lyDo.trim() || undefined,
   });
   // Dong bo lai ky: kiem tra truoc (them moi / khoi phuc / se huy) roi moi cho xac nhan
@@ -214,32 +229,44 @@ function NhapAmis() {
     ...COLS.map((c) => ({ key: c, header: c, align: /Số lượng/.test(c) ? "right" as const : undefined, render: (r: any) => /Ngày/.test(c) ? ngay(r[c]) : String(r[c] ?? "") })),
   ];
   const receiptCols: Col<any>[] = cotChungTuAmis();
+  const canXemCols: Col<any>[] = [
+    { key: "ly_do", header: "Lý do", render: (r) => <span className="badge final">{r.ly_do}</span> },
+    { key: "doc_no", header: "Số chứng từ", render: (r) => r.doc_no },
+    { key: "doc_date", header: "Ngày CT", render: (r) => ngay(r.doc_date) },
+    { key: "approval_code_raw", header: "Mã phê duyệt", render: (r) => r.approval_code_raw },
+    { key: "part_code", header: "Mã hàng", render: (r) => r.part_code },
+    { key: "part_name", header: "Tên hàng", render: (r) => r.part_name },
+    { key: "warehouse_name", header: "Kho", render: (r) => r.warehouse_name },
+    { key: "qty_in", header: "SL nhập", align: "right", render: (r) => soLuong(r.qty_in) },
+  ];
 
   const scrollUpload = () => document.getElementById("amis-upload")?.scrollIntoView({ behavior: "smooth", block: "center" });
 
   // v0.176 (giai doan 4): luong 3 buoc + THANH VIEC GHIM DAY (nut chinh doi theo buoc)
   const buoc = result ? 3 : rows ? 2 : 1;
   const chonFile = () => fileRef.current?.click();
+  const nutLay = { label: dangLay ? "Đang lấy…" : "Lấy từ hệ thống kho ›", onClick: layTuKho, tat: dangLay };
+  const soMoi: number = pre ? pre.summary.them_moi + pre.summary.khoi_phuc : seNhap;
   const tv = buoc === 1
-    ? { b: "Bước 1 · Tải file", m: "Kéo file Excel MISA (Sổ chi tiết vật tư hàng hóa) hoặc file mẫu vào ô tải file", c: canEdit ? { label: "Chọn file ›", onClick: chonFile } : null }
+    ? { b: "Bước 1 · Lấy phiếu nhập", m: loiNguon ? <span style={{ color: "var(--danger-ink)" }}>{loiNguon}</span> : "Lấy phiếu nhập từ hệ thống kho, hoặc tải file Excel MISA", c: canEdit ? nutLay : null }
     : buoc === 2
-      ? { b: "Bước 2 · Xem trước & kiểm tra", m: err ? <span style={{ color: "var(--danger-ink)" }}>{err}</span> : `${filename} · ${soLuong(seNhap)} dòng sẽ nhập · ${soLuong(rows!.length - seNhap)} bỏ qua${mode === "SYNC" ? " · chế độ đồng bộ lại kỳ" : ""}`,
-        c: !canEdit ? null : mode === "APPEND" ? { label: busy ? "Đang nhập…" : "Nhập dữ liệu ›", onClick: doImport, tat: busy || seNhap === 0 }
+      ? { b: "Bước 2 · Xem trước & kiểm tra", m: err ? <span style={{ color: "var(--danger-ink)" }}>{err}</span> : `${filename} · ${soLuong(soMoi)} dòng ${pre ? "mới" : "sẽ nhập"} · ${soLuong(rows!.length - soMoi)} bỏ qua${nguon?.can_xem.length ? ` · ${soLuong(nguon.can_xem.length)} cần xem lại` : ""}${mode === "SYNC" ? " · chế độ đồng bộ lại kỳ" : ""}`,
+        c: !canEdit ? null : mode === "APPEND" ? { label: busy ? "Đang nhập…" : "Nhập dữ liệu ›", onClick: doImport, tat: busy || soMoi === 0 }
           : !check ? { label: busy ? "Đang kiểm tra…" : "Kiểm tra thay đổi ›", onClick: doCheck, tat: busy || seNhap === 0 }
           : { label: "Xác nhận đồng bộ ›", onClick: doImport, tat: busy } }
-      : { b: "Bước 3 · Đã ghi nhận", m: `Đã nhập xong ${filename} — hàng về đã khớp vào các dòng EO`, c: canEdit ? { label: "Nhập file khác ›", onClick: chonFile } : null };
+      : { b: "Bước 3 · Đã ghi nhận", m: `Đã nhập xong ${filename} — hàng về đã khớp vào các dòng EO`, c: canEdit ? nutLay : null };
   return (
     <div>
       <ThanhViec buoc={tv.b} vaiTro={canEdit ? "Kế toán" : "Chỉ xem"} moTa={tv.m} chinh={tv.c}
-        phu={[{ label: "↓ Tải file mẫu", onClick: taiFileMau }, ...(rows ? [{ label: "Chọn file khác", onClick: chonFile }] : [])]} />
+        phu={[{ label: "↓ Tải file mẫu", onClick: taiFileMau }, ...(canEdit ? [{ label: rows ? "Chọn file khác" : "Chọn file", onClick: chonFile }] : [])]} />
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="fhead"><h3>Các bước</h3></div>
         <div className="flow">
-          {["1 · Chọn file AMIS", "2 · Đối chiếu với EO", "3 · Ghi nhận hàng về"].map((l, i) => { const tt = i + 1 < buoc || buoc === 3 ? "done" : i + 1 === buoc ? "cur" : ""; return (
+          {["1 · Lấy phiếu nhập", "2 · Đối chiếu với EO", "3 · Ghi nhận hàng về"].map((l, i) => { const tt = i + 1 < buoc || buoc === 3 ? "done" : i + 1 === buoc ? "cur" : ""; return (
             <div key={l} className={`st ${tt}`}><div className="dot">{tt === "done" ? "✓" : i + 1}</div><div className="k">{i + 1}</div><div className="nm">{l}</div>
               <div className="dl">{i === 0 && filename ? filename : i === 1 && rows ? `${soLuong(seNhap)} chứng từ` : ""}</div></div>); })}
         </div>
-        <div className="fsum"><b>{["Bước 1 · Chọn file", "Bước 2 · Đối chiếu", "Bước 3 · Ghi nhận"][buoc - 1]}</b>{rows && <span>{soLuong(rows.length)} chứng từ</span>}</div>
+        <div className="fsum"><b>{["Bước 1 · Lấy phiếu nhập", "Bước 2 · Đối chiếu", "Bước 3 · Ghi nhận"][buoc - 1]}</b>{rows && <span>{soLuong(rows.length)} chứng từ</span>}</div>
       </div>
 
       {/* Tong quan doi chieu */}
@@ -267,9 +294,20 @@ function NhapAmis() {
       <Card style={{ marginBottom: 16 }} >
         <div id="amis-upload" />
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10 }}>
-          <strong style={{ fontSize: 14 }}>1. Tải file</strong>
+          <strong style={{ fontSize: 14 }}>1. Lấy phiếu nhập</strong>
           <button className="btn sm" onClick={taiFileMau}><I.download width={14} height={14} /> Tải file mẫu</button>
         </div>
+        {canEdit && (
+          <div style={{ marginTop: 10, background: "var(--panel-2)", borderRadius: 14, padding: 12, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
+            <div style={{ flex: 1, minWidth: 220 }}>
+              <div style={{ fontWeight: 600 }}>Lấy từ hệ thống kho</div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>Phiếu nhập 45 ngày gần nhất kế toán đã nạp ở App 3T Tồn Kho. Xem trước rồi mới nhập.</div>
+              {nguon && <div style={{ fontSize: 12.5, marginTop: 4 }}>Đã lấy <b>{soLuong(nguon.tong)}</b> dòng · dữ liệu đến {ngay(nguon.du_lieu_den?.ngayMoiNhat)}</div>}
+              {loiNguon && <div role="alert" style={{ fontSize: 12.5, marginTop: 4, color: "var(--danger-ink)" }}>{loiNguon}</div>}
+            </div>
+            <button className="btn" disabled={dangLay} onClick={layTuKho}>{dangLay ? "Đang lấy…" : "Lấy dữ liệu"}</button>
+          </div>
+        )}
         <div
           onClick={() => fileRef.current?.click()}
           onDragOver={(e) => e.preventDefault()}
@@ -283,7 +321,7 @@ function NhapAmis() {
             Sheet đầu tiên: <b>file mẫu</b> (dòng 1 là tiêu đề) hoặc báo cáo MISA <b>Sổ chi tiết vật tư hàng hóa</b> xuất thẳng — hệ thống tự tìm dòng tiêu đề, bỏ dòng "Tổng cộng".
             Bắt buộc: Tên kho · Mã hàng · Ngày chứng từ · Số chứng từ · Số lượng Nhập · Mã phê duyệt.
           </div>
-          {filename && <div style={{ marginTop: 8, fontSize: 12.5 }}>Đã chọn: <b>{filename}</b>
+          {filename && !nguon && <div style={{ marginTop: 8, fontSize: 12.5 }}>Đã chọn: <b>{filename}</b>
             {docInfo && <span className="muted"> · {docInfo.nhanDang === "so_chi_tiet" ? `nhận dạng: báo cáo MISA "Sổ chi tiết" (tiêu đề cột ở dòng ${docInfo.dongTieuDe})` : "nhận dạng: file mẫu"} · {soLuong(rows?.length ?? 0)} dòng dữ liệu</span>}</div>}
           {docInfo && docInfo.thieuCot.length > 0 && (
             <div style={{ marginTop: 6, fontSize: 12.5, color: "var(--danger-ink)", background: "#fff2f1", borderRadius: 10, padding: "6px 10px" }}>
@@ -300,13 +338,14 @@ function NhapAmis() {
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
             <strong style={{ fontSize: 14 }}>2. Xem trước &amp; kiểm tra</strong>
             {canEdit && (mode === "APPEND"
-              ? <button className="btn primary" disabled={busy || seNhap === 0} onClick={doImport}>{busy ? "Đang nhập…" : "Nhập dữ liệu"}</button>
+              ? <button className="btn primary" disabled={busy || soMoi === 0} onClick={doImport}>{busy ? "Đang nhập…" : "Nhập dữ liệu"}</button>
               : <div style={{ display: "flex", gap: 8 }}>
                   <button className="btn" disabled={busy || seNhap === 0} onClick={doCheck}>{busy ? "Đang kiểm tra…" : "Kiểm tra thay đổi"}</button>
                   <button className="btn primary" disabled={busy || !check} onClick={doImport}>Xác nhận đồng bộ</button>
                 </div>)}
           </div>
-          {canEdit && (
+          {nguon && err && <div role="alert" style={{ color: "var(--danger-ink)", marginBottom: 10 }}>{err}</div>}
+          {canEdit && !nguon && (
             <div style={{ background: "var(--panel-2)", borderRadius: 14, padding: 12, marginBottom: 12, fontSize: 13 }}>
               <div style={{ display: "flex", gap: 18, flexWrap: "wrap" }}>
                 <label style={{ display: "flex", gap: 6, alignItems: "center" }}>
@@ -368,10 +407,18 @@ function NhapAmis() {
               Bỏ qua: {Object.entries(pre.summary.ly_do_bo).map(([k, v]) => `${k} (${soLuong(v as number)})`).join(" · ")}
             </div>
           )}
-          <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
+          {nguon?.can_xem.length > 0 && (
+            <div style={{ marginBottom: 14 }}>
+              <strong style={{ fontSize: 13.5 }}>Cần xem lại — không nhập ({soLuong(nguon.can_xem.length)})</strong>
+              <div className="muted" style={{ fontSize: 12, margin: "2px 0 8px" }}>Các dòng này khác với dữ liệu trong app. Đối chiếu với AMIS; nếu app sai thì hủy dòng cũ ở phần tra cứu rồi lấy lại dữ liệu.</div>
+              <DataTable cols={canXemCols} rows={nguon.can_xem} keyOf={(_r, i) => i} pageSize={PAGE_SIZE} />
+            </div>
+          )}
+          {nguon?.sua_ma_po > 0 && <div className="muted" style={{ fontSize: 12.5, marginBottom: 8 }}>{soLuong(nguon.sua_ma_po)} dòng gõ mã PO "3TD0" (số 0) đã được đọc là "3TDO".</div>}
+          {!nguon && <div className="muted" style={{ fontSize: 12, marginBottom: 8 }}>
             File tải lại chồng lấn kỳ cũ không sao: mỗi dòng có ID tự sinh từ Số CT + Kho + Mã hàng + SL nhập + Ngày CT + Mã phê duyệt,
             dòng đã nhập trước đó tự bỏ qua. Chứng từ đã <b>sửa</b> trên MISA (đổi SL / ngày / mã…) là ID mới — dùng "Đồng bộ lại kỳ" để hủy dòng cũ.
-          </div>
+          </div>}
           <DataTable cols={previewCols} rows={rows.map((r, i) => ({ ...r, __i: i }))} keyOf={(_r, i) => i} pageSize={PAGE_SIZE} />
         </Card>
       )}

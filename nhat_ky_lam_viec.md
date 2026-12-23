@@ -4,6 +4,18 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 23/12/2026 — v0.212: Nhập AMIS lấy phiếu nhập từ hệ thống kho (API) thay vì tải file
+
+- Mã việc: `3TTA-261213-219755` (yêu cầu có từ trước khi dùng mã MAY).
+- Yêu cầu (nguyên văn): "kiểm tra dữ liệu amis hiện tại sẽ load từ hệ thống này về => phân tích" → "đây là cập nhật theo yêu cầu cũ từ Ms Hoa, ko phải tính năng mới cần bổ sung".
+- Đối chiếu API ↔ bản thật (chỉ đọc, ngày CT 07/11–22/12): khớp 967 dòng; app thiếu 104 dòng (SL 5.403) từ 11/12; API giữ cả bản cũ khi chứng từ đổi mã PO,
+  gộp 2 dòng giống hệt nhau, thiếu một số chứng từ (vd ngày 20/11) → API chỉ dùng để THÊM, không dùng đồng bộ lại kỳ.
+- Đã làm (5W1H): **Who** kế toán / Admin · **When** hằng ngày, thay bước tải file · **Where** AMIS › Nhập & đối chiếu · **What** lấy phiếu 45 ngày gần nhất, tách dòng "Cần xem lại" ·
+  **Why** file hơn 20.000 dòng, bỏ sót ngày thì PO báo thiếu oan · **How** "Lấy từ hệ thống kho" → xem trước → "Nhập dữ liệu". Tải file vẫn dùng được.
+- Kiểm thử: dữ liệu API thật + D1 thật (chỉ đọc) ra 104 dòng mới, 15 dòng cần xem lại; local: ghi 3 dòng, nhập lại = trùng 3, hủy lô → không tự khôi phục; không phải kế toán → 403;
+  SYNC với nguồn này → 400; khoá sai / thiếu khoá có câu báo; 375px không tràn. Typecheck.
+- Việc còn dở: bên hệ thống kho sửa 3 lỗi dữ liệu nêu trên; kế toán bấm nhập 104 dòng và đối chiếu các dòng lệch SL.
+
 ## 17/12/2026 — v0.211: Tiến trình PO — thẩm định "Từ chối" hiện đỏ + cảnh báo cho người duyệt mua
 
 - Yêu cầu (nguyên văn): "nhân viên báo họ ấn từ chối chứ không phải duyệt, kiểm tra xem?" (PO MH-000133).

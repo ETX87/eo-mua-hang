@@ -37,6 +37,8 @@
     // Nguon danh ba "ETX nhan su" (lib/etxNhanSu.ts) - Google Cloud Function, khong nhay cam.
     "ETX_HR_BASE_URL": "https://asia-southeast1-etx-nhan-su.cloudfunctions.net",
     "DVBH_BASE_URL": "https://dvbh.dichvu3t.workers.dev",
+    // v0.212 phieu nhap AMIS lay tu App 3T Ton Kho (lib/amisNguon.ts); khoa KHO_API_KEY dat qua "wrangler secret put".
+    "KHO_API_BASE_URL": "https://du-lieu-kho-ktv.web.app/api/doi-tac/v1",
     // v0.105 Web Push (lib/webPush.ts) - public key khong nhay cam; VAPID_SERVER_PRIVATE_KEY dat qua "wrangler secret put".
     "VAPID_SUBJECT": "mailto:smarttrade.vp@gmail.com",
     "VAPID_SERVER_PUBLIC_KEY": "BPPLIZDrbV-1y0yyXPy5J4Us_gv7ypqhjfYYLcrm7ttIzSdmHEAd8CApl7pFu9_-vdvS6v9Q98tU0B0RjsZYFdA"

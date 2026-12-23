@@ -32,6 +32,9 @@ export interface Env {
   VAPID_SERVER_PRIVATE_KEY?: string;
   /** v0.116 Cong nhiem vu eOffice (lib/congNhiemVu.ts) - khoa app "mua-hang", "wrangler secret put TASK_FEED_KEY"; thieu -> khong gui, khong loi. */
   TASK_FEED_KEY?: string;
+  /** v0.212 API phieu nhap cua App 3T Ton Kho (lib/amisNguon.ts): base o vars, khoa "wrangler secret put KHO_API_KEY". */
+  KHO_API_BASE_URL?: string;
+  KHO_API_KEY?: string;
 }
 
 export type VaiTro = "Admin" | "KH cung ung" | "Ke toan" | "Kho" | "Theo doi tien do" | "View";
