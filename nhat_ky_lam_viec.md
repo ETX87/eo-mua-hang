@@ -13,6 +13,7 @@
   **How** để tự chạy, hoặc bấm "Đồng bộ ngay"; "Xem trước" để xem dòng cần xem lại. Nhập nhầm thì hủy lô như cũ (dòng đã hủy không tự nhập lại).
 - Lời nhắc "Chưa nhập AMIS hôm nay" không hiện khi đã đồng bộ xong trong ngày, kể cả khi không có dòng mới.
 - Kiểm thử local: lịch nhập 406 dòng; chạy lại cùng ngày thì dừng; cùng phiên bản không tải lại; khoá sai → ghi lỗi, không đánh dấu xong; bấm tay 0 dòng mới không tạo lô rỗng. Typecheck, build.
+- **Đã lên bản thật** 23/12/2026 · v0.213 · version b2801f43 · commit 652f9a3. Lượt tự động đầu tiên 11:30: lô #70 thêm 104 dòng (96 khớp dòng PO, 4 có PO nhưng không có dòng, 4 không có PO), 15 dòng cần xem lại, không lỗi.
 
 ## 23/12/2026 — v0.212: Nhập AMIS lấy phiếu nhập từ hệ thống kho (API) thay vì tải file
 
