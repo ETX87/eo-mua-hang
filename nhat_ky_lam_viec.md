@@ -14,6 +14,7 @@
   **Why** file hơn 20.000 dòng, bỏ sót ngày thì PO báo thiếu oan · **How** "Lấy từ hệ thống kho" → xem trước → "Nhập dữ liệu". Tải file vẫn dùng được.
 - Kiểm thử: dữ liệu API thật + D1 thật (chỉ đọc) ra 104 dòng mới, 15 dòng cần xem lại; local: ghi 3 dòng, nhập lại = trùng 3, hủy lô → không tự khôi phục; không phải kế toán → 403;
   SYNC với nguồn này → 400; khoá sai / thiếu khoá có câu báo; 375px không tràn. Typecheck.
+- **Đã lên bản thật** 23/12/2026 · v0.212 · version 23bd9b88 · commit 68eeb98 (khoá đặt bằng `dat-khoa`). Chưa thử nút lấy dữ liệu trên bản thật (cần đăng nhập kế toán).
 - Việc còn dở: bên hệ thống kho sửa 3 lỗi dữ liệu nêu trên; kế toán bấm nhập 104 dòng và đối chiếu các dòng lệch SL.
 
 ## 17/12/2026 — v0.211: Tiến trình PO — thẩm định "Từ chối" hiện đỏ + cảnh báo cho người duyệt mua
