@@ -76,7 +76,9 @@ Admin gán **vai trò duyệt** cho từng người ở Cài đặt › Người
 ## 5. Đối chiếu AMIS
 
 - Kế toán nhập file phiếu nhập kho AMIS; dòng khớp EO theo mã phê duyệt + mã LK (cả mã gốc lẫn mã thay thế).
-- **Nguồn phiếu nhập (v0.212)**: "Lấy từ hệ thống kho" (API App 3T Tồn Kho, phiếu 45 ngày gần nhất) hoặc tải file. Cả hai qua xem trước rồi kế toán mới bấm nhập.
+- **Nguồn phiếu nhập (v0.213)**: tự đồng bộ từ hệ thống kho (API App 3T Tồn Kho, phiếu 45 ngày gần nhất), nút "Đồng bộ ngay", hoặc tải file (có xem trước).
+  Tự đồng bộ: 30 phút kiểm 1 lần; có phiên bản mới thì lấy và nhập; bản kế toán nạp TRONG NGÀY đã lấy xong → dừng đến hôm sau (nạp thêm sau đó: bấm tay, hoặc hôm sau tự lấy).
+  Lỗi thì ghi lại và thử tiếp ở lượt sau. Người ghi trong nhật ký = Hệ thống.
   Dòng từ API bị tách sang "Cần xem lại", không nhập, khi: chứng từ đã đổi sang mã PO khác (bản cũ), dòng đã hủy trong app, hoặc app đang ghi khác SL / mã PO / ngày.
   Mã PO gõ `3TD0-` (số 0) đọc là `3TDO-`. Nguồn API không được dùng "Đồng bộ lại kỳ" vì API thiếu một số dòng so với AMIS.
 - Chống trùng bằng khoá dòng (`khoa_trung`: số CT | kho | mã hàng | SL | ngày CT | mã phê duyệt) vì MISA không có ID dòng.

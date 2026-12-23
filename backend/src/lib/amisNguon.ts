@@ -92,3 +92,15 @@ export async function taiPhieuNhap(env: Env, tu: string, den: string): Promise<{
   }
   throw new LoiNguonKho("DU_LIEU_DANG_DOI", "Kế toán đang nạp dữ liệu bên hệ thống kho. Thử lại sau ít phút.");
 }
+
+/** Phien ban phieu nhap moi nhat ben he thong kho (1 luot goi nhe, de biet co can tai lai khong). */
+export async function tinhTrangNhap(env: Env): Promise<{ phienBan: string; napLuc: string }> {
+  if (!env.KHO_API_KEY || !env.KHO_API_BASE_URL) throw new LoiNguonKho("CHUA_CAU_HINH", "Chưa cấu hình khóa kết nối hệ thống kho.");
+  let r: Response;
+  try {
+    r = await fetch(`${env.KHO_API_BASE_URL}/tinh-trang`, { headers: { "X-Api-Key": env.KHO_API_KEY }, signal: AbortSignal.timeout(20000) });
+  } catch { throw new LoiNguonKho("KHONG_KET_NOI", "Không kết nối được hệ thống kho."); }
+  const j = (await r.json().catch(() => null)) as any;
+  if (!r.ok || !j?.ok || !j.nhapHang?.napLuc) throw new LoiNguonKho(j?.loi ?? `HTTP_${r.status}`, j?.thongBao ?? "Hệ thống kho trả lỗi.");
+  return { phienBan: j.nhapHang.phienBan, napLuc: j.nhapHang.napLuc };
+}

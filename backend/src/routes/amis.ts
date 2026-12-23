@@ -7,7 +7,7 @@ import { eventStmt } from "../lib/audit";
 import { sha256Hex } from "../lib/sha";
 import { recomputeMatch } from "../lib/amisMatch";
 import { canImportAmis } from "../lib/eoAccess";
-import { LoiNguonKho, NGUON_KHO, chuanMaPo, phanLoaiDongApi, sangMisaRow, taiPhieuNhap, type DongApp } from "../lib/amisNguon";
+import { LoiNguonKho, NGUON_KHO, chuanMaPo, phanLoaiDongApi, sangMisaRow, taiPhieuNhap, tinhTrangNhap, type DongApp } from "../lib/amisNguon";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -64,28 +64,32 @@ const khoaTrung = (docNo: string, wh: string, part: string, qty: number, docDate
 
 // ------------------------------------------------------------------ GET /nguon-kho?tu=&den=
 // v0.212: phieu nhap tu App 3T Ton Kho (thay buoc tai file). CHI DOC - tra dong cho buoc xem truoc; ghi van qua POST /import.
+async function layNguonKho(env: Env, tuNgay?: string, denNgay?: string) {
+  const homNay = nowVN().slice(0, 10);
+  const tu = tuNgay || new Date(Date.parse(homNay) - 45 * 86400_000).toISOString().slice(0, 10);
+  const den = denNgay || homNay;
+  if (!dOnly(tu) || !dOnly(den) || tu > den) throw new LoiNguonKho("BAD_PERIOD", "Kỳ không hợp lệ (từ ngày phải ≤ đến ngày).");
+  const { dong, duLieuDen } = await taiPhieuNhap(env, tu, den);
+  const soCt = [...new Set(dong.map((x) => x.soCt))];
+  const dsApp: DongApp[] = [];
+  for (let i = 0; i < soCt.length; i += CHUNK) {
+    const rs = await env.DB.prepare(
+      `SELECT doc_no, warehouse_name, part_code, qty_in, doc_date, approval_code_raw, voided_at
+       FROM amis_receipt WHERE doc_no IN (SELECT value FROM json_each(?))`,
+    ).bind(JSON.stringify(soCt.slice(i, i + CHUNK))).all<DongApp>();
+    dsApp.push(...rs.results);
+  }
+  const { nhap, can_xem } = phanLoaiDongApi(dong, dsApp);
+  return { tu, den, du_lieu_den: duLieuDen, tong: dong.length, sua_ma_po: dong.filter((x) => chuanMaPo(x.soDonHang) !== String(x.soDonHang ?? "").trim()).length,
+    rows: nhap.map(sangMisaRow), can_xem };
+}
+
 app.get("/nguon-kho", async (c) => {
   if (!canImportAmis(c.get("user"))) return c.json({ error: "FORBIDDEN" }, 403);
-  const homNay = nowVN().slice(0, 10);
-  const tu = c.req.query("tu") || new Date(Date.parse(homNay) - 45 * 86400_000).toISOString().slice(0, 10);
-  const den = c.req.query("den") || homNay;
-  if (!dOnly(tu) || !dOnly(den) || tu > den) return c.json({ error: "BAD_PERIOD", thong_bao: "Kỳ không hợp lệ (từ ngày phải ≤ đến ngày)." }, 400);
   try {
-    const { dong, duLieuDen } = await taiPhieuNhap(c.env, tu, den);
-    const soCt = [...new Set(dong.map((x) => x.soCt))];
-    const dsApp: DongApp[] = [];
-    for (let i = 0; i < soCt.length; i += CHUNK) {
-      const rs = await c.env.DB.prepare(
-        `SELECT doc_no, warehouse_name, part_code, qty_in, doc_date, approval_code_raw, voided_at
-         FROM amis_receipt WHERE doc_no IN (SELECT value FROM json_each(?))`,
-      ).bind(JSON.stringify(soCt.slice(i, i + CHUNK))).all<DongApp>();
-      dsApp.push(...rs.results);
-    }
-    const { nhap, can_xem } = phanLoaiDongApi(dong, dsApp);
-    return c.json({ tu, den, du_lieu_den: duLieuDen, tong: dong.length, sua_ma_po: dong.filter((x) => chuanMaPo(x.soDonHang) !== String(x.soDonHang ?? "").trim()).length,
-      rows: nhap.map(sangMisaRow), can_xem });
+    return c.json(await layNguonKho(c.env, c.req.query("tu"), c.req.query("den")));
   } catch (e) {
-    if (e instanceof LoiNguonKho) return c.json({ error: e.ma, thong_bao: e.thongBao }, 502);
+    if (e instanceof LoiNguonKho) return c.json({ error: e.ma, thong_bao: e.thongBao }, e.ma === "BAD_PERIOD" ? 400 : 502);
     throw e;
   }
 });
@@ -100,18 +104,16 @@ app.get("/nguon-kho", async (c) => {
 const CHUNK = 400;
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-app.post("/import", async (c) => {
-  if (!canImportAmis(c.get("user"))) return c.json({ error: "FORBIDDEN" }, 403);
-  const body = (await c.req.json()) as {
+interface ThanNhap {
     filename?: string; file_hash?: string; rows: MisaRow[];
     nguon?: string; mode?: string; dry_run?: boolean; ky_tu?: string; ky_den?: string; kho?: string[] | null; ly_do?: string;
-  };
-  if (!Array.isArray(body.rows) || body.rows.length === 0) return c.json({ error: "NO_ROWS" }, 400);
+}
+/** Nhap phieu AMIS - dung chung cho POST /import va dong bo tu he thong kho. eventEmail = null -> nhat ky ghi "He thong". */
+async function nhapPhieu(db: Env["DB"], body: ThanNhap, email: string, eventEmail: string | null = email): Promise<{ ma: 200 | 400; kq: any }> {
+  if (!Array.isArray(body.rows) || body.rows.length === 0) return { ma: 400, kq: { error: "NO_ROWS" } };
   const mode = body.mode === "SYNC" ? "SYNC" : "APPEND";
   // API kho thieu mot so dong so voi AMIS -> dong bo lai ky se huy nham dong dung
-  if (mode === "SYNC" && body.nguon === NGUON_KHO) return c.json({ error: "NGUON_KHONG_DONG_BO" }, 400);
-  const db = c.env.DB;
-  const email = c.get("user").email;
+  if (mode === "SYNC" && body.nguon === NGUON_KHO) return { ma: 400, kq: { error: "NGUON_KHONG_DONG_BO" } };
 
   const whRows = await db.prepare("SELECT ten_kho FROM settings_warehouse WHERE active = 1").all<{ ten_kho: string }>();
   const validWh = new Set(whRows.results.map((r) => r.ten_kho));
@@ -169,7 +171,7 @@ app.post("/import", async (c) => {
     const dates = valid.map((v) => v.docDate).filter((d) => ISO.test(d)).sort();
     kyTu = body.ky_tu && ISO.test(body.ky_tu) ? body.ky_tu : dates[0] ?? null;
     kyDen = body.ky_den && ISO.test(body.ky_den) ? body.ky_den : dates[dates.length - 1] ?? null;
-    if (!kyTu || !kyDen || kyTu > kyDen) return c.json({ error: "BAD_PERIOD" }, 400);
+    if (!kyTu || !kyDen || kyTu > kyDen) return { ma: 400, kq: { error: "BAD_PERIOD" } };
     khoScope = body.kho === null ? null : Array.isArray(body.kho) && body.kho.length ? body.kho : [...new Set(valid.map((v) => v.whName))];
     const live = await db.prepare(
       `SELECT id, khoa_trung, doc_no, doc_date, warehouse_name, part_code, part_name, qty_in, approval_code_raw, match_status
@@ -185,9 +187,9 @@ app.post("/import", async (c) => {
     khoi_phuc: restore.length, ly_do_bo: lyDoBo, se_huy: toVoid.length, ky_tu: kyTu, ky_den: kyDen, kho: khoScope,
   };
   if (body.dry_run) {
-    return c.json({ dry_run: true, summary, dong, huy: toVoid.slice(0, 1000).map(({ khoa_trung, ...r }) => r) });
+    return { ma: 200, kq: { dry_run: true, summary, dong, huy: toVoid.slice(0, 1000).map(({ khoa_trung, ...r }) => r) } };
   }
-  if (mode === "SYNC" && !body.ly_do?.trim()) return c.json({ error: "REASON_REQUIRED" }, 400);
+  if (mode === "SYNC" && !body.ly_do?.trim()) return { ma: 400, kq: { error: "REASON_REQUIRED" } };
 
   // ---- 4. ghi
   const now = nowVN();
@@ -244,12 +246,72 @@ app.post("/import", async (c) => {
   await db.batch([
     db.prepare("UPDATE amis_import_batch SET inserted_count = ?, duplicate_count = ?, error_count = ?, voided_count = ?, restored_count = ? WHERE id = ?")
       .bind(inserted, dup, skipped, voidIds.length, restoreIds.length, batchId),
-    eventStmt(db, { entity_type: "amis_import_batch", entity_id: batchId, eo_id: null, event_type: mode === "SYNC" ? "SYNC_AMIS" : "IMPORT_AMIS", user_email: email, at: now,
+    eventStmt(db, { entity_type: "amis_import_batch", entity_id: batchId, eo_id: null, event_type: mode === "SYNC" ? "SYNC_AMIS" : "IMPORT_AMIS", user_email: eventEmail, at: now,
       metadata: { filename: body.filename, rows: body.rows.length, inserted, dup, skipped, restored: restoreIds.length, voided: voidIds.length, ky_tu: kyTu, ky_den: kyDen, kho: khoScope, ly_do: body.ly_do ?? null } }),
   ]);
   await bumpVersions(db, ["amis"]);
 
-  return c.json({ batch_id: batchId, rows: body.rows.length, inserted, duplicate: dup, skipped, restored: restoreIds.length, voided: voidIds.length, summary });
+  return { ma: 200, kq: { batch_id: batchId, rows: body.rows.length, inserted, duplicate: dup, skipped, restored: restoreIds.length, voided: voidIds.length, summary } };
+}
+
+app.post("/import", async (c) => {
+  if (!canImportAmis(c.get("user"))) return c.json({ error: "FORBIDDEN" }, 403);
+  const { ma, kq } = await nhapPhieu(c.env.DB, (await c.req.json()) as ThanNhap, c.get("user").email);
+  return c.json(kq, ma);
+});
+
+// ------------------------------------------------------------------ dong bo tu he thong kho (v0.213)
+// Tu dong: cron 30 phut / lan. Co phien ban moi -> lay + nhap; ban nap TRONG HOM NAY da ve -> dung den ngay mai.
+// Thu cong: POST /dong-bo, lay ngay khong can cho. Trang thai o app_settings.
+const KHOA_TT = "amis_dong_bo";
+interface TrangThaiDongBo { phien_ban?: string; nap_luc?: string; xong_ngay?: string; luc_kiem?: string; luc_lay?: string; them_moi?: number; can_xem?: number; kieu?: "tu_dong" | "thu_cong"; loi?: string | null }
+
+async function docTrangThai(db: Env["DB"]): Promise<TrangThaiDongBo> {
+  const r = await db.prepare("SELECT value FROM app_settings WHERE key = ?").bind(KHOA_TT).first<{ value: string }>();
+  try { return r ? JSON.parse(r.value) : {}; } catch { return {}; }
+}
+const ngayVN = (iso: string) => new Date(Date.parse(iso) + 7 * 3600_000).toISOString().slice(0, 10);
+
+export async function dongBoKho(env: Env, nguoi: string | null): Promise<TrangThaiDongBo> {
+  const db = env.DB;
+  const cu = await docTrangThai(db);
+  const now = nowVN();
+  const homNay = now.slice(0, 10);
+  if (!nguoi && cu.xong_ngay === homNay) return cu;
+  const luu = async (x: TrangThaiDongBo) => {
+    await db.prepare("INSERT INTO app_settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value").bind(KHOA_TT, JSON.stringify(x)).run();
+    return x;
+  };
+  try {
+    if (!nguoi) {
+      const tt = await tinhTrangNhap(env);
+      if (tt.phienBan === cu.phien_ban) // chua co gi moi hon lan truoc
+        return await luu({ ...cu, luc_kiem: now, loi: null, xong_ngay: ngayVN(tt.napLuc) === homNay ? homNay : cu.xong_ngay });
+    }
+    const n = await layNguonKho(env);
+    const than: ThanNhap = { filename: `${nguoi ? "Đồng bộ" : "Tự động"} · Hệ thống kho ${n.tu} – ${n.den}`, nguon: NGUON_KHO, rows: n.rows as MisaRow[] };
+    let them = 0;
+    const thu = n.rows.length ? await nhapPhieu(db, { ...than, dry_run: true }, "") : null;
+    if (thu?.kq.summary?.them_moi > 0) { // khong co dong moi -> khong tao lo rong
+      const ghi = await nhapPhieu(db, than, nguoi ?? env.BOOTSTRAP_ADMIN_EMAIL, nguoi);
+      them = ghi.kq.inserted ?? 0;
+    }
+    const nap: string = n.du_lieu_den?.napLuc ?? "";
+    return await luu({
+      phien_ban: n.du_lieu_den?.phienBan, nap_luc: nap, xong_ngay: nap && ngayVN(nap) === homNay ? homNay : cu.xong_ngay,
+      luc_kiem: now, luc_lay: now, them_moi: them, can_xem: n.can_xem.length, kieu: nguoi ? "thu_cong" : "tu_dong", loi: null,
+    });
+  } catch (e) {
+    console.error("dong bo kho", e);
+    return luu({ ...cu, luc_kiem: now, loi: e instanceof LoiNguonKho ? e.thongBao : "Lỗi khi ghi dữ liệu vào app." });
+  }
+}
+
+app.get("/dong-bo", async (c) => c.json({ ...(await docTrangThai(c.env.DB)), hom_nay: nowVN().slice(0, 10) }));
+app.post("/dong-bo", async (c) => {
+  if (!canImportAmis(c.get("user"))) return c.json({ error: "FORBIDDEN" }, 403);
+  const kq = await dongBoKho(c.env, c.get("user").email);
+  return kq.loi ? c.json({ error: "DONG_BO_LOI", thong_bao: kq.loi }, 502) : c.json(kq);
 });
 
 // ------------------------------------------------------------------ huy / khoi phuc

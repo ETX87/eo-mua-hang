@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 23/12/2026 — v0.213: Tự đồng bộ phiếu nhập từ hệ thống kho + nút Đồng bộ ngay
+
+- Mã việc: `3TTA-261213-219755` (tiếp v0.212).
+- Yêu cầu (nguyên văn): "mỗi ngày sẽ kéo 1 tự động kho 1 lần cách nhau nửa tiếng đến khi nào load được dữ liệu mới nhất thì dừng lại + thêm 1 nút đồng bộ thủ công".
+- Đã làm (5W1H): **Who** hệ thống tự chạy; kế toán / Admin bấm tay · **When** mỗi 30 phút, có bản nạp trong ngày thì dừng đến hôm sau · **Where** AMIS › Nhập & đối chiếu ·
+  **What** tự thêm dòng mới, dòng "Cần xem lại" vẫn không nhập; hiện trạng thái, giờ lấy gần nhất, số dòng, lỗi · **Why** không phụ thuộc người nhớ tải file ·
+  **How** để tự chạy, hoặc bấm "Đồng bộ ngay"; "Xem trước" để xem dòng cần xem lại. Nhập nhầm thì hủy lô như cũ (dòng đã hủy không tự nhập lại).
+- Lời nhắc "Chưa nhập AMIS hôm nay" không hiện khi đã đồng bộ xong trong ngày, kể cả khi không có dòng mới.
+- Kiểm thử local: lịch nhập 406 dòng; chạy lại cùng ngày thì dừng; cùng phiên bản không tải lại; khoá sai → ghi lỗi, không đánh dấu xong; bấm tay 0 dòng mới không tạo lô rỗng. Typecheck, build.
+
 ## 23/12/2026 — v0.212: Nhập AMIS lấy phiếu nhập từ hệ thống kho (API) thay vì tải file
 
 - Mã việc: `3TTA-261213-219755` (yêu cầu có từ trước khi dùng mã MAY).

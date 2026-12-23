@@ -153,6 +153,23 @@ function NhapAmis() {
     } finally { setDangLay(false); }
   };
 
+  // v0.213: tu dong 30 phut / lan (cron) + nut dong bo ngay
+  const dongBo = useQuery({ queryKey: ["amis-dong-bo"], queryFn: () => api.get<any>("/amis/dong-bo") });
+  const [dangDongBo, setDangDongBo] = useState(false);
+  const [kqDongBo, setKqDongBo] = useState("");
+  const dongBoNgay = async () => {
+    setDangDongBo(true); setLoiNguon(""); setKqDongBo("");
+    try {
+      const r = await api.post<any>("/amis/dong-bo", {});
+      setKqDongBo(r.them_moi ? `Đã thêm ${soLuong(r.them_moi)} dòng mới.` : "Không có dòng mới.");
+      refreshAll();
+    } catch (e: any) {
+      setLoiNguon(e?.body?.thong_bao ?? "Không đồng bộ được. Thử lại sau hoặc tải file.");
+    } finally { setDangDongBo(false); dongBo.refetch(); }
+  };
+  const tt = dongBo.data;
+  const xongHomNay = !!tt && tt.xong_ngay === tt.hom_nay;
+
   // kiem tra truoc voi he thong ngay khi chon file: dong nao Moi / Da co (trung lan import truoc) / Khoi phuc / Bo qua
   const [pre, setPre] = useState<any>(null);
   useEffect(() => {
@@ -245,10 +262,10 @@ function NhapAmis() {
   // v0.176 (giai doan 4): luong 3 buoc + THANH VIEC GHIM DAY (nut chinh doi theo buoc)
   const buoc = result ? 3 : rows ? 2 : 1;
   const chonFile = () => fileRef.current?.click();
-  const nutLay = { label: dangLay ? "Đang lấy…" : "Lấy từ hệ thống kho ›", onClick: layTuKho, tat: dangLay };
+  const nutLay = { label: dangDongBo ? "Đang đồng bộ…" : "Đồng bộ ngay ›", onClick: dongBoNgay, tat: dangDongBo || dangLay };
   const soMoi: number = pre ? pre.summary.them_moi + pre.summary.khoi_phuc : seNhap;
   const tv = buoc === 1
-    ? { b: "Bước 1 · Lấy phiếu nhập", m: loiNguon ? <span style={{ color: "var(--danger-ink)" }}>{loiNguon}</span> : "Lấy phiếu nhập từ hệ thống kho, hoặc tải file Excel MISA", c: canEdit ? nutLay : null }
+    ? { b: "Bước 1 · Lấy phiếu nhập", m: loiNguon ? <span style={{ color: "var(--danger-ink)" }}>{loiNguon}</span> : kqDongBo || "Tự đồng bộ từ hệ thống kho mỗi 30 phút đến khi có dữ liệu trong ngày", c: canEdit ? nutLay : null }
     : buoc === 2
       ? { b: "Bước 2 · Xem trước & kiểm tra", m: err ? <span style={{ color: "var(--danger-ink)" }}>{err}</span> : `${filename} · ${soLuong(soMoi)} dòng ${pre ? "mới" : "sẽ nhập"} · ${soLuong(rows!.length - soMoi)} bỏ qua${nguon?.can_xem.length ? ` · ${soLuong(nguon.can_xem.length)} cần xem lại` : ""}${mode === "SYNC" ? " · chế độ đồng bộ lại kỳ" : ""}`,
         c: !canEdit ? null : mode === "APPEND" ? { label: busy ? "Đang nhập…" : "Nhập dữ liệu ›", onClick: doImport, tat: busy || soMoi === 0 }
@@ -257,8 +274,8 @@ function NhapAmis() {
       : { b: "Bước 3 · Đã ghi nhận", m: `Đã nhập xong ${filename} — hàng về đã khớp vào các dòng EO`, c: canEdit ? nutLay : null };
   return (
     <div>
-      <ThanhViec buoc={tv.b} vaiTro={canEdit ? "Kế toán" : "Chỉ xem"} moTa={tv.m} chinh={tv.c}
-        phu={[{ label: "↓ Tải file mẫu", onClick: taiFileMau }, ...(canEdit ? [{ label: rows ? "Chọn file khác" : "Chọn file", onClick: chonFile }] : [])]} />
+      <ThanhViec hienPhu={2} buoc={tv.b} vaiTro={canEdit ? "Kế toán" : "Chỉ xem"} moTa={tv.m} chinh={tv.c}
+        phu={[...(canEdit ? [{ label: dangLay ? "Đang lấy…" : "Xem trước", onClick: layTuKho }] : []), { label: "↓ Tải file mẫu", onClick: taiFileMau }, ...(canEdit ? [{ label: rows ? "Chọn file khác" : "Chọn file", onClick: chonFile }] : [])]} />
       <div className="card" style={{ marginBottom: 16 }}>
         <div className="fhead"><h3>Các bước</h3></div>
         <div className="flow">
@@ -297,15 +314,25 @@ function NhapAmis() {
           <strong style={{ fontSize: 14 }}>1. Lấy phiếu nhập</strong>
           <button className="btn sm" onClick={taiFileMau}><I.download width={14} height={14} /> Tải file mẫu</button>
         </div>
-        {canEdit && (
+        {(
           <div style={{ marginTop: 10, background: "var(--panel-2)", borderRadius: 14, padding: 12, display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
             <div style={{ flex: 1, minWidth: 220 }}>
-              <div style={{ fontWeight: 600 }}>Lấy từ hệ thống kho</div>
-              <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>Phiếu nhập 45 ngày gần nhất kế toán đã nạp ở App 3T Tồn Kho. Xem trước rồi mới nhập.</div>
+              <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
+                <span style={{ fontWeight: 600 }}>Đồng bộ từ hệ thống kho</span>
+                {tt && <span className={`badge ${xongHomNay ? "issued" : tt.loi ? "reject" : "final"}`}>{xongHomNay ? "Hôm nay đã xong" : tt.loi ? "Lỗi, sẽ thử lại" : "Đang chờ dữ liệu hôm nay"}</span>}
+              </div>
+              <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>Tự kiểm tra 30 phút một lần, có dữ liệu nạp trong ngày thì dừng đến hôm sau. Dữ liệu nạp thêm sau đó: bấm Đồng bộ ngay.</div>
+              {tt?.luc_lay && <div style={{ fontSize: 12.5, marginTop: 4 }}>Lần lấy gần nhất {ngayGio(tt.luc_lay)} ({tt.kieu === "tu_dong" ? "tự động" : "bấm tay"}): thêm <b>{soLuong(tt.them_moi)}</b> dòng{tt.can_xem > 0 && <> · <b>{soLuong(tt.can_xem)}</b> dòng cần xem lại</>}</div>}
+              {tt?.luc_kiem && <div className="muted" style={{ fontSize: 12, marginTop: 2 }}>Kiểm tra lúc {ngayGio(tt.luc_kiem)}</div>}
+              {tt?.loi && !loiNguon && <div style={{ fontSize: 12.5, marginTop: 4, color: "var(--danger-ink)" }}>{tt.loi}</div>}
+              {kqDongBo && <div role="status" style={{ fontSize: 12.5, marginTop: 4, color: "var(--ok)" }}>{kqDongBo}</div>}
               {nguon && <div style={{ fontSize: 12.5, marginTop: 4 }}>Đã lấy <b>{soLuong(nguon.tong)}</b> dòng · dữ liệu đến {ngay(nguon.du_lieu_den?.ngayMoiNhat)}</div>}
               {loiNguon && <div role="alert" style={{ fontSize: 12.5, marginTop: 4, color: "var(--danger-ink)" }}>{loiNguon}</div>}
             </div>
-            <button className="btn" disabled={dangLay} onClick={layTuKho}>{dangLay ? "Đang lấy…" : "Lấy dữ liệu"}</button>
+            {canEdit && <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+              <button className="btn" disabled={dangLay || dangDongBo} onClick={layTuKho}>{dangLay ? "Đang lấy…" : "Xem trước"}</button>
+              <button className="btn primary" disabled={dangLay || dangDongBo} onClick={dongBoNgay}>{dangDongBo ? "Đang đồng bộ…" : "Đồng bộ ngay"}</button>
+            </div>}
           </div>
         )}
         <div

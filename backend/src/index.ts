@@ -7,7 +7,7 @@ import usersRoutes from "./routes/users";
 import eoRoutes from "./routes/eo";
 import approvalsRoutes from "./routes/approvals";
 import plansRoutes from "./routes/plans";
-import amisRoutes from "./routes/amis";
+import amisRoutes, { dongBoKho } from "./routes/amis";
 import reportsRoutes from "./routes/reports";
 import dashboardRoutes from "./routes/dashboard";
 import danhMucRoutes from "./routes/danhMuc";
@@ -112,7 +112,12 @@ app.get("*", (c) => c.env.ASSETS.fetch(c.req.raw));
 export default {
   fetch: app.fetch,
   // v0.105 (2026-11-19, "He thong tu quet moi gio"): ban dem / ngay nghi khong ai mo app van ghi loi + nhac + day thong bao.
-  async scheduled(_ev: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+  async scheduled(ev: ScheduledEvent, env: Env, ctx: ExecutionContext) {
+    // v0.213: phieu nhap tu he thong kho, 30 phut / lan den khi co ban nap trong ngay (dongBoKho tu dung)
+    const kho = dongBoKho(env, null).catch((e) => console.error("cron dong bo kho", e));
+    ctx.waitUntil(kho.then(() => undefined));
+    if (ev.cron === "30 * * * *") return; // phut 30 chi dong bo kho; viec moi gio chay o phut 0
+    await kho; // hang ve vao truoc roi moi quet loi
     ctx.waitUntil(danhGiaQuyTac(env).catch((e) => console.error("cron theo doi", e)).then(() => undefined));
     // v0.116 cron moi gio gui lai anh chup du len Cong nhiem vu: lam moi "khan" theo gio + bu lan gui loi
     if (congNvBat(env)) ctx.waitUntil(dayCongNhiemVu(env, { force: true }).catch((e) => console.error("cron cong nhiem vu", e)).then(() => undefined));

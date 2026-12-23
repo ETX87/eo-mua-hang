@@ -1180,3 +1180,11 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `GET /api/amis/nguon-kho?tu=&den=` (quyền `canImportAmis`, mặc định 45 ngày, CHỈ ĐỌC). Ghi vẫn qua `POST /amis/import`; `nguon: "API_KHO"` + `SYNC` → 400 `NGUON_KHONG_DONG_BO`.
 - Đặc điểm API: không báo chứng từ bị xoá / sửa; đổi mã PO thì còn cả 2 bản (bản mới có `capNhatLuc` lớn hơn); dòng giống hệt nhau bị gộp.
 - Vars `KHO_API_BASE_URL`; secret `KHO_API_KEY` (đặt bằng `dat-khoa muahang KHO_API_KEY`). API còn có tồn kho công ty / KTV — chưa dùng.
+
+## 23/12/2026 — v0.213: Tự đồng bộ phiếu nhập từ hệ thống kho
+
+- `routes/amis.ts`: `nhapPhieu(db, body, email, eventEmail)` tách từ `POST /import` (dùng chung); `dongBoKho(env, nguoi | null)` — null = tự động (người ghi lô `BOOTSTRAP_ADMIN_EMAIL`, event `user_email` NULL).
+  `GET /amis/dong-bo` trạng thái, `POST /amis/dong-bo` bấm tay (`canImportAmis`, luôn tải). Không có dòng mới → không tạo lô.
+- Trạng thái JSON ở `app_settings.amis_dong_bo`: `phien_ban, nap_luc, xong_ngay, luc_kiem, luc_lay, them_moi, can_xem, kieu, loi`. Tự động: `xong_ngay` = hôm nay → thôi; so `phien_ban` bằng `/tinh-trang` trước khi tải.
+- Cron `0 * * * *` (đồng bộ kho TRƯỚC, rồi quét lỗi + cổng nhiệm vụ) và `30 * * * *` (chỉ đồng bộ kho).
+- `viecCanLam` mục `amis_nhap`: bỏ nhắc khi `xong_ngay` = hôm nay.

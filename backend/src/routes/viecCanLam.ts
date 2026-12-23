@@ -153,7 +153,9 @@ app.get("/", async (c) => {
   // 5. Nhap AMIS hom nay (Ke toan / Admin), bo Chu nhat
   if (canImportAmis(u) && dow !== 0) {
     const last = await db.prepare("SELECT MAX(imported_at) t FROM amis_import_batch WHERE cancelled_at IS NULL").first<{ t: string | null }>();
-    if (!last?.t || last.t.slice(0, 10) < today) out.push({ key: "amis_nhap", to: "/amis", label: "Chưa nhập AMIS hôm nay", count: 1,
+    // v0.213: da dong bo tu he thong kho hom nay (ke ca khong co dong moi) = da nhap
+    const dongBo = await db.prepare("SELECT json_extract(value, '$.xong_ngay') d FROM app_settings WHERE key = 'amis_dong_bo'").first<{ d: string | null }>();
+    if (dongBo?.d !== today && (!last?.t || last.t.slice(0, 10) < today)) out.push({ key: "amis_nhap", to: "/amis", label: "Chưa nhập AMIS hôm nay", count: 1,
       chi_tiet: [{ label: `Lần nhập gần nhất: ${last?.t ? last.t.slice(0, 16) : "chưa có"}`, count: 1 }] });
   }
   // 6. AMIS co ma EO nhung khong khop dong

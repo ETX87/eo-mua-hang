@@ -45,7 +45,7 @@
   },
 
   // v0.105 (2026-11-19): quet loi theo doi + nhac sap het han giai trinh MOI GIO (truoc chi chay sau request API).
-  "triggers": { "crons": ["0 * * * *"] }
+  "triggers": { "crons": ["0 * * * *", "30 * * * *"] }
 
   // Gia tri NHAY CAM (dat qua "wrangler secret put", KHONG de trong "vars"):
   //   GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, SESSION_SECRET, ETX_HR_API_KEY (dung chung key cua linh-kien-app),

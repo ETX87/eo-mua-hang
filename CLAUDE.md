@@ -9,7 +9,7 @@
 
 Web nội bộ quản lý **EO mua hàng** (yêu cầu mua linh kiện) của 3T: tạo EO → thẩm định → duyệt cuối → ban hành → theo dõi kế hoạch hàng về
 → đối chiếu AMIS (MISA) → báo cáo; theo dõi linh kiện đặt, vi phạm & giải trình, điều hành cho lãnh đạo. Thay hệ Google Sheets cũ.
-Cloudflare Workers (Hono) phục vụ API + frontend tĩnh · D1 · React + Vite + Tailwind · Google OAuth + JWT cookie · không R2 · cron mỗi giờ
+Cloudflare Workers (Hono) phục vụ API + frontend tĩnh · D1 · React + Vite + Tailwind · Google OAuth + JWT cookie · không R2 · cron mỗi giờ + phút 30 (đồng bộ kho)
 (`scheduled()` → `danhGiaQuyTac`). Logic nghiệp vụ đang chạy: [`TONG_HOP_LOGIC.md`](TONG_HOP_LOGIC.md). Tài liệu thiết kế gốc nằm ở thư mục
 cha ngoài repo (`../WORKFLOW_SPEC.md`, `../PERMISSION_SPEC.md`, `../REPORT_SPEC.md`, `../CHOT_OPEN_QUESTIONS.md`…) — có thể không có trên đám mây.
 
