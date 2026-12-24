@@ -4,6 +4,17 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 24/12/2026 — TDH-063: BRD bản 4 — thêm cột "Chưa lên KH" vào 2 báo cáo + khối theo nhân viên (chờ chốt, chưa sửa code)
+
+- Mã liên kết: `TDH-063` (chưa có mã MAY).
+- Yêu cầu (nguyên văn): "trường hợp nhân viên không lên kế hoạch tuần thì sao?" → "đã có báo cáo riêng cho vấn đề có chưa?" → "ok, nhưng báo cáo tỷ lệ về hàng thực tế theo tuần, tháng cũng phải bổ sung thêm cột này, số hàng chưa lên kế hoạch tuần về".
+- Hiện trạng: chưa có báo cáo riêng; số liệu rải ở cột "Chưa lên KH" (danh sách PO, Kế hoạch tuần), Điều hành, lỗi 001 / 002.
+- Đã làm: bản 4 có 6 bước. Cột "Chưa lên KH" ở báo cáo đối tác (đứng riêng, không vào mẫu số tỷ lệ); bước 5 khối theo nhân viên, tách "đã hỏi, đối tác chưa báo ngày" và "chưa làm";
+  bước 6 báo cáo Tiến độ tuần đổi tên Tiến độ về hàng, chọn Tuần / Tháng, thêm cột. Câu 5 cũ đã chốt; câu 5 mới: hàng chưa lên KH xếp vào tuần nào (đề xuất tuần ban hành PO).
+  Bản 3 giữ ở `thiet-ke/dap-ung-doi-tac-v3.html`.
+- Kiểm: số lấy từ dữ liệu thật (chỉ đọc); cộng đối tác = cộng các tuần = số tháng 12; trang xem ở 1280px và 375px.
+- Còn dở: chủ hệ thống chốt 5 câu cuối BRD, có mã MAY được duyệt rồi mới làm code.
+
 ## 24/12/2026 — TDH-063: BRD bản 3 — tháng tính theo ngày cuối tuần (chờ chốt, chưa sửa code)
 
 - Mã liên kết: `TDH-063` (chưa có mã MAY). Thay quy tắc tháng của bản 2.
