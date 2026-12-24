@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 24/12/2026 — TDH-063: BRD bản 5 — tỷ lệ tháng = tổng về ÷ tổng kế hoạch của các tuần (chờ chốt, chưa sửa code)
+
+- Mã liên kết: `TDH-063` (chưa có mã MAY).
+- Yêu cầu (nguyên văn): "tỷ lệ về cả tháng là tổng về/tổng kế hoạch của các tuần trong tháng".
+- Đã làm: SL về của tháng = cộng SL về đã chốt theo từng tuần (trước: chốt 1 lần ở cuối tháng nên cao hơn). Áp cho cả báo cáo đối tác và Tiến độ về hàng; quý cộng tương tự. Hàng về trễ tuần xem ở cột "Về đến nay".
+  Bản 4 giữ ở `thiet-ke/dap-ung-doi-tac-v4.html`.
+- Lưu ý: API gửi App Mục tiêu vẫn chốt ở cuối khoảng ngày, hỏi cả tháng có thể ra số cao hơn tỷ lệ tháng của báo cáo → đã ghi vào mục Ảnh hưởng.
+- Kiểm: tính trên dữ liệu thật (chỉ đọc), 5 tuần 48 – 52 khớp bản 4; cộng các đối tác = cộng các tuần = số tháng 12 ở cả hai báo cáo.
+- Còn dở: chủ hệ thống chốt 5 câu cuối BRD, có mã MAY được duyệt rồi mới làm code.
+
 ## 24/12/2026 — TDH-063: BRD bản 4 — thêm cột "Chưa lên KH" vào 2 báo cáo + khối theo nhân viên (chờ chốt, chưa sửa code)
 
 - Mã liên kết: `TDH-063` (chưa có mã MAY).
