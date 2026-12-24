@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 24/12/2026 — TDH-063: BRD bản 2 — Báo cáo tỷ lệ đáp ứng theo đối tác, thêm bộ lọc tháng (chờ chốt, chưa sửa code)
+
+- Mã liên kết: `TDH-063` (chưa có mã MAY). BRD `thiet-ke/dap-ung-doi-tac.html` ↔ TDH-063.
+- Yêu cầu (nguyên văn): "Báo cáo tỷ lệ đáp ứng theo đối tác => thêm fitler theo tháng: tháng tính theo ngày đầu tiên của tuần có thuộc tháng đó không."
+- Đã làm: ghi quy tắc vào mục "Đã chốt": tháng = các tuần trọn vẹn có ngày đầu tuần (Chủ nhật) nằm trong tháng. Tháng 11/2026 = 01/11 – 05/12, tháng 12/2026 = 06/12 – 02/01/2027.
+  Thêm màn chọn tháng, bảng "Tuần nào thuộc tháng nào", tiêu chí nghiệm thu; tính lại số minh hoạ trong bản số thật (ngoài repo). Bản 1 giữ ở `thiet-ke/dap-ung-doi-tac-v1.html`.
+- Phát hiện: báo cáo Tiến độ tuần đang xếp tháng theo Thứ Bảy (`ky` trong `backend/src/lib/week.ts`), khác quy tắc mới → thêm câu 6 xin chốt có đổi theo không.
+- Kiểm: tính lại theo công thức bản 1 trên dữ liệu thật (chỉ đọc), SL kế hoạch tháng và tỷ lệ 4 tuần 48 – 51 khớp bản 1; trang BRD xem ở máy tính và 375px.
+- Còn dở: chủ hệ thống chốt 6 câu cuối BRD, có mã MAY được duyệt rồi mới làm code.
+
 ## 23/12/2026 — BRD bản 1: Báo cáo tỷ lệ đáp ứng theo đối tác (chờ duyệt, chưa sửa code)
 
 - Yêu cầu (nguyên văn): "bổ sung thêm báo cáo tỷ lệ % đáp ứng theo đối tác (tương tự theo tuần nhưng là theo đối tác ) cho phép chọn tuần, tháng... cần xem... phân tích lập kế hoạch rồi tạo BRD để xin".
