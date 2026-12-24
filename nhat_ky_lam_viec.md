@@ -4,6 +4,15 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 24/12/2026 — TDH-063: BRD bản 6 — chủ hệ thống chốt cả 5 câu (chờ mã MAY, chưa sửa code)
+
+- Mã liên kết: `TDH-063` (chưa có mã MAY).
+- Yêu cầu (nguyên văn): "Chốt cả 5 câu. Ghi cả 5 câu vào mục Đã chốt của BRD; chưa làm code, chờ mã MAY".
+- Đã chốt: (1) SL về trừ dần theo đợt hẹn · (2) đối tác lùi ngày: tính theo ngày mới, kèm số lần lùi · (3) một mức cảnh báo 80% · (4) báo cáo Tiến độ về hàng dùng cùng cách tính câu 1 ·
+  (5) hàng chưa lên kế hoạch xếp vào tuần ban hành PO.
+- Đã làm: chuyển 5 câu sang mục "Đã chốt", bỏ mục "Còn cần chốt", nhãn "Đã chốt · chờ mã MAY". Bản 5 (có so sánh A / B) giữ ở `thiet-ke/dap-ung-doi-tac-v5.html`.
+- Còn dở: có mã MAY được duyệt thì làm code theo bản 6.
+
 ## 24/12/2026 — TDH-063: BRD bản 5 — tỷ lệ tháng = tổng về ÷ tổng kế hoạch của các tuần (chờ chốt, chưa sửa code)
 
 - Mã liên kết: `TDH-063` (chưa có mã MAY).

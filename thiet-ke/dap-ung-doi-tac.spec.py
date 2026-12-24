@@ -139,8 +139,8 @@ MB = ('<div class="mb"><div class="top"><span>Đáp ứng theo đối tác</span
 
 NGAY_AI = "Mọi người đang xem được Báo cáo đặt LK"
 BRD = {
-    "ten": "Báo cáo đáp ứng theo đối tác và tiến độ về hàng", "ban": 5, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-063",
-    "thay": "Thay bản 4", "trang_thai": "Chờ chốt",
+    "ten": "Báo cáo đáp ứng theo đối tác và tiến độ về hàng", "ban": 6, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-063",
+    "thay": "Thay bản 5", "trang_thai": "Đã chốt · chờ mã MAY",
     "phu": f"App EO Mua hàng › Tổng quan › Báo cáo đặt LK. Xem đối tác nào giao đủ, đối tác nào giao thiếu theo tuần, tháng, quý hoặc khoảng ngày. Trong trang này: {NGUON}; bảng dòng còn thiếu ở bước 4 luôn là minh hoạ.",
     "hien_trang": [
         "Báo cáo <b>Tiến độ tuần</b> chỉ có số chung của mọi đối tác, hiện cố định 10 tuần cuối, <b>không chọn được tuần hay tháng</b> và không tách theo đối tác.",
@@ -149,7 +149,7 @@ BRD = {
         f"Ngoài ra có <b>{so(CK[0])} dòng</b> ({so(CK[1])} cái) ban hành từ 01/11 còn thiếu hàng mà chưa có ngày dự kiến, nên không báo cáo kế hoạch nào thấy. Tỷ lệ vì thế có thể trông đẹp hơn thực tế.",
         f"Trong số đang chờ ngày, <b>{so(sum(x[5] for x in NV))} / {so(sum(x[2] for x in NV))} dòng</b> có ghi nhận đã hỏi đối tác mà chưa được báo ngày. Các dòng còn lại chưa biết là chưa hỏi hay đã hỏi mà quên ghi.",
     ],
-    "khung_chung": "<b>Cách tính đề xuất:</b> Tỷ lệ đáp ứng = <b>SL về trong kỳ ÷ SL kế hoạch đến hạn trong kỳ</b>, không quá 100%.<br>"
+    "khung_chung": "<b>Cách tính đã chốt:</b> Tỷ lệ đáp ứng = <b>SL về trong kỳ ÷ SL kế hoạch đến hạn trong kỳ</b>, không quá 100%.<br>"
                    "• <b>Tỷ lệ tháng = tổng SL về của các tuần ÷ tổng SL kế hoạch của các tuần trong tháng</b>. Không lấy trung bình các tỷ lệ tuần. Quý cộng tương tự.<br>"
                    "• <b>Kế hoạch đến hạn</b>: các đợt có ngày dự kiến nằm trong kỳ. Kỳ đang chạy chỉ tính đến hôm nay, đợt chưa tới ngày thì chưa tính là thiếu.<br>"
                    "• <b>Về</b>: phiếu nhập AMIS đã khớp dòng PO, trừ dần cho đợt hẹn sớm nhất trước. <b>SL về của tuần</b> chốt ở ngày cuối tuần đó: hẹn tuần 49 mà sang tuần 50 mới về thì vẫn là thiếu của tuần 49, và cũng không tính là về đúng hẹn của tháng. <b>Về đến nay</b> cho biết đã bù chưa.<br>"
@@ -170,7 +170,7 @@ BRD = {
         {"so": 2, "ten": "Xem tỷ lệ theo đối tác", "mo_ta": "ai giao đủ, ai giao thiếu trong kỳ", "ai": NGAY_AI, "o_dau_ngan": "Thẻ số · biểu đồ · bảng", "han": "Ngay sau khi chọn kỳ",
          "o_dau": "Cùng màn, phần giữa", "khi_nao": "Ngay sau khi chọn kỳ", "trang_thai": "Biết đối tác cần xử lý", "app_ghi": "Không ghi dữ liệu",
          "thao_tac": ["Xem 5 thẻ số: kế hoạch đến hạn, về trong kỳ, tỷ lệ, số đối tác dưới 80%, SL chưa lên KH.", "Xem biểu đồ: mỗi đối tác 1 thanh, có số ở cuối thanh.", "Bấm tiêu đề <kbd>Đáp ứng</kbd> để xếp thấp nhất lên đầu.", "Bấm <kbd>↓ Excel</kbd> để tải đúng các dòng đang lọc."],
-         "ghi_lai": ["Cột: Số PO · Dòng LK · KH đến hạn · Về trong kỳ · Đáp ứng · Về đến nay · Còn thiếu · <b>Chưa lên KH</b> (SL và số dòng).", "Đối tác chỉ có hàng chưa lên KH vẫn hiện trong bảng, tỷ lệ ghi “—”.", "Dưới 80% chữ đỏ, từ 80% chữ xanh, giống báo cáo tuần.", "Không có kế hoạch trong kỳ thì hiện “—”, không hiện 0%.", "Dòng Tổng tính lại từ tổng SL, không lấy trung bình các tỷ lệ."],
+         "ghi_lai": ["Cột: Số PO · Dòng LK · KH đến hạn · Về trong kỳ · Đáp ứng · Về đến nay · Còn thiếu · <b>Chưa lên KH</b> (SL và số dòng).", "Đối tác chỉ có hàng chưa lên KH vẫn hiện trong bảng, tỷ lệ ghi “—”.", "Cạnh tên đối tác hiện tổng số lần lùi ngày của các dòng trong kỳ.", "Dưới 80% chữ đỏ, từ 80% chữ xanh, giống báo cáo tuần.", "Không có kế hoạch trong kỳ thì hiện “—”, không hiện 0%.", "Dòng Tổng tính lại từ tổng SL, không lấy trung bình các tỷ lệ."],
          "man_hinh": [{"tieu_de": "Màn hình bước 2 — máy tính", "html": mk(LOC, KPI + BD + BANG), "chu_thich": f"Tháng 12/2026 (từ 29/11), tính đến 24/12. {"Số thật" if THAT else "Số và tên đối tác minh hoạ"}."},
                       {"tieu_de": "Màn hình bước 2 — điện thoại", "html": MB, "chu_thich": "Mỗi đối tác 1 thẻ: tên, SL về / kế hoạch, số PO, tỷ lệ."}]},
         {"so": 3, "ten": "So sánh nhiều kỳ", "mo_ta": "đối tác tốt lên hay kém đi", "ai": NGAY_AI, "o_dau_ngan": "Khối So sánh các kỳ", "han": "Khi chọn từ 2 kỳ",
@@ -193,8 +193,8 @@ BRD = {
         {"so": 6, "ten": "Xem tỷ lệ về hàng theo tuần, tháng", "mo_ta": "thêm cột Chưa lên KH vào báo cáo Tiến độ tuần", "ai": NGAY_AI, "o_dau_ngan": "Báo cáo Tiến độ về hàng", "han": "Họp tuần, họp tháng",
          "o_dau": "Tổng quan › Báo cáo đặt LK › <b>Tiến độ về hàng</b> (tên mới của Tiến độ tuần)", "khi_nao": "Họp tuần, họp tháng", "trang_thai": "Thấy cả phần đã hẹn và phần chưa hẹn", "app_ghi": "Không ghi dữ liệu",
          "thao_tac": ["Mở <kbd>Tiến độ về hàng</kbd>.", "Chọn <kbd>Tuần</kbd> hoặc <kbd>Tháng</kbd>, chọn 1 hoặc nhiều kỳ. Mặc định 10 tuần gần nhất như hiện nay.", "Xem cột <b>Chưa lên KH</b> cạnh cột Tỷ lệ.", "Bấm số ở cột đó để ra danh sách dòng của kỳ."],
-         "ghi_lai": ["Cột: Kỳ · SL kế hoạch · SL thực về · Tỷ lệ · <b>Chưa lên KH</b> (SL và số dòng).", "Hàng chưa lên KH được xếp vào <b>tuần ban hành PO</b>, vì chưa có ngày về để xếp (câu 5).", "SL kế hoạch, SL thực về và Chưa lên KH của tháng đều = cộng các tuần thuộc tháng; tỷ lệ tháng = tổng về ÷ tổng kế hoạch. Tháng theo ngày cuối tuần như trên.", "Excel có đủ cột mới."],
-         "man_hinh": [{"tieu_de": "Màn hình bước 6 — máy tính, theo tuần", "html": mk_ve("<b>Tuần</b> · Tháng", S["tuan_ve"], "Tuần"), "chu_thich": "Tỷ lệ trong hình theo cách B ở câu 1 và câu 4."},
+         "ghi_lai": ["Cột: Kỳ · SL kế hoạch · SL thực về · Tỷ lệ · <b>Chưa lên KH</b> (SL và số dòng).", "Hàng chưa lên KH được xếp vào <b>tuần ban hành PO</b>, vì chưa có ngày về để xếp.", "SL kế hoạch, SL thực về và Chưa lên KH của tháng đều = cộng các tuần thuộc tháng; tỷ lệ tháng = tổng về ÷ tổng kế hoạch. Tháng theo ngày cuối tuần như trên.", "Excel có đủ cột mới."],
+         "man_hinh": [{"tieu_de": "Màn hình bước 6 — máy tính, theo tuần", "html": mk_ve("<b>Tuần</b> · Tháng", S["tuan_ve"], "Tuần"), "chu_thich": "Tỷ lệ tính theo cách trừ dần theo đợt hẹn, giống báo cáo đối tác."},
                       {"tieu_de": "Màn hình bước 6 — máy tính, theo tháng", "html": mk_ve("Tuần · <b>Tháng</b>", S["thang_ve"], "Tháng"), "chu_thich": "Tháng 12/2026 tính đến 24/12. Điện thoại: mỗi kỳ 1 thẻ, có dòng “Chưa lên KH”."}]},
     ],
     "muc_them": [{"tieu_de": "Tuần nào thuộc tháng nào", "html": THANG_TUAN}],
@@ -202,31 +202,18 @@ BRD = {
                    "dong": [["<b>Mọi vai đang xem được Báo cáo đặt LK</b>", "Xem, lọc, tải Excel", "Không cần cài, theo quyền báo cáo hiện có"], ["<b>Sửa ngày dự kiến, thúc đối tác</b>", "Làm ở màn PO", "Không đổi quyền"]]},
     "anh_huong": [
         ("Không thay đổi", "Dữ liệu PO, kế hoạch, phiếu AMIS; quy tắc lỗi và vi phạm; quyền."),
-        ("Thay đổi", "Báo cáo Tiến độ tuần đổi tên thành Tiến độ về hàng, thêm chọn Tuần / Tháng và cột Chưa lên KH. Cách tính tỷ lệ của báo cáo này chỉ đổi khi chọn B ở câu 4."),
+        ("Thay đổi", "Báo cáo Tiến độ tuần đổi tên thành Tiến độ về hàng, thêm chọn Tuần / Tháng và cột Chưa lên KH. Tỷ lệ của báo cáo này đổi sang trừ dần theo đợt hẹn, nên số các tuần cũ sẽ khác trước."),
         ("Hệ thống liên quan", "Dùng cùng cách phân bổ với số đang gửi App Mục tiêu (Karofi / Livotec / Korihome), mở rộng cho mọi đối tác. Không đổi API đó. API chốt SL về ở cuối khoảng ngày, nên hỏi cả tháng có thể ra số cao hơn tỷ lệ tháng của báo cáo này. Độ mới của số phụ thuộc phiếu nhập AMIS đồng bộ hằng ngày."),
         ("Chi phí", "Không phát sinh dịch vụ ngoài, không đổi cơ sở dữ liệu."),
         ("Thời gian", "Chuyên gia AI làm và kiểm thử trong 2 ngày làm việc sau khi duyệt."),
         ("Cách kiểm", "Tính tay 3 đối tác × 2 kỳ, khớp bảng · tổng các đối tác = dòng Tổng · SL kế hoạch, SL về của tháng = tổng các tuần trong tháng, ở cả hai báo cáo · tuần 29/11 – 05/12 nằm ở tháng 12, tuần 27/12 – 02/01 nằm ở tháng 1/2027 · tháng của mỗi tuần khớp ô Kỳ của báo cáo Tiến độ tuần · không ô nào quá 100% · Karofi / Livotec / Korihome khớp số gửi App Mục tiêu khi chọn 1 tuần hoặc 1 khoảng ngày · "
                       "tổng dòng còn thiếu khớp bảng · nhập thêm phiếu về muộn thì “Về trong kỳ” của kỳ cũ không đổi · cột Chưa lên KH: cộng các đối tác = cộng các tuần của tháng = danh sách dòng khi bấm vào · lên kế hoạch cho 1 dòng thì số giảm đúng SL đó, tỷ lệ kỳ cũ không đổi · điện thoại 375px không tràn ngang."),
     ],
-    "xin_chot": [
-        "<b>Tính SL về thế nào?</b>" + ab("A · Giống báo cáo tuần hiện nay", f"Tuần 50: kế hoạch {so(CU['kh'])}, về {so(CU['ve'])} ⇒ <b>{pt(CU['ve'], CU['kh'])}</b>.", "Hàng bù của tuần trước làm số tuần này vượt 100%.",
-                                      "B · Trừ dần theo đợt hẹn", f"Tuần 50: kế hoạch {so(T50[0])}, về đúng đợt {so(T50[1])} ⇒ <b>{pt(T50[1], T50[0])}</b>.", "Không quá 100%, dùng để đánh giá đối tác được.")
-        + "Em đề xuất <b>B</b>. Anh / chị chọn A hay B?",
-        f"<b>Đối tác xin lùi ngày thì tính theo ngày nào?</b> Từ 01/11 đã ghi nhận ít nhất {S['lui']} lần lùi ngày." + ab(
-            "A · Chỉ tính theo ngày mới", "Hẹn 05/12, lùi sang 20/12, về 20/12 ⇒ <b>đạt 100%</b>, không thấy đã lùi.", "Đối tác lùi ngày liên tục vẫn đẹp số.",
-            "B · Tính theo ngày mới, kèm số lần lùi", "Cũng đạt 100%, nhưng hiện <b>“đã lùi 1 lần”</b> cạnh dòng và tổng số lần lùi của đối tác.", "Giữ cách tính đơn giản mà vẫn lộ ra việc lùi ngày.")
-        + "Em đề xuất <b>B</b>. Anh / chị chọn A hay B?",
-        "<b>Mức cảnh báo:</b> A · một mức 80% như báo cáo tuần; B · ba mức: từ 95% xanh, 80 – 95% cam, dưới 80% đỏ. Em đề xuất <b>A</b> để hai báo cáo cùng một chuẩn.",
-        "<b>Có sửa luôn báo cáo Tiến độ tuần theo cách tính ở câu 1 không?</b>" + ab(
-            "A · Giữ nguyên báo cáo tuần", f"Tuần 50: báo cáo tuần ghi {pt(CU['ve'], CU['kh'])}, báo cáo đối tác ghi {pt(T50[1], T50[0])}.", "Hai báo cáo cùng tuần ra hai số, dễ tranh cãi.",
-            "B · Sửa cho cùng cách tính", f"Cả hai cùng ghi {pt(T50[1], T50[0])}.", "Số các tuần cũ trên báo cáo tuần sẽ đổi so với trước.")
-        + "Em đề xuất <b>B</b>. Anh / chị chọn A hay B?",
-        "<b>Hàng chưa lên kế hoạch thì xếp vào tuần nào?</b> Chưa có ngày về nên phải chọn mốc khác." + ab(
-            "A · Theo số còn treo cuối mỗi tuần", "PO ban hành tuần 50, 100 cái, đến tuần 52 vẫn chưa lên KH ⇒ tuần 50, 51, 52 <b>đều ghi 100</b>.", "Không cộng các tuần thành tháng được, 100 cái bị đếm 3 lần.",
-            "B · Theo tuần ban hành PO", "Cũng PO đó ⇒ chỉ <b>tuần 50 ghi 100</b>, lên KH xong thì về 0.", "Cộng tuần ra đúng tháng, bấm vào ra đúng PO cần xử lý.")
-        + "Em đề xuất <b>B</b>. Anh / chị chọn A hay B?",
-    ],
-    "da_chot": {"ngay": "24/12/2026", "y": ["Có bộ lọc theo tháng. Tuần thuộc tháng nào tính theo <b>ngày cuối cùng của tuần</b>, thay cách theo ngày đầu tuần ở bản 2 (TDH-063).", "Hàng chưa lên kế hoạch <b>không tính vào tỷ lệ</b>, hiện thành cột riêng; có khối xem theo nhân viên.", "Tỷ lệ tháng = <b>tổng SL về ÷ tổng SL kế hoạch</b> của các tuần trong tháng.", "Báo cáo tỷ lệ về hàng theo tuần, tháng cũng có cột <b>Chưa lên KH</b>."]},
-    "ban_cu": ['<a href="dap-ung-doi-tac-v4.html">Bản 4 · 24/12/2026</a>', '<a href="dap-ung-doi-tac-v3.html">Bản 3 · 24/12/2026</a>', '<a href="dap-ung-doi-tac-v2.html">Bản 2 · 24/12/2026</a>', '<a href="dap-ung-doi-tac-v1.html">Bản 1 · 23/12/2026</a>'],
+    "da_chot": {"ngay": "24/12/2026", "y": ["Có bộ lọc theo tháng. Tuần thuộc tháng nào tính theo <b>ngày cuối cùng của tuần</b>, thay cách theo ngày đầu tuần ở bản 2 (TDH-063).", "Hàng chưa lên kế hoạch <b>không tính vào tỷ lệ</b>, hiện thành cột riêng; có khối xem theo nhân viên.", "Tỷ lệ tháng = <b>tổng SL về ÷ tổng SL kế hoạch</b> của các tuần trong tháng.", "Báo cáo tỷ lệ về hàng theo tuần, tháng cũng có cột <b>Chưa lên KH</b>.",
+        f"<b>Câu 1 · Tính SL về (chọn B):</b> trừ dần theo đợt hẹn, đợt sớm nhất trước, không vượt 100%. Ví dụ tuần 50: {pt(T50[1], T50[0])}, thay cho {pt(CU['ve'], CU['kh'])} của cách cũ.",
+        "<b>Câu 2 · Đối tác lùi ngày (chọn B):</b> tính theo ngày mới, kèm số lần lùi ở từng dòng và tổng của đối tác.",
+        "<b>Câu 3 · Mức cảnh báo (chọn A):</b> một mức 80%. Dưới 80% đỏ, từ 80% xanh.",
+        "<b>Câu 4 · Báo cáo Tiến độ về hàng (chọn B):</b> dùng cùng cách tính ở câu 1.",
+        "<b>Câu 5 · Hàng chưa lên kế hoạch (chọn B):</b> xếp vào tuần ban hành PO."]},
+    "ban_cu": ['<a href="dap-ung-doi-tac-v5.html">Bản 5 · 24/12/2026</a>', '<a href="dap-ung-doi-tac-v4.html">Bản 4 · 24/12/2026</a>', '<a href="dap-ung-doi-tac-v3.html">Bản 3 · 24/12/2026</a>', '<a href="dap-ung-doi-tac-v2.html">Bản 2 · 24/12/2026</a>', '<a href="dap-ung-doi-tac-v1.html">Bản 1 · 23/12/2026</a>'],
 }
