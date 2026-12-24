@@ -4,6 +4,15 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 24/12/2026 — TDH-063: BRD bản 3 — tháng tính theo ngày cuối tuần (chờ chốt, chưa sửa code)
+
+- Mã liên kết: `TDH-063` (chưa có mã MAY). Thay quy tắc tháng của bản 2.
+- Yêu cầu (nguyên văn): "sửa lại lấy ngày cuối cùng của tuần tính cho tháng".
+- Đã làm: tuần thuộc tháng nào theo Thứ Bảy cuối tuần. Tháng 11/2026 = 01/11 – 28/11 (tuần 45 – 48), tháng 12/2026 = 29/11 – 26/12 (tuần 49 – 52), tuần 27/12 – 02/01 thuộc tháng 1/2027.
+  Trùng cách xếp tháng của báo cáo Tiến độ tuần (`ky` trong `backend/src/lib/week.ts`) → bỏ câu 6 của bản 2, còn 5 câu. Bản 2 giữ ở `thiet-ke/dap-ung-doi-tac-v2.html`.
+- Kiểm: tính lại trên dữ liệu thật (chỉ đọc), số bản 2 và 4 tuần 48 – 51 khớp trước khi đổi sang kỳ mới; mốc tuần đối chiếu theo `week.ts`.
+- Còn dở: chủ hệ thống chốt 5 câu cuối BRD, có mã MAY được duyệt rồi mới làm code.
+
 ## 24/12/2026 — TDH-063: BRD bản 2 — Báo cáo tỷ lệ đáp ứng theo đối tác, thêm bộ lọc tháng (chờ chốt, chưa sửa code)
 
 - Mã liên kết: `TDH-063` (chưa có mã MAY). BRD `thiet-ke/dap-ung-doi-tac.html` ↔ TDH-063.
