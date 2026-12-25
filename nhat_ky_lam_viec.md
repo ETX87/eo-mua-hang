@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 25/12/2026 — v0.215: cho hủy PO đã bị từ chối duyệt
+
+- Mã việc: không có — chủ hệ thống xác nhận 25/12: "Sửa lỗi, không mã" (sửa lỗi cũ).
+- Yêu cầu (nguyên văn): "CPMH-8e8e6573 tại sao mã PO này lại không hủy được? và không xuất hiện trong danh sách PO tồn" → "Cho hủy PO từ chối".
+- Kiểm tra bản thật (chỉ đọc): PO bị từ chối ở bước duyệt mua 10/08/2026, chưa từng ban hành. Luật cũ coi "Từ chối" là đã đóng nên không cho hủy; PO tồn không tính PO từ chối / đã hủy (giữ nguyên).
+- Đã làm (5W1H): **Who** người lập, KH cung ứng, Admin · **When** PO ở trạng thái Từ chối · **Where** trang PO và cửa sổ xem nhanh, nút "Hủy EO" · **What** chuyển sang "Đã hủy", kết quả từ chối vẫn giữ ·
+  **Why** đơn bị từ chối không dọn được · **How** bấm "Hủy EO", nhập lý do (bắt buộc), xác nhận. Không cần gửi phiếu vì PO chưa ban hành.
+- Admin mở lại PO loại này thì về đúng "Từ chối", không về Nháp. Bỏ nút "+ Tạo yêu cầu" ở PO từ chối vì trước đây gửi luôn báo lỗi.
+- Kiểm thử ở máy: thiếu lý do 400; không có quyền 403; hủy lần 2 409; mở lại về Từ chối; PO nháp hủy rồi mở lại vẫn về Nháp; PO đang duyệt vẫn phải gửi phiếu; bấm trên màn thành công. Typecheck, build.
+
 ## 25/12/2026 — v0.214: tìm được phiếu AMIS đã hủy + khôi phục lô import #68, #69
 
 - Mã việc: không có — chủ hệ thống xác nhận 25/12: "không có mã, vì là fix lỗi" (sửa lỗi cũ, không đổi luồng, quy trình, cách tính).

@@ -335,7 +335,7 @@ export default function TrangPo() {
   if (P.canRecall) them.push({ label: "Rút về & sửa", onClick: () => setMd({ k: "recall" }) });
   if (eo.trang_thai === "ISSUED") them.push({ label: "Yêu cầu đổi mã / hủy dòng", onClick: () => setMoYc({ loai: "DOI_MA" }) });
   if (P.canKetThucSomPo && gdPo !== "XONG") them.push({ label: "Kết thúc sớm PO", onClick: () => setMd({ k: "kts-po" }) });
-  if (P.canCancel) them.push({ label: eo.trang_thai === "DRAFT" || me.data?.vai_tro === "Admin" ? "Hủy EO" : "Yêu cầu hủy PO", onClick: () => setMd({ k: "cancel" }), nguyHiem: true });
+  if (P.canCancel) them.push({ label: ["DRAFT", "REJECTED"].includes(eo.trang_thai) || me.data?.vai_tro === "Admin" ? "Hủy EO" : "Yêu cầu hủy PO", onClick: () => setMd({ k: "cancel" }), nguyHiem: true });
 
   let dock: { buoc: ReactNode; vai: string; moTa: ReactNode; chinh?: { label: string; onClick: () => void } | null; phu: ViecPhu[]; xanh?: boolean };
   if (chonDong.length && tab === "lk") {
@@ -461,7 +461,7 @@ export default function TrangPo() {
   if (tab === "yc") tb = <>
     <div className="note blue" style={{ marginTop: 2 }}>Đơn đã gửi trình trở đi: <b>hủy PO / hủy dòng / đổi mã tương đương / giảm SL</b> phải gửi phiếu cho người duyệt mua ({ten(eo.final_approver_email) || "—"}) — có lý do, ảnh minh họa nếu có. Trong lúc chờ, dòng tạm dừng tính lỗi.</div>
     <BangDemo id="pd-yc" tieuDe="Phiếu yêu cầu của PO" cot={cotYcPo} dong={ycRows} bam={setXemYc} trong="PO chưa có yêu cầu thay đổi."
-      congCu={!["DRAFT", "CANCELLED"].includes(eo.trang_thai) ? <button className="btn sm pri" onClick={() => setMoYc({ loai: eo.trang_thai === "ISSUED" ? "DOI_MA" : "HUY_PO" })}>+ Tạo yêu cầu</button> : undefined} />
+      congCu={!["DRAFT", "REJECTED", "CANCELLED"].includes(eo.trang_thai) ? <button className="btn sm pri" onClick={() => setMoYc({ loai: eo.trang_thai === "ISSUED" ? "DOI_MA" : "HUY_PO" })}>+ Tạo yêu cầu</button> : undefined} />
   </>;
   if (tab === "kh") {
     const pl = (d.plans as any[]).map((p0) => { const it = itemBy.get(p0.eo_item_id); return { ...p0, ma: it?.part_code ?? "", ten: it?.part_name ?? "", kho: it?.warehouse ?? "",

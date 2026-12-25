@@ -34,7 +34,7 @@ export function quyenEo(eo: any, me: any) {
     issued, preIssue, canManage,
     canEditDraft: eo.trang_thai === "DRAFT" && canManage,
     canRecall: ["IN_REVIEW", "WAITING_FINAL_APPROVAL"].includes(eo.trang_thai) && canManage,
-    canCancel: (preIssue && canManage) || (issued && role === "Admin"),
+    canCancel: ((preIssue || eo.trang_thai === "REJECTED") && canManage) || (issued && role === "Admin"),
     // mo lai EO da huy - chi Admin, khop backend POST /eo/:id/reopen
     canReopen: eo.trang_thai === "CANCELLED" && role === "Admin",
     canEditQty: canManage && (issued || eo.trang_thai === "DRAFT"),
@@ -629,7 +629,7 @@ export function CancelModal({ eo, onClose, onDone }: any) {
   const [busy, setBusy] = useState(false);
   // v0.174: EO da gui trinh / da ban hanh -> phieu "Huy PO" cho nguoi duyet mua duyet; Admin van huy truc tiep; EO nhap huy ngay nhu cu
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
-  if (me.data && me.data.vai_tro !== "Admin" && eo.trang_thai !== "DRAFT") return <YeuCauTuEo eoId={eo.id} loai="HUY_PO" onClose={onClose} onDone={onDone} />;
+  if (me.data && me.data.vai_tro !== "Admin" && !["DRAFT", "REJECTED"].includes(eo.trang_thai)) return <YeuCauTuEo eoId={eo.id} loai="HUY_PO" onClose={onClose} onDone={onDone} />;
   const run = async () => {
     setErr("");
     if (!reason.trim()) return setErr("Cần nhập lý do hủy EO (ghi vào lịch sử).");
@@ -647,7 +647,7 @@ export function CancelModal({ eo, onClose, onDone }: any) {
   return (
     <Modal title={`Hủy EO — ${eo.approval_code || eo.eo_code}`} onClose={onClose}
       footer={<><button className="btn" onClick={onClose}>Đóng</button><button className="btn danger" disabled={busy} onClick={run}>Xác nhận hủy</button></>}>
-      <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>Hành động này sẽ chuyển EO sang trạng thái "Đã hủy" và không thể hoàn tác.</div>
+      <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>{eo.trang_thai === "REJECTED" ? "PO này đã bị từ chối duyệt. Hủy chỉ đổi trạng thái sang \"Đã hủy\"; kết quả từ chối vẫn giữ trong lịch sử." : "Hành động này sẽ chuyển EO sang trạng thái \"Đã hủy\". Chỉ Admin mở lại được."}</div>
       <label className="field-label">Lý do hủy <span className="req">*</span></label>
       <textarea className="textarea" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Nhập lý do hủy (bắt buộc)..." />
       {err && <div style={{ color: "var(--danger)", fontSize: 12.5, marginTop: 8 }}>{err}</div>}
@@ -679,7 +679,7 @@ export function ReopenModal({ eo, onClose, onDone }: any) {
       footer={<><button className="btn" onClick={onClose}>Đóng</button><button className="btn primary" disabled={busy} onClick={run}>Xác nhận mở lại</button></>}>
       <div className="muted" style={{ fontSize: 13, marginBottom: 10 }}>
         {veBh ? <>EO đã ban hành nên sẽ trở lại <b>Đã ban hành</b> — theo dõi kế hoạch hàng về và khớp AMIS như trước khi hủy.</>
-          : <>EO bị hủy trước khi ban hành nên sẽ trở về <b>Nháp</b> — người tạo cần gửi trình lại.</>}
+          : <>EO bị hủy trước khi ban hành nên sẽ trở về <b>Nháp</b> — người tạo cần gửi trình lại. Nếu trước khi hủy PO đã bị từ chối duyệt thì trở về <b>Từ chối</b>.</>}
         {eo.cancel_reason ? <> Lý do hủy cũ: <i>{eo.cancel_reason}</i> (vẫn giữ trong lịch sử).</> : null}
       </div>
       <label className="field-label">Lý do mở lại <span className="req">*</span></label>

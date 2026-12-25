@@ -1188,3 +1188,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Trạng thái JSON ở `app_settings.amis_dong_bo`: `phien_ban, nap_luc, xong_ngay, luc_kiem, luc_lay, them_moi, can_xem, kieu, loi`. Tự động: `xong_ngay` = hôm nay → thôi; so `phien_ban` bằng `/tinh-trang` trước khi tải.
 - Cron `0 * * * *` (đồng bộ kho TRƯỚC, rồi quét lỗi + cổng nhiệm vụ) và `30 * * * *` (chỉ đồng bộ kho).
 - `viecCanLam` mục `amis_nhap`: bỏ nhắc khi `xong_ngay` = hôm nay.
+
+## 25/12/2026 — v0.215: Hủy PO bị từ chối
+
+- `apHuyEo` + `POST /eo/:id/cancel` nhận `REJECTED` như `DRAFT` (`canManageEo`, không phiếu); event `CANCEL_EO` có `before.trang_thai`.
+- `POST /eo/:id/reopen`: chưa có `approval_code` và lần trình hiện tại `eo_submission.status = 'REJECTED'` → về `REJECTED`, còn lại `DRAFT`.
+- FE `quyenEo.canCancel` thêm REJECTED; `CancelModal` không chuyển sang phiếu; ẩn nút tạo yêu cầu ở PO REJECTED (`TrangPo`, `EoQuickView`).

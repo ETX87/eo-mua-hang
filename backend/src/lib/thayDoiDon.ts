@@ -43,14 +43,14 @@ export async function catKeHoach(db: D1Database, itemId: number, eoId: number, d
 
 /** Huy ca EO / PO. Truoc ban hanh: dong lan trinh dang cho. Sau ban hanh: dong AMIS chi khop ma cua EO khong tinh nua (recompute). */
 export function apHuyEo(db: D1Database, eo: { id: number; trang_thai: string; approval_code: string | null }, u: string, reason: string, now: string, meta: Record<string, unknown> = {}): ApDung {
-  if (!["DRAFT", "IN_REVIEW", "WAITING_FINAL_APPROVAL", "ISSUED"].includes(eo.trang_thai)) return { stmts: [], recompute: false, loi: "BAD_STATE" };
+  if (!["DRAFT", "IN_REVIEW", "WAITING_FINAL_APPROVAL", "REJECTED", "ISSUED"].includes(eo.trang_thai)) return { stmts: [], recompute: false, loi: "BAD_STATE" };
   const sauBh = eo.trang_thai === "ISSUED";
   return {
     recompute: sauBh && !!eo.approval_code,
     stmts: [
       db.prepare("UPDATE eo SET trang_thai = 'CANCELLED', cancelled_by = ?, cancelled_at = ?, cancel_reason = ? WHERE id = ?").bind(u, now, reason, eo.id),
       db.prepare("UPDATE eo_submission SET status = 'CANCELLED', closed_at = ? WHERE eo_id = ? AND status IN ('PENDING','REQUEST_UPDATE')").bind(now, eo.id),
-      eventStmt(db, { entity_type: "eo", entity_id: eo.id, eo_id: eo.id, event_type: "CANCEL_EO", user_email: u, at: now, metadata: { reason, after_issue: sauBh, ...meta } }),
+      eventStmt(db, { entity_type: "eo", entity_id: eo.id, eo_id: eo.id, event_type: "CANCEL_EO", user_email: u, at: now, before: { trang_thai: eo.trang_thai }, metadata: { reason, after_issue: sauBh, ...meta } }),
     ],
   };
 }

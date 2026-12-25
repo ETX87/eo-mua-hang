@@ -383,7 +383,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
   if (P.canRecall) viecPhu.push({ label: "Rút về & sửa", onClick: () => setMd({ k: "recall" }) });
   if (P.canKetThucSomPo && !poDone) viecPhu.push({ label: "Kết thúc sớm PO", onClick: () => setMd({ k: "kts-po" }) });
   if (P.canReopen) viecPhu.push({ label: "Mở lại EO (Admin)", onClick: () => setMd({ k: "reopen" }) });
-  if (P.canCancel) viecPhu.push({ label: eo.trang_thai === "DRAFT" || me.data?.vai_tro === "Admin" ? "Hủy EO" : "Yêu cầu hủy PO", onClick: () => setMd({ k: "cancel" }), nguyHiem: true });
+  if (P.canCancel) viecPhu.push({ label: ["DRAFT", "REJECTED"].includes(eo.trang_thai) || me.data?.vai_tro === "Admin" ? "Hủy EO" : "Yêu cầu hủy PO", onClick: () => setMd({ k: "cancel" }), nguyHiem: true });
 
   return (
     <>
@@ -501,7 +501,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
               <div className="qv-bang qv-gon">
                 <div style={{ display: "flex", gap: 8, alignItems: "center", padding: "6px 2px 10px", flexWrap: "wrap" }}>
                   <span className="muted" style={{ fontSize: 12.5, flex: 1 }}>Từ khi PO gửi trình: hủy PO / hủy dòng / đổi mã tương đương / giảm SL phải gửi phiếu cho người duyệt mua duyệt. Trong lúc chờ, dòng tạm dừng tính lỗi.</span>
-                  {eo.trang_thai !== "DRAFT" && eo.trang_thai !== "CANCELLED" && <button className="btn sm primary" onClick={() => setMoYc(true)}>+ Gửi yêu cầu</button>}
+                  {!["DRAFT", "REJECTED", "CANCELLED"].includes(eo.trang_thai) && <button className="btn sm primary" onClick={() => setMoYc(true)}>+ Gửi yêu cầu</button>}
                 </div>
                 <BangYeuCau eoId={Number(id)} gon />
                 {moYc && <YeuCauTuEo eoId={Number(id)} loai={eo.trang_thai === "ISSUED" ? "DOI_MA" : "HUY_PO"} onClose={() => setMoYc(false)} />}

@@ -700,10 +700,11 @@ app.post("/:id/cancel", async (c) => {
   const eo = await c.env.DB.prepare("SELECT * FROM eo WHERE id = ?").bind(id).first<any>();
   if (!eo) return c.json({ error: "NOT_FOUND" }, 404);
   const u = c.get("user");
-  const preIssue = ["DRAFT", "IN_REVIEW", "WAITING_FINAL_APPROVAL"].includes(eo.trang_thai);
+  const preIssue = ["DRAFT", "IN_REVIEW", "WAITING_FINAL_APPROVAL", "REJECTED"].includes(eo.trang_thai);
   // v0.174 (chu he thong 01/12/2026 "huy PO / huy LK can them buoc duyet cua nguoi phe duyet", chot: tu khi GUI TRINH):
   // EO nhap -> nguoi tao huy ngay nhu cu; da gui trinh / da ban hanh -> gui PHIEU (POST /yeu-cau loai HUY_PO); Admin van huy truc tiep (xu ly khan).
-  if (eo.trang_thai === "DRAFT") {
+  // v0.215 (chu he thong 25/12/2026 "Cho hủy PO từ chối"): PO bi tu choi chua tung ban hanh -> huy thang nhu EO nhap, khong can phieu
+  if (["DRAFT", "REJECTED"].includes(eo.trang_thai)) {
     if (!canManageEo(u, eo)) return c.json({ error: "FORBIDDEN" }, 403);
   } else if (["IN_REVIEW", "WAITING_FINAL_APPROVAL", "ISSUED"].includes(eo.trang_thai)) {
     if (u.vai_tro !== "Admin") return c.json({ error: "CAN_PHIEU", loai: "HUY_PO" }, 409);
@@ -739,7 +740,10 @@ app.post("/:id/reopen", async (c) => {
   const reason = String(b.reason ?? "").trim();
   if (!reason) return c.json({ error: "REASON_REQUIRED" }, 400);
   const now = nowVN();
-  const target = eo.approval_code ? "ISSUED" : "DRAFT";
+  // v0.215: PO tung bi TU CHOI roi moi huy -> mo lai ve dung Tu choi (khong thanh Nhap, tranh vong qua ket qua duyet)
+  const lanTrinh = eo.approval_code || !eo.current_submission_id ? null
+    : await c.env.DB.prepare("SELECT status FROM eo_submission WHERE id = ?").bind(eo.current_submission_id).first<{ status: string }>();
+  const target = eo.approval_code ? "ISSUED" : lanTrinh?.status === "REJECTED" ? "REJECTED" : "DRAFT";
   const claim = await c.env.DB.prepare(
     `UPDATE eo SET trang_thai = ?, cancelled_by = NULL, cancelled_at = NULL, cancel_reason = NULL, updated_by = ?, updated_at = ?
      WHERE id = ? AND trang_thai = 'CANCELLED'`,

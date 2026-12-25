@@ -32,6 +32,7 @@ duyệt cuối → `ISSUED` (cấp mã `3TDO-NNNNNN`). Từ chối → về ngư
 
 - Mỗi thao tác "giữ chỗ" phiếu bằng 1 UPDATE có điều kiện → bấm đúp / 2 người duyệt cùng lúc không cấp 2 mã, không mở 2 phiếu FINAL.
 - Sửa dòng chỉ khi EO `DRAFT` hoặc `ISSUED`; người lập thu hồi EO đang trình (`recall`) để sửa.
+- **Hủy PO bị từ chối (v0.215)**: người lập / KH cung ứng / Admin hủy thẳng, bắt buộc lý do, không cần phiếu (PO chưa từng ban hành). Admin mở lại → về "Từ chối", không về Nháp.
 - Mã EO mới tiền tố `MH-` (mã `EO-` cũ giữ nguyên).
 - Sau ban hành: thêm dòng (người duyệt cuối / Admin duyệt hoặc từ chối), hủy 1 dòng (bắt buộc lý do — dòng hủy không tính SL đã về),
   **kết thúc sớm** (0 < đã về < SL đặt → SL đặt = SL đã về, cắt kế hoạch), giảm SL đặt (tự cắt đợt kế hoạch xa nhất), thay mã tương đương
