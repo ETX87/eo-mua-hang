@@ -35,6 +35,7 @@ Cấu hình hệ thống · ETX nhân sự])
 - **Tìm nhanh toàn hệ thống** (v0.184, chủ hệ thống 02/12/2026 "nút tìm kiếm ở góc trên bên phải sẽ hỗ trợ tìm kiếm nhanh toàn hệ thống và trả về kết quả như mã linh kiện,
   mã PO, mã id.... theo danh sách để người dùng chọn"): ô tìm trên thanh trên (mọi màn) gõ ≥ 2 ký tự → danh sách chia nhóm PO · Mã linh kiện · ID CRM · ID đặt hàng (kể cả id dòng
   "EOI-n") · NCC · Chứng từ AMIS; chọn bằng chuột / chạm hoặc ↑ ↓ + Enter → mở trang PO / popup mã LK / popup dòng đơn hàng / Đơn PO lọc NCC. Ô tìm vẫn lọc bảng trang đang mở.
+  Chứng từ AMIS đã hủy vẫn phải tìm thấy, có chữ "Đã hủy" (v0.214, chủ hệ thống 25/12/2026 "bị hủy cũng phải tìm thấy chứ").
 - **Trang PO — bấm mốc để lọc** (v0.185, "cho phép ấn vào ô tròn trên thanh quy trình để tạo filter cho danh sách bên dưới"): bấm ô tròn G1…G8 = lọc tab Linh kiện (dòng đang ở
   bước đó + dòng có lỗi ở bước đó) / tab Lỗi (lỗi của bước đó); dải "Đang lọc … · Bỏ lọc ×"; bấm lại = bỏ lọc.
 - **Thẻ tổng hợp không tràn dòng** (v0.185, "mục tiền và mốc bị lỗi tràn"): nhãn bên trái luôn 1 dòng, giá trị dài xuống dòng bên phải; nhiều kho → kho đầu + "+n".

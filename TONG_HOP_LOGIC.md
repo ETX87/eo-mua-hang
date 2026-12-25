@@ -83,7 +83,7 @@ Admin gán **vai trò duyệt** cho từng người ở Cài đặt › Người
   Mã PO gõ `3TD0-` (số 0) đọc là `3TDO-`. Nguồn API không được dùng "Đồng bộ lại kỳ" vì API thiếu một số dòng so với AMIS.
 - Chống trùng bằng khoá dòng (`khoa_trung`: số CT | kho | mã hàng | SL | ngày CT | mã phê duyệt) vì MISA không có ID dòng.
 - Không xoá: dòng sai **đánh dấu hủy** (bắt buộc lý do); đồng bộ lại cả kỳ (dòng không còn trong file → hủy, có xem trước);
-  import lại đúng chứng từ đã hủy → tự khôi phục.
+  import lại đúng chứng từ đã hủy → tự khôi phục. Bảng "Tra cứu & hủy chứng từ AMIS" mặc định hiện cả phiếu đã hủy kèm lý do (v0.214); phiếu hủy vẫn không tính vào EO / báo cáo.
 
 ## 6. Theo dõi linh kiện đặt & vi phạm
 
@@ -190,7 +190,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   như cũ, Tất cả việc = tổng 6 mục con (gồm duyệt yêu cầu, PO chờ duyệt).
 - **Lọc theo mốc trên trang PO (v0.185)**: bấm mốc Gx = dòng LK có giai đoạn hiện tại = Gx hoặc có lỗi gắn bước Gx; tab Lỗi = lỗi gắn bước Gx. Chỉ lọc hiển thị.
 - **Tìm nhanh (v0.184)**: `GET /api/xem/tim-nhanh?q=` (tài khoản đã duyệt, ≥ 2 ký tự, mỗi nhóm ≤ 6): PO theo eo_code / approval_code / tiêu đề / id; mã LK theo part_code / part_code_goc / part_name;
-  ID CRM (`eo_item.crm_id`); ID đặt hàng (`eo_item.order_id` hoặc id dòng); NCC (dòng đang hiệu lực); chứng từ AMIS chưa hủy theo doc_no. So khớp LIKE (không bỏ dấu).
+  ID CRM (`eo_item.crm_id`); ID đặt hàng (`eo_item.order_id` hoặc id dòng); NCC (dòng đang hiệu lực); chứng từ AMIS theo doc_no, kể cả đã hủy (v0.214: phiếu đang tính xếp trước, phiếu hủy ghi "Đã hủy"). So khớp LIKE (không bỏ dấu).
 - **Excel Đơn PO (v0.184)**: ID CRM / ID đặt hàng / ghi chú dòng lấy từ dòng đang hiệu lực, không trùng; ngày về gần nhất = ngày chứng từ AMIS khớp mới nhất.
 - **Giao diện (v0.183)**: thẻ mời bật / bật lại thông báo đẩy nằm trên thanh việc (không che nút). Hướng dẫn sử dụng `/huong-dan/` theo giao diện 3 cột (ảnh = dữ liệu mẫu).
 - **Cài đặt & AMIS (v0.182)**: "Chứng từ chưa khớp" = chứng từ AMIS có mã phê duyệt nhưng không khớp dòng EO nào (cùng nguồn báo cáo AMIS không EO), Hủy CT cần lý do

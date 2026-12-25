@@ -243,8 +243,8 @@ app.get("/tim-nhanh", async (c) => {
        GROUP BY supplier ORDER BY so_po DESC LIMIT 5`,
     ).bind(like),
     db.prepare(
-      `SELECT r.id, r.doc_no, r.doc_date, r.part_code, r.qty_in, r.matched_eo_item_id item_id FROM amis_receipt r
-       WHERE r.doc_no LIKE ?1 ESCAPE '!' AND r.voided_at IS NULL ORDER BY r.doc_date DESC, r.id DESC LIMIT 5`,
+      `SELECT r.id, r.doc_no, r.doc_date, r.part_code, r.qty_in, r.matched_eo_item_id item_id, r.voided_at FROM amis_receipt r
+       WHERE r.doc_no LIKE ?1 ESCAPE '!' ORDER BY (r.voided_at IS NULL) DESC, r.doc_date DESC, r.id DESC LIMIT 5`,
     ).bind(like),
   ]);
   return c.json({ po: po.results, lk: lk.results, crm: crm.results, dat: dat.results, ncc: ncc.results, amis: amis.results });

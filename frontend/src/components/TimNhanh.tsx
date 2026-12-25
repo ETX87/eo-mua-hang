@@ -17,7 +17,7 @@ interface KetQua {
   lk: { ma: string; ten: string | null; so_dong: number; so_po: number }[];
   crm: DongId[]; dat: DongId[];
   ncc: { ten: string; so_po: number }[];
-  amis: { id: number; doc_no: string; doc_date: string | null; part_code: string | null; qty_in: number; item_id: number | null }[];
+  amis: { id: number; doc_no: string; doc_date: string | null; part_code: string | null; qty_in: number; item_id: number | null; voided_at: string | null }[];
 }
 interface DongId { id: number; ma: string | null; part_code: string; part_name: string | null; eo_id: number; eo_code: string; approval_code: string | null }
 interface Muc { nhom: string; chinh: string; phu: string; mo: () => void }
@@ -48,7 +48,7 @@ export function DsTimNhanh({ q, mo, onXong, chiSo, setChiSo, onMuc }: {
       ...d.crm.map((r) => ({ nhom: "ID CRM", chinh: r.ma ?? "", phu: `${r.part_code} · ${ma(r)}`, mo: () => qv.openDong(r.id) })),
       ...d.dat.map((r) => ({ nhom: "ID đặt hàng", chinh: r.ma || `EOI-${r.id}`, phu: `${r.part_code} · ${ma(r)}`, mo: () => qv.openDong(r.id) })),
       ...d.ncc.map((r) => ({ nhom: "NCC", chinh: r.ten, phu: `${r.so_po} PO`, mo: () => nav(`/eo?chip=tat_ca&ncc=${encodeURIComponent(r.ten)}`) })),
-      ...d.amis.map((r) => ({ nhom: "Chứng từ AMIS", chinh: r.doc_no, phu: `${r.part_code ?? ""} · SL ${r.qty_in} · ${ngayVN(r.doc_date)}${r.item_id ? "" : " · chưa khớp EO"}`,
+      ...d.amis.map((r) => ({ nhom: "Chứng từ AMIS", chinh: r.doc_no, phu: `${r.part_code ?? ""} · SL ${r.qty_in} · ${ngayVN(r.doc_date)}${r.voided_at ? " · Đã hủy" : r.item_id ? "" : " · chưa khớp EO"}`,
         mo: () => (r.item_id ? qv.openDong(r.item_id) : r.part_code && qv.openPart(r.part_code)) })),
     ];
   }, [kq.data, nav, qv]);

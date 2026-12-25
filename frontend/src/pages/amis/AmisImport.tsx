@@ -88,7 +88,7 @@ function NhapAmis() {
   const [err, setErr] = useState("");
   const [voidBatch, setVoidBatch] = useState<any>(null);
   const [q, setQ] = useState("");
-  const [showVoided, setShowVoided] = useState<"" | "1" | "only">("");
+  const [showVoided, setShowVoided] = useState<"" | "1" | "only">("1");
   // loc tra cuu phia server (2026-11-08): khoang ngay chung tu, kho, trang thai khop
   const [tu, setTu] = useState(""); const [den, setDen] = useState(""); const [khoLoc, setKhoLoc] = useState<string[]>([]); const [khop, setKhop] = useState<string[]>([]);
 
@@ -509,7 +509,7 @@ function NhapAmis() {
           <ChonNhieu width={170} placeholder="Mọi trạng thái khớp" title="Trạng thái khớp EO" value={khop} onChange={setKhop}
             options={[{ v: "MATCHED_EO", l: "Khớp dòng EO" }, { v: "CODE_ONLY_NO_LINE", l: "Có mã PO, không khớp dòng" }, { v: "UNMATCHED", l: "Không khớp" }]} />
           <select className="select tb" style={{ width: 190 }} value={showVoided} onChange={(e) => setShowVoided(e.target.value as any)}>
-            <option value="">Chứng từ đang tính</option><option value="1">Tất cả (cả đã hủy)</option><option value="only">Chỉ chứng từ đã hủy</option>
+            <option value="1">Tất cả (cả đã hủy)</option><option value="">Chỉ chứng từ đang tính</option><option value="only">Chỉ chứng từ đã hủy</option>
           </select>
           <span className="muted" style={{ fontSize: 12 }}>1.000 dòng mới nhất khớp bộ lọc · bấm mã phê duyệt / mã hàng / khớp để mở nhanh PO, linh kiện, dòng đặt; lọc thêm trên tiêu đề cột. Chứng từ đã hủy không tính vào EO / báo cáo; import lại đúng chứng từ sẽ tự khôi phục.</span>
         </div>

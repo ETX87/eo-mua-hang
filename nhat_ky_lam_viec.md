@@ -4,6 +4,17 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 25/12/2026 — v0.214: tìm được phiếu AMIS đã hủy + khôi phục lô import #68, #69
+
+- Mã việc: không có — chủ hệ thống xác nhận 25/12: "không có mã, vì là fix lỗi" (sửa lỗi cũ, không đổi luồng, quy trình, cách tính).
+- Yêu cầu (nguyên văn): "mã misa này "PNK4692BN" tôi tìm không thấy trong menu AMIS, nhưng trong chi tiết thì vẫn nhìn thấy là sao?" → "Khôi phục cả 2 lô. Đã đối chiếu MISA: em khôi phục đủ 43 dòng"
+  → "bị hủy cũng phải tìm thấy chứ".
+- Nguyên nhân: 2 lô bị hủy ngày 24/12 với lý do "trùng" nhưng không có bản trùng nào đang tính; tìm nhanh và bảng tra cứu AMIS mặc định bỏ qua phiếu đã hủy.
+- Dữ liệu bản thật (25/12, 11:21): khôi phục 43 dòng (lô #68: 17 dòng, SL 5.447; lô #69: 26 dòng, SL 3.645), bỏ dấu hủy của 2 lô, tính lại khớp EO, ghi nhật ký `RESTORE_AMIS_RECEIPT` từng dòng (người ghi: Hệ thống).
+  Có sao lưu trước ở máy. Kiểm lại: 43 / 43 dòng khớp EO.
+- Code: tìm nhanh trả cả phiếu đã hủy, xếp sau phiếu đang tính, ghi "Đã hủy"; bảng "Tra cứu & hủy chứng từ AMIS" mặc định "Tất cả (cả đã hủy)". Cách tính hàng về không đổi.
+- Còn dở: chưa commit, chưa lên bản thật.
+
 ## 24/12/2026 — TDH-063: BRD bản 6 — chủ hệ thống chốt cả 5 câu (chờ mã MAY, chưa sửa code)
 
 - Mã liên kết: `TDH-063` (chưa có mã MAY).
