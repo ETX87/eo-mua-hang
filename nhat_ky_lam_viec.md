@@ -4,6 +4,20 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 25/12/2026 — TDH-068 · v0.216: menu LK đã đặt (đã thử ở máy, chờ Giám đốc duyệt, chưa lên bản thật)
+
+- Mã liên kết: `TDH-068` (trên Mây đang "Chờ Giám đốc duyệt"). BRD `thiet-ke/lk-da-dat.html` bản 1 ↔ TDH-068. Chỉ thêm màn xem, không đổi luồng, quy trình, cách tính, phân quyền.
+- Yêu cầu (nguyên văn): "Tôi cần thêm 1 menu danh sách chi tiết linh kiện đặt hàng (hiện tại chỉ thấy danh sách chi tiết theo PO) ví dụ muốn kiểm tra tháng 11 đã đặt những linh kiện nào, cho kho nào,
+  số lượng bao nhiêu... thì không tìm được. kiểm tra xem có danh sách đang có sẵn không? các chức năng cần có như các danh sách khác + tải excel".
+- Kiểm tra: chưa có menu nào làm được. "LK tồn" chỉ hiện dòng chưa về đủ; dữ liệu mọi dòng đã có sẵn ở `/api/so-don-hang`.
+- Đã làm (5W1H): **Who** mọi người xem được Đơn PO · **When** cần biết đã đặt gì trong 1 tháng / nhiều tháng / khoảng ngày · **Where** Đơn PO › LK đã đặt (`/lk-da-dat`), ngay dưới LK tồn ·
+  **What** danh sách mọi dòng đã đặt, kể cả đã về đủ; 2 cách xem: Từng dòng, Gộp mã LK (cộng theo mã + kho) · **Why** không tra được hàng đã đặt theo tháng, kho ·
+  **How** chọn Tháng trên thanh trên, đổi cách xem, lọc / sắp xếp trên tiêu đề cột, bấm dòng gộp xem từng lần đặt, bấm ↓ Excel.
+- Quy ước: tháng tính theo ngày đặt hàng (ngày ban hành PO; dòng thêm sau ban hành = ngày dòng được duyệt). Dòng đã hủy ẩn, bật lại ở ≡ Bộ lọc.
+- Kiểm thử ở máy với dữ liệu thật tháng 9 – 12 (chỉ đọc, đã xóa sau khi thử), đối chiếu với phép tính riêng: tháng 11 = 638 dòng, 519 nhóm mã + kho, đặt 39.049, về 36.185, thiếu 3.160; tháng 11 + 12 = 959 dòng;
+  khoảng 10 – 20/11 = 111 dòng; kho 6804 = 211 dòng, 9.548. File Excel đủ dòng và tổng SL. Màn 1920 / 1440 / 1280 / 1024 / 375px không tràn. Typecheck, build.
+- Còn dở: được duyệt thì đưa lên bản thật.
+
 ## 25/12/2026 — TDH-067: BRD import ngày dự kiến hàng loạt bằng Excel 4 cột, bản 3 (đã chốt, chờ mã MAY, chưa sửa code)
 
 - Mã liên kết: `TDH-067` (chưa có mã MAY; trên Mây đang "Chờ Giám đốc duyệt"). BRD `thiet-ke/import-ngay-dk.html` ↔ TDH-067.

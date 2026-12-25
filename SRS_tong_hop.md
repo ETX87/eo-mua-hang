@@ -28,7 +28,7 @@ Ai cũng xem được mọi dữ liệu; quyền chỉ áp lên thao tác.
 
 (menu hiện hành, v0.177: **Tổng quan** › [Tổng quan · Điều hành (8 tab) · Báo cáo đặt LK: Giai đoạn đơn hàng · Tiến độ tuần (KH KRF) · Lũy kế năm] · **Việc tôi** › [Tất cả việc ·
 theo loại việc] · **Lỗi PO** › [Theo PO / giai đoạn / linh kiện / mã lỗi / ai lỗi · Lỗi đối tác · Lỗi nội bộ · Cần giải trình · Sắp hết hạn GT · Tính vi phạm · Giải trình & nhắc ·
-Đã xử lý · Sổ giải trình · Bảng mã lỗi] · **Đơn PO** › [PO tồn · LK tồn · PO chờ tôi · Yêu cầu thay đổi · PO tổng (v0.190, mọi PO; v0.192 cuối nhóm) · PO tồn CEO · PO chờ giải trình · PO sắp hết hạn GT · PO tính vi phạm ·
+Đã xử lý · Sổ giải trình · Bảng mã lỗi] · **Đơn PO** › [PO tồn · LK tồn · LK đã đặt (v0.216) · PO chờ tôi · Yêu cầu thay đổi · PO tổng (v0.190, mọi PO; v0.192 cuối nhóm) · PO tồn CEO · PO chờ giải trình · PO sắp hết hạn GT · PO tính vi phạm ·
 PO cần chú ý · Kế hoạch tuần KRF · + Tạo EO mới] · **AMIS** › [Nhập & đối chiếu · Chứng từ chưa khớp · Lô đã nhập] · **Cài đặt** (Admin) › [Người dùng · Phân quyền · Danh mục ·
 Cấu hình hệ thống · ETX nhân sự])
 
@@ -114,6 +114,8 @@ Cấu hình hệ thống · ETX nhân sự])
 
 - Ngày hàng về thực tế KHÔNG nhập tay (chỉ từ AMIS); import Excel kế hoạch chặn cả file nếu có cột mang nghĩa thực tế.
 - Tổng SL kế hoạch ≤ SL đặt; giảm SL đặt thì tự cắt đợt xa nhất (có log).
+- Danh sách LK đã đặt (v0.216, chủ hệ thống 25/12/2026 "muốn kiểm tra tháng 11 đã đặt những linh kiện nào, cho kho nào, số lượng bao nhiêu"): menu Đơn PO › LK đã đặt; lọc tháng chọn nhiều, khoảng ngày,
+  kho, đối tác, tình trạng; xem từng dòng hoặc gộp theo mã + kho; dòng tổng, phân trang, lưu bộ lọc, chọn cột, tải Excel như các danh sách khác.
 - PO bị từ chối duyệt: người lập / KH cung ứng / Admin hủy được ngay, bắt buộc lý do, không cần phiếu (v0.215).
 - Hủy dòng, kết thúc sớm, hủy dữ liệu AMIS, từ chối dòng thêm sau ban hành: bắt buộc lý do. Người duyệt chậm (thẩm định / duyệt mua / dòng sau BH quá 8 giờ làm việc) bị ghi lỗi R5 và tự giải trình (v0.125). Giải trình: bắt buộc chọn **Do ai** (gợi ý theo giai đoạn — chờ ngày DK / quá ngày DK = nhà cung cấp, không thúc NCC = nội bộ) + lỗi gì + nội dung; ảnh / thư bằng chứng tuỳ chọn (v0.121).
 - Đính kèm: Excel / ảnh / PDF / Word ≤ 20MB; xoá là xoá mềm.

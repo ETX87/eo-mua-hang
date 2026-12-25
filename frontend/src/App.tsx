@@ -20,6 +20,7 @@ const EoForm = lazy(() => import("./pages/eo/EoForm"));
 const KeHoachTuan = lazy(() => import("./pages/KeHoachTuan"));
 const AmisImport = lazy(() => import("./pages/amis/AmisImport"));
 const DonHang = lazy(() => import("./pages/DonHang"));
+const LkDaDat = lazy(() => import("./pages/LkDaDat"));
 const ViPham = lazy(() => import("./pages/ViPham"));
 const Users = lazy(() => import("./pages/admin/Users"));
 const Roles = lazy(() => import("./pages/admin/Roles"));
@@ -93,6 +94,7 @@ export default function App() {
         <Route path="/approvals" element={<ChuyenHuong to="/eo" them="chip=cho_toi_duyet" />} />
         {/* Quan ly don hang (v0.050) gop Theo doi / So don hang / Canh bao CEO / Ke hoach / 3 bao cao - duong dan cu chuyen huong */}
         <Route path="/don-hang" element={<DonHang />} />
+        <Route path="/lk-da-dat" element={<LkDaDat />} />
         <Route path="/don-hang/ke-hoach-tuan" element={<KeHoachTuan />} />
         <Route path="/theo-doi" element={<ChuyenHuong to="/don-hang" />} />
         <Route path="/so-don-hang" element={<ChuyenHuong to="/don-hang" />} />

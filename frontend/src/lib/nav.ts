@@ -109,6 +109,8 @@ export const NAV: NavItem[] = [
   { to: "/eo", label: "Đơn PO", tienTo: "Đơn PO", icon: "clipboard", dem: "po:bd", children: [
     { to: "/eo", label: "PO tồn", icon: "clipboard", dem: "con_ton", con: mocCua("tat_ca", false), nhom: "Theo dõi" },
     { to: "/don-hang", label: "LK tồn", icon: "list", dem: "lk_ton", con: GD_LK, nhom: "Theo dõi" },
+    // v0.216 (chu he thong 25/12): moi dong LK da dat theo thang / kho, ca dong da ve du
+    { to: "/lk-da-dat", label: "LK đã đặt", icon: "list", nhom: "Theo dõi" },
     { to: "/eo?chip=cho_toi_duyet", label: "PO chờ tôi", icon: "check", dem: "cho_toi_duyet", mau: "red", con: mocCua("cho_toi_duyet", true), nhom: "Theo dõi" },
     { to: "/yeu-cau", label: "Yêu cầu thay đổi", icon: "edit", dem: "yc_cho_toi", mau: "red", nhom: "Theo dõi" },
     // v0.190 (chu he thong 02/12 "Menu don PO thieu the PO tong"); v0.192 "PO ton uu tien o tren, PO tong duoi cung ds" -> cuoi nhom Theo doi; v0.195 doi ten "Tat ca": moi PO (ca da du hang / tu choi / huy), cap 2 = moc tien trinh co PO

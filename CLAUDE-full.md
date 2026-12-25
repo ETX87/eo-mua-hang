@@ -1194,3 +1194,9 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `apHuyEo` + `POST /eo/:id/cancel` nhận `REJECTED` như `DRAFT` (`canManageEo`, không phiếu); event `CANCEL_EO` có `before.trang_thai`.
 - `POST /eo/:id/reopen`: chưa có `approval_code` và lần trình hiện tại `eo_submission.status = 'REJECTED'` → về `REJECTED`, còn lại `DRAFT`.
 - FE `quyenEo.canCancel` thêm REJECTED; `CancelModal` không chuyển sang phiếu; ẩn nút tạo yêu cầu ở PO REJECTED (`TrangPo`, `EoQuickView`).
+
+## 25/12/2026 — v0.216: LK đã đặt
+
+- `frontend/src/pages/LkDaDat.tsx` (route `/lk-da-dat`, menu `nav.ts`), nguồn `GET /so-don-hang` qua `taiSoDonHang` (chung cache với LK tồn), không sửa backend. `ngayDat()` = `ngay_dat_hang`, dự phòng `ngay_tao`.
+- URL: `?thang=2026-11|2026-12` (`tat_ca` = mọi tháng, không có = tháng hiện tại), `?xem=gop`. 2 `BangDemo` id `lk-da-dat`, `lk-da-dat-gop`; bấm dòng = `TamDongPo`, bấm dòng gộp = lọc các dòng của mã + kho đó.
+- Ô Tháng + cách xem nằm ở `truoc` của `useThanhTren`; thanh trên 1 hàng, rút gọn nhãn theo bề ngang bằng `@container lkd` (`bo-sung.css`, chỉ áp cho màn có `.lkd-ct`).

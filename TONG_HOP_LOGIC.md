@@ -444,6 +444,9 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - Menu Đơn PO (v0.163): **PO tồn** = PO chưa xong (chưa ban hành, hoặc đã ban hành còn dòng chưa về đủ); **LK tồn** = số dòng LK chưa về đủ của các PO đó;
   **PO tồn CEO** = số PO có ca CEO đang mở; **PO đang vi phạm** = PO có dòng đỏ (quá ngày DK, trễ hạn nhập ngày DK, lỗi chờ giải trình quá lâu, im lặng ≥ 7 ngày, cấp CEO).
   Menu Lỗi theo PO: số PO; riêng Theo linh kiện = số LK, Theo mã lỗi = số mã, Theo ai lỗi = số người / NCC.
+- **LK đã đặt (v0.216)**, Đơn PO › LK đã đặt (`/lk-da-dat`), chỉ để xem: mọi dòng của PO đã ban hành, kể cả đã về đủ, xếp tháng theo **ngày đặt hàng** (ngày ban hành PO; dòng thêm sau
+  ban hành = ngày dòng được duyệt, thiếu ngày duyệt mà hàng đã về thì lấy ngày tạo dòng). Không tính dòng chưa ban hành / chờ duyệt; dòng đã hủy ẩn, bật ở ≡ (chỉ khi xem Từng dòng). Mặc định tháng hiện tại,
+  chọn nhiều tháng; đặt khoảng ngày ở ≡ thì thay cho ô Tháng. "Gộp mã LK" cộng SL theo mã LK đang dùng + kho. SL đặt = SL hiện hành như các màn khác (kết thúc sớm = SL đã chốt lại).
 - Menu lỗi (v0.164): chỉ còn 1 menu gốc **Lỗi theo PO** — xem (Theo PO / giai đoạn / LK / mã / người, đối tác / nội bộ, Cần giải trình, Vi phạm) + xử lý
   (**Giải trình & nhắc** = màn `/vi-pham`: giải trình hàng loạt, nhắc nhở, mức độ, chốt vi phạm; **Đã xử lý**; **Bảng mã lỗi**). Menu "Vi phạm & GT" đã bỏ.
 - **Ba trạng thái lỗi chưa xử lý** (v0.170, tính theo giờ làm việc còn lại tới hạn giải trình): **Cần giải trình** (cam, còn > min(½ hạn, 8 giờ LV)) →

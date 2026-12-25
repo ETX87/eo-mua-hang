@@ -150,3 +150,14 @@ body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
 .gd .tb-tren.hang2 .tb-noi .sec{display:block;max-width:none}
 /* v0.211 moc luong: da qua nhung ket qua tu choi (tham dinh Tu choi) */
 .gd-p .flow .st.done.tc .dot{background:var(--danger);border-color:var(--danger);color:#fff}
+/* v0.216 LK da dat: o Thang + cach xem nam tren thanh tren (1 hang) - hep thi rut gon nhan theo be ngang thanh tren, khong xuong hang */
+.gd .lkd-ct{display:flex;align-items:center;gap:8px;flex:none}
+.gd .lkd-ct .ngan{display:none}
+@media (min-width:980px){
+  .gd .top:has(.lkd-ct){container:lkd / inline-size}
+  @container lkd (max-width:1640px){.gd .top .tb-noi .sec{display:none}.gd .top .srch input{width:140px}.gd .top .rl.gt{font-size:0;padding-left:8px;padding-right:8px}.gd .top .rl.gt::before{content:"?";font-size:14px;font-weight:600}}
+  @container lkd (max-width:1320px){.gd .top .ttl{display:none}}
+  @container lkd (max-width:1110px){.gd .top .tb-noi .cnt{display:none}.gd .lkd-ct .dai{display:none}.gd .lkd-ct .ngan{display:inline}.gd .top .srch input{width:110px}}
+  @container lkd (max-width:900px){.gd .top .rl.gt,.gd .top .fbtn span{display:none}.gd .top .srch input{width:84px}.gd .top .lkd-ct .seg button{padding:4px 9px}}
+}
+@media (max-width:979px){.gd .top .lkd-ct{order:9;width:100%;padding:4px 0 6px}}
