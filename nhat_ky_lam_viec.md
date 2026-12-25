@@ -13,7 +13,8 @@
 - Dữ liệu bản thật (25/12, 11:21): khôi phục 43 dòng (lô #68: 17 dòng, SL 5.447; lô #69: 26 dòng, SL 3.645), bỏ dấu hủy của 2 lô, tính lại khớp EO, ghi nhật ký `RESTORE_AMIS_RECEIPT` từng dòng (người ghi: Hệ thống).
   Có sao lưu trước ở máy. Kiểm lại: 43 / 43 dòng khớp EO.
 - Code: tìm nhanh trả cả phiếu đã hủy, xếp sau phiếu đang tính, ghi "Đã hủy"; bảng "Tra cứu & hủy chứng từ AMIS" mặc định "Tất cả (cả đã hủy)". Cách tính hàng về không đổi.
-- Còn dở: chưa commit, chưa lên bản thật.
+- Đã lên bản thật 25/12/2026 (commit `afdd767`, Version ID `030fe16e`).
+- Còn dở: 6 dòng có số về nhiều hơn số đặt sau khôi phục (PO 3TDO-000896: 3 dòng, 3TDO-000858: 2 dòng, 3TDO-000908: 1 dòng đã hủy), chờ kế toán / mua hàng kiểm số đặt hoặc mã PO trên phiếu.
 
 ## 24/12/2026 — TDH-063: BRD bản 6 — chủ hệ thống chốt cả 5 câu (chờ mã MAY, chưa sửa code)
 
