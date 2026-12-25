@@ -13,6 +13,7 @@
   **Why** đơn bị từ chối không dọn được · **How** bấm "Hủy EO", nhập lý do (bắt buộc), xác nhận. Không cần gửi phiếu vì PO chưa ban hành.
 - Admin mở lại PO loại này thì về đúng "Từ chối", không về Nháp. Bỏ nút "+ Tạo yêu cầu" ở PO từ chối vì trước đây gửi luôn báo lỗi.
 - Kiểm thử ở máy: thiếu lý do 400; không có quyền 403; hủy lần 2 409; mở lại về Từ chối; PO nháp hủy rồi mở lại vẫn về Nháp; PO đang duyệt vẫn phải gửi phiếu; bấm trên màn thành công. Typecheck, build.
+- **Đã lên bản thật** 25/12/2026 · v0.215 · version 86a76903 · commit 34045a0. PO CPMH-8e8e6573 chưa hủy, để người phụ trách tự bấm và ghi lý do.
 
 ## 25/12/2026 — v0.214: tìm được phiếu AMIS đã hủy + khôi phục lô import #68, #69
 
