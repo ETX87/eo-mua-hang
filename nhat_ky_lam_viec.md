@@ -4,6 +4,17 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 25/12/2026 — TDH-067: BRD import ngày dự kiến hàng loạt bằng Excel 4 cột, bản 3 (đã chốt, chờ mã MAY, chưa sửa code)
+
+- Mã liên kết: `TDH-067` (chưa có mã MAY; trên Mây đang "Chờ Giám đốc duyệt"). BRD `thiet-ke/import-ngay-dk.html` ↔ TDH-067.
+- Yêu cầu (nguyên văn): "ngày dự kiến là dùng chung cho đơn (không liên quan đến kế hoạch tuần). kế hoạch tuần sẽ là file import khác" → "Đúng ý. Giữ cả hai quy tắc trong BRD".
+- Đã chốt: (1) tìm dòng bằng Mã PO + Mã LK + Kho, ngày mới áp cho cả dòng đơn · (2) tải file lên báo ngay dòng đạt / lỗi và lý do, người dùng chọn import hay không · (3) ngày đã qua vẫn import được, có cảnh báo ·
+  (4) dòng trùng trong PO thì sửa tất cả · (5) ngày dự kiến tách khỏi kế hoạch tuần · (6) dòng có cả hai loại: nhắc việc và lỗi quá hạn theo ngày dự kiến của đơn, báo cáo kế hoạch và thực về theo kế hoạch tuần.
+- Hiện trạng (chỉ đọc bản thật): 355 dòng của 50 PO đang chờ hàng, 148 dòng chưa có ngày, 119 dòng quá ngày; app đang cộng chung số lượng hai loại nên 74 dòng không ghi thêm ngày được.
+- Đã làm: BRD bản 3; bản 1, bản 2 giữ ở `thiet-ke/import-ngay-dk-v1.html`, `-v2.html`. Mã PO, mã LK trong hình là minh hoạ.
+- Kiểm: dựng lại trang bằng mẫu BRD chuẩn. Chưa có code nên chưa kiểm thử tính năng.
+- Còn dở: có mã MAY được duyệt thì làm code theo bản 3 (phần import, phần tách hai loại kế hoạch).
+
 ## 25/12/2026 — v0.215: cho hủy PO đã bị từ chối duyệt
 
 - Mã việc: không có — chủ hệ thống xác nhận 25/12: "Sửa lỗi, không mã" (sửa lỗi cũ).
