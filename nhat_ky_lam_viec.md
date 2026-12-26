@@ -25,6 +25,9 @@
 - 5W1H: **Who** Admin, KH cung ứng, Kho, Theo dõi tiến độ, nhân viên đặt hàng, người lập PO (PO của mình) · **When** đối tác báo ngày cho nhiều mã, hoặc nhiều dòng thiếu / quá ngày · **Where** Đơn PO › PO tồn, LK tồn › "⇪ Import ngày DK (Excel)" ·
   **What** cập nhật ngày dự kiến cho nhiều dòng bằng file 4 cột; ngày hệ thống tự lấy theo tuần có nhãn "Tạm theo tuần N" · **Why** trước đây nhập từng dòng, file phải có số lượng, 74 dòng kế hoạch tháng không ghi được ngày thực tế ·
   **How** tải file mẫu → điền ngày → tải lên → xem dòng lỗi / cảnh báo → Import → tải dòng lỗi sửa lại.
+- **Đã lên bản thật** 26/12/2026 11:43 · v0.217 · Version ID 4f6270a5 · commit 2667d86. Kiểm lại: bản thật trả v0.217, 2 API mới có kiểm đăng nhập, bộ nhớ đệm đã dựng theo mã mới, 74 dòng ngày tạm, số đợt kế hoạch và số lỗi không đổi
+  (4.127 đợt, 3.455 lỗi), đồng bộ DVBH không lỗi. Chưa bấm thử trên bản thật vì cần đăng nhập.
+- Xong cả 6 phần của TDH-067.
 
 ## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 5 / 6 — nhãn ngày tạm, ô nhập tính riêng từng loại (chưa lên bản thật)
 
