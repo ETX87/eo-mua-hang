@@ -11,9 +11,9 @@
 - Đã làm: thêm nhãn "Tạm theo tuần N" cạnh ngày ở mọi màn, dải đếm số dòng dùng ngày tạm, cột "Nguồn ngày dự kiến" trong Excel; nhập ngày thực tế thì mất nhãn, không tính là lùi ngày.
   Viết lại phần tách ngày dự kiến / kế hoạch tuần cho dễ hiểu. Các điểm đã chốt ở bản 3 giữ nguyên.
 
-## 25/12/2026 — TDH-068 · v0.216: menu LK đã đặt (đã thử ở máy, chờ Giám đốc duyệt, chưa lên bản thật)
+## 25/12/2026 — TDH-068 · 3TNV-2601362 · v0.216: menu LK đã đặt
 
-- Mã liên kết: `TDH-068` (trên Mây đang "Chờ Giám đốc duyệt"). BRD `thiet-ke/lk-da-dat.html` bản 1 ↔ TDH-068. Chỉ thêm màn xem, không đổi luồng, quy trình, cách tính, phân quyền.
+- Mã liên kết: `TDH-068` · `3TNV-2601362` (26/12: trên Mây chuyển "Đang làm", hạn 31/12). Miễn mã Mây: không đổi luồng, quy trình. BRD `thiet-ke/lk-da-dat.html` bản 1 ↔ TDH-068. Chỉ thêm màn xem, không đổi luồng, quy trình, cách tính, phân quyền.
 - Yêu cầu (nguyên văn): "Tôi cần thêm 1 menu danh sách chi tiết linh kiện đặt hàng (hiện tại chỉ thấy danh sách chi tiết theo PO) ví dụ muốn kiểm tra tháng 11 đã đặt những linh kiện nào, cho kho nào,
   số lượng bao nhiêu... thì không tìm được. kiểm tra xem có danh sách đang có sẵn không? các chức năng cần có như các danh sách khác + tải excel".
 - Kiểm tra: chưa có menu nào làm được. "LK tồn" chỉ hiện dòng chưa về đủ; dữ liệu mọi dòng đã có sẵn ở `/api/so-don-hang`.

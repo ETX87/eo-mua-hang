@@ -43,8 +43,8 @@ MB = ('<div class="mb"><div class="top"><span>LK đã đặt</span><span>≡</sp
 
 AI = "<b>Mọi người đang xem được Đơn PO</b>"
 BRD = {
-    "ten": "Menu LK đã đặt: tra linh kiện đã đặt theo tháng, theo kho", "ban": 1, "ngay": "25/12/2026", "lan": "thường", "ma_may": "TDH-068",
-    "thay": "Bản đầu", "trang_thai": "Chờ chốt",
+    "ten": "Menu LK đã đặt: tra linh kiện đã đặt theo tháng, theo kho", "ban": 1, "ngay": "25/12/2026", "lan": "thường", "ma_may": "TDH-068 · 3TNV-2601362",
+    "thay": "Bản đầu", "trang_thai": "Đã duyệt · đang làm",
     "phu": "App EO Mua hàng › Đơn PO. Thêm 1 menu chỉ để xem và tải Excel. Mã PO, mã linh kiện và số từng dòng trong hình là minh hoạ; số tháng 11/2026 ở phần Hiện trạng là số thật ngày 25/12/2026.",
     "hien_trang": [
         "Muốn biết <b>tháng 11 đã đặt linh kiện nào, cho kho nào, bao nhiêu</b> thì phải mở từng PO rồi tự cộng.",
