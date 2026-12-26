@@ -15,6 +15,18 @@
   5. Báo cáo Tiến độ tuần đổi thành Tiến độ về hàng: chọn tuần / tháng, cột Chưa lên KH, cách tính mới.
   6. Tính tay đối chiếu, khớp số gửi App Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
 
+## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 3 / 6 — ghi ngày dự kiến các dòng đã chọn (chưa lên bản thật)
+
+- Yêu cầu (nguyên văn): "Do step 3, then stop: Backend: import các dòng đã chọn, nhật ký từng dòng, import lại không nhân đôi".
+- Đã làm: API `POST /api/plans/ngay-dk/import` kiểm lại cả file trên dữ liệu hiện tại rồi chỉ ghi dòng đã chọn và còn hợp lệ. Mỗi đợt đổi hoặc thêm có 1 dòng nhật ký: người, giờ, ngày cũ → ngày mới, tên file, số dòng trong file.
+  Trả về số dòng đã lưu, thêm ngày, đổi ngày, lùi ngày và danh sách dòng không lưu kèm lý do.
+- Sửa lỗi của phần 2 phát hiện khi thử: dòng đã về một phần mà chưa đủ kế hoạch, import lại sẽ thêm trùng 1 đợt (32 dòng). Nay SL thêm = SL đặt trừ tổng các đợt, nên tổng các đợt luôn bằng SL đặt.
+  Cùng 1 dòng đơn ghi hai lần bằng mã đang dùng và mã gốc cũng được nhận ra.
+- Kiểm thử trên bản chép dữ liệu thật (đã xóa): import 348 dòng file rồi so với sửa tay từng dòng ở bản thứ hai: 10.270 dòng giống nhau, chỉ khác giờ thao tác; số lần lùi bằng nhau; kế hoạch tuần không đổi;
+  import lại không ghi gì; 6 lệnh cùng lúc chỉ ghi 1 lần; dòng bỏ tick không bị ghi; file 5.000 dòng ghi 0,2 giây. 36 ca của phần 2 vẫn đúng.
+- Lưu ý: dòng có nhiều đợt cùng bị dời muộn hơn thì mỗi đợt tính 1 lần lùi, giống sửa tay (theo BRD).
+- Còn dở: phần 4 – 6.
+
 ## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 2 / 6 — đọc và kiểm file 4 cột (chưa ghi dữ liệu, chưa lên bản thật)
 
 - Yêu cầu (nguyên văn): "Do step 2, then stop: Backend: đọc và kiểm file 4 cột, báo đạt / cảnh báo / lỗi / bỏ qua, chưa ghi dữ liệu".

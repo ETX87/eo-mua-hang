@@ -5,7 +5,7 @@ import { bumpVersions } from "../lib/dataVersions";
 import { eventStmt } from "../lib/audit";
 import { canEditPlan } from "../lib/eoAccess";
 import { weekEnd, weekLabel, weekSaturday } from "../lib/week";
-import { kiemNgayDk, MAX_DONG_NGAY_DK, type DongFile } from "../lib/importNgayDk";
+import { ghiNgayDk, kiemNgayDk, MAX_DONG_NGAY_DK, type DongFile } from "../lib/importNgayDk";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -370,6 +370,16 @@ app.post("/ngay-dk/kiem", async (c) => {
   if (!rows.length) return c.json({ error: "NO_ROWS" }, 400);
   if (rows.length > MAX_DONG_NGAY_DK) return c.json({ error: "TOO_MANY_ROWS", max: MAX_DONG_NGAY_DK }, 400);
   return c.json(await kiemNgayDk(c.env.DB, c.get("user"), rows));
+});
+
+// buoc GHI: body = { rows: ca file nhu luc kiem, chon: [_row da tick], ten_file }
+app.post("/ngay-dk/import", async (c) => {
+  const b = (await c.req.json().catch(() => ({}))) as { rows?: DongFile[]; chon?: number[]; ten_file?: string };
+  const rows = Array.isArray(b.rows) ? b.rows : [];
+  const chon = Array.isArray(b.chon) ? b.chon : [];
+  if (!rows.length || !chon.length) return c.json({ error: "NO_ROWS" }, 400);
+  if (rows.length > MAX_DONG_NGAY_DK) return c.json({ error: "TOO_MANY_ROWS", max: MAX_DONG_NGAY_DK }, 400);
+  return c.json(await ghiNgayDk(c.env.DB, c.get("user"), rows, chon, String(b.ten_file ?? "").trim()));
 });
 
 export default app;

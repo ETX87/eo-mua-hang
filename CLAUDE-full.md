@@ -1212,6 +1212,13 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 ## 26/12/2026 — TDH-067 phần 2: kiểm file ngày dự kiến 4 cột (v0.217)
 
 - `lib/importNgayDk.ts` › `kiemNgayDk(db, u, rows)` chỉ đọc; `POST /api/plans/ngay-dk/kiem` `{ rows: [{ _row, ma_po, part_code, warehouse, planned_date }] }`, tối đa 5.000 dòng → `{ rows: DongKiem[], tong }`.
-- `DongKiem.viec[]` = việc phần 3 sẽ ghi: `doi` (id đợt NGAY đổi ngày), `them_sl` (đợt mới cho SL chưa có kế hoạch). Phần ghi phải gọi lại `kiemNgayDk`, không tin `viec` từ client.
+- `DongKiem.viec[]` = việc phần 3 sẽ ghi: `doi` (id đợt NGAY đổi ngày), `them_sl` (đợt mới = SL đặt − tổng các đợt NGAY). Phần ghi phải gọi lại `kiemNgayDk`, không tin `viec` từ client.
 - Mã kết quả: `TRONG_NGAY, THIEU_COT, SAI_NGAY, KHONG_CO_PO, PO_DA_HUY, CHUA_BAN_HANH, KHONG_CO_MA, SAI_KHO, DONG_DA_HUY, KHONG_CO_QUYEN, DA_VE_DU, TRUNG_NGAY_CU, NGAY_DA_QUA, KHOP_NHIEU_DONG, GOP_DOT, TRUNG_TRONG_FILE, LAP_TRONG_FILE`.
 - FE `lib/planExcel.ts` › `docFileNgayDk(file)`: nhận tên cột gần giống, trả `thieuCot`; ô ngày sai dạng gửi nguyên văn để server báo lỗi.
+
+## 26/12/2026 — TDH-067 phần 3: ghi ngày dự kiến 4 cột (v0.217)
+
+- `ghiNgayDk(db, u, rows, chon, tenFile)`; `POST /api/plans/ngay-dk/import` `{ rows: cả file, chon: [_row], ten_file }` → `{ du, so_dot_ghi, da_luu, them_ngay, doi_ngay, lui, khong_luu[], tong }`. `du = false`: có người vừa sửa cùng dòng, giao diện cần kiểm lại file.
+- Ghi theo lô bằng `json_each`, chung 1 batch: INSERT event_log chạy TRƯỚC UPDATE / INSERT item_plan với cùng điều kiện (đợt còn đúng ngày cũ; tổng đợt NGAY + SL thêm ≤ SL đặt) nên nhật ký và dữ liệu luôn khớp khi bấm đúp.
+- Sự kiện: `UPDATE_PLAN` / `ADD_PLAN`, `metadata = { nguon: "import_ngay_dk", ten_file, dong_file, loai: "NGAY", plan_id? }`; `eventLabels.ts` hiện "import <tên file>".
+- `DongKiem.kieu` THEM / DOI, `lui`.

@@ -40,6 +40,7 @@ export function moTaSuKien(e: { event_type: string; before_json?: string | null;
     if (a.factory_committed_date || b?.factory_committed_date) p.push(`Ngày NM cam kết ${doi("factory_committed_date")}${d(a.factory_committed_date) || "—"}`);
     if (a.planned_qty) p.push(`SL ${b?.planned_qty != null && b.planned_qty !== a.planned_qty ? `${sl(b.planned_qty)} → ` : ""}${sl(a.planned_qty)}`);
   }
+  if (m?.nguon === "import_ngay_dk") p.push(`import ${m.ten_file ?? "file Excel"}`); // v0.217 (TDH-067)
   if (e.event_type === "DELETE_PLAN" && b?.planned_date) p.push(`Xóa đợt — ngày dự kiến ${d(b.planned_date)} · SL ${sl(b.planned_qty)}`);
   if (e.event_type === "UPLOAD_FILE" && a?.file_name) p.push(a.file_name);
   if (e.event_type === "DELETE_FILE" && b?.file_name) p.push(b.file_name);
