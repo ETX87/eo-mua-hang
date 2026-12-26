@@ -61,6 +61,8 @@ Admin gán **vai trò duyệt** cho từng người ở Cài đặt › Người
 
 ## 4. Kế hoạch hàng về & 3 loại ngày
 
+- **Đáp ứng theo đối tác (TDH-063, chưa lên bản thật)**: tỷ lệ = SL về trong kỳ ÷ SL kế hoạch đến hạn, không quá 100%. Hàng về trừ dần cho đợt hẹn sớm nhất. Tuần chốt SL về ở Thứ Bảy; tháng, quý cộng các tuần
+  (tuần thuộc tháng theo Thứ Bảy); khoảng ngày chốt ở ngày cuối khoảng, khớp số gửi App Mục tiêu. Dòng có kế hoạch tuần lấy theo tuần, không có thì theo ngày.
 - `item_plan`: `NGAY` (ngày về cụ thể) hoặc `TUAN` (đơn KH tháng KRF theo tuần). Tổng SL kế hoạch ≤ SL đặt. Import Excel tất cả-hoặc-không.
 - **Ngày đặt hàng** của 1 dòng = ngày PO được duyệt mua (ban hành); dòng thêm sau ban hành = ngày dòng đó được duyệt. Có trong file Excel danh sách linh kiện (popup PO, LK đặt).
 - **Đối chiếu kế hoạch ↔ MISA** (v0.165, `frontend/src/lib/keHoachMisa.ts`): phiếu nhập AMIS khớp dòng (MATCHED_EO, chưa hủy) xếp theo ngày CT, đổ lần lượt (FIFO)

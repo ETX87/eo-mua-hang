@@ -9,6 +9,7 @@ import approvalsRoutes from "./routes/approvals";
 import plansRoutes from "./routes/plans";
 import amisRoutes, { dongBoKho } from "./routes/amis";
 import reportsRoutes from "./routes/reports";
+import dapUngRoutes from "./routes/dapUng";
 import dashboardRoutes from "./routes/dashboard";
 import danhMucRoutes from "./routes/danhMuc";
 import notificationsRoutes from "./routes/notifications";
@@ -80,6 +81,7 @@ app.route("/api/eo", eoRoutes);
 app.route("/api/approvals", approvalsRoutes);
 app.route("/api/plans", plansRoutes);
 app.route("/api/amis", amisRoutes);
+app.route("/api/reports/dap-ung-doi-tac", dapUngRoutes); // TDH-063 - truoc /api/reports
 app.route("/api/reports", reportsRoutes);
 app.route("/api/dashboard", dashboardRoutes);
 app.route("/api/danh-muc", danhMucRoutes);

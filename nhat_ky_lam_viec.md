@@ -4,6 +4,16 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 26/12/2026 — TDH-063 · 3TNV-2601357: phần 1 / 6 — tính tỷ lệ đáp ứng theo đối tác (chưa lên bản thật)
+
+- Yêu cầu (nguyên văn): "tiếp tục việc đang dở". Đã duyệt, không cần mã MAY (chủ hệ thống 26/12).
+- Đã làm: API `GET /api/reports/dap-ung-doi-tac` tính theo tuần, tháng, quý (cộng từ các tuần) hoặc khoảng ngày; chọn nhiều kỳ, lọc đối tác và kho; trả số từng đối tác, từng kỳ, dòng Tổng, danh sách đợt còn thiếu,
+  danh sách kỳ để chọn. Chưa có màn hình (phần 3).
+- Đối chiếu trên dữ liệu thật (chỉ đọc, đã xóa bản chép): 77 ô đối tác × tuần của 37 tuần khớp phép tính viết riêng; 9 tháng, 3 quý bằng đúng tổng các tuần; tổng các đối tác = dòng Tổng; tổng dòng còn thiếu khớp;
+  không ô nào quá 100%; khớp số gửi App Mục tiêu ở 4 khoảng ngày và 1 tuần; tuần 27/12 – 02/01 thuộc tháng 1/2027. Tham số sai báo lỗi 400.
+- Lỗi gặp khi thử: đặt API trong `reports.ts` làm Worker không khởi động được dù typecheck đạt (import vòng). Đã tách ra `routes/dapUng.ts`, gói mã kiểm lại đúng cú pháp.
+- Còn dở: phần 2 – 6.
+
 ## 26/12/2026 — TDH-063 · 3TNV-2601357: báo cáo đáp ứng theo đối tác — chia phần (chưa sửa code)
 
 - Mã liên kết: `TDH-063` · `3TNV-2601357` (trên Mây "Đang làm", hạn 31/12). Đã duyệt, không cần mã MAY (chủ hệ thống 26/12).

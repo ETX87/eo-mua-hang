@@ -1236,3 +1236,10 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
   Màn mới hiện ngày dự kiến phải kèm `<NhanTam tuan={r.ndk_tam_tuan} />` và cột Excel `nguonNgayDk`.
 - Backend: `DongTheoDoi.ndk_tam_tuan`; `GET /eo` thêm `ndk_som_tam`, `so_dong_tam`; Điều hành `ndk_tam`. Cache: `tl:goc-theo-doi:v11`, `eo:ds-v9`.
 - `PlanModal` nhận `plans` thay cho `plannedOf`; `doiChieuDong` trừ dần từng loại riêng khi dòng có cả hai.
+
+## 26/12/2026 — TDH-063 phần 1: tính đáp ứng theo đối tác
+
+- `lib/dapUng.ts`: `gocDapUng(db)` (đợt đến hạn + phiếu về theo ngày + số lần lùi; cache `rep:dap-ung-goc:v1`, version eo / amis + ngày), `tinhDapUng(goc, { kieu, ky, tu, den, doi_tac, kho })` (hàm thuần), `danhSachKy`, `kyHienTai`, `kyHopLe`.
+- `GET /api/reports/dap-ung-doi-tac?kieu=tuan|thang|quy|khoang&ky=Y26-W50|…&tu=&den=&doi_tac=&kho=&thieu=1` → `tong`, `theo_ky`, `doi_tac[]` (kèm `theo_ky`), `thieu[]`, `ds_ky`, `ds_doi_tac`, `ds_kho`. Mã tháng `2026-12`, quý `2026-Q4`.
+- **Import vòng**: `lib/theoDoi.ts` import `routes/reports.ts`, nên `reports.ts` không được import thứ gì dẫn về `theoDoi.ts`. Vi phạm thì typecheck vẫn đạt nhưng Worker báo "Unexpected reserved word", không khởi động.
+  Đổi import ở backend → chạy thử `wrangler dev` trước khi deploy.
