@@ -74,7 +74,7 @@ export const NAV: NavItem[] = [
       { to: "/dieu-hanh?tab=nn", label: "Nguyên nhân & xu hướng" }, { to: "/dieu-hanh?tab=duyet", label: "Duyệt đang treo" },
     ] },
     { to: "/don-hang?tab=bao-cao&bc=giai-doan", label: "Giai đoạn đơn hàng", icon: "trend", nhom: "Báo cáo đặt LK", tieuDe: "Báo cáo · Giai đoạn đơn hàng" },
-    { to: "/don-hang?tab=bao-cao&bc=tien-do-tuan", label: "Tiến độ tuần (KH KRF)", icon: "calendar", nhom: "Báo cáo đặt LK", tieuDe: "Báo cáo · Tiến độ tuần (KH KRF)" },
+    { to: "/don-hang?tab=bao-cao&bc=tien-do-tuan", label: "Tiến độ về hàng", icon: "calendar", nhom: "Báo cáo đặt LK", tieuDe: "Báo cáo · Tiến độ về hàng" },
     { to: "/don-hang?tab=bao-cao&bc=dap-ung", label: "Đáp ứng theo đối tác", icon: "trend", nhom: "Báo cáo đặt LK", tieuDe: "Báo cáo · Đáp ứng theo đối tác" },
     { to: "/don-hang?tab=bao-cao&bc=luy-ke-nam", label: "Lũy kế năm", icon: "trend", nhom: "Báo cáo đặt LK", tieuDe: "Báo cáo · Lũy kế năm" },
   ] },

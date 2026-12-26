@@ -228,7 +228,7 @@ export default function DonHang() {
 
 const BAO_CAO = [
   { k: "giai-doan", l: "Giai đoạn đơn hàng" },
-  { k: "tien-do-tuan", l: "Tiến độ tuần (KH KRF)" },
+  { k: "tien-do-tuan", l: "Tiến độ về hàng" },
   { k: "dap-ung", l: "Đáp ứng theo đối tác" },
   { k: "luy-ke-nam", l: "Lũy kế năm" },
 ];

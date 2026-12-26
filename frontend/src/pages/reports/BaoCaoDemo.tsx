@@ -10,26 +10,26 @@ import BaoCaoGiaiDoan from "./BaoCaoGiaiDoan";
 import ReportTuan from "./ReportTuan";
 import ReportLuyKe from "./ReportLuyKe";
 import DapUngDoiTac from "./DapUngDoiTac";
+import TienDoVeHang from "./TienDoVeHang";
 
 /**
  * BAO CAO DAT LK - v0.181 DUNG 3 man "bc-gd / bc-tuan / bc-lk" cua demo (dot 5 "giong 100% demo"), menu Tong quan › Bao cao dat LK (?bc=).
  *  Giai doan don hang: 4 o so + bang dong LK theo 8 giai doan (so PO, so dong, SL dat, tre han giai doan, TB gio LV) - /so-don-hang.
- *  Tien do tuan (KH KRF): cot ke hoach vs thuc ve theo tuan + bang theo tuan - /reports/tien-do-tuan (gom theo tuan).
+ *  Tien do ve hang (ten cu Tien do tuan KH KRF): TDH-063, TienDoVeHang.tsx - /reports/dap-ung-doi-tac.
  *  Luy ke nam: cot EO luy ke + bang theo thang (EO, dong LK, tien DK, luy ke) - /reports/luy-ke-thang.
  * Moi bao cao co "▾ Xem chi tiet" = bao cao day du ban cu (tung dong / tung EO, bo loc, xuat Excel).
  */
 const MO = ["Hàng chưa về", "Chưa đủ hàng", "Chưa ban hành"];
 const tien = (n: number) => soVN(n) + " đ";
-const pct = (a: number, b: number) => (b ? Math.round((a / b) * 100) : 0);
 
 export default function BaoCaoDemo({ bc }: { bc: string }) {
   const [chiTiet, setChiTiet] = useState(false);
-  const xo = (cu: React.ReactNode) => <>
-    <div style={{ marginTop: 16 }}><button className="lnk" onClick={() => setChiTiet((v) => !v)}>{chiTiet ? "▴ Thu gọn" : "▾ Xem chi tiết (báo cáo đầy đủ)"}</button></div>
+  const xo = (cu: React.ReactNode, nhan = "Xem chi tiết (báo cáo đầy đủ)") => <>
+    <div style={{ marginTop: 16 }}><button className="lnk" onClick={() => setChiTiet((v) => !v)}>{chiTiet ? "▴ Thu gọn" : `▾ ${nhan}`}</button></div>
     {chiTiet && <div style={{ marginTop: 10 }}>{cu}</div>}
   </>;
   return <div className="gd-p">
-    {bc === "dap-ung" ? <DapUngDoiTac /> : bc === "tien-do-tuan" ? <><Tuan />{xo(<ReportTuan nhung />)}</> : bc === "luy-ke-nam" ? <><LuyKe />{xo(<ReportLuyKe nhung />)}</> : <><GiaiDoan />{xo(<BaoCaoGiaiDoan nhung />)}</>}
+    {bc === "dap-ung" ? <DapUngDoiTac /> : bc === "tien-do-tuan" ? <><TienDoVeHang />{xo(<ReportTuan nhung />, "Xem từng dòng (bảng cũ, SL về tính theo mốc tuần)")}</> : bc === "luy-ke-nam" ? <><LuyKe />{xo(<ReportLuyKe nhung />)}</> : <><GiaiDoan />{xo(<BaoCaoGiaiDoan nhung />)}</>}
   </div>;
 }
 
@@ -58,28 +58,6 @@ function GiaiDoan() {
       <Kpi l="Đã đủ hàng" v={all.filter((r) => r.gd_hien_tai === "XONG").length} s="dòng" cls="ok" />
     </div>
     <BangDemo id="bcgd" tieuDe="Dòng LK theo giai đoạn" cot={cot} dong={rows} khoa={(r) => r.k} />
-  </>;
-}
-
-function Tuan() {
-  const q = useQuery({ queryKey: ["rep-tuan", "", ""], queryFn: () => api.get<any>("/reports/tien-do-tuan?") });
-  if (q.isLoading) return <Spinner />;
-  const m = new Map<string, { w: string; kh: number; tt: number }>();
-  for (const r of (q.data?.rows ?? []) as any[]) {
-    const so = String(r.tuan ?? "").match(/W(\d+)/)?.[1];
-    const w = so ? `Tuần ${Number(so)}` : String(r.tuan ?? "—");
-    const x = m.get(w) ?? { w, kh: 0, tt: 0 }; x.kh += r.sl_ke_hoach_tuan ?? 0; x.tt += r.sl_ve_amis_theo_moc ?? 0; m.set(w, x);
-  }
-  const rows = [...m.values()].sort((a, b) => a.w.localeCompare(b.w, "vi", { numeric: true })).slice(-10).map((x) => ({ ...x, tl: pct(x.tt, x.kh) }));
-  type R = (typeof rows)[number];
-  const cot: CotBang<R>[] = [
-    { k: "w", l: "Tuần", t: "text", m: "title" }, { k: "kh", l: "SL kế hoạch", t: "num", al: "r", m: "meta" }, { k: "tt", l: "SL thực về", t: "num", al: "r", m: "meta" },
-    { k: "tl", l: "Tỷ lệ", t: "num", al: "r", r: (r) => <b style={{ color: r.tl < 80 ? "var(--coral-600)" : "var(--teal-600)" }}>{r.tl}%</b>, m: "amt" },
-  ];
-  return <>
-    <div className="card"><h3>Kế hoạch vs thực về</h3>
-      <BieuDoCot rows={rows.map((r) => ({ l: r.w.replace("Tuần ", "T"), v: [r.kh, r.tt] }))} series={[{ c: "#9fc9f5", n: "Kế hoạch" }, { c: "#ff9500", n: "Thực về" }]} /></div>
-    <BangDemo id="bctu" tieuDe="Theo tuần" cot={cot} dong={rows} khoa={(r) => r.w} />
   </>;
 }
 

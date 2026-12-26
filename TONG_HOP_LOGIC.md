@@ -61,8 +61,9 @@ Admin gán **vai trò duyệt** cho từng người ở Cài đặt › Người
 
 ## 4. Kế hoạch hàng về & 3 loại ngày
 
-- **Đáp ứng theo đối tác (TDH-063, chưa lên bản thật)**: tỷ lệ = SL về trong kỳ ÷ SL kế hoạch đến hạn, không quá 100%. Hàng về trừ dần cho đợt hẹn sớm nhất. Tuần chốt SL về ở Thứ Bảy; tháng, quý cộng các tuần
-  (tuần thuộc tháng theo Thứ Bảy); khoảng ngày chốt ở ngày cuối khoảng, khớp số gửi App Mục tiêu. Dòng có kế hoạch tuần lấy theo tuần, không có thì theo ngày.
+- **Đáp ứng theo đối tác, Tiến độ về hàng (v0.218)**: tỷ lệ = SL về trong kỳ ÷ SL kế hoạch đến hạn, không quá 100%. Hàng về trừ dần cho đợt hẹn sớm nhất. Tuần chốt SL về ở Thứ Bảy; tháng, quý cộng các tuần
+  (tuần thuộc tháng theo Thứ Bảy); khoảng ngày chốt ở ngày cuối khoảng, khớp số gửi App Mục tiêu. Dòng có kế hoạch tuần lấy theo tuần, không có thì theo ngày. Dưới 80% đỏ, từ 80% xanh.
+  **Chưa lên kế hoạch** = SL đặt − max(SL đã lên KH, SL đã về), tính theo hiện tại, xếp vào kỳ ban hành PO (dòng thêm sau: ngày duyệt; đang chờ duyệt thì chưa tính), không cộng vào tỷ lệ.
 - `item_plan`: `NGAY` (ngày về cụ thể) hoặc `TUAN` (đơn KH tháng KRF theo tuần). Tổng SL kế hoạch ≤ SL đặt. Import Excel tất cả-hoặc-không.
 - **Ngày đặt hàng** của 1 dòng = ngày PO được duyệt mua (ban hành); dòng thêm sau ban hành = ngày dòng đó được duyệt. Có trong file Excel danh sách linh kiện (popup PO, LK đặt).
 - **Đối chiếu kế hoạch ↔ MISA** (v0.165, `frontend/src/lib/keHoachMisa.ts`): phiếu nhập AMIS khớp dòng (MATCHED_EO, chưa hủy) xếp theo ngày CT, đổ lần lượt (FIFO)
@@ -209,7 +210,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   (Admin / Kế toán). Lô đã nhập: Hủy lô chỉ khi lô chưa hủy và có dòng. Người dùng: duyệt hàng loạt = duyệt từng tài khoản đã tick. ETX nhân sự tải đủ danh sách rồi lọc trên máy.
 - **Tổng quan / Điều hành / báo cáo (v0.181)**: tỷ lệ đáp ứng = tổng SL về (không vượt SL đặt) / tổng SL đặt mọi PO; PO đúng hạn = PO tồn không có lỗi chờ GT;
   điểm nóng = PO tồn có ≥ 2 lỗi chờ GT hoặc cấp CEO; duyệt đang treo = PO ở G2 / G3. Báo cáo giai đoạn: trễ = dòng trễ hạn giai đoạn hiện tại, TB giờ LV = trung bình
-  giờ làm việc đã ở giai đoạn hiện tại. Tiến độ tuần = gom báo cáo tiến độ tuần theo tuần. Lũy kế năm = EO tạo theo tháng (trừ đã hủy) cộng dồn.
+  giờ làm việc đã ở giai đoạn hiện tại. Tiến độ về hàng: xem mục Đáp ứng theo đối tác (v0.218). Lũy kế năm = EO tạo theo tháng (trừ đã hủy) cộng dồn.
 - **Màn lỗi (v0.180)**: Lỗi theo PO đếm theo lỗi tính từ 20/11/2026 (`/loi-po`); giai đoạn PO = giai đoạn sớm nhất của các dòng; "Hạn GT gần nhất" = hạn sớm nhất
   của lỗi chờ / sắp hết hạn. Giải trình chung từ màn lỗi = 1 nội dung cho các dòng LK có lỗi được chọn (như giải trình nhiều dòng). Giải trình & nhắc mặc định "Lỗi của tôi".
 - **Danh sách (v0.179)**: Đơn PO tải đủ danh sách theo nhóm (`/eo?chip=&limit=5000`), lọc / sắp xếp trên máy; tiến trình PO = mốc tồn lâu nhất (như cột Tiến trình cũ);

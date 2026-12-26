@@ -4,6 +4,15 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 26/12/2026 — TDH-063 · 3TNV-2601357 · v0.218: phần 5, 6 / 6 — báo cáo Tiến độ về hàng, đối chiếu toàn bộ
+
+- Đã làm: "Tiến độ tuần (KH KRF)" đổi thành **Tiến độ về hàng**: chọn Tuần / Tháng (mặc định 10 tuần gần nhất), thêm cột Chưa lên KH, tỷ lệ trừ dần theo đợt hẹn như báo cáo đối tác nên không quá 100%.
+  Số các tuần cũ vì vậy khác trước. Bảng từng dòng cũ vẫn mở được ở cuối trang, ghi rõ là cách tính cũ.
+- Đối chiếu trên dữ liệu thật (chỉ đọc, bản chép đã xóa): khớp số gửi App Mục tiêu ở 18 cặp đối tác × khoảng ngày; tháng 12 = đúng 4 tuần cộng lại ở cả hai báo cáo; thêm phiếu về muộn thì tỷ lệ tuần cũ không đổi,
+  "Về đến nay" tăng đúng số đó; cộng các kho = tổng; Excel 3 bảng đủ cột, đúng số. Màn 1440 / 1280 / 1024 / 375px không tràn. Typecheck, build, gói Worker đúng cú pháp.
+- 5W1H: **Who** mọi vai đang xem được Báo cáo đặt LK · **When** họp tuần, họp tháng, trước khi làm việc với đối tác · **Where** Tổng quan › Báo cáo đặt LK · **What** tỷ lệ đáp ứng từng đối tác, so sánh kỳ, dòng còn thiếu,
+  hàng chưa lên kế hoạch · **Why** số chung cũ không tách đối tác và có thể vượt 100% · **How** chọn kỳ trên thanh trên, bấm đối tác hoặc ô số để ra danh sách dòng, ↓ Excel.
+
 ## 26/12/2026 — TDH-063 · 3TNV-2601357: phần 3, 4 / 6 — màn Đáp ứng theo đối tác (chưa lên bản thật)
 
 - Đã làm: Tổng quan › Báo cáo đặt LK › Đáp ứng theo đối tác. Chọn Tuần / Tháng / Quý (nhiều kỳ) hoặc Khoảng ngày trên thanh trên, lọc đối tác và kho ở ≡ Bộ lọc, lựa chọn nằm trên đường link.

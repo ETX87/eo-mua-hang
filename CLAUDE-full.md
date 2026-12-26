@@ -1243,3 +1243,10 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `GET /api/reports/dap-ung-doi-tac?kieu=tuan|thang|quy|khoang&ky=Y26-W50|…&tu=&den=&doi_tac=&kho=&thieu=1` → `tong`, `theo_ky`, `doi_tac[]` (kèm `theo_ky`), `thieu[]`, `ds_ky`, `ds_doi_tac`, `ds_kho`. Mã tháng `2026-12`, quý `2026-Q4`.
 - **Import vòng**: `lib/theoDoi.ts` import `routes/reports.ts`, nên `reports.ts` không được import thứ gì dẫn về `theoDoi.ts`. Vi phạm thì typecheck vẫn đạt nhưng Worker báo "Unexpected reserved word", không khởi động.
   Đổi import ở backend → chạy thử `wrangler dev` trước khi deploy.
+
+## 26/12/2026 — v0.218: TDH-063 phần 2 – 6
+
+- Backend: `gocDapUng` thêm `chua` (dòng chưa lên KH; cache thêm version theo_doi), `tinhDapUng` trả `sl_chua_kh`, `dong_chua_kh`, `theo_nguoi`, `chua[]` (`trong_ky`); route thêm `gan=N` (N kỳ gần nhất).
+- FE `pages/reports/`: `kyBaoCao.tsx` (`useKyBaoCao`, `ChonKy`, `tenKy`, `phanTram` làm tròn xuống, `MaChep`), `DapUngDoiTac.tsx` (`bc=dap-ung`), `TienDoVeHang.tsx` (`bc=tien-do-tuan`, giữ khoá link cũ), `TamDapUng.tsx`.
+  `DonHang` không dựng lại trang khi chỉ đổi kỳ / lọc của báo cáo. `ChonNhieu` thêm `nhanNgan`. CSS `.du-*` cuối `bo-sung.css`.
+- `/reports/tien-do-tuan` (cách tính theo mốc) còn dùng cho bảng từng dòng cũ.
