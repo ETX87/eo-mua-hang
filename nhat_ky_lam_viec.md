@@ -11,6 +11,7 @@
 - Đối chiếu trên dữ liệu thật (chỉ đọc, bản chép đã xóa): khớp số gửi App Mục tiêu ở 18 cặp đối tác × khoảng ngày; tháng 12 = đúng 4 tuần cộng lại ở cả hai báo cáo; thêm phiếu về muộn thì tỷ lệ tuần cũ không đổi,
   "Về đến nay" tăng đúng số đó; cộng các kho = tổng; Excel 3 bảng đủ cột, đúng số. Màn 1440 / 1280 / 1024 / 375px không tràn. Typecheck, build, gói Worker đúng cú pháp.
 - 5W1H: **Who** mọi vai đang xem được Báo cáo đặt LK · **When** họp tuần, họp tháng, trước khi làm việc với đối tác · **Where** Tổng quan › Báo cáo đặt LK · **What** tỷ lệ đáp ứng từng đối tác, so sánh kỳ, dòng còn thiếu,
+- **Đã lên bản thật** 26/12/2026 12:34 · v0.218 · version 7823e519 · commit 7d7cf63. Kiểm lại: bản thật trả v0.218, API mới có kiểm đăng nhập. Chưa bấm thử trên bản thật vì cần đăng nhập. Xong cả 6 phần của TDH-063.
   hàng chưa lên kế hoạch · **Why** số chung cũ không tách đối tác và có thể vượt 100% · **How** chọn kỳ trên thanh trên, bấm đối tác hoặc ô số để ra danh sách dòng, ↓ Excel.
 
 ## 26/12/2026 — TDH-063 · 3TNV-2601357: phần 3, 4 / 6 — màn Đáp ứng theo đối tác (chưa lên bản thật)
