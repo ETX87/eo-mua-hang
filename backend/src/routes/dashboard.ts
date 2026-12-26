@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { KH_BAO_CAO_SQL, KH_NGAY_SQL } from "../lib/loaiKeHoach";
 import type { Env, AppVariables } from "../types";
 import { cachedReport } from "../lib/reportCache";
 import { computeTienDo01 } from "./reports";
@@ -117,7 +118,7 @@ app.get("/tien-do-tomtat", (c) =>
           SELECT matched_eo_item_id item_id, SUM(qty_in) qty, MAX(doc_date) last_date
           FROM amis_receipt WHERE match_status = 'MATCHED_EO' AND matched_eo_item_id IS NOT NULL GROUP BY matched_eo_item_id),
         plan_latest AS (
-          SELECT p.eo_item_id, MAX(p.planned_date) latest FROM item_plan p WHERE p.deleted_at IS NULL GROUP BY p.eo_item_id)
+          SELECT p.eo_item_id, MAX(p.planned_date) latest FROM item_plan p WHERE p.deleted_at IS NULL AND ${KH_NGAY_SQL("p")} GROUP BY p.eo_item_id)
         SELECT i.id, i.current_qty, e.trang_thai eo_status, i.line_status,
                COALESCE(ae.qty, 0) actual, ae.last_date, pl.latest planned,
                strftime('%Y-%W', COALESCE(ae.last_date, i.created_at)) wk
@@ -215,7 +216,7 @@ app.get("/plan-tuan", (c) => {
         SELECT p.planned_date, e.eo_code, e.id eo_id,
                COUNT(*) so_dong, SUM(p.planned_qty) tong_sl
         FROM item_plan p JOIN eo_item i ON i.id = p.eo_item_id JOIN eo e ON e.id = i.eo_id
-        WHERE p.deleted_at IS NULL AND p.planned_date >= ? AND p.planned_date <= ?
+        WHERE p.deleted_at IS NULL AND p.planned_date >= ? AND p.planned_date <= ? AND ${KH_BAO_CAO_SQL("p")}
         GROUP BY p.planned_date, e.id ORDER BY p.planned_date, e.eo_code
       `).bind(range!.tu, range!.den).all()
     ).results;
@@ -239,7 +240,7 @@ const MO = ["Hàng chưa về", "Chưa đủ hàng"];
 async function tinhQuanLy(c: { env: Env }) {
   const db = c.env.DB;
   const [base, choDuyet, sauBh, boQua, gd] = await Promise.all([
-    cachedReport(db, "rep:tien-do-01", ["eo", "amis", "settings"], () => computeTienDo01(c.env)),
+    cachedReport(db, "rep:tien-do-01:v2", ["eo", "amis", "settings"], () => computeTienDo01(c.env)),
     db.prepare(
       `SELECT e.id, e.trang_thai, COALESCE(s.submitted_at, e.updated_at, e.created_at) t FROM eo e
        LEFT JOIN eo_submission s ON s.id = e.current_submission_id WHERE e.trang_thai IN ('IN_REVIEW','WAITING_FINAL_APPROVAL')`,

@@ -1,4 +1,5 @@
 import { Hono } from "hono";
+import { KH_BAO_CAO_SQL, KH_NGAY_SQL } from "../lib/loaiKeHoach";
 import type { Env, AppVariables } from "../types";
 import { todayVN } from "../lib/vnTime";
 import { weekStart, weekEnd, weekLabel } from "../lib/week";
@@ -33,13 +34,13 @@ export async function computeTienDo01(env: Env) {
       actual_nat AS MATERIALIZED (
         SELECT part_code, MAX(doc_date) last_date FROM amis_receipt WHERE voided_at IS NULL GROUP BY part_code),
       plan_live AS MATERIALIZED (
-        SELECT eo_item_id, planned_date, COALESCE(updated_at, created_at) || '#' || id ord
-        FROM item_plan WHERE deleted_at IS NULL),
+        SELECT p.eo_item_id, p.planned_date, CASE WHEN p.loai = 'TUAN' THEN p.tuan END tam_tuan, COALESCE(p.updated_at, p.created_at) || '#' || p.id ord
+        FROM item_plan p WHERE p.deleted_at IS NULL AND ${KH_NGAY_SQL("p")}),
       plan_agg AS (
         SELECT eo_item_id, MIN(planned_date) first_date FROM plan_live GROUP BY eo_item_id),
       plan_latest AS (
-        SELECT eo_item_id, planned_date FROM (
-          SELECT eo_item_id, planned_date, ROW_NUMBER() OVER (PARTITION BY eo_item_id ORDER BY ord DESC) rn FROM plan_live
+        SELECT eo_item_id, planned_date, tam_tuan FROM (
+          SELECT eo_item_id, planned_date, tam_tuan, ROW_NUMBER() OVER (PARTITION BY eo_item_id ORDER BY ord DESC) rn FROM plan_live
         ) WHERE rn = 1),
       -- event_log quet 1 lan (di tru DAT LK Update -> UPDATE_PLAN)
       evt_plan AS MATERIALIZED (
@@ -68,7 +69,7 @@ export async function computeTienDo01(env: Env) {
         ae.last_date ngay_ve_eo, aw.last_date ngay_ve_kho, an.last_date ngay_ve_nat,
         COALESCE(ea.cnt, 0) so_lan_doi_ngay,
         MIN(COALESCE(pa.first_date, ea.first_date), COALESCE(ea.first_date, pa.first_date)) ngay_dk_dau,
-        COALESCE(pl.planned_date, el.planned_date) ngay_dk_gan_nhat,
+        COALESCE(pl.planned_date, el.planned_date) ngay_dk_gan_nhat, pl.tam_tuan,
         qc.last_at ngay_cap_nhat_sl, i.created_at ngay_tao,
         e.trang_thai eo_status, i.line_status, i.created_after_issue, i.post_issue_status, i.ket_thuc_som_at, i.sl_dat_truoc_kts,
         (julianday(COALESCE(ae.last_date, ?)) - julianday(substr(i.created_at, 1, 10))) tg_xu_ly
@@ -132,6 +133,8 @@ export async function computeTienDo01(env: Env) {
       so_luong_con_thieu: Math.max(0, Math.round((r.current_qty - r.actual_eo) * 1000) / 1000),
       thoi_gian_xu_ly_ngay: tg, so_lan_doi_ngay_du_kien: r.so_lan_doi_ngay,
       ngay_du_kien_lan_dau: r.ngay_dk_dau, ngay_du_kien_gan_nhat: r.ngay_dk_gan_nhat,
+      // v0.217: ngay du kien dang lay TAM theo ke hoach tuan (chua co ngay thuc te) -> nhan tuan, vd 'Y26-W52'; null = ngay thuc te / chua co
+      ndk_tam_tuan: (r.tam_tuan ?? null) as string | null,
       ngay_nhap_kho_amis_theo_eo: r.ngay_ve_eo, ngay_nhap_kho_amis: r.ngay_ve_kho,
       ngay_nhap_toan_quoc_amis: r.ngay_ve_nat, ngay_cap_nhat_so_luong: r.ngay_cap_nhat_sl, ngay_tao: r.ngay_tao,
       // them cho dong bo DVBH (bang bao cao FE khong dung)
@@ -145,7 +148,7 @@ export async function computeTienDo01(env: Env) {
 
 app.get("/tien-do-don-hang", async (c) => {
   const kieuXem = c.req.query("kieu_xem") ?? "toan_bo";
-  const out = await cachedReport(c.env.DB, "rep:tien-do-01", ["eo", "amis", "settings"], () => computeTienDo01(c.env));
+  const out = await cachedReport(c.env.DB, "rep:tien-do-01:v2", ["eo", "amis", "settings"], () => computeTienDo01(c.env));
   const filtered = out.filter((r) =>
     kieuXem === "ton" ? !TRANG_THAI_DONG.includes(r.trang_thai_don_hang)
       : kieuXem === "dong" ? TRANG_THAI_DONG.includes(r.trang_thai_don_hang)
@@ -183,7 +186,7 @@ async function planRowDataset(env: Env) {
       SELECT p.id plan_id, p.eo_item_id, p.planned_date, p.planned_qty, p.factory_committed_date,
              i.warehouse, i.part_code, i.part_name, i.current_qty, e.approval_code, e.trang_thai eo_status
       FROM item_plan p JOIN eo_item i ON i.id = p.eo_item_id JOIN eo e ON e.id = i.eo_id
-      WHERE p.deleted_at IS NULL AND e.trang_thai <> 'CANCELLED' AND e.approval_code IS NOT NULL
+      WHERE p.deleted_at IS NULL AND e.trang_thai <> 'CANCELLED' AND e.approval_code IS NOT NULL AND ${KH_BAO_CAO_SQL("p")}
       ORDER BY p.eo_item_id, p.planned_date, p.id
     `).all<any>()
   ).results;
@@ -248,7 +251,7 @@ async function planRowDataset(env: Env) {
   return result;
 }
 const getPlanRows = (env: Env) =>
-  cachedReport(env.DB, "rep:plan-rows", ["eo", "amis"], () => planRowDataset(env), { dateSensitive: false });
+  cachedReport(env.DB, "rep:plan-rows:v2", ["eo", "amis"], () => planRowDataset(env), { dateSensitive: false });
 
 // ============================================================================ 0.3 Tien do ve theo tuan
 // v0.181 (dot 5 - Bao cao › Luy ke nam, tong hop theo thang): EO tao trong thang, so dong LK, tien du kien; FE cong luy ke

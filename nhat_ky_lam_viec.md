@@ -4,9 +4,9 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
-## 26/12/2026 — TDH-063 · 3TNV-2601357: báo cáo đáp ứng theo đối tác — chia phần (chờ mã MAY, chưa sửa code)
+## 26/12/2026 — TDH-063 · 3TNV-2601357: báo cáo đáp ứng theo đối tác — chia phần (chưa sửa code)
 
-- Mã liên kết: `TDH-063` · `3TNV-2601357` (trên Mây "Đang làm", hạn 31/12). Có đổi cách tính tỷ lệ của báo cáo tuần nên commit code và deploy cần mã MAY.
+- Mã liên kết: `TDH-063` · `3TNV-2601357` (trên Mây "Đang làm", hạn 31/12). Đã duyệt, không cần mã MAY (chủ hệ thống 26/12).
 - Làm theo BRD bản 6, chia 6 phần, mỗi phần 1 commit. Nên làm sau phần 1 của TDH-067 vì dùng chung quy tắc ngày dự kiến / kế hoạch tuần:
   1. Backend: tính đáp ứng theo đối tác, theo tuần; tháng, quý cộng từ các tuần.
   2. Backend: hàng chưa lên kế hoạch, theo đối tác và theo nhân viên.
@@ -15,15 +15,26 @@
   5. Báo cáo Tiến độ tuần đổi thành Tiến độ về hàng: chọn tuần / tháng, cột Chưa lên KH, cách tính mới.
   6. Tính tay đối chiếu, khớp số gửi App Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
 
-## 26/12/2026 — TDH-067 · 3TNV-2601359: import ngày dự kiến — chia phần (chờ mã MAY, chưa sửa code)
+## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 1 / 6 — backend tách ngày dự kiến và kế hoạch tuần (chưa lên bản thật)
 
-- Mã liên kết: `TDH-067` · `3TNV-2601359` (trên Mây "Đang làm", hạn 31/12). Có đổi cách tính (tách ngày dự kiến khỏi kế hoạch tuần) nên commit code và deploy cần mã MAY.
+- Duyệt: chủ hệ thống 26/12 "các dự án này đã được duyệt, ko cần mã MAY" (áp cho TDH-063 và TDH-067).
+- Đã làm: mỗi loại kế hoạch tự so với SL đặt, không cộng chung. Ngày dự kiến lấy ngày thực tế, chưa có thì tạm lấy thứ Bảy của tuần và trả thêm `ndk_tam_tuan` để màn hình ghi nhãn.
+  Báo cáo, số gửi DVBH và App Mục tiêu lấy theo tuần, không có tuần thì theo ngày. Đổi từ ngày tạm sang ngày thực tế, hoặc đổi tuần khi đã có ngày thực tế, không tính là lùi ngày.
+  Giảm SL đặt / kết thúc sớm thì cắt từng loại riêng.
+- Kiểm thử trên bản chép dữ liệu thật (chỉ đọc, đã xóa sau khi thử), chạy song song mã cũ và mã mới: 10.270 dòng và 8 báo cáo / số gửi đi giống hệt nhau; nhận đúng 74 dòng đang chờ hàng dùng ngày tạm.
+  Dòng có cả hai loại: thêm ngày dự kiến đủ SL (mã cũ báo lỗi), thêm quá SL bị chặn, đổi ngày, đổi tuần, import thay thế từng loại, giảm SL, xóa ngày: đúng quy tắc.
+- Chưa thử riêng: áp ngày từ mail KRF và tự giải trình lỗi quá ngày cho dòng có cả hai loại.
+- Còn dở: phần 2 – 6. Ô nhập trên màn hình vẫn đang cộng chung hai loại khi báo "còn được lên kế hoạch", sửa ở phần 5.
+
+## 26/12/2026 — TDH-067 · 3TNV-2601359: import ngày dự kiến — chia phần
+
+- Mã liên kết: `TDH-067` · `3TNV-2601359` (trên Mây "Đang làm", hạn 31/12). Đã duyệt, không cần mã MAY (chủ hệ thống 26/12).
 - Làm theo BRD bản 4, chia 6 phần, mỗi phần 1 commit:
   1. Backend: tách ngày dự kiến và kế hoạch tuần (kiểm số lượng riêng, ngày tạm theo tuần, không tính lùi khi đổi từ ngày tạm).
   2. Backend: đọc và kiểm file 4 cột (đạt / cảnh báo / lỗi / bỏ qua), chưa ghi dữ liệu.
   3. Backend: import các dòng đã chọn, nhật ký từng dòng, import lại không nhân đôi.
   4. Giao diện: nút import, tải file mẫu, cửa sổ kiểm tra, kết quả, tải dòng lỗi.
-  5. Giao diện: nhãn "Tạm theo tuần", dải đếm, cột nguồn ngày dự kiến trong Excel.
+  5. Giao diện: nhãn "Tạm theo tuần", dải đếm, cột nguồn ngày dự kiến trong Excel; các ô nhập kế hoạch tính SL còn lại theo từng loại.
   6. Đối chiếu báo cáo và số gửi DVBH, linh kiện, Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
 
 ## 26/12/2026 — TDH-067: BRD import ngày dự kiến, bản 4 — ghi rõ ngày tạm theo kế hoạch tuần (chờ mã MAY, chưa sửa code)

@@ -1200,3 +1200,11 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `frontend/src/pages/LkDaDat.tsx` (route `/lk-da-dat`, menu `nav.ts`), nguồn `GET /so-don-hang` qua `taiSoDonHang` (chung cache với LK tồn), không sửa backend. `ngayDat()` = `ngay_dat_hang`, dự phòng `ngay_tao`.
 - URL: `?thang=2026-11|2026-12` (`tat_ca` = mọi tháng, không có = tháng hiện tại), `?xem=gop`. 2 `BangDemo` id `lk-da-dat`, `lk-da-dat-gop`; bấm dòng = `TamDongPo`, bấm dòng gộp = lọc các dòng của mã + kho đó.
 - Ô Tháng + cách xem nằm ở `truoc` của `useThanhTren`; thanh trên 1 hàng, rút gọn nhãn theo bề ngang bằng `@container lkd` (`bo-sung.css`, chỉ áp cho màn có `.lkd-ct`).
+
+## 26/12/2026 — TDH-067 phần 1: tách ngày dự kiến / kế hoạch tuần (v0.217)
+
+- `lib/loaiKeHoach.ts`: `KH_NGAY_SQL(p)` (ngày dự kiến), `KH_BAO_CAO_SQL(p)` (báo cáo, DVBH, Mục tiêu), `TONG_KH_SQL` / `tongKeHoach` (tổng lớn nhất trong 2 loại, so SL đặt). Câu SQL mới đọc `item_plan` phải dùng 1 trong 2 bộ lọc.
+- Dùng `KH_NGAY_SQL`: `computeTienDo01`, `dsEo` (ndk_som), `tien-do-tomtat`, tự giải trình R4. Dùng `KH_BAO_CAO_SQL`: `planRowDataset`, `keHoachVe`, `buildDvbhRows`, `plan-tuan`, `dsEo` (sl_kh).
+- `plannedSum(db, id, tuan)`; `/plans/bulk` chỉ so cùng loại; `catKeHoach(..., slMoi, ...)` nhận SL mới, tự tính phần dư từng loại; sự kiện sửa / xóa đợt có `metadata.loai`.
+- `demLui`: đợt tuần có khóa bắt đầu bằng "w", BULK_PLAN thay thế chỉ so và xóa đợt cùng loại. KRF từ mail: có đợt NGAY thì bỏ qua đợt TUAN; chỉ có TUAN vẫn là sửa tay.
+- Khóa cache tăng: `rep:tien-do-01:v2`, `rep:plan-rows:v2`, `tl:goc-theo-doi:v10`, `eo:ds-v8`, dong_cache `gd5`. Chưa đổi `APP_VERSION` (đổi khi deploy ở phần 6).

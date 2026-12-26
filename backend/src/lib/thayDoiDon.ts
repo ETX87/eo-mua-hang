@@ -12,17 +12,21 @@ export interface ApDung { stmts: D1PreparedStatement[]; recompute: boolean; loi?
 const round3 = (n: number) => Math.round(n * 1000) / 1000;
 
 /**
- * Giam tong ke hoach song cua 1 dong di `du`: giam / xoa mem cac dot tu dot XA NHAT (co log). Tra ve cac statement de chay chung batch.
+ * Cat ke hoach song cua 1 dong ve toi da `slMoi`, TUNG LOAI rieng (v0.217: ngay du kien va ke hoach tuan khong cong chung):
+ * giam / xoa mem cac dot tu dot XA NHAT (co log). Tra ve cac statement de chay chung batch.
  * Dung khi giam SL dat (PATCH cat_ke_hoach, phieu DOI_SL) va ket thuc som.
  */
-export async function catKeHoach(db: D1Database, itemId: number, eoId: number, du: number, u: string, now: string, lyDo: string) {
+export async function catKeHoach(db: D1Database, itemId: number, eoId: number, slMoi: number, u: string, now: string, lyDo: string) {
   const stmts: D1PreparedStatement[] = [];
   const pls = await db.prepare(
     "SELECT id, planned_date, planned_qty, tuan, loai FROM item_plan WHERE eo_item_id = ? AND deleted_at IS NULL ORDER BY planned_date DESC, id DESC",
   ).bind(itemId).all<any>();
-  for (const p of pls.results) {
+  for (const tuan of [false, true]) {
+   const ds = pls.results.filter((p) => (p.loai === "TUAN") === tuan);
+   let du = ds.reduce((s, p) => s + (Number(p.planned_qty) || 0), 0) - slMoi;
+   for (const p of ds) {
     if (du <= 1e-9) break;
-    const meta = { eo_item_id: itemId, plan_id: p.id, ly_do: lyDo };
+    const meta = { eo_item_id: itemId, plan_id: p.id, loai: p.loai, ly_do: lyDo };
     if (p.planned_qty <= du + 1e-9) {
       du -= p.planned_qty;
       stmts.push(
@@ -37,6 +41,7 @@ export async function catKeHoach(db: D1Database, itemId: number, eoId: number, d
       );
       du = 0;
     }
+   }
   }
   return stmts;
 }
@@ -105,9 +110,7 @@ export async function apGiamSl(db: D1Database, row: { id: number; eo_id: number;
   if (row.line_status !== "ACTIVE") return { stmts: [], recompute: false, loi: "DONG_DA_HUY" };
   if (!Number.isFinite(slMoi) || slMoi < 0 || slMoi >= row.current_qty) return { stmts: [], recompute: false, loi: "BAD_QTY" };
   const stmts: D1PreparedStatement[] = [];
-  const sump = await db.prepare("SELECT COALESCE(SUM(planned_qty),0) s FROM item_plan WHERE eo_item_id = ? AND deleted_at IS NULL").bind(row.id).first<{ s: number }>();
-  const du = (sump?.s ?? 0) - slMoi;
-  if (du > 1e-9) stmts.push(...(await catKeHoach(db, row.id, row.eo_id, du, u, now, "Giảm SL đặt (phiếu yêu cầu) — tự giảm kế hoạch")));
+  stmts.push(...(await catKeHoach(db, row.id, row.eo_id, slMoi, u, now, "Giảm SL đặt (phiếu yêu cầu) — tự giảm kế hoạch")));
   stmts.push(
     db.prepare("UPDATE eo_item SET current_qty = ?, line_status = ?, updated_by = ?, updated_at = ? WHERE id = ?").bind(slMoi, slMoi === 0 ? "CANCELLED_LINE" : "ACTIVE", u, now, row.id),
     eventStmt(db, { entity_type: "eo_item", entity_id: row.id, eo_id: row.eo_id, event_type: slMoi === 0 ? "CANCEL_LINE" : "UPDATE_QUANTITY", user_email: u, at: now,

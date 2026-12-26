@@ -13,6 +13,7 @@
  *  - dot_tre       = cac dot do (toi da 50, tre lau nhat len dau); so_lan_lui = so lan lui ngay du kien cua DONG LK (lib/theoDoi.ts demLui).
  */
 import { khoa } from "./chuanHoa";
+import { KH_BAO_CAO_SQL } from "./loaiKeHoach";
 import { demLui, type SuKienKh } from "./theoDoi";
 import { nowVN } from "./vnTime";
 
@@ -41,7 +42,7 @@ export async function tinhKeHoachVe(db: D1Database, tu: string, den: string) {
     db.prepare(
       `SELECT p.eo_item_id, substr(p.planned_date, 1, 10) d, p.planned_qty q FROM item_plan p
        JOIN eo_item i ON i.id = p.eo_item_id JOIN eo e ON e.id = i.eo_id
-       WHERE p.deleted_at IS NULL AND e.trang_thai = 'ISSUED' AND i.line_status = 'ACTIVE' AND substr(p.planned_date, 1, 10) <= ?
+       WHERE p.deleted_at IS NULL AND e.trang_thai = 'ISSUED' AND i.line_status = 'ACTIVE' AND substr(p.planned_date, 1, 10) <= ? AND ${KH_BAO_CAO_SQL("p")}
        ORDER BY p.eo_item_id, p.planned_date, p.id`,
     ).bind(denHl),
     db.prepare(

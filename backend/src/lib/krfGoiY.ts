@@ -70,6 +70,8 @@ async function planSong(env: Env, itemIds: number[]): Promise<Map<number, PlanLi
      WHERE deleted_at IS NULL AND eo_item_id IN (SELECT value FROM json_each(?)) ORDER BY planned_date, id`,
   ).bind(JSON.stringify(itemIds)).all<PlanLive & { eo_item_id: number }>();
   for (const p of rs.results) out.set(p.eo_item_id, [...(out.get(p.eo_item_id) ?? []), p]);
+  // v0.217: dong co ngay du kien thuc te -> chi xet cac dot NGAY, ke hoach tuan de nguyen
+  for (const [id, ds] of out) { const ng = ds.filter((p) => p.loai !== "TUAN"); if (ng.length) out.set(id, ng); }
   return out;
 }
 

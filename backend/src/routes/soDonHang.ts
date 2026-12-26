@@ -23,7 +23,7 @@ export async function xayDongSdh(env: Env): Promise<{ rows: any[]; sla: Record<s
   const db = env.DB;
   const c = { env };
   const [base, gd, them, td] = await Promise.all([
-    cachedReport(db, "rep:tien-do-01", ["eo", "amis", "settings"], () => computeTienDo01(c.env)),
+    cachedReport(db, "rep:tien-do-01:v2", ["eo", "amis", "settings"], () => computeTienDo01(c.env)),
     layGiaiDoan(c.env),
     cachedReport(db, "rep:so-don-hang-them", ["eo", "theo_doi"], async () => {
       const [eo, it, nm, loi] = await Promise.all([

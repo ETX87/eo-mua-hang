@@ -9,6 +9,7 @@ import { AI_MAC_DINH } from "./maLoi";
 import { congGioLV, demGioLV, GIO_LV_TU } from "./gioLamViec";
 import { sendPushToUser } from "./webPush";
 import { CHO_DUYET_SAU_BH_SQL } from "./choDuyetSauBh";
+import { KH_NGAY_SQL } from "./loaiKeHoach";
 
 /**
  * "Theo doi linh kien dat" - kiem soat ngay du kien hang ve tung dong EO (migrations/0012). Quy tac:
@@ -118,7 +119,7 @@ export function tinhTrangBayGio(r: { trang_thai_don_hang: string; ngay_du_kien_g
 }
 
 export async function layDongTheoDoi(env: Env, phamVi: "dang_mo" | "tat_ca" = "dang_mo"): Promise<DongTheoDoi[]> {
-  const goc = await cachedReport(env.DB, "tl:goc-theo-doi:v9", ["eo", "amis", "settings", "theo_doi"], () => tinhGocTheoDoi(env));
+  const goc = await cachedReport(env.DB, "tl:goc-theo-doi:v10", ["eo", "amis", "settings", "theo_doi"], () => tinhGocTheoDoi(env));
   const now = nowVN();
   const today = todayVN();
   const out: DongTheoDoi[] = [];
@@ -160,7 +161,7 @@ export async function layDongTheoDoi(env: Env, phamVi: "dang_mo" | "tat_ca" = "d
 async function tinhGocTheoDoi(env: Env): Promise<GocDong[]> {
   const db = env.DB;
   const [apDung, boQuaTruoc, r1Tu] = await Promise.all([ngayApDung(env), ngayBoQuaTruoc(env), ngayR1_24h(env)]);
-  const base = (await cachedReport(db, "rep:tien-do-01", ["eo", "amis", "settings"], () => computeTienDo01(env)))
+  const base = (await cachedReport(db, "rep:tien-do-01:v2", ["eo", "amis", "settings"], () => computeTienDo01(env)))
     .filter((r) => r.trang_thai_eo === "ISSUED"
       // theo NGAY BAN HANH PO (chot 2026-11-04): PO ban hanh truoc moc -> bo ca PO, ke ca dong them sau moc
       && String(r.ngay_ban_hanh ?? r.ngay_tao).slice(0, 10) >= boQuaTruoc);
@@ -256,13 +257,16 @@ export interface SuKienKh { entity_id: number; event_type: string; before_json: 
  *  - UPDATE_PLAN: ngay moi > ngay cu cua chinh dot do (before_json, khong co thi ngay da biet cua dot) - sua tay, KRF tu dien...;
  *  - xoa dot roi them dot moi ngay muon hon trong vong 30 phut (cung nguoi) = doi ngay kieu "xoa - them lai";
  *  - BULK_PLAN thay_the (import Excel thay ke hoach): ngay muon nhat moi > ngay muon nhat cu.
+ *  - v0.217 (TDH-067) NGAY DU KIEN va KE HOACH TUAN tach han: thay ke hoach loai nao chi so voi dot cu CUNG LOAI. Doi tuan chi tinh lui khi dong
+ *    chua co ngay du kien thuc te (ngay dang lay tam theo tuan); tu ngay tam sang ngay thuc te KHONG tinh lui.
  * KHONG tinh: them dot moi (giao bu / chia dot) du ngay muon hon cac dot khac; import them (khong thay the); cat ke hoach khi giam SL / ket thuc som.
  * Truoc 2026-11-13 dem theo "ngay moi nhat duoc ghi > ngay truoc do cua ca dong" nen them dot giao bu cung bi tinh la lui.
  */
 export function demLui(evs: SuKienKh[]): Map<number, LanLui[]> {
   const out = new Map<number, LanLui[]>();
-  const dot = new Map<number, Map<string, string>>(); // item -> (khoa dot -> ngay)
+  const dot = new Map<number, Map<string, string>>(); // item -> (khoa dot -> ngay); khoa dot ke hoach tuan bat dau bang "w"
   const xoa = new Map<number, { ngay: string; luc: string; ai: string | null }>();
+  const laTuan = (k: string) => k[0] === "w";
   const j = (x: string | null) => { try { return x ? JSON.parse(x) : null; } catch { return null; } };
   const lui = (id: number, luc: string, tu: string, den: string, ai: string | null) => out.set(id, [...(out.get(id) ?? []), { luc, tu, den, ai }]);
   const phut = (a: string, b: string) => Math.abs(Date.parse(a.replace(" ", "T") + "Z") - Date.parse(b.replace(" ", "T") + "Z")) / 60000;
@@ -288,16 +292,18 @@ export function demLui(evs: SuKienKh[]): Map<number, LanLui[]> {
       if (nd) ds.set(k, nd);
     } else if (e.event_type === "DELETE_PLAN") {
       // cat ke hoach (giam SL / ket thuc som) co metadata.ly_do - khong phai doi ngay
-      if (!m?.ly_do && bf?.planned_date) xoa.set(id, { ngay: bf.planned_date, luc: e.created_at, ai: e.user_email });
+      if (!m?.ly_do && bf?.planned_date && m?.loai !== "TUAN") xoa.set(id, { ngay: bf.planned_date, luc: e.created_at, ai: e.user_email });
       ds.delete(k);
     } else if (e.event_type === "BULK_PLAN") {
       const moi = (Array.isArray(a) ? a : []).map((x: any) => x.planned_date).filter(Boolean).sort() as string[];
+      const tuan = m?.loai === "TUAN";
       if (m?.thay_the) {
-        const cu = [...ds.values()].sort();
-        if (moi.length && cu.length && moi[moi.length - 1] > cu[cu.length - 1]) lui(id, e.created_at, cu[cu.length - 1], moi[moi.length - 1], e.user_email);
-        ds.clear();
+        const cu = [...ds].filter(([k2]) => laTuan(k2) === tuan).map(([, d]) => d).sort();
+        const chiTam = !tuan || ![...ds.keys()].some((k2) => !laTuan(k2)); // doi tuan khi da co ngay thuc te -> khong lien quan ngay du kien
+        if (chiTam && moi.length && cu.length && moi[moi.length - 1] > cu[cu.length - 1]) lui(id, e.created_at, cu[cu.length - 1], moi[moi.length - 1], e.user_email);
+        for (const k2 of [...ds.keys()]) if (laTuan(k2) === tuan) ds.delete(k2);
       }
-      for (const d of moi) ds.set(`s${++syn}`, d);
+      for (const d of moi) ds.set(`${tuan ? "w" : "s"}${++syn}`, d);
     }
   }
   return out;
@@ -674,7 +680,7 @@ async function tuGiaiTrinh(env: Env, now: string): Promise<number> {
                 UNION ALL SELECT substr(h.ngay_lien_he, 1, 10) FROM tl_lien_he h WHERE h.eo_item_id = l.eo_item_id AND substr(h.ngay_lien_he, 1, 10) > l.ngay_tham_chieu
                 UNION ALL SELECT p.ngay FROM tl_push_item p WHERE p.eo_item_id = l.eo_item_id AND p.ngay > l.ngay_tham_chieu))
               WHEN l.quy_tac = 'R1' THEN (SELECT substr(MIN(p.created_at), 1, 10) FROM item_plan p WHERE p.eo_item_id = l.eo_item_id)
-              WHEN l.quy_tac = 'R4' THEN (SELECT substr(MIN(p.created_at), 1, 10) FROM item_plan p WHERE p.eo_item_id = l.eo_item_id AND p.deleted_at IS NULL AND p.planned_date > l.ngay_tham_chieu)
+              WHEN l.quy_tac = 'R4' THEN (SELECT substr(MIN(p.created_at), 1, 10) FROM item_plan p WHERE p.eo_item_id = l.eo_item_id AND p.deleted_at IS NULL AND p.planned_date > l.ngay_tham_chieu AND ${KH_NGAY_SQL("p")})
               -- v0.125 R5: buoc duyet khong con cho (da duyet / tu choi / lan trinh doi) | dong sau BH khong con cho duyet
               WHEN l.quy_tac = 'R5' AND l.khoa LIKE 'R5:A:%' THEN (SELECT substr(COALESCE(a.action_at, ?1), 1, 10) FROM eo_approval a JOIN eo_submission s ON s.id = a.submission_id
                    WHERE a.id = CAST(substr(l.khoa, 6) AS INTEGER) AND NOT (a.status = 'PENDING' AND s.status = 'PENDING'))

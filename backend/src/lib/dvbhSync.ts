@@ -1,4 +1,5 @@
 import type { Env } from "../types";
+import { KH_BAO_CAO_SQL } from "./loaiKeHoach";
 import { computeTienDo01, TRANG_THAI_DONG } from "../routes/reports";
 import { cachedReport } from "./reportCache";
 import { versionTag } from "./dataVersions";
@@ -33,10 +34,11 @@ const vnPlus = (ms: number) => new Date(Date.now() + 7 * 3600_000 + ms).toISOStr
 /** Payload day du cho moi dong (thu tu field co dinh -> hash on dinh). */
 export async function buildDvbhRows(env: Env) {
   const db = env.DB;
-  const base = await cachedReport(db, "rep:tien-do-01", ["eo", "amis", "settings"], () => computeTienDo01(env));
+  const base = await cachedReport(db, "rep:tien-do-01:v2", ["eo", "amis", "settings"], () => computeTienDo01(env));
   const plans = (await db.prepare(
-    `SELECT eo_item_id, loai, tuan, planned_date, planned_qty, factory_committed_date, ghi_chu
-     FROM item_plan WHERE deleted_at IS NULL ORDER BY eo_item_id, planned_date, id`,
+    // v0.217: dong co ca ngay du kien va ke hoach tuan -> chi gui 1 loai (DVBH / app linh kien cong SL cac dot)
+    `SELECT p.eo_item_id, p.loai, p.tuan, p.planned_date, p.planned_qty, p.factory_committed_date, p.ghi_chu
+     FROM item_plan p WHERE p.deleted_at IS NULL AND ${KH_BAO_CAO_SQL("p")} ORDER BY p.eo_item_id, p.planned_date, p.id`,
   ).all<any>()).results;
   const receipts = (await db.prepare(
     `SELECT matched_eo_item_id, doc_no, doc_date, warehouse_name, qty_in

@@ -11,9 +11,10 @@ const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 async function itemCtx(db: Env["DB"], itemId: number) {
   return db.prepare("SELECT i.id, i.eo_id, i.current_qty, e.created_by FROM eo_item i JOIN eo e ON e.id = i.eo_id WHERE i.id = ?").bind(itemId).first<{ id: number; eo_id: number; current_qty: number; created_by: string }>();
 }
-async function plannedSum(db: Env["DB"], itemId: number, excludePlanId?: number) {
+/** Tong SL cac dot song CUNG LOAI (v0.217: ngay du kien va ke hoach tuan tach rieng, moi loai tu <= SL dat). */
+async function plannedSum(db: Env["DB"], itemId: number, tuan: boolean, excludePlanId?: number) {
   const r = await db.prepare(
-    `SELECT COALESCE(SUM(planned_qty),0) s FROM item_plan WHERE eo_item_id = ? AND deleted_at IS NULL ${excludePlanId ? "AND id <> ?" : ""}`,
+    `SELECT COALESCE(SUM(planned_qty),0) s FROM item_plan WHERE eo_item_id = ? AND deleted_at IS NULL AND loai ${tuan ? "=" : "<>"} 'TUAN' ${excludePlanId ? "AND id <> ?" : ""}`,
   ).bind(...(excludePlanId ? [itemId, excludePlanId] : [itemId])).first<{ s: number }>();
   return r?.s ?? 0;
 }
@@ -33,7 +34,7 @@ app.post("/", async (c) => {
   if (!it) return c.json({ error: "ITEM_NOT_FOUND" }, 404);
   if (!canEditPlan(c.get("user"), it)) return c.json({ error: "READ_ONLY" }, 403);
   if (!b.planned_date || !(b.planned_qty > 0)) return c.json({ error: "BAD_INPUT" }, 400);
-  const sum = await plannedSum(c.env.DB, b.eo_item_id);
+  const sum = await plannedSum(c.env.DB, b.eo_item_id, false);
   if (sum + b.planned_qty > it.current_qty) return c.json({ error: "PLAN_EXCEEDS_QTY", planned_sum: sum, current_qty: it.current_qty }, 409);
 
   const now = nowVN();
@@ -60,7 +61,7 @@ app.patch("/:id", async (c) => {
   if (p.loai === "TUAN" && "planned_date" in b && b.planned_date !== p.planned_date) return c.json({ error: "WEEK_PLAN_DATE_LOCKED" }, 400);
   const newQty = typeof b.planned_qty === "number" ? b.planned_qty : p.planned_qty;
   if (newQty <= 0) return c.json({ error: "BAD_QTY" }, 400);
-  const sum = await plannedSum(c.env.DB, p.eo_item_id, id);
+  const sum = await plannedSum(c.env.DB, p.eo_item_id, p.loai === "TUAN", id);
   if (sum + newQty > (it?.current_qty ?? 0)) return c.json({ error: "PLAN_EXCEEDS_QTY", planned_sum: sum, current_qty: it?.current_qty }, 409);
 
   const now = nowVN();
@@ -73,7 +74,7 @@ app.patch("/:id", async (c) => {
   vals.push(c.get("user").email, now, id);
   await c.env.DB.batch([
     c.env.DB.prepare(`UPDATE item_plan SET ${sets.join(", ")} WHERE id = ?`).bind(...vals),
-    eventStmt(c.env.DB, { entity_type: "eo_item", entity_id: p.eo_item_id, eo_id: it!.eo_id, event_type: "UPDATE_PLAN", user_email: c.get("user").email, at: now, before: { planned_date: p.planned_date, planned_qty: p.planned_qty, factory_committed_date: p.factory_committed_date }, after: b, metadata: { eo_item_id: p.eo_item_id, plan_id: id } }),
+    eventStmt(c.env.DB, { entity_type: "eo_item", entity_id: p.eo_item_id, eo_id: it!.eo_id, event_type: "UPDATE_PLAN", user_email: c.get("user").email, at: now, before: { planned_date: p.planned_date, planned_qty: p.planned_qty, factory_committed_date: p.factory_committed_date }, after: b, metadata: { eo_item_id: p.eo_item_id, plan_id: id, loai: p.loai } }),
   ]);
   await bumpVersions(c.env.DB, ["eo"]);
   return c.json({ ok: true });
@@ -90,7 +91,7 @@ app.delete("/:id", async (c) => {
   const now = nowVN();
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE item_plan SET deleted_at = ?, deleted_by = ? WHERE id = ?").bind(now, c.get("user").email, id),
-    eventStmt(c.env.DB, { entity_type: "eo_item", entity_id: p.eo_item_id, eo_id: it!.eo_id, event_type: "DELETE_PLAN", user_email: c.get("user").email, at: now, before: { planned_date: p.planned_date, planned_qty: p.planned_qty }, metadata: { eo_item_id: p.eo_item_id, plan_id: id } }),
+    eventStmt(c.env.DB, { entity_type: "eo_item", entity_id: p.eo_item_id, eo_id: it!.eo_id, event_type: "DELETE_PLAN", user_email: c.get("user").email, at: now, before: { planned_date: p.planned_date, planned_qty: p.planned_qty }, metadata: { eo_item_id: p.eo_item_id, plan_id: id, loai: p.loai } }),
   ]);
   await bumpVersions(c.env.DB, ["eo"]);
   return c.json({ ok: true });
@@ -133,7 +134,7 @@ app.get("/lines", async (c) => {
      ORDER BY e.issued_at DESC, e.id DESC, i.id LIMIT 5000`,
   ).bind(...(eoId ? [loai, eoId] : [loai])).all<any>();
   let rows = lines.results;
-  if (conLai || phamVi === "chua_kh") rows = rows.filter((r) => r.current_qty - r.da_len_kh > 0);
+  if (conLai || phamVi === "chua_kh") rows = rows.filter((r) => r.current_qty - r.da_len_kh_loai > 0);
   if (phamVi === "cho_hang") rows = rows.filter((r) => r.current_qty - r.da_ve > 0);
   // v0.197 kem_ve=1 (man Ke hoach tuan KRF, xem theo ma LK): them hang ve THUC TE (phieu AMIS da khop dong) + MOI ke hoach (ngay + tuan) cua cac dong
   // -> FE gom theo tuan CN-T7 (ngay chung tu) de so ke hoach tung tuan voi thuc te.
@@ -291,21 +292,21 @@ app.post("/bulk", async (c) => {
     }
   }
   const itemIds = [...new Set(out.filter((r) => r.eo_item_id).map((r) => r.eo_item_id as number))];
-  const live = new Map<number, { tong: number; cung_loai: number; so_cu: number }>();
+  const live = new Map<number, { cung_loai: number; so_cu: number }>();
   for (let i = 0; i < itemIds.length; i += CHUNK) {
     const rs = await db.prepare(
-      `SELECT eo_item_id, SUM(planned_qty) tong, SUM(CASE WHEN loai = ? THEN planned_qty ELSE 0 END) cung_loai,
+      `SELECT eo_item_id, SUM(CASE WHEN loai = ? THEN planned_qty ELSE 0 END) cung_loai,
               SUM(CASE WHEN loai = ? THEN 1 ELSE 0 END) so_cu
        FROM item_plan WHERE deleted_at IS NULL AND eo_item_id IN (SELECT value FROM json_each(?)) GROUP BY eo_item_id`,
-    ).bind(loai, loai, JSON.stringify(itemIds.slice(i, i + CHUNK))).all<{ eo_item_id: number; tong: number; cung_loai: number; so_cu: number }>();
+    ).bind(loai, loai, JSON.stringify(itemIds.slice(i, i + CHUNK))).all<{ eo_item_id: number; cung_loai: number; so_cu: number }>();
     for (const r of rs.results) live.set(r.eo_item_id, r);
   }
   const newSum = new Map<number, number>();
   for (const r of out) if (r.ok) newSum.set(r.eo_item_id, (newSum.get(r.eo_item_id) ?? 0) + (r.planned_qty || 0));
   for (const r of out) {
     if (!r.ok) continue;
-    const l = live.get(r.eo_item_id) ?? { tong: 0, cung_loai: 0, so_cu: 0 };
-    const kept = b.thay_the ? l.tong - l.cung_loai : l.tong;
+    const l = live.get(r.eo_item_id) ?? { cung_loai: 0, so_cu: 0 };
+    const kept = b.thay_the ? 0 : l.cung_loai; // chi tinh cung loai (v0.217)
     const moi = newSum.get(r.eo_item_id) ?? 0;
     if (kept + moi > r.current_qty + 1e-9) {
       r.ok = false; r.error = "PLAN_EXCEEDS_QTY";

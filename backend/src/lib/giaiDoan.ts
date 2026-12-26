@@ -58,7 +58,7 @@ export async function docSla(env: Env): Promise<Record<string, number>> {
 async function tinhMoc(env: Env): Promise<{ sla: Record<string, number>; dong: GdDong[] }> {
   const db = env.DB;
   const sla = await docSla(env);
-  const base = await cachedReport(db, "rep:tien-do-01", ["eo", "amis", "settings"], () => computeTienDo01(env));
+  const base = await cachedReport(db, "rep:tien-do-01:v2", ["eo", "amis", "settings"], () => computeTienDo01(env));
   const [subs, revs, items, firstPlan, mail, nhap] = await Promise.all([
     db.prepare("SELECT eo_id, id, status, submitted_at, skip_review FROM eo_submission ORDER BY eo_id, version").all<any>(),
     // tham dinh xong cua tung lan trinh = lan action cuoi cung cua buoc REVIEW (APPROVED / SKIPPED)

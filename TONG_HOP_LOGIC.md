@@ -174,6 +174,9 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
 - **Menu Việc tôi (v0.195)**: "Chờ tôi duyệt" = phiếu thẩm định / duyệt mua đang chờ bạn + dòng thêm sau ban hành của PO bạn là người duyệt mua; "PO chờ thẩm định" = phiếu REVIEW;
   "Chờ duyệt thêm LK" = PO đã ban hành có dòng thêm sau BH chờ duyệt mà bạn là người duyệt mua (`chip=sau_bh_cho_toi`).
 - **Hàng loạt ở danh sách PO (v0.195)**: không tick = mọi PO đang lọc trên màn; giải trình hàng loạt chỉ lấy vi phạm CHO_GIAI_TRINH của các PO đó; nhập ngày DK hàng loạt chỉ PO đã ban hành, dòng đang hiệu lực, ≤ 40 PO / lần, lưu `/plans/bulk` loại NGAY.
+- **Ngày dự kiến và kế hoạch tuần là hai loại tách riêng (v0.217, TDH-067)**, quy tắc ở `backend/src/lib/loaiKeHoach.ts`: mỗi loại tự ≤ SL đặt, không cộng chung.
+  Ngày dự kiến (nhắc việc, lỗi quá ngày, số lần lùi) = ngày thực tế; chưa có thì tạm lấy thứ Bảy của tuần kế hoạch (`ndk_tam_tuan`). Báo cáo kế hoạch / thực về, số gửi DVBH và App Mục tiêu = kế hoạch tuần;
+  không có tuần thì lấy theo ngày, mỗi dòng tính 1 lần. Từ ngày tạm sang ngày thực tế, hoặc đổi tuần khi đã có ngày thực tế: không tính lùi. Giảm SL / kết thúc sớm: cắt từng loại.
 - **Kế hoạch về trên trang PO (v0.195)**: `item_plan.loai` = NGAY (theo ngày) / TUAN (theo tuần, nhãn `tuan`); bảng tuần cộng SL kế hoạch tuần theo dòng LK; ngày về thực tế chỉ từ AMIS.
 - **Xuất Excel bảng kiểu cũ (v0.199)**: `DataTable` xuất các dòng sau tìm / lọc cột (bảng phân trang phía máy chủ: chỉ trang đang hiện), mọi cột trừ thao tác.
 - **Xuất Excel bảng (v0.194)**: xuất các dòng ĐANG LỌC (bộ lọc cột + ô tìm), với MỌI cột thông tin của bảng kể cả cột ẩn.

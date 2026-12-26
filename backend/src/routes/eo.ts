@@ -1,4 +1,5 @@
 import { dsThamSo } from "../lib/thamSo";
+import { KH_BAO_CAO_SQL, KH_NGAY_SQL, TONG_KH_SQL, tongKeHoach } from "../lib/loaiKeHoach";
 import { Hono } from "hono";
 import type { Env, AppVariables } from "../types";
 import { nowVN } from "../lib/vnTime";
@@ -61,8 +62,9 @@ const tachDs = (s: string | null) => [...new Set(String(s ?? "").split("\u001f")
 async function dsEo(env: Env): Promise<DongEo[]> {
   const rs = await env.DB.prepare(
     `WITH ve AS (SELECT matched_eo_item_id id, SUM(qty_in) q, MAX(doc_date) d FROM amis_receipt WHERE match_status = 'MATCHED_EO' AND matched_eo_item_id IS NOT NULL GROUP BY matched_eo_item_id),
-     kh AS (SELECT eo_item_id id, MAX(planned_date) d, SUM(planned_qty) q, SUM(CASE WHEN substr(planned_date, 1, 10) <= date('now', '+7 hours') THEN planned_qty ELSE 0 END) qh
-            FROM item_plan WHERE deleted_at IS NULL GROUP BY eo_item_id),
+     kh0 AS (SELECT p.eo_item_id id, p.planned_date d, p.planned_qty q, ${KH_NGAY_SQL("p")} la_ngay, ${KH_BAO_CAO_SQL("p")} la_bc FROM item_plan p WHERE p.deleted_at IS NULL),
+     kh AS (SELECT id, MAX(CASE WHEN la_ngay THEN d END) d, SUM(CASE WHEN la_bc THEN q ELSE 0 END) q,
+                   SUM(CASE WHEN la_bc AND substr(d, 1, 10) <= date('now', '+7 hours') THEN q ELSE 0 END) qh FROM kh0 GROUP BY id),
      it AS (
        SELECT i.eo_id, COUNT(*) so_dong, COALESCE(SUM(i.current_qty), 0) tong_sl,
               SUM(i.created_after_issue = 1) so_dong_sau_bh, SUM(${CHO_DUYET_SAU_BH_SQL("i")}) so_dong_cho_duyet,
@@ -212,7 +214,7 @@ async function nguCanh(c: any): Promise<NguCanh> {
 /** Danh sach EO (cache) + canh bao dieu hanh theo PO (lib/dieuHanh - loi thi bo qua, khong lam hong danh sach). */
 async function dsEoDh(env: Env): Promise<DongEo[]> {
   const [ds, dh] = await Promise.all([
-    cachedReport(env.DB, "eo:ds-v7", ["eo", "amis"], () => dsEo(env), { dateSensitive: true }), // v7 (v0.201): so_cb_pq · v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som · v5 (v0.184): crm, id_dat, ghi chu, ngay_ve_cuoi · v6 (v0.197): sl_kh, sl_kh_den_han (doi theo ngay)
+    cachedReport(env.DB, "eo:ds-v8", ["eo", "amis"], () => dsEo(env), { dateSensitive: true }), // v7 (v0.201): so_cb_pq · v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som · v5 (v0.184): crm, id_dat, ghi chu, ngay_ve_cuoi · v6 (v0.197): sl_kh, sl_kh_den_han (doi theo ngay)
     tomTatTheoPo(env).catch((e) => { console.error("dieuHanh", e); return { dh: new Map<number, DhPo>(), gd: new Map<number, GdPo>(), vp: new Map<number, VpPo>() }; }),
   ]);
   return ds.map((r) => ({ ...r, dh: dh.dh.get(r.id) ?? null, gd: dh.gd.get(r.id) ?? null, vp: dh.vp.get(r.id) ?? null }));
@@ -557,12 +559,10 @@ app.patch("/items/:itemId", async (c) => {
     // v0.174: GIAM SL dong cua EO da ban hanh -> phieu yeu cau DOI_SL (nguoi duyet mua duyet); Admin van sua truc tiep. Tang SL giu nhu cu.
     if (row.eo_status === "ISSUED" && b.current_qty < row.current_qty && c.get("user").vai_tro !== "Admin") return c.json({ error: "CAN_PHIEU", loai: "DOI_SL" }, 409);
     // rang buoc: current_qty moi >= tong planned_qty song
-    const sump = await c.env.DB.prepare(
-      "SELECT COALESCE(SUM(planned_qty),0) s FROM item_plan WHERE eo_item_id = ? AND deleted_at IS NULL",
-    ).bind(itemId).first<{ s: number }>();
-    const du = (sump?.s ?? 0) - b.current_qty;
-    if (du > 1e-9 && !b.cat_ke_hoach) return c.json({ error: "QTY_BELOW_PLANNED_SUM", planned_sum: sump?.s }, 409);
-    if (du > 1e-9) stmts.push(...(await catKeHoach(c.env.DB, itemId, row.eo_id, du, c.get("user").email, now, "Giảm SL đặt — tự giảm kế hoạch")));
+    const tongKh = await tongKeHoach(c.env.DB, itemId);
+    const du = tongKh - b.current_qty;
+    if (du > 1e-9 && !b.cat_ke_hoach) return c.json({ error: "QTY_BELOW_PLANNED_SUM", planned_sum: tongKh }, 409);
+    if (du > 1e-9) stmts.push(...(await catKeHoach(c.env.DB, itemId, row.eo_id, b.current_qty, c.get("user").email, now, "Giảm SL đặt — tự giảm kế hoạch")));
     const newLine = b.current_qty === 0 ? "CANCELLED_LINE" : "ACTIVE";
     stmts.push(
       c.env.DB.prepare("UPDATE eo_item SET current_qty = ?, line_status = ?, updated_by = ?, updated_at = ? WHERE id = ?")
@@ -1044,10 +1044,9 @@ app.post("/items/:itemId/ket-thuc-som", async (c) => {
   if (daVe <= 0) return c.json({ error: "CHUA_VE" }, 409);
   if (daVe >= row.current_qty) return c.json({ error: "DA_VE_DU" }, 409);
   const now = nowVN();
-  const sump = await c.env.DB.prepare("SELECT COALESCE(SUM(planned_qty),0) s FROM item_plan WHERE eo_item_id = ? AND deleted_at IS NULL").bind(itemId).first<{ s: number }>();
-  const du = (sump?.s ?? 0) - daVe;
+  const du = (await tongKeHoach(c.env.DB, itemId)) - daVe;
   await c.env.DB.batch([
-    ...(du > 1e-9 ? await catKeHoach(c.env.DB, itemId, row.eo_id, du, u.email, now, "Kết thúc sớm — SL đặt về SL đã về") : []),
+    ...(du > 1e-9 ? await catKeHoach(c.env.DB, itemId, row.eo_id, daVe, u.email, now, "Kết thúc sớm — SL đặt về SL đã về") : []),
     c.env.DB.prepare(
       `UPDATE eo_item SET current_qty = ?, sl_dat_truoc_kts = ?, ket_thuc_som_at = ?, ket_thuc_som_by = ?, ket_thuc_som_ly_do = ?,
          updated_by = ?, updated_at = ? WHERE id = ?`,
@@ -1074,7 +1073,7 @@ app.post("/ma-lk/ket-thuc-som", async (c) => {
     `SELECT i.id, i.eo_id, i.part_code, i.part_code_goc, i.part_name, i.warehouse, i.current_qty, i.line_status, i.post_issue_status, i.ket_thuc_som_at,
             e.eo_code, e.approval_code, e.trang_thai eo_status, e.created_by eo_created_by, e.final_approver_email,
             COALESCE((SELECT SUM(r.qty_in) FROM amis_receipt r WHERE r.match_status = 'MATCHED_EO' AND r.matched_eo_item_id = i.id AND r.voided_at IS NULL), 0) da_ve,
-            (SELECT COALESCE(SUM(p.planned_qty), 0) FROM item_plan p WHERE p.eo_item_id = i.id AND p.deleted_at IS NULL) sl_kh
+            (SELECT ${TONG_KH_SQL("p")} FROM item_plan p WHERE p.eo_item_id = i.id AND p.deleted_at IS NULL) sl_kh
      FROM eo_item i JOIN eo e ON e.id = i.eo_id
      WHERE (UPPER(i.part_code) = ?1 OR UPPER(i.part_code_goc) = ?1)
        AND e.trang_thai IN ('ISSUED','DRAFT','IN_REVIEW','WAITING_FINAL_APPROVAL')
@@ -1100,7 +1099,7 @@ app.post("/ma-lk/ket-thuc-som", async (c) => {
   const stmts: D1PreparedStatement[] = [];
   for (const r of doi) {
     const du = (r.sl_kh ?? 0) - r.da_ve;
-    if (du > 1e-9) stmts.push(...(await catKeHoach(db, r.id, r.eo_id, du, u.email, now, `Kết thúc sớm theo mã LK ${up} — SL đặt về SL đã về`)));
+    if (du > 1e-9) stmts.push(...(await catKeHoach(db, r.id, r.eo_id, r.da_ve, u.email, now, `Kết thúc sớm theo mã LK ${up} — SL đặt về SL đã về`)));
     stmts.push(
       db.prepare(
         `UPDATE eo_item SET current_qty = ?, line_status = ?, sl_dat_truoc_kts = ?, ket_thuc_som_at = ?, ket_thuc_som_by = ?, ket_thuc_som_ly_do = ?,
@@ -1135,7 +1134,7 @@ app.post("/:id/ket-thuc-som", async (c) => {
   const ds = (await db.prepare(
     `SELECT i.id, i.part_code, i.part_name, i.warehouse, i.current_qty, i.line_status, i.post_issue_status, i.ket_thuc_som_at,
             COALESCE((SELECT SUM(r.qty_in) FROM amis_receipt r WHERE r.match_status = 'MATCHED_EO' AND r.matched_eo_item_id = i.id AND r.voided_at IS NULL), 0) da_ve,
-            (SELECT COALESCE(SUM(p.planned_qty), 0) FROM item_plan p WHERE p.eo_item_id = i.id AND p.deleted_at IS NULL) sl_kh
+            (SELECT ${TONG_KH_SQL("p")} FROM item_plan p WHERE p.eo_item_id = i.id AND p.deleted_at IS NULL) sl_kh
      FROM eo_item i WHERE i.eo_id = ? ORDER BY i.id`,
   ).bind(id).all<any>()).results.map((r) => {
     const daVe = round3(r.da_ve);
@@ -1152,7 +1151,7 @@ app.post("/:id/ket-thuc-som", async (c) => {
   const stmts: D1PreparedStatement[] = [];
   for (const r of doi) {
     const du = (r.sl_kh ?? 0) - r.da_ve;
-    if (du > 1e-9) stmts.push(...(await catKeHoach(db, r.id, id, du, u.email, now, "Kết thúc sớm cả PO — SL đặt về SL đã về")));
+    if (du > 1e-9) stmts.push(...(await catKeHoach(db, r.id, id, r.da_ve, u.email, now, "Kết thúc sớm cả PO — SL đặt về SL đã về")));
     stmts.push(
       db.prepare(
         `UPDATE eo_item SET current_qty = ?, line_status = ?, sl_dat_truoc_kts = ?, ket_thuc_som_at = ?, ket_thuc_som_by = ?, ket_thuc_som_ly_do = ?,
