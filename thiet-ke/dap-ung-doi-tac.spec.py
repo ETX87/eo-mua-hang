@@ -139,8 +139,8 @@ MB = ('<div class="mb"><div class="top"><span>Đáp ứng theo đối tác</span
 
 NGAY_AI = "Mọi người đang xem được Báo cáo đặt LK"
 BRD = {
-    "ten": "Báo cáo đáp ứng theo đối tác và tiến độ về hàng", "ban": 6, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-063",
-    "thay": "Thay bản 5", "trang_thai": "Đã chốt · chờ mã MAY",
+    "ten": "Báo cáo đáp ứng theo đối tác và tiến độ về hàng", "ban": 6, "ngay": "24/12/2026", "lan": "đầy đủ", "ma_may": "TDH-063 · 3TNV-2601357",
+    "thay": "Thay bản 5", "trang_thai": "Đang làm · chờ mã MAY",
     "phu": f"App EO Mua hàng › Tổng quan › Báo cáo đặt LK. Xem đối tác nào giao đủ, đối tác nào giao thiếu theo tuần, tháng, quý hoặc khoảng ngày. Trong trang này: {NGUON}; bảng dòng còn thiếu ở bước 4 luôn là minh hoạ.",
     "hien_trang": [
         "Báo cáo <b>Tiến độ tuần</b> chỉ có số chung của mọi đối tác, hiện cố định 10 tuần cuối, <b>không chọn được tuần hay tháng</b> và không tách theo đối tác.",

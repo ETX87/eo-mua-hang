@@ -4,6 +4,17 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 26/12/2026 — TDH-063 · 3TNV-2601357: báo cáo đáp ứng theo đối tác — chia phần (chờ mã MAY, chưa sửa code)
+
+- Mã liên kết: `TDH-063` · `3TNV-2601357` (trên Mây "Đang làm", hạn 31/12). Có đổi cách tính tỷ lệ của báo cáo tuần nên commit code và deploy cần mã MAY.
+- Làm theo BRD bản 6, chia 6 phần, mỗi phần 1 commit. Nên làm sau phần 1 của TDH-067 vì dùng chung quy tắc ngày dự kiến / kế hoạch tuần:
+  1. Backend: tính đáp ứng theo đối tác, theo tuần; tháng, quý cộng từ các tuần.
+  2. Backend: hàng chưa lên kế hoạch, theo đối tác và theo nhân viên.
+  3. Giao diện: chọn kỳ, thẻ số, biểu đồ, bảng đối tác.
+  4. Giao diện: so sánh nhiều kỳ, danh sách dòng còn thiếu, khối chưa lên kế hoạch.
+  5. Báo cáo Tiến độ tuần đổi thành Tiến độ về hàng: chọn tuần / tháng, cột Chưa lên KH, cách tính mới.
+  6. Tính tay đối chiếu, khớp số gửi App Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
+
 ## 26/12/2026 — TDH-067 · 3TNV-2601359: import ngày dự kiến — chia phần (chờ mã MAY, chưa sửa code)
 
 - Mã liên kết: `TDH-067` · `3TNV-2601359` (trên Mây "Đang làm", hạn 31/12). Có đổi cách tính (tách ngày dự kiến khỏi kế hoạch tuần) nên commit code và deploy cần mã MAY.
