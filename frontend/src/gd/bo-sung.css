@@ -181,3 +181,16 @@ body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
 .gd-p .dai-tam .lnk{font-weight:650}
 .nhap-dot{display:grid;grid-template-columns:150px 150px 90px 1fr auto;gap:10px;align-items:end}
 @media (max-width:979px){.nhap-dot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nhap-dot>:last-child .btn{flex:1}}
+/* TDH-063 bao cao dap ung theo doi tac / tien do ve hang */
+.gd-p .g4.du-kpi{grid-template-columns:repeat(auto-fit,minmax(128px,1fr))}
+@media (min-width:980px){.gd .top:has(.du-ky) .tb-tren{flex:0 1 auto;min-width:0;overflow-x:auto;scrollbar-width:none}.gd .top:has(.du-ky) .srch{flex:0 1 auto;min-width:0}
+  @container lkd (max-width:900px){.gd .top .du-ky .seg button{padding:4px 7px}.gd .top:has(.du-ky) .tb-tren .tb-noi button{padding-left:8px;padding-right:8px}}}
+.gd .du-ngay{display:inline-flex;align-items:center;gap:5px;color:var(--ink-500)}
+.gd .du-ngay .inp{width:132px;padding:5px 8px;font-size:12.5px}
+.gd .du-ngay .inp.loi{box-shadow:0 0 0 2px var(--coral-500)}
+.gd-p .o-ky{display:inline-grid;justify-items:end;line-height:1.3}
+.gd-p .o-ky .muted{font-size:11.5px;font-weight:400}
+.gd-p .ma-chep{border:0;background:none;width:22px;height:22px;border-radius:50%;padding:0;margin-left:2px;color:var(--ink-400);cursor:pointer;font-size:12px;line-height:1}
+.gd-p .ma-chep:hover{background:rgba(0,0,0,.06)}
+@media (max-width:979px){.gd .top .du-ky{flex-wrap:wrap}.gd .du-ngay .inp{width:40vw;font-size:16px}}
+.gd-p td .lnk.mono{padding-left:0;padding-right:2px}

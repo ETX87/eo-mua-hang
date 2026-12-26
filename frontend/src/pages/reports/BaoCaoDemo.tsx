@@ -9,6 +9,7 @@ import { tenGd } from "../eo/TamDongPo";
 import BaoCaoGiaiDoan from "./BaoCaoGiaiDoan";
 import ReportTuan from "./ReportTuan";
 import ReportLuyKe from "./ReportLuyKe";
+import DapUngDoiTac from "./DapUngDoiTac";
 
 /**
  * BAO CAO DAT LK - v0.181 DUNG 3 man "bc-gd / bc-tuan / bc-lk" cua demo (dot 5 "giong 100% demo"), menu Tong quan › Bao cao dat LK (?bc=).
@@ -28,7 +29,7 @@ export default function BaoCaoDemo({ bc }: { bc: string }) {
     {chiTiet && <div style={{ marginTop: 10 }}>{cu}</div>}
   </>;
   return <div className="gd-p">
-    {bc === "tien-do-tuan" ? <><Tuan />{xo(<ReportTuan nhung />)}</> : bc === "luy-ke-nam" ? <><LuyKe />{xo(<ReportLuyKe nhung />)}</> : <><GiaiDoan />{xo(<BaoCaoGiaiDoan nhung />)}</>}
+    {bc === "dap-ung" ? <DapUngDoiTac /> : bc === "tien-do-tuan" ? <><Tuan />{xo(<ReportTuan nhung />)}</> : bc === "luy-ke-nam" ? <><LuyKe />{xo(<ReportLuyKe nhung />)}</> : <><GiaiDoan />{xo(<BaoCaoGiaiDoan nhung />)}</>}
   </div>;
 }
 

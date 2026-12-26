@@ -14,12 +14,14 @@ export const tachDs = (s: string | null | undefined): string[] => (s ? s.split(N
 
 export type LuaChon = string | { v: string; l?: string; n?: number };
 
-export function ChonNhieu({ value, onChange, options, placeholder, width = 200, title, style, nhan, align = "left" }: {
+export function ChonNhieu({ value, onChange, options, placeholder, width = 200, title, style, nhan, nhanNgan, align = "left" }: {
   value: string[]; onChange: (v: string[]) => void; options: LuaChon[];
   /** nhan khi chua chon gi, vd "Mọi kho" */
   placeholder: string; width?: number | string; title?: string; style?: CSSProperties;
   /** nhan hien thi 1 gia tri (vd email -> ho ten) */
-  nhan?: (v: string) => string; align?: "left" | "right";
+  nhan?: (v: string) => string;
+  /** chu tren nut khi da chon (ngan hon nhan trong danh sach), vd "Tuần 48" */
+  nhanNgan?: (v: string) => string; align?: "left" | "right";
 }) {
   const [mo, setMo] = useState(false);
   const [tim, setTim] = useState("");
@@ -37,7 +39,9 @@ export function ChonNhieu({ value, onChange, options, placeholder, width = 200, 
   const loc = useMemo(() => { const t = boDau(tim.trim()); return t ? ds.filter((o) => boDau(ten(o)).includes(t)) : ds; }, [ds, tim]); // eslint-disable-line react-hooks/exhaustive-deps
   const chon = new Set(value);
   const dang = value.length > 0;
+  const tenNut = (v: string) => (nhanNgan ? nhanNgan(v) : null);
   const tomTat = !dang ? placeholder
+    : nhanNgan ? `${tenNut(value[0])}${value.length > 1 ? ` +${value.length - 1}` : ""}`
     : value.length === 1 ? ten(ds.find((o) => o.v === value[0]) ?? { v: value[0] })
     : `${ten(ds.find((o) => o.v === value[0]) ?? { v: value[0] })} +${value.length - 1}`;
   const doi = (v: string) => { const n = new Set(chon); if (n.has(v)) n.delete(v); else n.add(v); onChange(ds.map((o) => o.v).filter((x) => n.has(x)).concat([...n].filter((x) => !ds.some((o) => o.v === x)))); };

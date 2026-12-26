@@ -221,12 +221,15 @@ const NHOM_MAC_DINH = "lk_ton"; // v0.179 (truoc: "con_cho" - chi dong da ban ha
 /** Remount theo query string: link noi bo (Tong quan, bao cao, Viec can xu ly) doi ?nhom= / ?gd= ... -> ap bo loc moi. */
 export default function DonHang() {
   const loc = useLocation();
-  return <DonHangTrang key={loc.search} />;
+  // TDH-063: bao cao doi ky / bo loc ngay tren duong link -> KHONG dung lai trang (chi doi khi sang bao cao khac)
+  const bc = new URLSearchParams(loc.search);
+  return <DonHangTrang key={bc.get("tab") === "bao-cao" ? `bc:${bc.get("bc")}` : loc.search} />;
 }
 
 const BAO_CAO = [
   { k: "giai-doan", l: "Giai đoạn đơn hàng" },
   { k: "tien-do-tuan", l: "Tiến độ tuần (KH KRF)" },
+  { k: "dap-ung", l: "Đáp ứng theo đối tác" },
   { k: "luy-ke-nam", l: "Lũy kế năm" },
 ];
 

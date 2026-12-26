@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 26/12/2026 — TDH-063 · 3TNV-2601357: phần 3, 4 / 6 — màn Đáp ứng theo đối tác (chưa lên bản thật)
+
+- Đã làm: Tổng quan › Báo cáo đặt LK › Đáp ứng theo đối tác. Chọn Tuần / Tháng / Quý (nhiều kỳ) hoặc Khoảng ngày trên thanh trên, lọc đối tác và kho ở ≡ Bộ lọc, lựa chọn nằm trên đường link.
+  5 thẻ số, biểu đồ có số, bảng đối tác, bảng so sánh các kỳ (từ 2 kỳ), khối chưa lên kế hoạch theo người đặt. Bấm đối tác / ô kỳ → dòng còn thiếu; bấm số chưa lên KH hoặc người đặt → danh sách dòng; mã có nút sao chép; mọi bảng có Excel.
+- So với BRD: tỷ lệ làm tròn xuống 1 số lẻ, để 79,96% không hiện thành 80,0% mà vẫn đỏ. Bộ lọc đối tác, kho nằm trong ≡ Bộ lọc vì thanh trên không đủ chỗ.
+- Kiểm thử bằng bản chép dữ liệu thật ở máy: số trên màn, trong tấm và dòng Cộng khớp API; ngày ngược báo lỗi tại ô; 1440 / 1280 / 1024 / 375px không tràn. Typecheck.
+- Còn dở: phần 5, 6.
+
 ## 26/12/2026 — TDH-063 · 3TNV-2601357: phần 2 / 6 — hàng chưa lên kế hoạch (chưa lên bản thật)
 
 - Yêu cầu (nguyên văn): "Làm hết các phần".
