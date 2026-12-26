@@ -4,6 +4,14 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 26/12/2026 — TDH-063 · 3TNV-2601357: phần 2 / 6 — hàng chưa lên kế hoạch (chưa lên bản thật)
+
+- Yêu cầu (nguyên văn): "Làm hết các phần".
+- Đã làm: API đáp ứng trả thêm SL và số dòng chưa lên kế hoạch theo đối tác, theo kỳ (xếp vào ngày ban hành PO, dòng thêm sau ban hành theo ngày duyệt), khối theo người đặt (quá 7 ngày, đã hỏi đối tác, chưa làm)
+  và danh sách dòng. Dòng thêm sau ban hành còn chờ duyệt chưa tính, vì người đặt chưa được đặt.
+- Đối chiếu trên dữ liệu thật (chỉ đọc): khớp phép tính viết riêng từng dòng; cộng đối tác = cộng tuần = tháng = danh sách dòng; lên kế hoạch cho 1 dòng thì giảm đúng SL, tỷ lệ kỳ cũ không đổi.
+- Còn dở: phần 3 – 6.
+
 ## 26/12/2026 — TDH-063 · 3TNV-2601357: phần 1 / 6 — tính tỷ lệ đáp ứng theo đối tác (chưa lên bản thật)
 
 - Yêu cầu (nguyên văn): "tiếp tục việc đang dở". Đã duyệt, không cần mã MAY (chủ hệ thống 26/12).
