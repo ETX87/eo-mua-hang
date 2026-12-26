@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { NhanTam, nguonNgayDk } from "../lib/loaiKeHoach";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { Card, PageHeader, Spinner } from "../components/ui";
@@ -45,6 +46,7 @@ function xuatMuc(rows: V[], ten: string, chu = "Hạn") {
     { header: "Nhà cung cấp", get: (v) => v.doi_tac ?? "" },
     { header: "Ngày ban hành PO", get: (v) => dm(v.ngay_ban_hanh) },
     { header: "Ngày dự kiến", get: (v) => dm(v.ngay_du_kien_gan_nhat) },
+    { header: "Nguồn ngày dự kiến", get: (v) => nguonNgayDk(v.ngay_du_kien_gan_nhat, v.ndk_tam_tuan) },
     { header: "Ngày NCC cam kết", get: (v) => dm(v.ngay_nm_cam_ket) },
     { header: "SL đặt", get: (v) => v.so_luong_dat },
     { header: "SL đã về (AMIS)", get: (v) => v.sl_nhap_amis },
@@ -85,7 +87,7 @@ function Bang({ rows, nut, chu, phu }: { rows: V[]; nut: (v: V) => ReactNode; ch
             <td>{v.kho ? <Kho t={v.kho} /> : <span className="muted">—</span>}</td>
             <td>{v.doi_tac || <span className="muted">—</span>}</td>
             <td style={{ whiteSpace: "nowrap" }}>{v.ngay_du_kien_gan_nhat
-              ? <span title={v.ngay_nm_cam_ket ? `NCC cam kết ${dm(v.ngay_nm_cam_ket)}` : undefined}>{dm(v.ngay_du_kien_gan_nhat)}</span>
+              ? <span title={v.ngay_nm_cam_ket ? `NCC cam kết ${dm(v.ngay_nm_cam_ket)}` : undefined}>{dm(v.ngay_du_kien_gan_nhat)} <NhanTam tuan={v.ndk_tam_tuan} /></span>
               : <span className="muted">chưa có</span>}
               {v.ngay_nm_cam_ket && v.ngay_nm_cam_ket !== v.ngay_du_kien_gan_nhat && <div className="muted" style={{ fontSize: 11 }}>NCC {dm(v.ngay_nm_cam_ket)}</div>}</td>
             <td style={{ textAlign: "right" }}>{soLuong(v.so_luong_dat)}</td>

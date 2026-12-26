@@ -181,6 +181,7 @@ G7 Nhập kho & lên hệ thống · G8 Giao bù đến đủ. Hạn tính theo 
   dòng hủy, không có quyền, cùng dòng ghi 2 ngày khác nhau. Cảnh báo (vẫn import được): ngày đã qua, khớp nhiều dòng, nhiều đợt gộp 1 ngày. Bỏ qua: trống ngày, trùng ngày cũ, đã về đủ, lặp lại trong file.
   Hàng về trừ dần đợt sớm trước: đợt đã về đủ giữ nguyên, đợt chưa đủ đổi ngày, phần SL chưa lên kế hoạch thì thêm 1 đợt (tổng các đợt = SL đặt). Không đụng kế hoạch tuần.
   Bước ghi: kiểm lại trên dữ liệu hiện tại, chỉ ghi dòng đã chọn còn hợp lệ, mỗi đợt 1 nhật ký kèm tên file; import lại hoặc bấm đúp không ghi thêm.
+  Ngày tạm luôn có nhãn "Tạm theo tuần N" cạnh ngày + cột "Nguồn ngày dự kiến" trong Excel; PO tồn, LK tồn có dải đếm bấm để lọc. Ô nhập kế hoạch tính SL còn lại theo loại đang nhập.
   Nút "⇪ Import ngày DK (Excel)" ở thanh việc đáy PO tồn và LK tồn; tài khoản chỉ xem không thấy. File mẫu = dòng đang chờ hàng của PO đã ban hành mà người dùng được sửa.
 - **Kế hoạch về trên trang PO (v0.195)**: `item_plan.loai` = NGAY (theo ngày) / TUAN (theo tuần, nhãn `tuan`); bảng tuần cộng SL kế hoạch tuần theo dòng LK; ngày về thực tế chỉ từ AMIS.
 - **Xuất Excel bảng kiểu cũ (v0.199)**: `DataTable` xuất các dòng sau tìm / lọc cột (bảng phân trang phía máy chủ: chỉ trang đang hiện), mọi cột trừ thao tác.

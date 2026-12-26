@@ -1229,3 +1229,10 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `BangDemo` thêm `chonDuoc(r)`: dòng nào được tick, "chọn tất cả" bỏ qua dòng không được.
 - `planExcel.ts` › `ghiFileNgayDk(ten, rows, them)` dùng cho file mẫu và file dòng lỗi; `excel.ts` `BookSheet.cotChu` = cột định dạng chữ.
 - `bo-sung.css`: `.ndk-*`, `.note.red`, `.note.grn`; `.gd .rsheet{width:auto!important}` dưới 980px.
+
+## 26/12/2026 — TDH-067 phần 5: nhãn ngày tạm + SL theo từng loại (v0.217)
+
+- FE `lib/loaiKeHoach.tsx` = bản đối ứng của backend `lib/loaiKeHoach.ts` (đổi quy tắc phải sửa cả hai): `dotNgayDk`, `dotBaoCao`, `dotBaoCaoNhieuDong`, `tongCungLoai`, `tongLonNhat`, `tongKhBaoCao`, `ngayDkTuDot`, `nguonNgayDk`, `<NhanTam>`, `<DaiNgayTam>`.
+  Màn mới hiện ngày dự kiến phải kèm `<NhanTam tuan={r.ndk_tam_tuan} />` và cột Excel `nguonNgayDk`.
+- Backend: `DongTheoDoi.ndk_tam_tuan`; `GET /eo` thêm `ndk_som_tam`, `so_dong_tam`; Điều hành `ndk_tam`. Cache: `tl:goc-theo-doi:v11`, `eo:ds-v9`.
+- `PlanModal` nhận `plans` thay cho `plannedOf`; `doiChieuDong` trừ dần từng loại riêng khi dòng có cả hai.

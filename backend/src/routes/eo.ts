@@ -43,6 +43,8 @@ interface DongEo {
   doi_tac_po: string | null;
   /** v0.179 (dot 3 danh sach PO theo demo): tien du kien (dong song) + ngay du kien som nhat cua cac dong con thieu */
   tien_dk: number; ndk_som: string | null;
+  /** v0.217: ndk_som dang la ngay tam theo tuan nao (null = ngay thuc te) + so dong con thieu dung ngay tam */
+  ndk_som_tam: string | null; so_dong_tam: number;
   /** v0.184 (Excel Don PO - chu he thong 02/12): ID CRM, ID dat hang, ghi chu dong (dong song, khong trung), ghi chu PO, ngay ve gan nhat (AMIS khop) */
   crm: string[]; id_dat: string[]; ghi_chu_dong: string[]; ghi_chu: string | null; ngay_ve_cuoi: string | null;
   /** v0.197 (chu he thong 04/12 "PO chung hien sl da len ke hoach, sl chua len ke hoach, ty le ve theo ke hoach"): SL ke hoach (dong song) + SL ke hoach den han (ngay DK <= hom nay) */
@@ -62,8 +64,8 @@ const tachDs = (s: string | null) => [...new Set(String(s ?? "").split("\u001f")
 async function dsEo(env: Env): Promise<DongEo[]> {
   const rs = await env.DB.prepare(
     `WITH ve AS (SELECT matched_eo_item_id id, SUM(qty_in) q, MAX(doc_date) d FROM amis_receipt WHERE match_status = 'MATCHED_EO' AND matched_eo_item_id IS NOT NULL GROUP BY matched_eo_item_id),
-     kh0 AS (SELECT p.eo_item_id id, p.planned_date d, p.planned_qty q, ${KH_NGAY_SQL("p")} la_ngay, ${KH_BAO_CAO_SQL("p")} la_bc FROM item_plan p WHERE p.deleted_at IS NULL),
-     kh AS (SELECT id, MAX(CASE WHEN la_ngay THEN d END) d, SUM(CASE WHEN la_bc THEN q ELSE 0 END) q,
+     kh0 AS (SELECT p.eo_item_id id, p.planned_date d, p.planned_qty q, CASE WHEN p.loai = 'TUAN' THEN COALESCE(p.tuan, '') END tuan, ${KH_NGAY_SQL("p")} la_ngay, ${KH_BAO_CAO_SQL("p")} la_bc FROM item_plan p WHERE p.deleted_at IS NULL),
+     kh AS (SELECT id, MAX(CASE WHEN la_ngay THEN d END) d, MAX(CASE WHEN la_ngay AND tuan IS NOT NULL THEN substr(d, 1, 10) || tuan END) tam, SUM(CASE WHEN la_bc THEN q ELSE 0 END) q,
                    SUM(CASE WHEN la_bc AND substr(d, 1, 10) <= date('now', '+7 hours') THEN q ELSE 0 END) qh FROM kh0 GROUP BY id),
      it AS (
        SELECT i.eo_id, COUNT(*) so_dong, COALESCE(SUM(i.current_qty), 0) tong_sl,
@@ -76,7 +78,8 @@ async function dsEo(env: Env): Promise<DongEo[]> {
               GROUP_CONCAT(i.warehouse, char(31)) kho, GROUP_CONCAT(i.supplier, char(31)) ncc, GROUP_CONCAT(i.reason, char(31)) ly_do,
               GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.supplier END, char(31)) ncc_song,
               SUM(CASE WHEN i.line_status = 'ACTIVE' THEN COALESCE(i.don_gia_du_kien, 0) * i.current_qty ELSE 0 END) tien_dk,
-              MIN(CASE WHEN i.line_status = 'ACTIVE' AND i.current_qty > COALESCE(ve.q, 0) THEN kh.d END) ndk_som,
+              MIN(CASE WHEN i.line_status = 'ACTIVE' AND i.current_qty > COALESCE(ve.q, 0) THEN substr(kh.d, 1, 10) || COALESCE(substr(kh.tam, 11), '') END) ndk_som,
+              SUM(CASE WHEN i.line_status = 'ACTIVE' AND i.current_qty > COALESCE(ve.q, 0) AND kh.tam IS NOT NULL THEN 1 ELSE 0 END) so_dong_tam,
               GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.crm_id END, char(31)) crm,
               GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.order_id END, char(31)) id_dat,
               GROUP_CONCAT(CASE WHEN i.line_status = 'ACTIVE' THEN i.ghi_chu END, char(31)) gc_dong,
@@ -99,7 +102,7 @@ async function dsEo(env: Env): Promise<DongEo[]> {
       ma_lk: song.length ? song.slice(0, 4).join(", ") : null, lk: tachDs(r.lk).join(" "),
       kho: tachDs(r.kho), ncc: tachDs(r.ncc), ly_do: tachDs(r.ly_do),
       doi_tac_po: ((ds) => (ds.length === 1 ? ds[0] : ds.length > 1 ? "Nhiều đối tác" : null))(tachDs(r.ncc_song).length ? tachDs(r.ncc_song) : tachDs(r.ncc)),
-      tien_dk: r.tien_dk ?? 0, ndk_som: r.ndk_som ?? null,
+      tien_dk: r.tien_dk ?? 0, ndk_som: r.ndk_som ? String(r.ndk_som).slice(0, 10) : null, ndk_som_tam: String(r.ndk_som ?? "").slice(10) || null, so_dong_tam: r.trang_thai === "ISSUED" ? r.so_dong_tam ?? 0 : 0,
       crm: tachDs(r.crm), id_dat: tachDs(r.id_dat), ghi_chu_dong: tachDs(r.gc_dong), ghi_chu: r.e_ghi_chu ?? null, ngay_ve_cuoi: r.ve_cuoi ?? null,
       sl_kh: r.sl_kh ?? 0, sl_kh_den_han: r.sl_kh_den_han ?? 0,
       so_cb_pq: r.canh_bao_pq ? (() => { try { return (JSON.parse(r.canh_bao_pq) as unknown[]).length; } catch { return null; } })() : null,
@@ -214,7 +217,7 @@ async function nguCanh(c: any): Promise<NguCanh> {
 /** Danh sach EO (cache) + canh bao dieu hanh theo PO (lib/dieuHanh - loi thi bo qua, khong lam hong danh sach). */
 async function dsEoDh(env: Env): Promise<DongEo[]> {
   const [ds, dh] = await Promise.all([
-    cachedReport(env.DB, "eo:ds-v8", ["eo", "amis"], () => dsEo(env), { dateSensitive: true }), // v7 (v0.201): so_cb_pq · v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som · v5 (v0.184): crm, id_dat, ghi chu, ngay_ve_cuoi · v6 (v0.197): sl_kh, sl_kh_den_han (doi theo ngay)
+    cachedReport(env.DB, "eo:ds-v9", ["eo", "amis"], () => dsEo(env), { dateSensitive: true }), // v7 (v0.201): so_cb_pq · v3 (v0.095): doi_tac_po · v4 (v0.179): tien_dk, ndk_som · v5 (v0.184): crm, id_dat, ghi chu, ngay_ve_cuoi · v6 (v0.197): sl_kh, sl_kh_den_han (doi theo ngay)
     tomTatTheoPo(env).catch((e) => { console.error("dieuHanh", e); return { dh: new Map<number, DhPo>(), gd: new Map<number, GdPo>(), vp: new Map<number, VpPo>() }; }),
   ]);
   return ds.map((r) => ({ ...r, dh: dh.dh.get(r.id) ?? null, gd: dh.gd.get(r.id) ?? null, vp: dh.vp.get(r.id) ?? null }));

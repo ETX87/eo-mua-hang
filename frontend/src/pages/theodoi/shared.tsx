@@ -1,4 +1,5 @@
 import { gopTrung, khoaMail, lietKe } from "../../lib/gopTrung";
+import { NhanTam, laTuan, ngayDkTuDot, tuanSo } from "../../lib/loaiKeHoach";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
@@ -21,7 +22,7 @@ export interface Dong {
   id_crm: string | null; ghi_chu: string | null; nguoi_dat: string | null;
   so_luong_dat: number; sl_nhap_amis: number; so_luong_con_thieu: number;
   trang_thai_don_hang: string; canh_bao: string; toc_do_hang_ve: string;
-  ngay_ban_hanh: string | null; ngay_du_kien_gan_nhat: string | null;
+  ngay_ban_hanh: string | null; ngay_du_kien_gan_nhat: string | null; /** v0.217: nhan tuan khi ngay du kien la ngay tam */ ndk_tam_tuan?: string | null;
   ap_dung: boolean; bat_dau: string | null; han_ngay_du_kien: string | null; co_ngay_du_kien: boolean;
   han_cap_nhat_lai: string | null; so_lan_lui: number; so_loi: number; so_loi_cho_gt: number;
   tinh_trang: "CHO_NDK" | "TRE_NDK" | "QUA_HAN_NDK" | "CHO_HANG" | "DONG";
@@ -78,11 +79,15 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
   const kh: any[] = d?.ke_hoach ?? [];
   const nhap: any[] = d?.phieu_nhap ?? [];
   const daVe = nhap.reduce((s, r) => s + (r.qty_in || 0), 0);
-  const tongKh = kh.reduce((s, p) => s + (p.planned_qty || 0), 0);
+  const khDk = kh.filter((p) => !laTuan(p)); // form nay nhap dot THEO NGAY; ke hoach tuan tinh rieng, khong chiem cho (v0.217)
+  const tongKh = khDk.reduce((s, p) => s + (p.planned_qty || 0), 0);
   const slDat = it?.current_qty ?? dong.so_luong_dat ?? 0;
   const conDuocLen = slDat - tongKh + (sua ? sua.planned_qty : 0);
   const ngayVe = nhap.length ? nhap[nhap.length - 1].doc_date : null;
-  const dkGanNhat = dong.ngay_du_kien_gan_nhat ?? (kh.filter((p) => p.loai !== "TUAN").map((p) => p.planned_date).sort().pop() ?? null);
+  // sau khi luu ngay trong form: tinh lai tu cac dot vua tai (dong truyen vao la so lieu cu)
+  const tuDot = ngayDkTuDot(kh);
+  const dkGanNhat = d ? tuDot.dk ?? dong.ngay_du_kien_gan_nhat ?? null : dong.ngay_du_kien_gan_nhat;
+  const tam = d ? (tuDot.dk ? tuDot.tam : dong.ndk_tam_tuan) : dong.ndk_tam_tuan;
   const nmGanNhat = [...kh].filter((p) => p.factory_committed_date).sort((a, b) => String(a.updated_at ?? a.created_at).localeCompare(String(b.updated_at ?? b.created_at))).pop()?.factory_committed_date ?? null;
   const lech = dkGanNhat && nmGanNhat ? Math.round((Date.parse(dkGanNhat) - Date.parse(nmGanNhat)) / 86400_000) : null;
   // Mail KRF moi nhat co ngay "KRF đáp ứng" (app theodoimuahang) -> goi y dien vao form (khong tu luu).
@@ -90,7 +95,7 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
   const dienKrf = () => {
     if (!krf) return;
     const ghi = `Theo mail KRF ${ngay(krf.thoi_gian)}${krf.note ? `: ${krf.note}` : ""}`.slice(0, 200);
-    const mot = kh.length === 1 && kh[0].loai !== "TUAN" ? kh[0] : null;
+    const mot = khDk.length === 1 ? khDk[0] : null;
     setErr("");
     if (mot) {
       setSua(mot);
@@ -113,7 +118,7 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
   useEffect(() => {
     if (!d || sua !== null || qty || dk) return;
     const dotQua = dong.tinh_trang === "QUA_HAN_NDK" && slDat - tongKh <= 0
-      ? kh.filter((p) => p.loai !== "TUAN" && p.planned_date === dkGanNhat).pop() ?? kh.filter((p) => p.loai !== "TUAN").pop() : null;
+      ? khDk.filter((p) => p.planned_date === dkGanNhat).pop() ?? khDk[khDk.length - 1] : null;
     if (dotQua) { moForm(dotQua); setDk(""); } else moForm(null);
   }, [d]); // eslint-disable-line react-hooks/exhaustive-deps
   // nhap NM -> DK theo NM neu DK dang trong hoac dang bang NM cu
@@ -148,16 +153,19 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
   // 1 dong "Ban can lam gi" (do = da tre / da loi, cam = con han, xanh = khong can lam) -> form nhap ngay -> tom tat 3 loai ngay (giai thich trong title)
   // -> bang cac dot (chi khi co) -> phieu nhap AMIS (gop, bam mo).
   const du = slDat > 0 && daVe >= slDat;
-  const tt = dong.tinh_trang;
+  // vua nhap ngay moi trong form nay -> dong truyen vao con tinh trang cu, khong bao "qua ngay / tre han" nua
+  const daCoNgayMoi = daDoi && !tam && !!dkGanNhat && dkGanNhat.slice(0, 10) >= new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+  const tt = daCoNgayMoi && dong.tinh_trang !== "DONG" ? "CHO_HANG" : dong.tinh_trang;
   const viec: { mau: "do" | "cam" | "xanh"; tieu: string; phu?: string } = du ? { mau: "xanh", tieu: "Đã về đủ hàng — không cần làm gì." }
     : tt === "TRE_NDK" ? { mau: "do", tieu: "Đã trễ hạn nhập ngày dự kiến — đã ghi lỗi. Nhập ngày dự kiến ngay bên dưới.", phu: dong.han_ngay_du_kien ? `Hạn là ${ngayGio(dong.han_ngay_du_kien)}` : undefined }
     : tt === "QUA_HAN_NDK" ? { mau: "cam", tieu: `Đã quá ngày dự kiến ${dkGanNhat ? ngay(dkGanNhat) : ""} mà hàng chưa về đủ — nhập ngày dự kiến MỚI.`, phu: dong.han_cap_nhat_lai ? `Hạn cập nhật: ${ngayGio(dong.han_cap_nhat_lai)} — quá hạn sẽ thành lỗi` : undefined }
     : !kh.length ? { mau: "cam", tieu: "Chưa có ngày dự kiến — hỏi NCC rồi nhập ngày bên dưới.", phu: dong.han_ngay_du_kien ? `Hạn: ${ngayGio(dong.han_ngay_du_kien)} — quá hạn sẽ thành lỗi` : undefined }
+    : tam ? { mau: "cam", tieu: `Đang dùng ngày tạm theo ${tuanSo(tam)} (${ngay(dkGanNhat)}) — nhập ngày dự kiến thực tế khi NCC báo.` }
     : tongKh < slDat ? { mau: "cam", tieu: `Mới lên kế hoạch ${soLuong(tongKh)} / ${soLuong(slDat)} — thêm đợt cho ${soLuong(slDat - tongKh)} còn lại.` }
     : { mau: "xanh", tieu: `Đang chờ hàng về${dkGanNhat ? ` ngày ${ngay(dkGanNhat)}` : ""} — không cần làm gì, trừ khi NCC báo đổi ngày (bấm ✎ ở đợt để sửa).` };
   const MAU_VIEC = { do: ["#ffe7e5", "#d70015", "#ff3b30"], cam: ["#fff3e3", "#b35900", "#ff9500"], xanh: ["#e9f8ee", "#1d7a3a", "#34c759"] }[viec.mau];
   const hienForm = !du && (!!sua || conDuocLen > 0);
-  const Tom = ({ k, v, sub }: { k: "VE" | "DK" | "NM"; v: string; sub?: string }) => (
+  const Tom = ({ k, v, sub }: { k: "VE" | "DK" | "NM"; v: ReactNode; sub?: string }) => (
     <div title={`${NGAY[k].l}: ${NGAY[k].mo_ta}`} style={{ flex: "1 1 0", minWidth: 0, borderLeft: `3px solid ${NGAY[k].mau}`, paddingLeft: 10 }}>
       <div style={{ fontSize: 11.5, color: NGAY[k].mau, fontWeight: 700 }}>{NGAY[k].l} ⓘ</div>
       <div style={{ fontSize: 15, fontWeight: 700 }}>{v}{sub && <span className="muted" style={{ fontSize: 11.5, fontWeight: 500, marginLeft: 6 }}>{sub}</span>}</div>
@@ -194,7 +202,7 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
             <div style={{ borderRadius: 14, padding: 12, background: "var(--panel-2)" }}>
               <div style={{ fontWeight: 700, marginBottom: 8 }}>{sua ? (tt === "QUA_HAN_NDK" && sua.planned_date === dkGanNhat ? `Nhập ngày dự kiến MỚI cho đợt ${kh.findIndex((p) => p.id === sua.id) + 1} (cũ ${ngay(sua.planned_date)})` : `Sửa đợt ${kh.findIndex((p) => p.id === sua.id) + 1}`) : kh.length ? "Thêm đợt hàng về" : "Nhập ngày hàng về dự kiến"}
                 {!sua && kh.length > 0 && <span className="muted" style={{ fontWeight: 400, fontSize: 12 }}> — còn {soLuong(Math.max(0, conDuocLen))} chưa lên kế hoạch</span>}</div>
-              <div style={{ display: "grid", gridTemplateColumns: "150px 150px 90px 1fr auto", gap: 10, alignItems: "end" }}>
+              <div className="nhap-dot">
                 <div title={`${NGAY.NM.mo_ta} Nhập ngày này thì ${NGAY.DK.l.toLowerCase()} tự điền theo.`}><label className="field-label"><NhanNgay k="NM" /></label><input className="input" type="date" value={nm} onChange={(e) => doiNm(e.target.value)} /></div>
                 <div title={NGAY.DK.mo_ta}><label className="field-label"><NhanNgay k="DK" req /></label><input className="input" type="date" value={dk} onChange={(e) => setDk(e.target.value)} /></div>
                 <div><label className="field-label">Số lượng <span className="req">*</span></label><input className="input" type="number" value={qty} onChange={(e) => setQty(e.target.value)} /></div>
@@ -209,8 +217,8 @@ export function NgayHangVeModal({ dong, onClose, onSaved }: { dong: Pick<Dong, "
           )}
 
           {/* 3. Tom tat 3 loai ngay (giai thich trong title) */}
-          <div style={{ display: "flex", gap: 14, padding: "4px 2px" }}>
-            <Tom k="DK" v={dkGanNhat ? ngay(dkGanNhat) : "Chưa có"} sub={kh.length ? `${kh.length} đợt · ${soLuong(tongKh)}/${soLuong(slDat)}${dong.so_lan_lui ? ` · lùi ${dong.so_lan_lui} lần` : ""}` : undefined} />
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 14, padding: "4px 2px" }}>
+            <Tom k="DK" v={dkGanNhat ? <>{ngay(dkGanNhat)} <NhanTam tuan={tam} /></> : "Chưa có"} sub={khDk.length ? `${khDk.length} đợt · ${soLuong(tongKh)}/${soLuong(slDat)}${dong.so_lan_lui ? ` · lùi ${dong.so_lan_lui} lần` : ""}` : undefined} />
             <Tom k="NM" v={nmGanNhat ? ngay(nmGanNhat) : "Chưa có"} sub={lech ? `DK ${lech > 0 ? "sau" : "trước"} ${Math.abs(lech)} ngày` : undefined} />
             <Tom k="VE" v={ngayVe ? ngay(ngayVe) : "Chưa về"} sub={`đã về ${soLuong(daVe)}/${soLuong(slDat)}`} />
           </div>

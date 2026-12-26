@@ -6,6 +6,7 @@
  *  tick nhieu dong -> thanh viec doi sang thao tac hang loat. Moi thao tac / quyen / API giu nguyen ban truoc (EoQuickView, eoActions).
  */
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { NhanTam, dotBaoCaoNhieuDong, ngayDkTuDot, nguonNgayDk } from "../../lib/loaiKeHoach";
 import { useLocation, useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
@@ -225,12 +226,14 @@ export default function TrangPo() {
 
   // ---------- tong hop ----------
   const t = d.tong;
-  const ndkCua = (r: any) => (tdBy.get(r.id) as any)?.ngay_du_kien_gan_nhat ?? (d.plans as any[]).filter((p) => p.eo_item_id === r.id).map((p) => p.planned_date).sort().pop() ?? null;
+  const tuDot = (r: any) => ngayDkTuDot((d.plans as any[]).filter((p) => p.eo_item_id === r.id));
+  const ndkCua = (r: any) => (tdBy.get(r.id) as any)?.ngay_du_kien_gan_nhat ?? tuDot(r).dk;
+  const tamCua = (r: any): string | null => { const t0 = tdBy.get(r.id) as any; return t0 ? t0.ndk_tam_tuan ?? null : tuDot(r).tam; };
   const ndkSom = song.map(ndkCua).filter(Boolean).sort()[0] as string | undefined;
   const dsKho = [...new Set(song.map((r) => r.warehouse).filter(Boolean))] as string[];
   const kho = dsKho.join(", ");
   const songIds = new Set(song.map((r) => r.id));
-  const khSong = (d.plans as any[]).filter((p0) => songIds.has(p0.eo_item_id));
+  const khSong = dotBaoCaoNhieuDong((d.plans as any[]).filter((p0) => songIds.has(p0.eo_item_id))); // moi dong 1 loai ke hoach (v0.217)
   const khTong = khSong.reduce((a, p0) => a + (p0.planned_qty ?? 0), 0);
   const khDenHan = khSong.filter((p0) => String(p0.planned_date).slice(0, 10) <= today).reduce((a, p0) => a + (p0.planned_qty ?? 0), 0);
   const khChua = Math.max(0, song.reduce((a, r) => a + (r.current_qty ?? 0), 0) - khTong);
@@ -241,7 +244,7 @@ export default function TrangPo() {
   const ycCho = ycRows.filter((y) => y.trang_thai === "CHO_DUYET");
   const ycDong = (rid: number) => ycCho.find((y) => (y.item_ids ?? []).map(Number).includes(rid));
   const lk = items.map((r) => ({ r, id: r.id, ma: r.part_code, ten: r.part_name, sp: r.reason ?? "", gd: huy(r) ? "HUY" : rowBy.get(r.id)?.gd_hien_tai ?? (gdPo === "XONG" ? "XONG" : gdPo),
-    dat: r.current_qty ?? 0, ve: r.da_dat ?? 0, thieu: r.chua_dat ?? 0, dk: ndkCua(r), loi: loi.filter((l) => l.eo_item_id === r.id), gia: r.don_gia_du_kien ?? 0, t: tdBy.get(r.id) as any }));
+    dat: r.current_qty ?? 0, ve: r.da_dat ?? 0, thieu: r.chua_dat ?? 0, dk: ndkCua(r), tam: tamCua(r), loi: loi.filter((l) => l.eo_item_id === r.id), gia: r.don_gia_du_kien ?? 0, t: tdBy.get(r.id) as any }));
   type Lk = (typeof lk)[number];
   const cotLk: CotBang<Lk>[] = [
     { k: "ma", l: "Mã LK", t: "text", r: (x) => <b>{x.ma}</b>, m: "title" },
@@ -257,7 +260,8 @@ export default function TrangPo() {
     { k: "dat", l: "SL đặt", t: "num", al: "r", m: "meta" },
     { k: "ve", l: "Đã về", t: "num", al: "r", m: "meta" },
     { k: "thieu", l: "Thiếu", t: "num", al: "r", m: "amt", r: (x) => (x.thieu > 0 ? <b style={{ color: "var(--amber-600)" }}>{soVN(x.thieu)}</b> : "0") },
-    { k: "dk", l: "Ngày DK", t: "date", m: "meta" },
+    { k: "dk", l: "Ngày DK", t: "date", m: "meta", r: (x) => <>{ngayVN(x.dk)}{x.tam && x.thieu > 0 && <> <NhanTam tuan={x.tam} /></>}</> },
+    { k: "nguonDk", l: "Nguồn ngày dự kiến", t: "set", v: (x) => nguonNgayDk(x.dk, x.tam) },
     { k: "loi", l: "Lỗi", t: "set", v: (x) => (x.loi.length ? x.loi.map((l: any) => String(l.ma_loi).slice(6)) : "Không"), m: "badge",
       r: (x) => (x.loi.length ? x.loi.map((l: any, i: number) => <span key={l.id}>{i > 0 && " "}<MaLoi ma={l.ma_loi} ncc={l.ben === "NCC"} ten={l.ten_ma} /><BadgeTT t={l.tt} /></span>) : "—") },
     { k: "gia", l: "Đơn giá", t: "num", al: "r", r: (x) => tien(x.gia) },
@@ -445,13 +449,13 @@ export default function TrangPo() {
       <TheHop tieuDe="2. Lỗi (từ 20/11/2026)" dong={[["Lỗi đối tác (NCC)", loi.filter((l) => l.ben === "NCC").length], ["Lỗi nội bộ", loi.filter((l) => l.ben !== "NCC").length],
         ["Đã giải trình / tự khắc phục", loi.filter((l) => ["DA_GT", "TU"].includes(l.tt)).length, "grn"], ["Chờ giải trình", loiChoN, loiChoN ? "red" : "", true]]} />
       <TheHop tieuDe="3. Tiền & mốc" dong={[["Tiền dự kiến", tien(t.tong_tien_du_kien), "big"], ["Ngày ban hành", ngayVN(eo.issued_at)],
-        ["Ngày DK sớm nhất", ngayVN(ndkSom), ndkSom && ndkSom < today ? "red" : ""], ["Duyệt mua", ten(eo.final_approver_email) || "—"],
+        ["Ngày DK sớm nhất", <>{ngayVN(ndkSom)}{ndkSom && song.filter((r) => ndkCua(r) === ndkSom).every(tamCua) && <> <NhanTam tuan={tamCua(song.find((r) => ndkCua(r) === ndkSom))} /></>}</>, ndkSom && ndkSom < today ? "red" : ""], ["Duyệt mua", ten(eo.final_approver_email) || "—"],
         ["Người đặt · kho", <span title={kho}>{ten(eo.created_by)} · {khoGon}</span>, "", "dam"]]} />
     </div>
   </>;
 
   let tb: ReactNode = null;
-  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["poMa", "ncc", "nm", "lui", "ceo"]}
+  if (tab === "lk") tb = <BangDemo id="pd-lk" tieuDe={locGd ? `Dòng linh kiện · ${locGd}` : "Dòng linh kiện"} cot={cotLk} dong={lkLoc} anMacDinh={["poMa", "ncc", "nm", "lui", "ceo", "nguonDk"]}
     chon={chon} onChon={setChon} bam={(x) => setTamDong(x.id)} tenFile={`PO_${tieuDe}`}
     chanCot={(rs) => ({ dat: soVN(rs.reduce((s, x) => s + x.dat, 0)), ve: soVN(rs.reduce((s, x) => s + x.ve, 0)), thieu: soVN(rs.reduce((s, x) => s + x.thieu, 0)) })} />;
   if (tab === "hv") tb = <BangDemo id="pd-hv" tieuDe="Phiếu nhập MISA của PO" cot={cotHv} dong={phieu} khoa={(x: any) => x.r.id} trong="Chưa có phiếu nhập MISA."
@@ -496,7 +500,7 @@ export default function TrangPo() {
     tb = <>
       <div className="note blue" style={{ marginTop: 14 }}><b>2 loại kế hoạch hàng về:</b> <b>Theo ngày</b> — mỗi đợt 1 ngày dự kiến + SL (nhập ở tấm dòng LK › "📅 Kế hoạch nhiều đợt",
         nút "📅 Kế hoạch theo ngày" cho nhiều dòng, hoặc Import Excel). <b>Theo tuần</b> — đơn kế hoạch tháng KRF chia SL theo tuần (CN–T7, nhãn năm-tuần):
-        nhập ở "📅 Kế hoạch tuần KRF" (lưới tuần × linh kiện, tải mẫu Excel theo tuần rồi nhập lại). Ngày hàng về thực tế luôn lấy từ AMIS.</div>
+        nhập ở "📅 Kế hoạch tuần KRF" (lưới tuần × linh kiện, tải mẫu Excel theo tuần rồi nhập lại). Hai loại tính riêng, mỗi loại không vượt SL đặt. Ngày hàng về thực tế luôn lấy từ AMIS.</div>
       {tuans.length > 0 && <BangDemo id="pd-kh-tuan" tieuDe={`Kế hoạch theo tuần (${tuans.length} tuần)`} cot={cotTuan} dong={dongTuan} khoa={(x) => x.id} tenFile={`KH_tuan_${tieuDe}`}
         chanCot={(rs) => ({ dat: soVN(rs.reduce((a, x) => a + x.dat, 0)), tong: soVN(rs.reduce((a, x) => a + Object.values(x.w).reduce((m, n) => m + n, 0), 0)),
           ...Object.fromEntries(tuans.map((w) => [`w_${w}`, soVN(rs.reduce((a, x) => a + (x.w[w] ?? 0), 0))])) })} congCu={nutKh} />}
@@ -543,7 +547,7 @@ export default function TrangPo() {
       {md?.k === "add" && <AddItemModal eoId={String(id)} phongBan={eo.phong_ban} nguoiDuyet={eo.final_approver_email} meEmail={me.data?.email} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "bulk" && <BulkPlanModal po={tieuDe} items={song} plans={d.plans} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "plan" && <PlanModal plan={md.x} items={song} po={tieuDe}
-        plannedOf={(itemId: number) => (d.plans as any[]).filter((p) => p.eo_item_id === itemId).reduce((s, p) => s + (p.planned_qty || 0), 0)} onClose={() => setMd(null)} onSaved={xong} />}
+        plans={d.plans} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "ndk" && <NgayHangVeModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "gt-po" && <GiaiTrinhPoModal eoId={id} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "gt" && <GiaiTrinhModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}

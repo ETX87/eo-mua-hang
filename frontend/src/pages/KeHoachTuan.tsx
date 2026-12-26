@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { dotBaoCaoNhieuDong } from "../lib/loaiKeHoach";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
@@ -59,7 +60,7 @@ export default function KeHoachTuan() {
   const khNgay = (l: PlanLine) => l.da_len_kh - l.da_len_kh_loai;
   const tong = (id: number) => tuans.reduce((s, w) => s + so(cells[`${id}|${w}`]), 0);
   const sua = lines.filter((l) => tuans.some((w) => (cells[`${l.id}|${w}`] ?? "") !== (orig[`${l.id}|${w}`] ?? "")));
-  const conLai = (l: PlanLine) => l.current_qty - khNgay(l) - tong(l.id);
+  const conLai = (l: PlanLine) => l.current_qty - tong(l.id); // v0.217: chi tinh ke hoach tuan, ngay du kien tinh rieng
 
   const themTuan = () => { const last = tuans[tuans.length - 1]; setExtra((x) => [...x, nextWeeks(last ? weekSat(last) : todayISO(), 2)[last ? 1 : 0]]); };
   const hoanTac = () => { setCells(orig); setExtra([]); setErrs({}); };
@@ -67,7 +68,7 @@ export default function KeHoachTuan() {
     const e: Record<number, string> = {};
     for (const l of sua) {
       if (tuans.some((w) => { const v = cells[`${l.id}|${w}`]; return v && (Number.isNaN(Number(v.replace(",", "."))) || so(v) < 0); })) e[l.id] = "Ô không phải số";
-      else if (conLai(l) < -1e-9) e[l.id] = `Tổng KH ${soVN(tong(l.id) + khNgay(l))} > SL đặt ${soVN(l.current_qty)}`;
+      else if (conLai(l) < -1e-9) e[l.id] = `Tổng KH tuần ${soVN(tong(l.id))} > SL đặt ${soVN(l.current_qty)}`;
     }
     setErrs(e);
     if (Object.keys(e).length) { toast(`${Object.keys(e).length} dòng chưa hợp lệ (ô đỏ) — chưa lưu`); return; }
@@ -128,7 +129,7 @@ ${ngayVN(weekStartOf(weekSat(w))).slice(0, 5)}–${ngayVN(weekSat(w)).slice(0, 5
         {" "}<button className="lnk" onClick={() => setHd((x) => !x)}>{hd ? "▴ Thu gọn" : "▾ Cách nhập"}</button>
         {hd && <ol style={{ margin: "6px 0 0", paddingLeft: 18, lineHeight: 1.6 }}>
           <li>Lọc bảng theo NCC / PO / kho (phễu trên tiêu đề cột, hoặc ô tìm trên cùng).</li>
-          <li>Gõ SL vào ô tuần (ô vàng = đã sửa). "Còn lại" = SL đặt − KH theo ngày − tổng tuần; đỏ = vượt SL đặt, không lưu được.</li>
+          <li>Gõ SL vào ô tuần (ô vàng = đã sửa). "Còn lại" = SL đặt − tổng tuần (ngày dự kiến theo ngày tính riêng); đỏ = vượt SL đặt, không lưu được.</li>
           <li>Bấm <b>Lưu kế hoạch</b> ở thanh dưới — lưu sẽ thay kế hoạch tuần cũ của các dòng đã sửa; ngày DK của dòng cập nhật theo tuần sớm nhất.</li>
           <li>Nhiều dòng: <b>↓ Tải mẫu Excel</b> (đúng các dòng + tuần đang thấy) → điền → <b>⇪ Nhập từ Excel</b>. Thiếu tuần → <b>+ Thêm tuần</b>.</li>
           <li>Đơn thường (NCC báo ngày từng đợt) nhập theo ngày ở tấm dòng LK › 📅 Kế hoạch nhiều đợt — không cần màn này.</li>
@@ -155,7 +156,8 @@ ${ngayVN(weekStartOf(weekSat(w))).slice(0, 5)}–${ngayVN(weekSat(w)).slice(0, 5
  * v0.197 XEM THEO MA LK (chi doc): moi ma LK 1 dong (gop moi PO / dong dang xem) — SL dat, da ve, da len KH (ngay + tuan), CHUA len KH, % ve / KH den han,
  * tung tuan: KH (ke hoach theo tuan + ke hoach theo ngay roi vao tuan do) tren, THUC TE (phieu AMIS khop dong, theo ngay chung tu) duoi.
  */
-function XemTheoMa({ lines, khAll, ve, eoId, po1, boPo }: { lines: PlanLine[]; khAll: any[]; ve: any[]; eoId: number | null; po1: string | null; boPo: () => void }) {
+function XemTheoMa({ lines, khAll: khGoc, ve, eoId, po1, boPo }: { lines: PlanLine[]; khAll: any[]; ve: any[]; eoId: number | null; po1: string | null; boPo: () => void }) {
+  const khAll = useMemo(() => dotBaoCaoNhieuDong(khGoc), [khGoc]); // moi dong 1 loai: co ke hoach tuan thi lay tuan, khong thi theo ngay (v0.217)
   const homNay = todayISO();
   const ma = new Map<number, string>(lines.map((l) => [l.id, l.part_code]));
   const tuanKh = (p: any): string => (p.loai === "TUAN" && p.tuan ? p.tuan : weekLabelOf(String(p.planned_date).slice(0, 10)));
@@ -167,10 +169,11 @@ function XemTheoMa({ lines, khAll, ve, eoId, po1, boPo }: { lines: PlanLine[]; k
   const g = new Map<string, G>();
   for (const l of lines) {
     const x = g.get(l.part_code) ?? { id: l.part_code, ma: l.part_code, ten: l.part_name, po: new Set<string>(), dat: 0, daVe: 0, kh: 0, khDenHan: 0, w: {} };
-    x.po.add(maPO(l)); x.dat += l.current_qty; x.daVe += l.da_ve; x.kh += l.da_len_kh; g.set(l.part_code, x);
+    x.po.add(maPO(l)); x.dat += l.current_qty; x.daVe += l.da_ve; g.set(l.part_code, x);
   }
   for (const p of khAll) {
     const x = g.get(ma.get(p.eo_item_id) ?? ""); if (!x) continue;
+    x.kh += p.planned_qty ?? 0;
     const w = tuanKh(p); (x.w[w] ??= { kh: 0, tt: 0 }).kh += p.planned_qty ?? 0;
     if (String(p.planned_date).slice(0, 10) <= homNay) x.khDenHan += p.planned_qty ?? 0;
   }
@@ -205,7 +208,7 @@ function XemTheoMa({ lines, khAll, ve, eoId, po1, boPo }: { lines: PlanLine[]; k
   ];
   return (
     <div className="gd-p">
-      <div className="note blue">Mỗi mã linh kiện 1 dòng (gộp các PO). Mỗi tuần: <b>KH</b> = SL kế hoạch về (kế hoạch tuần + kế hoạch theo ngày rơi vào tuần đó), <b>TT</b> = SL thực tế về
+      <div className="note blue">Mỗi mã linh kiện 1 dòng (gộp các PO). Mỗi tuần: <b>KH</b> = SL kế hoạch về (theo kế hoạch tuần; dòng không có kế hoạch tuần thì lấy theo ngày dự kiến rơi vào tuần đó), <b>TT</b> = SL thực tế về
         theo phiếu nhập AMIS (ngày chứng từ) — xanh = đủ, đỏ = tuần đã qua mà về thiếu. <b>Chưa lên KH</b> = SL đặt − tổng đã lên kế hoạch.
         {eoId && <> Đang xem <b>PO {po1}</b> · <button className="lnk" onClick={boPo}>Xem mọi PO ×</button></>}</div>
       <BangDemo id={`krf-ma${eoId ? "-po" : ""}`} tieuDe="Kế hoạch & thực tế theo mã LK" cot={cot} dong={dong} khoa={(x) => x.id} soDongTrang={[10, 20, 50, 100, 200]} tenFile="ke_hoach_tuan_theo_ma_LK"

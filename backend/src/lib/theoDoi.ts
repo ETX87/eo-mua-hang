@@ -59,6 +59,8 @@ export interface DongTheoDoi {
   so_luong_dat: number; sl_nhap_amis: number; so_luong_con_thieu: number;
   trang_thai_don_hang: string; canh_bao: string; toc_do_hang_ve: string;
   ngay_ban_hanh: string | null; ngay_du_kien_gan_nhat: string | null;
+  /** v0.217: nhan tuan khi ngay du kien dang lay TAM theo ke hoach tuan (null = ngay thuc te / chua co) */
+  ndk_tam_tuan: string | null;
   ap_dung: boolean; bat_dau: string | null; han_ngay_du_kien: string | null; /** 24 (nhom Karofi/Livotec/Korihome) | 48 */ gio_r1: number; co_ngay_du_kien: boolean; lan_dau_co_ndk: string | null;
   han_cap_nhat_lai: string | null; so_lan_lui: number; so_loi: number; so_loi_cho_gt: number;
   tinh_trang: "CHO_NDK" | "TRE_NDK" | "QUA_HAN_NDK" | "CHO_HANG" | "DONG";
@@ -119,7 +121,7 @@ export function tinhTrangBayGio(r: { trang_thai_don_hang: string; ngay_du_kien_g
 }
 
 export async function layDongTheoDoi(env: Env, phamVi: "dang_mo" | "tat_ca" = "dang_mo"): Promise<DongTheoDoi[]> {
-  const goc = await cachedReport(env.DB, "tl:goc-theo-doi:v10", ["eo", "amis", "settings", "theo_doi"], () => tinhGocTheoDoi(env));
+  const goc = await cachedReport(env.DB, "tl:goc-theo-doi:v11", ["eo", "amis", "settings", "theo_doi"], () => tinhGocTheoDoi(env));
   const now = nowVN();
   const today = todayVN();
   const out: DongTheoDoi[] = [];
@@ -240,7 +242,7 @@ async function tinhGocTheoDoi(env: Env): Promise<GocDong[]> {
       id_crm: r.id_crm || null, ghi_chu: r.ghi_chu || null, nguoi_dat: m?.created_by ?? null,
       so_luong_dat: r.so_luong_dat, sl_nhap_amis: r.sl_nhap_amis_dung_eo, so_luong_con_thieu: r.so_luong_con_thieu,
       trang_thai_don_hang: r.trang_thai_don_hang, canh_bao: r.canh_bao, toc_do_hang_ve: r.toc_do_hang_ve,
-      ngay_ban_hanh: r.ngay_ban_hanh, ngay_du_kien_gan_nhat: ndk,
+      ngay_ban_hanh: r.ngay_ban_hanh, ngay_du_kien_gan_nhat: ndk, ndk_tam_tuan: r.ndk_tam_tuan ?? null,
       ap_dung: apDungDong, bat_dau: batDau, han_ngay_du_kien: han, lan_dau_co_ndk: lanDau, gio_r1: gioR1Dong,
       so_lan_lui: soLui, so_loi: soLoi, so_loi_cho_gt: l?.cho ?? 0, ngay_ve_du: veDuBy.get(r.item_id) ?? null, ngay_ve_dau: veDauBy.get(r.item_id) ?? null,
       ngay_hang_ve: veCuoiBy.get(r.item_id) ?? null, ngay_nm_cam_ket: nmBy.get(r.item_id) ?? null,

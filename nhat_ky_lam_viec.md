@@ -15,6 +15,19 @@
   5. Báo cáo Tiến độ tuần đổi thành Tiến độ về hàng: chọn tuần / tháng, cột Chưa lên KH, cách tính mới.
   6. Tính tay đối chiếu, khớp số gửi App Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
 
+## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 5 / 6 — nhãn ngày tạm, ô nhập tính riêng từng loại (chưa lên bản thật)
+
+- Yêu cầu (nguyên văn): "Do step 5, then stop: Giao diện: nhãn "Tạm theo tuần", dải đếm, cột nguồn ngày trong Excel, ô nhập tính SL theo từng loại".
+- Đã làm: nhãn tím "Tạm theo tuần N" cạnh ngày dự kiến ở PO tồn, LK tồn, trang PO, tấm chi tiết dòng, Việc của tôi (thêm cột Ngày DK), Điều hành, LK đã đặt, ngày KRF từ mail; rê chuột hoặc chạm để xem giải thích.
+  Dải đếm đầu bảng ở PO tồn và LK tồn, bấm để lọc hoặc mở import. Cột "Nguồn ngày dự kiến" trong mọi file Excel có ngày dự kiến.
+- Ô nhập: thêm đợt, sửa đợt, nhập hàng loạt, lưu ngày ở tấm chi tiết và Kế hoạch tuần đều tính SL còn lại theo đúng loại đang nhập. Giảm SL đặt xem trước phần cắt của từng loại. Trang PO, Kế hoạch tuần xem theo mã LK
+  và đối chiếu phiếu nhập không cộng đôi. Dòng đang dùng ngày tạm thì ô ngày để trống, không điền sẵn ngày tạm.
+- Kiểm thử trên bản chép dữ liệu thật (đã xóa): 74 dòng có nhãn ở LK tồn và trong Excel; nhập ngày thực tế bằng 2 cách thì nhãn mất, dải đếm giảm 74 → 73 → 72; PO kế hoạch tháng vẫn 30.869 đã lên kế hoạch, không cộng đôi;
+  giảm SL 100 → 80 cắt cả 2 loại về 80. Máy tính 1280px và điện thoại 375px không tràn. Typecheck, build.
+- Sửa kèm: hộp "Ngày hàng về" trên điện thoại bị đẩy ô Số lượng ra ngoài màn, nay xếp 2 cột; câu nhắc trong hộp cập nhật ngay sau khi lưu ngày mới.
+- Có sẵn từ trước, chưa sửa: cửa sổ rộng 1024px bị tràn ngang thanh trên ở nhiều màn (vd Lỗi PO).
+- Còn dở: phần 6.
+
 ## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 4 / 6 — giao diện import ngày dự kiến (chưa lên bản thật)
 
 - Yêu cầu (nguyên văn): "Do step 4, then stop: Giao diện: nút import, tải file mẫu, cửa sổ kiểm tra, kết quả, tải dòng lỗi".

@@ -1,4 +1,5 @@
 import { useContext, useEffect, useMemo, useState } from "react";
+import { NhanTam, ngayDkTuDot, tongCungLoai } from "../../lib/loaiKeHoach";
 import { useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
@@ -159,7 +160,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
   const activeItems = d.items.filter((i: any) => i.line_status !== "CANCELLED_LINE");
   // DONE (2026-11-08): da ban hanh + moi dong song ve >= SL dat
   const poDone = eo.trang_thai === "ISSUED" && activeItems.length > 0 && activeItems.every((i: any) => (i.chua_dat ?? 0) <= 0);
-  const ndkCua = (r: any) => (tdBy.get(r.id) as any)?.ngay_du_kien_gan_nhat ?? d.plans.filter((p: any) => p.eo_item_id === r.id).map((p: any) => p.planned_date).sort().pop() ?? null;
+  const ndkCua = (r: any) => (tdBy.get(r.id) as any)?.ngay_du_kien_gan_nhat ?? ngayDkTuDot(d.plans.filter((p: any) => p.eo_item_id === r.id)).dk;
   // dong theo doi (lib/theoDoi) neu co, khong thi dung tu dong EO - du truong cho modal ngay DK / giai trinh / lich su
   const asDong = (r: any): Dong => (tdBy.get(r.id) as Dong) ?? ({
     item_id: r.id, eo_id: id, eo_code: eo.eo_code, ma_phe_duyet: eo.approval_code, id_dat_lk: r.legacy_id ?? "", part_code: r.part_code,
@@ -246,11 +247,12 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
   const lkRows = d.items.map((r: any, i: number) => {
     const t = tdBy.get(r.id) as any;
     const kh = d.plans.filter((p: any) => p.eo_item_id === r.id);
-    const ndk = t?.ngay_du_kien_gan_nhat ?? kh.map((p: any) => p.planned_date).sort().pop();
+    const tuDot = ngayDkTuDot(kh);
+    const ndk = t?.ngay_du_kien_gan_nhat ?? tuDot.dk, tam = t ? t.ndk_tam_tuan : tuDot.tam;
     const nm = t?.ngay_nm_cam_ket ?? [...kh].filter((p: any) => p.factory_committed_date).sort((a: any, b: any) => String(a.updated_at ?? a.created_at).localeCompare(String(b.updated_at ?? b.created_at))).pop()?.factory_committed_date;
     const ve = (b?.phieu_nhap ?? []).filter((x: any) => x.matched_eo_item_id === r.id).map((x: any) => x.doc_date).sort().pop();
     const g = (sdh.data?.rows ?? []).find((x: any) => x.item_id === r.id);
-    return { r, t, i, ndk, nm, ve, g };
+    return { r, t, i, ndk, tam, nm, ve, g };
   }).filter((x: any) => (xemHuy || !huy(x.r)) && (!chiLoi || (dsLocVao ?? dongCoLoi).has(x.r.id)) && (!locGd || locGd.ids.has(x.r.id)) && (!chiCeo || dongCeo.has(x.r.id)) && (!chiSap || dongSap.has(x.r.id)) && (!locNhanh.size || [...locNhanh].some((q) => nhanhBy.get(q)?.ids.has(x.r.id))) && k({ ...x.r, ...(x.t ?? {}) }))
     .sort((a: any, b: any) => {
       // v0.145 (chu he thong): con ton truoc - ton LAU truoc (gio lam viec o giai doan hien tai, roi ngay tao som), roi ton SL nhieu - da xong - da huy
@@ -273,7 +275,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
           { l: "Ngày NM cam kết / dự kiến / hàng về", icon: <I.calendar {...ic} />, onClick: () => setMd({ k: "ndk", x: asDong(r) }), an: !(P.issued && active) },
           // v0.167: them dot ke hoach ngay tu menu dong (khi tong SL ke hoach < SL dat)
           { l: "Thêm đợt kế hoạch", icon: <I.plus {...ic} />, onClick: () => setMd({ k: "plan", x: { eo_item_id: r.id } }), title: "Thêm 1 đợt hàng về: ngày NM cam kết / dự kiến / SL",
-            an: !(P.issued && P.canEditPlan && active && d.plans.filter((p: any) => p.eo_item_id === r.id).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0) < r.current_qty) },
+            an: !(P.issued && P.canEditPlan && active && tongCungLoai(d.plans, r.id) < r.current_qty) },
           { l: <>Giải trình lỗi{t?.so_loi_cho_gt ? <b style={{ color: "var(--danger)" }}> ({t.so_loi_cho_gt} chờ)</b> : null}</>, icon: <b style={{ color: t?.so_loi_cho_gt ? "var(--danger)" : undefined }}>!</b>,
             onClick: () => setMd({ k: "gt", x: asDong(r) }), an: !(P.issued && P.canEditPlan && active) },
           { l: "Lịch sử theo dõi", icon: <I.clock {...ic} />, onClick: () => setMd({ k: "ls", x: asDong(r) }), title: "Lỗi, giải trình, push, mail", an: !P.issued },
@@ -320,7 +322,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
     { key: "tao", header: "Ngày tạo", loc: "ngay", gt: ({ r }: any) => String(r.created_at ?? "").slice(0, 10), render: ({ r }: any) => <span className="mono-num" title={ngay(r.created_at)}>{ngayNgan(r.created_at)}</span> },
     { key: "nm", header: "Ngày NM", loc: "ngay", gt: (x: any) => x.nm ?? "", render: (x: any) => x.nm ? <span className="mono-num" title={ngay(x.nm)}>{ngayNgan(x.nm)}</span> : <span className="muted">—</span> },
     { key: "dk", header: "Ngày DK", loc: "ngay", gt: (x: any) => x.ndk ?? "",
-      render: (x: any) => x.ndk ? <span className="mono-num" title={`${ngay(x.ndk)}${x.t?.so_lan_lui ? ` · lùi ngày dự kiến ${x.t.so_lan_lui} lần` : ""}`}>{ngayNgan(x.ndk)}
+      render: (x: any) => x.ndk ? <span className="mono-num" title={`${ngay(x.ndk)}${x.t?.so_lan_lui ? ` · lùi ngày dự kiến ${x.t.so_lan_lui} lần` : ""}`}>{ngayNgan(x.ndk)} <NhanTam tuan={x.tam} ngan />
         {x.t?.so_lan_lui > 0 && <span style={{ color: x.t.so_lan_lui >= 3 ? "var(--danger-ink)" : "var(--warn-ink)", fontSize: 11, marginLeft: 4 }}>lùi {x.t.so_lan_lui}</span>}</span>
         : <span className="muted">—</span> },
     { key: "ve", header: "Hàng về", loc: "ngay", gt: (x: any) => x.ve ?? "",
@@ -585,7 +587,7 @@ export default function EoQuickView({ id, locLoi, moTaLoc, onClose, onCloseAll, 
       {md?.k === "add" && <AddItemModal eoId={String(id)} phongBan={eo.phong_ban} nguoiDuyet={eo.final_approver_email} meEmail={me.data?.email} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "bulk" && <BulkPlanModal po={eo.approval_code || eo.eo_code} items={activeItems} plans={d.plans} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "plan" && <PlanModal plan={md.x} items={activeItems} po={eo.approval_code || eo.eo_code}
-        plannedOf={(itemId: number) => d.plans.filter((p: any) => p.eo_item_id === itemId).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0)} onClose={() => setMd(null)} onSaved={xong} />}
+        plans={d.plans} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "ndk" && <NgayHangVeModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "gt-po" && <GiaiTrinhPoModal eoId={id} onClose={() => setMd(null)} onSaved={xong} />}
       {md?.k === "gt" && <GiaiTrinhModal dong={md.x} onClose={() => setMd(null)} onSaved={xong} />}

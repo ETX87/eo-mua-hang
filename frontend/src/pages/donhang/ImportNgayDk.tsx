@@ -12,6 +12,7 @@ import { TamTruot } from "../../gd/ThanhTren";
 import { taiSoDonHang } from "../../lib/sdhCache";
 import { docFileNgayDk, ghiFileNgayDk, type DongNgayDk } from "../../lib/planExcel";
 import { homNay } from "../eo/TamDongPo";
+import { NhanTam, tuanSo } from "../../lib/loaiKeHoach";
 
 type KetQua = "DAT" | "CANH_BAO" | "LOI" | "BO_QUA";
 interface DongKiem extends Omit<DongNgayDk, "planned_date"> {
@@ -24,8 +25,6 @@ const NHAN: Record<KetQua, { l: string; cls: string; kpi: "ok" | "cam" | "red" |
 };
 const THE: KetQua[] = ["DAT", "CANH_BAO", "LOI", "BO_QUA"];
 const importDuoc = (r: DongKiem) => r.ket_qua === "DAT" || r.ket_qua === "CANH_BAO";
-/** "Y26-W52" -> "tuần 52" */
-const tuanSo = (t: string) => `tuần ${Number(t.split("W")[1])}`;
 
 /** Tai khoan CHI XEM khong thay nut (khop backend eoAccess.isViewOnly); vai khac: server kiem quyen tung PO. */
 export const coImportNgayDk = (m: any) => !!m && m.vai_tro !== "View" && !(m.la_view === 1 && !m.la_nv_dat_hang && !m.la_nv_kho && !m.la_ke_toan && !m.la_theo_doi_td);
@@ -39,7 +38,7 @@ const COT: CotBang<DongKiem>[] = [
   { k: "ma", l: "Mã LK", t: "text", v: (r) => r.part_code, r: (r) => <b title={r.part_name}>{r.part_code || "—"}</b>, m: "title" },
   { k: "kho", l: "Kho", t: "set", v: (r) => r.warehouse, m: "sub" },
   { k: "cu", l: "Ngày cũ", t: "text", v: (r) => r.ngay_cu.map(ngayVN).join(" · "), m: "meta",
-    r: (r) => r.ngay_cu.length ? <>{r.ngay_cu.map(ngayVN).join(" · ")}{r.tam_tuan && <> <span className="badge b-vio" title="Ngày hệ thống tự lấy theo kế hoạch tuần, chưa có ngày dự kiến thực tế">Tạm theo {tuanSo(r.tam_tuan)}</span></>}</> : "—" },
+    r: (r) => r.ngay_cu.length ? <>{r.ngay_cu.map(ngayVN).join(" · ")}{r.tam_tuan && <> <NhanTam tuan={r.tam_tuan} /></>}</> : "—" },
   { k: "moi", l: "Ngày mới", t: "date", v: (r) => r.ngay_moi ?? "", r: (r) => <b>{ngayVN(r.ngay_moi)}</b>, m: "meta" },
   { k: "sl", l: "SL chưa về", t: "num", al: "r", v: (r) => r.sl_chua_ve, r: (r) => (r.sl_chua_ve ? soVN(r.sl_chua_ve) : "—"), m: "meta" },
 ];

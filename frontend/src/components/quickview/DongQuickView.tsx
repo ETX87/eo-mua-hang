@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NhanTam } from "../../lib/loaiKeHoach";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { Spinner, StatusBadge } from "../ui";
@@ -129,7 +130,7 @@ export default function DongQuickView({ id, onClose, onCloseAll, coTruoc }: { id
             {r.ket_thuc_som_at && <span style={{ color: "var(--ok-ink)" }}>Kết thúc sớm <b>{ngayGio(r.ket_thuc_som_at)}</b>{r.sl_dat_truoc_kts != null ? <> · SL đặt ban đầu <b>{soLuong(r.sl_dat_truoc_kts)}</b></> : null}</span>}
             {/* so lieu chinh tren dong thong tin; o so lieu day du + giai thich cap CEO trong "Xem chi tiết" (#22) */}
             <span>Đặt <b>{soLuong(r.so_luong_dat ?? it.current_qty)}</b> · về <b style={{ color: "var(--ok-ink)" }}>{soLuong(r.sl_nhap_amis_dung_eo ?? 0)}</b> · thiếu <b style={{ color: r.so_luong_con_thieu ? "var(--warn-ink)" : undefined }}>{soLuong(r.so_luong_con_thieu ?? 0)}</b>
-              {" "}· DK <b style={{ color: r.canh_bao === "Quá dự kiến" ? "var(--danger-ink)" : undefined }}>{ngay(r.ngay_du_kien_gan_nhat) || "—"}</b>{r.so_lan_lui > 0 && <b style={{ color: r.so_lan_lui >= 3 ? "var(--danger-ink)" : "var(--warn-ink)" }} title="Số lần lùi ngày dự kiến (ngày mới muộn hơn ngày trước)"> · lùi {r.so_lan_lui} lần</b>}{r.ngay_nm_cam_ket && <> · NM <b>{ngay(r.ngay_nm_cam_ket)}</b></>}</span>
+              {" "}· DK <b style={{ color: r.canh_bao === "Quá dự kiến" ? "var(--danger-ink)" : undefined }}>{ngay(r.ngay_du_kien_gan_nhat) || "—"}</b>{r.ndk_tam_tuan && <> <NhanTam tuan={r.ndk_tam_tuan} /></>}{r.so_lan_lui > 0 && <b style={{ color: r.so_lan_lui >= 3 ? "var(--danger-ink)" : "var(--warn-ink)" }} title="Số lần lùi ngày dự kiến (ngày mới muộn hơn ngày trước)"> · lùi {r.so_lan_lui} lần</b>}{r.ngay_nm_cam_ket && <> · NM <b>{ngay(r.ngay_nm_cam_ket)}</b></>}</span>
           </div>
         </QvHeader>
         {loiDuyet && <div style={{ color: "var(--danger)", fontSize: 12.5, padding: "4px 0" }}>{loiDuyet}</div>}
@@ -201,7 +202,7 @@ export default function DongQuickView({ id, onClose, onCloseAll, coTruoc }: { id
               <Kpi l="Đã về (AMIS)" v={soLuong(r.sl_nhap_amis_dung_eo ?? 0)} tone="ok" />
               <Kpi l="Còn thiếu" v={soLuong(r.so_luong_con_thieu ?? 0)} tone={r.so_luong_con_thieu ? "warn" : undefined} />
               <Kpi l="Ngày NM cam kết" v={ngay(r.ngay_nm_cam_ket) || "—"} />
-              <Kpi l="Ngày dự kiến" v={ngay(r.ngay_du_kien_gan_nhat) || "—"} tone={r.canh_bao === "Quá dự kiến" ? "danger" : undefined} />
+              <Kpi l="Ngày dự kiến" v={<>{ngay(r.ngay_du_kien_gan_nhat) || "—"} <NhanTam tuan={r.ndk_tam_tuan} /></>} tone={r.canh_bao === "Quá dự kiến" ? "danger" : undefined} />
               <Kpi l="Số lần lùi ngày DK" v={soLuong(r.so_lan_lui ?? 0)} tone={(r.so_lan_lui ?? 0) >= 3 ? "danger" : r.so_lan_lui ? "warn" : undefined} />
               <Kpi l="Ngày hàng về" v={ngay(r.ngay_hang_ve ?? r.ngay_nhap_kho_amis_theo_eo) || "—"} />
               <Kpi l="Tồn (từ ngày đặt)" v={["Hàng chưa về", "Chưa đủ hàng"].includes(r.trang_thai_don_hang) ? <MocTon tu={r.bat_dau ?? r.ngay_ban_hanh} nho /> : "—"} />

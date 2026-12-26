@@ -6,6 +6,7 @@
  * xep theo ngay du kien tang dan (1 phieu co the chia cho nhieu dot). Phan vuot tong SL ke hoach = "ngoai ke hoach".
  * Dot ke hoach da huy (xoa mem) khong nhan hang, chi hien de tra cuu.
  */
+import { dotBaoCao } from "./loaiKeHoach";
 
 export const homNayVN = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
 
@@ -26,6 +27,15 @@ const phieuSong = (r: any) => !r.voided_at && r.match_status === "MATCHED_EO" &&
 
 /** Doi chieu 1 dong: plans = dot con hieu luc, huy = dot da huy, phieu = phieu AMIS (bat ky) - chi lay phieu khop dong nay. */
 export function doiChieuDong(itemId: number, plans: any[], huy: any[], phieu: any[], homNay = homNayVN()): KqDong {
+  // v0.217: 2 loai ke hoach tach rieng -> moi loai tru dan hang ve rieng; "ngoai ke hoach" + tong KH tinh theo loai bao cao (tuan neu co, khong thi ngay)
+  const cua = plans.filter((p) => p.eo_item_id === itemId);
+  const bc = dotBaoCao<any>(cua);
+  const khac = cua.filter((p) => !bc.includes(p));
+  if (khac.length) {
+    const a = doiChieuDong(itemId, bc, huy, phieu, homNay), b = doiChieuDong(itemId, khac, [], phieu, homNay);
+    const cheo = (x: DotKh, y: DotKh) => String(x.p.planned_date).localeCompare(String(y.p.planned_date)) || x.p.id - y.p.id;
+    return { ...a, dot: [...[...a.dot.filter((d) => d.tt !== "HUY"), ...b.dot].sort(cheo), ...a.dot.filter((d) => d.tt === "HUY")] };
+  }
   const ps = plans.filter((p) => p.eo_item_id === itemId)
     .sort((a, b) => String(a.planned_date).localeCompare(String(b.planned_date)) || a.id - b.id);
   const rs = phieu.filter((r) => phieuSong(r) && r.matched_eo_item_id === itemId)

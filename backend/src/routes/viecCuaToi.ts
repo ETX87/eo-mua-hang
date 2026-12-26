@@ -57,7 +57,7 @@ async function giaiTrinhCuaToi(env: Env, email: string, tatCa: boolean, dongCua:
                 e.created_by nguoi_dat, i.current_qty so_luong_dat, e.issued_at ngay_ban_hanh
          FROM eo_item i JOIN eo e ON e.id = i.eo_id WHERE i.id IN (SELECT value FROM json_each(?))`,
       ).bind(JSON.stringify(con)).all<any>()).results;
-      for (const x of xs) dongBy.set(x.item_id, { ...x, sl_nhap_amis: 0, so_luong_con_thieu: x.so_luong_dat, ngay_du_kien_gan_nhat: null, ngay_nm_cam_ket: null } as DongTheoDoi);
+      for (const x of xs) dongBy.set(x.item_id, { ...x, sl_nhap_amis: 0, so_luong_con_thieu: x.so_luong_dat, ngay_du_kien_gan_nhat: null, ndk_tam_tuan: null, ngay_nm_cam_ket: null } as DongTheoDoi);
     }
   }
   const out: (Viec & { loi_qt_cho: string; nguoi_duyet_r5: string })[] = [];

@@ -6,6 +6,7 @@
  * Dong them sau BH chua co ngay duyet nhung hang da ve / ket thuc -> lay ngay tao dong. Dong chua ban hanh / cho duyet: khong tinh. Dong da huy: an, bat o ≡.
  */
 import { useMemo, useState } from "react";
+import { NhanTam, nguonNgayDk } from "../lib/loaiKeHoach";
 import { useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
@@ -55,11 +56,12 @@ const COT_DONG: CotBang<Row>[] = [
   { k: "pb", l: "Phòng ban", t: "set", v: (r) => r.phong_ban ?? "" },
   { k: "ly", l: "Lý do PS", t: "set", v: (r) => r.ly_do_ps ?? "" },
   { k: "them", l: "Thời điểm thêm", t: "set", v: (r) => r.phan_loai_thoi_diem_dat ?? "" },
-  { k: "dk", l: "Ngày dự kiến", t: "date", v: (r) => ng(r.ngay_du_kien_gan_nhat), x: (r) => (r.ngay_du_kien_gan_nhat ? ngayVN(r.ngay_du_kien_gan_nhat) : "") },
+  { k: "dk", l: "Ngày dự kiến", t: "date", v: (r) => ng(r.ngay_du_kien_gan_nhat), x: (r) => (r.ngay_du_kien_gan_nhat ? ngayVN(r.ngay_du_kien_gan_nhat) : ""), r: (r) => (r.ngay_du_kien_gan_nhat ? <>{ngayVN(r.ngay_du_kien_gan_nhat)} <NhanTam tuan={r.ndk_tam_tuan} /></> : "—") },
+  { k: "nguonDk", l: "Nguồn ngày dự kiến", t: "set", v: (r) => nguonNgayDk(r.ngay_du_kien_gan_nhat, r.ndk_tam_tuan) },
   { k: "nve", l: "Ngày hàng về", t: "date", v: (r) => ng(r.ngay_nhap_kho_amis_theo_eo), x: (r) => (r.ngay_nhap_kho_amis_theo_eo ? ngayVN(r.ngay_nhap_kho_amis_theo_eo) : "") },
   { k: "kts", l: "SL đặt trước khi kết thúc sớm", t: "num", al: "r", v: (r) => r.sl_dat_truoc_kts ?? "", r: (r) => (r.sl_dat_truoc_kts != null ? soVN(r.sl_dat_truoc_kts) : "—") },
 ];
-const AN_DONG = ["thang", "eo", "goc", "loai", "pb", "ly", "them", "dk", "nve", "kts"];
+const AN_DONG = ["thang", "eo", "goc", "loai", "pb", "ly", "them", "dk", "nguonDk", "nve", "kts"];
 
 const COT_GOP: CotBang<Row>[] = [
   { k: "ma", l: "Mã LK", t: "text", v: (g) => g.ma, r: (g) => <b className="lk">{g.ma}</b>, m: "title" },

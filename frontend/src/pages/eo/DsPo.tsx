@@ -17,6 +17,7 @@ import { NganBoLoc, BO_LOC_TRONG, soBoLoc, type GtBoLoc } from "../../gd/BoLoc";
 import { ten } from "../../lib/format";
 import { useGoiYDong } from "../../lib/goiY";
 import { ApprovalActionModal, BulkPlanModal } from "./eoActions";
+import { DaiNgayTam, NhanTam, nguonNgayDk } from "../../lib/loaiKeHoach";
 import { KeHoachExcelModal } from "../donhang/KeHoachExcelModal";
 import { ImportNgayDkModal, coImportNgayDk } from "../donhang/ImportNgayDk";
 import { GiaiTrinhHangLoatModal } from "./GiaiTrinhHangLoat";
@@ -57,6 +58,7 @@ export default function DsPo() {
   const [ndkLoat, setNdkLoat] = useState(false);
   const [khExcel, setKhExcel] = useState(false);
   const [ndkExcel, setNdkExcel] = useState(false);
+  const [chiTam, setChiTam] = useState(false); // v0.217: chi PO co dong dang dung ngay tam theo tuan
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
   const goiY = useGoiYDong();
   const khoQ = useQuery({ queryKey: ["dm-kho"], queryFn: () => api.get<any[]>("/danh-muc/kho") });
@@ -75,7 +77,9 @@ export default function DsPo() {
   }), [tatCa, bl, me.data]);
   const dem: Record<string, number> = {}, loi: Record<string, number> = {};
   for (const r of locMay) { dem[r.moc_po] = (dem[r.moc_po] ?? 0) + 1; if (r.vp?.cho) loi[r.moc_po] = (loi[r.moc_po] ?? 0) + 1; }
-  const dong = moc ? locMay.filter((r) => r.moc_po === moc) : locMay;
+  const dong0 = moc ? locMay.filter((r) => r.moc_po === moc) : locMay;
+  const soTam = dong0.filter((r) => r.so_dong_tam > 0).length;
+  const dong = chiTam ? dong0.filter((r) => r.so_dong_tam > 0) : dong0;
   const cot = cotDsPo();
   const moPo = (r: any, rs: any[]) => { sessionStorage.setItem("po-ds", JSON.stringify(rs.map((x) => x.id))); nav(`/eo/${r.id}`); };
   const choToi = chip === "cho_toi_duyet";
@@ -98,8 +102,9 @@ export default function DsPo() {
     <div className="gd-p">
       {man.ghiChu && <div className={`note${man.ghiChu[0] ? " " + man.ghiChu[0] : ""}`} style={{ marginBottom: 14 }}>{man.ghiChu[1]}</div>}
       <DaiLuong tieuDe="Tiến trình PO" defs={MOC} dem={dem} loi={loi} chon={moc} onChon={setMoc} />
+      {!choToi && <DaiNgayTam n={soTam} donVi="PO có dòng" loc={chiTam} onLoc={() => setChiTam((x) => !x)} onImport={coImportNgayDk(me.data) ? () => setNdkExcel(true) : undefined} />}
       <BangDemo id={`po-${chip}`} tieuDe={man.l} cot={cot} dong={dong} bam={moPo} tenFile={`PO_${chip}`}
-        anMacDinh={["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet", "maEo", "ma3tdo", "crm", "idDat", "veCuoi"]}
+        anMacDinh={["loai", "pb", "malk", "vp", "ncc_loi", "nb_loi", "thuc", "im", "tao", "bh", "nguoiDuyet", "maEo", "ma3tdo", "crm", "idDat", "veCuoi", "nguonDk", "soTam"]}
         chon={chon} onChon={setChon}
         tongTxt={(rs) => tien(rs.reduce((s, r) => s + (r.tien_dk ?? 0), 0)) + (soBoLoc(bl) ? ` · ${soBoLoc(bl)} bộ lọc khác` : "")}
         congCu={choToi ? <NutCongNhiemVu /> : undefined} />
@@ -160,7 +165,9 @@ export function cotDsPo(): CotBang<any>[] {
       r: (r) => { if (!(r.sl_kh_den_han > 0)) return <span className="muted">—</span>; const p = Math.round((Math.min(r.sl_ve ?? 0, r.sl_kh_den_han) / r.sl_kh_den_han) * 100);
         return <b title={`Đã về ${soVN(r.sl_ve)} / KH đến hạn ${soVN(r.sl_kh_den_han)}`} style={{ color: p >= 100 ? "var(--teal-600)" : p >= 70 ? "var(--amber-600)" : "var(--coral-600)" }}>{p}%</b>; } },
     { k: "ndk", l: "Ngày DK sớm nhất", t: "date", v: (r) => r.ndk_som ?? "", m: "meta", xls: true,
-      r: (r) => (r.ndk_som ? <span style={{ color: r.ndk_som < today ? "var(--coral-600)" : "inherit", fontWeight: r.ndk_som < today ? 650 : 400 }}>{ngayVN(r.ndk_som)}</span> : "—") },
+      r: (r) => (r.ndk_som ? <span style={{ color: r.ndk_som < today ? "var(--coral-600)" : "inherit", fontWeight: r.ndk_som < today ? 650 : 400 }}>{ngayVN(r.ndk_som)}{r.ndk_som_tam && <> <NhanTam tuan={r.ndk_som_tam} /></>}</span> : "—") },
+    { k: "nguonDk", l: "Nguồn ngày dự kiến", t: "set", v: (r) => nguonNgayDk(r.ndk_som, r.ndk_som_tam) },
+    { k: "soTam", l: "Số dòng ngày tạm", t: "num", al: "r", v: (r) => r.so_dong_tam ?? 0 },
     { k: "loiCho", l: "Lỗi chờ GT", t: "num", al: "r", v: (r) => r.vp?.cho ?? 0, m: "amt", r: (r) => (r.vp?.cho ? <b style={{ color: "var(--amber-600)" }}>{r.vp.cho}</b> : "—") },
     { k: "ceo", l: "Cảnh báo", t: "set", v: (r) => (r.ceo_ma ? "CEO " + r.ceo_ma.slice(6) : "—"), m: "badge", r: (r) => (r.ceo_ma ? <span className="cb r">🚩 CEO {r.ceo_ma.slice(6)}</span> : "—") },
     // v0.201: canh bao phan quyen tham dinh / duyet luc gui trinh (backend lib/phanQuyenDuyet; null = PO gui truoc v0.201)

@@ -44,7 +44,7 @@ export function dailyTemplate(lines: PlanLine[], plans: any[], filename: string)
   for (const p of plans) if ((p.loai ?? "NGAY") !== "TUAN") byLine.set(p.eo_item_id, [...(byLine.get(p.eo_item_id) ?? []), p]);
   const rows: unknown[][] = [];
   for (const l of lines) {
-    const base = [l.id, maPO(l), l.part_code, l.part_name, l.warehouse, l.current_qty, l.da_ve, Math.max(0, l.current_qty - l.da_len_kh)];
+    const base = [l.id, maPO(l), l.part_code, l.part_name, l.warehouse, l.current_qty, l.da_ve, Math.max(0, l.current_qty - l.da_len_kh_loai)];
     const ps = byLine.get(l.id) ?? [];
     if (!ps.length) rows.push([...base, "", "", "", ""]);
     for (const p of ps) rows.push([...base, ngay(p.factory_committed_date) || "", ngay(p.planned_date), p.planned_qty, p.ghi_chu ?? ""]);

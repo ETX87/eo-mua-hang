@@ -138,7 +138,7 @@ export function nhomLyDo(s: string): string {
 export interface DongDh {
   id: number; eo: number; po: string; ma: string; ten: string; kho: string; ncc: string | null; nguoi: string | null;
   dat: number; ve: number; thieu: number; bd: string | null; ton: number;
-  gd: string | null; gd_tre: boolean; tt: string; ndk: string | null; qua_dk: number; lui: number; ceo: string[];
+  gd: string | null; gd_tre: boolean; tt: string; ndk: string | null; ndk_tam: string | null; qua_dk: number; lui: number; ceo: string[];
   loi: number; loi_cho: number; loi_cho_ngay: number; loi_cho_gio: number; qt: Record<string, number>;
   /** khoa VI PHAM GOP dang cho giai trinh cua dong (v0.093) - FE dem vi pham khong trung giua cac dong cung PO */
   vp_cho: string[];
@@ -190,7 +190,7 @@ function danhGiaDong(r: DongTheoDoi, h: HdDong, gdK: { gd: string | null; tre: b
   return {
     id: r.item_id, eo: r.eo_id, po: poMa, ma: r.part_code, ten: r.part_name, kho: r.kho, ncc: r.doi_tac, nguoi: r.nguoi_dat,
     dat: r.so_luong_dat, ve: r.sl_nhap_amis, thieu: r.so_luong_con_thieu, bd, ton,
-    gd: gdK.gd, gd_tre: gdK.tre, tt: r.tinh_trang, ndk: r.ngay_du_kien_gan_nhat, qua_dk: quaDk, lui: r.so_lan_lui, ceo,
+    gd: gdK.gd, gd_tre: gdK.tre, tt: r.tinh_trang, ndk: r.ngay_du_kien_gan_nhat, ndk_tam: r.ndk_tam_tuan ?? null, qua_dk: quaDk, lui: r.so_lan_lui, ceo,
     loi: r.so_loi, loi_cho: loiCho, loi_cho_ngay: loiChoNgay, loi_cho_gio: loiChoGio, qt, vp_cho: h.vp_cho ? h.vp_cho.split(",") : [],
     thuc, thuc7, thuc_luc: lonNhat(h.push_luc, h.gui_luc, h.lh_luc), phan_hoi: h.nhan ?? 0, phan_hoi_luc: h.nhan_luc ?? null, phan_hoi_tt: h.nhan_tt ?? h.lh_kq ?? null,
     gt: h.gt ?? 0, gt_luc: h.gt_luc ?? null, gt_ai_ma: h.gt_ai_ma ?? null, gt_loi_ma: h.gt_loi_ma ?? null, gt_nd: h.gt_nd ?? null,

@@ -23,6 +23,7 @@ import { MocTon, MOC_TON, mocCua, soNgayTon, khopTim } from "../lib/tonDong";
 import { GdBadge, gioTxt } from "../lib/giaiDoan";
 import { TienTrinhGon, ceoTxt } from "../components/TienTrinh";
 import { BaNgay, ChuGiaiNgay } from "../lib/ngay";
+import { DaiNgayTam, NhanTam, nguonNgayDk } from "../lib/loaiKeHoach";
 import { TINH_TRANG, NgayHangVeModal, GiaiTrinhModal, LichSuModal, taoPushDoiTac, PushKetQua, BAT_TAO_MAIL_NHAC, type MailNhac, LienHeDoiTacModal, type Dong } from "./theodoi/shared";
 import { KrfGoiYModal, useGoiYKrf } from "./theodoi/KrfGoiY";
 import { BangLoiModal } from "./theodoi/BangLoi";
@@ -113,7 +114,7 @@ function cotDefs(giaiDoan: { k: string; l: string; vai_tro: string }[], sla: Rec
     { k: "td_tinh_trang", l: "Tình trạng theo dõi", nhom: "Theo dõi", get: (r) => r.tinh_trang ? `${TT(r)?.l ?? r.tinh_trang}${r.ceo_ly_do?.length ? " · Cấp CEO" : ""}` : "",
       render: (r) => r.tinh_trang ? <><span className={`badge ${TT(r)?.c ?? "nhap"}`}>{TT(r)?.l ?? r.tinh_trang}</span>{r.ceo_ly_do?.length > 0 && <span className="badge reject" title={ceoTxt(r.ceo_chi_tiet, r.ceo_ly_do)} style={{ marginLeft: 4 }}>Cấp CEO</span>}</> : <span className="muted">—</span> },
     { k: "ba_ngay", l: "Ngày NM / dự kiến / hàng về", nhom: "Theo dõi", get: (r) => [ngay(r.ngay_nm_cam_ket), ngay(r.ngay_du_kien_gan_nhat), ngay(r.ngay_hang_ve ?? r.ngay_nhap_kho_amis_theo_eo)].join(" | "),
-      render: (r) => <span style={{ whiteSpace: "nowrap" }}><BaNgay nm={r.ngay_nm_cam_ket} dk={r.ngay_du_kien_gan_nhat} ve={r.ngay_hang_ve ?? r.ngay_nhap_kho_amis_theo_eo} veDu={!!r.ngay_ve_du} />{r.han_cap_nhat_lai && <div style={{ fontSize: 11, color: "var(--danger)" }}>cập nhật trước {ngayGio(r.han_cap_nhat_lai)}</div>}</span> },
+      render: (r) => <span style={{ whiteSpace: "nowrap" }}><BaNgay nm={r.ngay_nm_cam_ket} dk={r.ngay_du_kien_gan_nhat} tam={r.ndk_tam_tuan} ve={r.ngay_hang_ve ?? r.ngay_nhap_kho_amis_theo_eo} veDu={!!r.ngay_ve_du} />{r.han_cap_nhat_lai && <div style={{ fontSize: 11, color: "var(--danger)" }}>cập nhật trước {ngayGio(r.han_cap_nhat_lai)}</div>}</span> },
     { k: "han_ndk", l: "Hạn có ngày dự kiến", nhom: "Theo dõi", get: (r) => r.theo_doi ? (r.ap_dung ? ngayGio(r.han_ngay_du_kien) : "không áp dụng quy tắc") : "" },
     { k: "so_lan_lui", l: "Số lần lùi ngày DK", nhom: "Theo dõi", align: "center", get: (r) => r.so_lan_lui || "" },
     { k: "ceo", l: "Lý do cấp CEO (diễn giải)", nhom: "Theo dõi", get: (r) => ceoTxt(r.ceo_chi_tiet, r.ceo_ly_do),
@@ -264,6 +265,7 @@ function DanhSach() {
     return { ...LOC_TRONG, nhom: Object.keys(tuUrl).length ? "" : NHOM_MAC_DINH, ...tuUrl };
   });
   const [moc, setMoc] = useState<string | null>(() => tachDs(sp.get("gd") ?? "")[0] ?? null);
+  const [chiTam, setChiTam] = useState(false); // v0.217: chi dong dang dung ngay tam theo tuan
   const [bl, setBl] = useState<GtBoLoc>(BO_LOC_TRONG);
   const [moBl, setMoBl] = useState(false);
   const [chon, setChon] = useState<Set<string | number>>(new Set());
@@ -318,7 +320,10 @@ function DanhSach() {
   }, [all, loc, bl, me.data]);
   const dem: Record<string, number> = {}, coLoi: Record<string, number> = {};
   for (const r of base) { dem[r.gd_hien_tai] = (dem[r.gd_hien_tai] ?? 0) + 1; if (r.so_loi) coLoi[r.gd_hien_tai] = (coLoi[r.gd_hien_tai] ?? 0) + 1; }
-  const rows = moc ? base.filter((r) => r.gd_hien_tai === moc) : base;
+  const rows0 = moc ? base.filter((r) => r.gd_hien_tai === moc) : base;
+  const laTam = (r: Row) => !!r.ndk_tam_tuan && MO.includes(r.trang_thai_don_hang);
+  const soTam = rows0.filter(laTam).length;
+  const rows = chiTam ? rows0.filter(laTam) : rows0;
   const today = homNay();
   const lienKet = Object.entries(loc).filter(([k, v]) => v && LOC_LIEN_KET[k] && !(k === "gd" && tachDs(v).length <= 1)).map(([k, v]) => ({ k, l: LOC_LIEN_KET[k](v) }));
   const gon = (v: string) => (v ? <span className="o-gon" title={v}>{v}</span> : "—");
@@ -334,8 +339,9 @@ function DanhSach() {
     { k: "dat", l: "SL đặt", t: "num", al: "r", v: (r) => r.so_luong_dat ?? 0, m: "meta" },
     { k: "thieu", l: "Còn thiếu", t: "num", al: "r", v: (r) => r.so_luong_con_thieu ?? 0, m: "amt", r: (r) => <b style={{ color: "var(--amber-600)" }}>{soVN(r.so_luong_con_thieu)}</b> },
     { k: "dk", l: "Ngày DK", t: "date", v: (r) => String(r.ngay_du_kien_gan_nhat ?? "").slice(0, 10), m: "meta",
-      r: (r) => (r.ngay_du_kien_gan_nhat ? <><span style={{ color: String(r.ngay_du_kien_gan_nhat).slice(0, 10) < today ? "var(--coral-600)" : "inherit" }}>{ngayVN(r.ngay_du_kien_gan_nhat)}</span>
+      r: (r) => (r.ngay_du_kien_gan_nhat ? <><span style={{ color: String(r.ngay_du_kien_gan_nhat).slice(0, 10) < today ? "var(--coral-600)" : "inherit" }}>{ngayVN(r.ngay_du_kien_gan_nhat)}</span>{r.ndk_tam_tuan && <> <NhanTam tuan={r.ndk_tam_tuan} /></>}
         {(r.so_lan_lui ?? 0) > 2 && <> <span className="cb r" title={`Lùi ngày DK ${r.so_lan_lui} lần`}>↻{r.so_lan_lui}</span></>}</> : <span className="badge b-warn">Chưa có</span>) },
+    { k: "nguonDk", l: "Nguồn ngày dự kiến", t: "set", v: (r) => nguonNgayDk(r.ngay_du_kien_gan_nhat, r.ndk_tam_tuan) },
     { k: "loi", l: "Lỗi", t: "set", v: (r) => (loiCua.get(r.item_id)?.length ? loiCua.get(r.item_id)!.map((l) => l.ma.slice(6)) : "Không"), m: "badge",
       r: (r) => (loiCua.get(r.item_id)?.length ? loiCua.get(r.item_id)!.map((l, i) => <MaLoi key={i} ma={l.ma} ncc={l.ben === "NCC"} ten={l.ten} />) : "—") },
     // moi cot cua man cu (an mac dinh - bat o Cot ▾)
@@ -346,7 +352,7 @@ function DanhSach() {
     ...defs.filter((d) => !["ma_phe_duyet", "part_code", "part_name", "kho", "doi_tac", "so_luong_dat", "con_thieu", "nguoi_tao", "ghi_chu", "id_crm", "id_dat_hang"].includes(d.k))
       .map((d) => ({ k: `x_${d.k}`, l: d.l, t: "text" as const, v: (r: Row) => d.get(r) ?? "", r: d.render ? (r: Row) => d.render!(r) : undefined })),
   ];
-  const anMacDinh = cotDl.filter((c) => c.k.startsWith("x_")).map((c) => c.k);
+  const anMacDinh = ["nguonDk", ...cotDl.filter((c) => c.k.startsWith("x_")).map((c) => c.k)];
   const daChon = all.filter((r) => chon.has(r.item_id));
   const idMo = daChon.filter((r) => r.theo_doi && r.tinh_trang !== "DONG").map((r) => r.item_id);
   const pushNcc = async () => {
@@ -363,6 +369,7 @@ function DanhSach() {
       {lienKet.length > 0 && <div className="note blue" style={{ marginBottom: 14, display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>Lọc từ liên kết:
         {lienKet.map((x) => <span key={x.k} className="chip">{x.l}<button onClick={() => setLoc((l) => ({ ...l, [x.k]: "" }))} aria-label="Xoá lọc">×</button></span>)}</div>}
       <DaiLuong tieuDe="Dòng LK theo 8 giai đoạn" defs={GD8_LK} dem={dem} loi={coLoi} chon={moc} onChon={setMoc} />
+      <DaiNgayTam n={soTam} donVi="dòng" loc={chiTam} onLoc={() => setChiTam((x) => !x)} onImport={coImportNgayDk(me.data) ? () => setHop("ndkx") : undefined} />
       <BangDemo id="lk-ton" tieuDe={loc.nhom === NHOM_MAC_DINH ? "Dòng linh kiện chưa về đủ" : "Dòng linh kiện"} cot={cotDl} dong={rows} khoa={(r) => r.item_id}
         anMacDinh={anMacDinh} chon={chon} onChon={setChon} bam={(r) => setTam({ eo: r.eo_id, item: r.item_id })} tenFile="LK_ton"
         tongTxt={(rs) => "thiếu " + soVN(rs.reduce((s, r) => s + (r.so_luong_con_thieu ?? 0), 0))} />

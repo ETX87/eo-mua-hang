@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { NhanTam, nguonNgayDk } from "../lib/loaiKeHoach";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../api/client";
 import { Spinner } from "../components/ui";
 import { ThanhViec } from "../components/ThanhViec";
-import { BangDemo, type CotBang } from "../gd/Bang";
+import { BangDemo, ngayVN, type CotBang } from "../gd/Bang";
 import { MaLoi, TheViec } from "../gd/Khoi";
 import { useThanhTren, useToast } from "../gd/ThanhTren";
 import { exportRowsToXlsx } from "../lib/exportXlsx";
@@ -58,6 +59,7 @@ function Viec() {
   const tatCa = LOAI.flatMap((L) => ((d[L.nguon] ?? []) as any[]).map((v) => ({
     id: ++id, lk: L.k, loai: L.l, po: v.ma_phe_duyet || v.eo_code, e: v.eo_id, i: v.item_id, ma: v.part_code, ten: v.part_name, kho: v.kho ?? "", ncc: v.doi_tac ?? "", nguoi: tenNguoi(v.nguoi_dat),
     // v0.209 (chu he thong 17/12): SL con thieu (chua giao) = SL dat - da ve AMIS khop dong
+    dk: String(v.ngay_du_kien_gan_nhat ?? "").slice(0, 10), tamTuan: (v.ndk_tam_tuan ?? null) as string | null,
     thieu: v.so_luong_con_thieu == null ? null : Number(v.so_luong_con_thieu),
     ml: v.mau_ma_loi ?? (L.k === "qdk" ? "ER.MH-004" : L.k === "gt" ? QT_MA[String(v.loi_qt_cho ?? "").split(",")[0]] ?? "" : ""),
     han: v.han ? String(v.han).slice(0, 10) : "", gio: v.con_gio == null ? null : Math.round(v.con_gio),
@@ -76,6 +78,8 @@ function Viec() {
     { k: "ma", l: "Mã LK", t: "text", m: "sub" }, { k: "ten", l: "Tên LK", t: "text", m: "sub" }, /* v0.187 cot Kho sau Ten LK (chu he thong 02/12) */ { k: "kho", l: "Kho", t: "set", m: "meta" }, { k: "ncc", l: "NCC", t: "set", m: "sub" }, ...(toanBo ? [{ k: "nguoi", l: "Người đặt", t: "set" as const, m: "sub" as const }] : []),
     { k: "thieu", l: "SL còn thiếu", t: "num", al: "r", m: "amt", v: (r) => r.thieu ?? 0,
       r: (r) => (r.thieu == null ? "—" : r.thieu > 0 ? <b style={{ color: "var(--amber-600)" }}>{r.thieu.toLocaleString("vi-VN")}</b> : <span style={{ color: "var(--teal-600)" }}>0</span>) },
+    { k: "dk", l: "Ngày DK", t: "date", m: "meta", r: (r) => (r.dk ? <>{ngayVN(r.dk)}{r.tamTuan && <> <NhanTam tuan={r.tamTuan} /></>}</> : "—") },
+    { k: "nguonDk", l: "Nguồn ngày dự kiến", t: "set", v: (r) => nguonNgayDk(r.dk, r.tamTuan) },
     { k: "ml", l: "Mã lỗi", t: "set", r: (r) => (r.ml ? <MaLoi ma={r.ml} ncc={["ER.MH-101", "ER.MH-102", "ER.MH-103"].includes(r.ml)} /> : "—"), m: "badge" },
     { k: "han", l: "Hạn", t: "date", m: "meta" },
     { k: "gio", l: "Còn / trễ (giờ LV)", t: "num", al: "r", v: (r) => r.gio ?? 0, m: "amt",
@@ -92,7 +96,7 @@ function Viec() {
         {the.map((v) => <TheViec key={v.k} gon on={f === v.k} l={v.l} c={v.c} cam={!v.loi} dong={v.dong as [string, number][]}
           onClick={() => setSp((x) => { const y = new URLSearchParams(x); if (f === v.k) y.delete("loai"); else y.set("loai", v.k); return y; }, { replace: true })} />)}
       </div>
-      <BangDemo id="viec" tieuDe={f ? LOAI.find((L) => L.k === f)?.l : "Tất cả việc"} cot={cot} dong={rows} chon={chon} onChon={setChon} bam={(r) => setTam({ e: r.e, i: r.i })} tenFile="viec_cua_toi" />
+      <BangDemo id="viec" anMacDinh={["nguonDk"]} tieuDe={f ? LOAI.find((L) => L.k === f)?.l : "Tất cả việc"} cot={cot} dong={rows} chon={chon} onChon={setChon} bam={(r) => setTam({ e: r.e, i: r.i })} tenFile="viec_cua_toi" />
       {daChon.length ? (
         <ThanhViec buoc={`Đã chọn ${daChon.length}`} buocXanh vaiTro="Lỗi / việc" moTa="Thao tác áp cho mọi mục đã chọn" chinh={{ label: "Giải trình chung ›", onClick: () => giaiTrinh(daChon) }}
           phu={[{ label: "Bỏ chọn", onClick: () => setChon(new Set()) }]} />

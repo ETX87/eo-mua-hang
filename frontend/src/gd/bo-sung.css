@@ -175,3 +175,9 @@ body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
 @media (max-width:979px){.gd-p .ndk-ly{min-width:0;max-width:none;font-size:13px}.gd-p .ndk-may{display:none}}
 /* v0.217 tam truot rong (rong / width > 560) tren dien thoai: phu het be ngang, khong hut 24px ben phai */
 @media (max-width:979px){.gd .rsheet{width:auto!important}}
+/* v0.217 nhan "Tam theo tuan" canh ngay du kien + dai dem dau bang */
+.nhan-tam,.gd-p button.nhan-tam{border:0;cursor:help;font:inherit;font-size:11px;font-weight:600;line-height:1.35;min-height:0;padding:2px 8px;border-radius:999px;background:var(--violet-100);color:var(--violet-700);white-space:nowrap;vertical-align:baseline}
+.gd-p .dai-tam{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;margin:10px 0;padding:8px 14px;background:var(--violet-100);color:var(--violet-700)}
+.gd-p .dai-tam .lnk{font-weight:650}
+.nhap-dot{display:grid;grid-template-columns:150px 150px 90px 1fr auto;gap:10px;align-items:end}
+@media (max-width:979px){.nhap-dot{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.nhap-dot>:last-child .btn{flex:1}}

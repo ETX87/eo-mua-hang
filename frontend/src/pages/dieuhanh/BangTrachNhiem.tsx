@@ -1,4 +1,5 @@
 import { Fragment, useMemo, useState, type ReactNode } from "react";
+import { NhanTam, nguonNgayDk } from "../../lib/loaiKeHoach";
 import { Modal } from "../../components/ui";
 import { DataTable, type Col } from "../../components/DataTable";
 import { useQuickView } from "../../components/quickview/QuickView";
@@ -15,7 +16,7 @@ import { exportRowsToXlsx } from "../../lib/exportXlsx";
  */
 export interface DongTn {
   id: number; eo: number; po: string; ma: string; ten: string; kho: string; ncc: string | null; nguoi: string | null;
-  dat: number; thieu: number; ton: number; gd: string | null; g4?: string | null; ben?: "NCC" | "NOI_BO"; tt: string; ndk: string | null; qua_dk: number;
+  dat: number; thieu: number; ton: number; gd: string | null; g4?: string | null; ben?: "NCC" | "NOI_BO"; tt: string; ndk: string | null; ndk_tam?: string | null; qua_dk: number;
   ceo: string[]; loi_cho: number; thuc7: number; td_luc: string | null; vb?: [string, string, string][];
 }
 
@@ -280,7 +281,7 @@ function DanhSachDong({ hang, tc, onClose }: { hang: Hang; tc: TieuChi; onClose:
       ? <span className="badge final">NCC · {GD_NGAN[r.gd ?? ""] ?? r.gd}</span> : <span className="badge review">Nội bộ · {khauNoiBo(r) === "G4" ? "chưa gửi đơn NCC" : GD_NGAN[r.gd ?? ""] ?? r.gd}</span> },
     { key: "tt", header: "Tình trạng", loc: "chon", gt: (r) => TT_TEN[r.tt] ?? r.tt, render: (r) => TT_TEN[r.tt] ?? r.tt },
     { key: "ton", header: "Tồn (ngày)", loc: "so", gt: (r) => r.ton, align: "right", render: (r) => <b style={{ color: r.ton > 30 ? "var(--danger-ink)" : undefined }}>{r.ton}</b> },
-    { key: "ndk", header: "Ngày DK", loc: "ngay", gt: (r) => r.ndk ?? "", render: (r) => r.ndk ? <>{ngay(r.ndk)}{r.qua_dk > 0 && <div style={{ color: "var(--danger-ink)", fontSize: 11 }}>quá {r.qua_dk} ng</div>}</> : <span className="muted">chưa có</span> },
+    { key: "ndk", header: "Ngày DK", loc: "ngay", gt: (r) => r.ndk ?? "", render: (r) => r.ndk ? <>{ngay(r.ndk)} <NhanTam tuan={r.ndk_tam} ngan />{r.qua_dk > 0 && <div style={{ color: "var(--danger-ink)", fontSize: 11 }}>quá {r.qua_dk} ng</div>}</> : <span className="muted">chưa có</span> },
     { key: "thieu", header: "Thiếu / đặt", loc: "so", gt: (r) => r.thieu, align: "right", render: (r) => `${soLuong(r.thieu)} / ${soLuong(r.dat)}` },
     { key: "thuc7", header: "Thúc NCC 7 ng", loc: "so", gt: (r) => r.thuc7, align: "right", render: (r) => r.thuc7 ? soLuong(r.thuc7) : <span style={{ color: "var(--danger-ink)" }}>0</span> },
     { key: "loi", header: "Lỗi", loc: "chu", gt: loiTxt, maxW: 200, render: (r) => <span style={{ fontSize: 11.5 }}>{loiTxt(r) || "—"}</span> },
@@ -289,7 +290,7 @@ function DanhSachDong({ hang, tc, onClose }: { hang: Hang; tc: TieuChi; onClose:
   const xuat = () => exportRowsToXlsx(rows, [
     { header: "PO", get: (r) => r.po }, { header: "Mã LK", get: (r) => r.ma }, { header: "Tên", get: (r) => r.ten }, { header: "NCC", get: (r) => r.ncc ?? "" },
     { header: "Người đặt", get: (r) => ten(r.nguoi) }, { header: "Bên đang giữ", get: (r) => (benCua(r) === "NCC" ? "Nhà cung cấp" : "Nội bộ") },
-    { header: "Tình trạng", get: (r) => TT_TEN[r.tt] ?? r.tt }, { header: "Tồn (ngày)", get: (r) => r.ton }, { header: "Ngày DK", get: (r) => r.ndk ?? "" },
+    { header: "Tình trạng", get: (r) => TT_TEN[r.tt] ?? r.tt }, { header: "Tồn (ngày)", get: (r) => r.ton }, { header: "Ngày DK", get: (r) => r.ndk ?? "" }, { header: "Nguồn ngày dự kiến", get: (r) => nguonNgayDk(r.ndk, r.ndk_tam) },
     { header: "Còn thiếu", get: (r) => r.thieu }, { header: "SL đặt", get: (r) => r.dat }, { header: "Thúc NCC 7 ngày", get: (r) => r.thuc7 }, { header: "Lỗi", get: loiTxt },
   ], "danh-sach-dong-ton.xlsx", "Dòng");
   return (

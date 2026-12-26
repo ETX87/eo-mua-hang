@@ -1,4 +1,5 @@
 import { useMemo, useState, type ReactNode } from "react";
+import { NhanTam, nguonNgayDk } from "../lib/loaiKeHoach";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSearchParams } from "react-router-dom";
 import { ComposedChart, Bar, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, Legend } from "recharts";
@@ -26,7 +27,7 @@ type Muc = "DO" | "VANG" | "XANH";
 interface Dong {
   id: number; eo: number; po: string; ma: string; ten: string; kho: string; ncc: string | null; nguoi: string | null;
   dat: number; ve: number; thieu: number; bd: string | null; ton: number;
-  gd: string | null; gd_tre: boolean; tt: string; ndk: string | null; qua_dk: number; lui: number; ceo: string[];
+  gd: string | null; gd_tre: boolean; tt: string; ndk: string | null; ndk_tam?: string | null; qua_dk: number; lui: number; ceo: string[];
   loi: number; loi_cho: number; loi_cho_ngay: number; qt: Record<string, number>; vp_cho: string[];
   thuc: number; thuc7: number; thuc_luc: string | null; phan_hoi: number; phan_hoi_luc: string | null; phan_hoi_tt: string | null;
   gt: number; gt_luc: string | null; gt_ai_ma: string | null; gt_loi_ma: string | null; gt_nd: string | null;
@@ -325,7 +326,7 @@ function DiemNong({ rows, dmTen, empty }: { rows: Dong[]; dmTen: (loai: string, 
     { key: "nguoi", header: "Người đặt", loc: "chon", gt: (r) => r.nguoi ?? "", nhanChon: (v) => ten(v), maxW: 110, render: (r) => ten(r.nguoi) },
     { key: "gd", header: "Giai đoạn", loc: "chon", gt: (r) => r.gd ?? "", render: (r) => <span style={{ color: r.gd_tre ? "var(--danger-ink)" : undefined }}>{r.gd}{r.gd_tre ? " · trễ" : ""}</span> },
     { key: "ton", header: "Tồn", loc: "so", gt: (r) => r.ton, align: "right", render: (r) => <b style={{ color: r.ton > 30 ? "var(--danger-ink)" : r.ton > 14 ? "var(--warn-ink)" : undefined }}>{r.ton} ng</b> },
-    { key: "ndk", header: "Ngày DK", loc: "ngay", gt: (r) => r.ndk, render: (r) => r.ndk ? <>{ngay(r.ndk)}<div style={{ fontSize: 11, color: r.qua_dk ? "var(--danger-ink)" : "var(--text-muted)" }}>{r.qua_dk ? `quá ${r.qua_dk} ng` : TT[r.tt] ?? ""}{r.lui ? ` · lùi ${r.lui}` : ""}</div></> : <span style={{ color: r.tt === "TRE_NDK" ? "var(--danger-ink)" : "var(--warn-ink)", fontSize: 12 }}>{TT[r.tt]}</span> },
+    { key: "ndk", header: "Ngày DK", loc: "ngay", gt: (r) => r.ndk, render: (r) => r.ndk ? <>{ngay(r.ndk)} <NhanTam tuan={r.ndk_tam} ngan /><div style={{ fontSize: 11, color: r.qua_dk ? "var(--danger-ink)" : "var(--text-muted)" }}>{r.qua_dk ? `quá ${r.qua_dk} ng` : TT[r.tt] ?? ""}{r.lui ? ` · lùi ${r.lui}` : ""}</div></> : <span style={{ color: r.tt === "TRE_NDK" ? "var(--danger-ink)" : "var(--warn-ink)", fontSize: 12 }}>{TT[r.tt]}</span> },
     { key: "thieu", header: "Thiếu / đặt", loc: "so", gt: (r) => r.thieu, align: "right", render: (r) => <>{soLuong(r.thieu)}<div className="muted" style={{ fontSize: 11 }}>/ {soLuong(r.dat)}</div></> },
     { key: "loi_cho", header: "Lỗi chờ GT", loc: "so", gt: (r) => r.loi_cho, align: "right",
       render: (r) => r.loi_cho ? <span title={Object.entries(r.qt).map(([k, n]) => `${QT_TEN[k] ?? k}: ${n}`).join("\n")}><b style={{ color: "var(--danger-ink)" }}>{r.loi_cho}</b><span className="muted">/{r.loi}</span><div className="muted" style={{ fontSize: 11 }}>{r.loi_cho_ngay} ngày</div></span> : <span className="muted">{r.loi ? `0/${r.loi}` : "—"}</span> },
@@ -345,7 +346,7 @@ function DiemNong({ rows, dmTen, empty }: { rows: Dong[]; dmTen: (loai: string, 
     { header: "Mức", get: (r) => MUC[r.muc].l }, { header: "Lý do", get: (r) => r.ly_do.join("; ") }, { header: "PO", get: (r) => r.po },
     { header: "Mã LK", get: (r) => r.ma }, { header: "Tên LK", get: (r) => r.ten }, { header: "Kho", get: (r) => r.kho }, { header: "NCC", get: (r) => r.ncc },
     { header: "Người đặt", get: (r) => ten(r.nguoi) }, { header: "Giai đoạn", get: (r) => r.gd }, { header: "Tồn (ngày)", get: (r) => r.ton },
-    { header: "Ngày DK", get: (r) => ngay(r.ndk) }, { header: "Quá DK (ngày)", get: (r) => r.qua_dk }, { header: "Số lần lùi", get: (r) => r.lui },
+    { header: "Ngày DK", get: (r) => ngay(r.ndk) }, { header: "Nguồn ngày dự kiến", get: (r) => nguonNgayDk(r.ndk, r.ndk_tam) }, { header: "Quá DK (ngày)", get: (r) => r.qua_dk }, { header: "Số lần lùi", get: (r) => r.lui },
     { header: "SL đặt", get: (r) => r.dat }, { header: "SL thiếu", get: (r) => r.thieu }, { header: "Lỗi", get: (r) => r.loi }, { header: "Lỗi chờ GT", get: (r) => r.loi_cho },
     { header: "Thúc NCC 7 ngày", get: (r) => r.thuc7 }, { header: "Thúc NCC tổng", get: (r) => r.thuc }, { header: "Thúc cuối", get: (r) => ngayGio(r.thuc_luc) },
     { header: "NCC phản hồi", get: (r) => r.phan_hoi_tt }, { header: "Giải trình gần nhất", get: (r) => r.gt_nd },

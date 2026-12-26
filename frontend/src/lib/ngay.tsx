@@ -4,6 +4,7 @@
  *   DK = Ngay du kien        : uoc tinh hang se ve (item_plan.planned_date) - quy tac nhac han / qua han / so lan lui dua vao ngay nay
  *   NM = Ngay nha may cam ket: nha may / NCC xac nhan (item_plan.factory_committed_date). Thuong DK = NM -> form tu dien DK theo NM.
  */
+import { NhanTam } from "./loaiKeHoach";
 export const NGAY = {
   VE: { l: "Ngày hàng về", ngan: "Hàng về", mau: "#1d8a3c", nen: "#effaf1", mo_ta: "Ngày thực tế hàng nhập kho — tự động lấy từ phiếu nhập AMIS, không nhập tay." },
   DK: { l: "Ngày dự kiến", ngan: "Dự kiến", mau: "#0062c4", nen: "#e8f1fc", mo_ta: "Ngày ước tính hàng sẽ về kho. Thường = ngày nhà máy cam kết. Dùng để nhắc hạn, tính quá hạn & số lần lùi." },
@@ -37,14 +38,14 @@ export function ChuGiaiNgay({ gon }: { gon?: boolean }) {
 }
 
 /** O bang: 3 ngay xep doc, cung mau voi chu giai. dd/mm cho gon; tooltip day du. */
-export function BaNgay({ nm, dk, ve, veDu }: { nm?: string | null; dk?: string | null; ve?: string | null; veDu?: boolean }) {
+export function BaNgay({ nm, dk, tam, ve, veDu }: { nm?: string | null; dk?: string | null; /** nhan tuan khi dk la ngay tam (lib/loaiKeHoach) */ tam?: string | null; ve?: string | null; veDu?: boolean }) {
   const f = (d?: string | null) => (d ? `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(2, 4)}` : "—");
   const dong = (k: LoaiNgay, d: string | null | undefined, extra?: string) => (
     <div title={`${NGAY[k].l}: ${d ? f(d) : "chưa có"}${extra ?? ""}\n${NGAY[k].mo_ta}`} style={{ color: d ? NGAY[k].mau : "var(--text-muted)", fontWeight: k === "DK" ? 700 : 500, whiteSpace: "nowrap", lineHeight: 1.35 }}>
       <span style={{ display: "inline-block", width: 24, fontSize: 10, fontWeight: 600, opacity: 0.8 }}>{k === "VE" ? "Về" : k}</span>{f(d)}{extra && d ? <span style={{ fontSize: 10 }}>{extra}</span> : null}
     </div>
   );
-  return <div style={{ fontSize: 12 }}>{dong("NM", nm)}{dong("DK", dk)}{dong("VE", ve, ve ? (veDu ? " đủ" : " thiếu") : "")}</div>;
+  return <div style={{ fontSize: 12 }}>{dong("NM", nm)}{dong("DK", dk)}<NhanTam tuan={tam} ngan />{dong("VE", ve, ve ? (veDu ? " đủ" : " thiếu") : "")}</div>;
 }
 
 export const BA_NGAY_HEAD = "NM cam kết · Dự kiến · Hàng về";

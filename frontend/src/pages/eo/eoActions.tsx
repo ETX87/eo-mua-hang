@@ -1,4 +1,5 @@
 import { khopTim } from "../../lib/tonDong";
+import { dotNgayDk, laTuan, ngayDkTuDot, nguonNgayDk, tongCungLoai, tongKhBaoCao, tongLonNhat } from "../../lib/loaiKeHoach";
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../../api/client";
@@ -66,11 +67,9 @@ export function TabKeHoach({ eo, items, plans, issued, canEdit, onChanged, tim, 
   const fileRef = useRef<HTMLInputElement>(null);
   const bs = useQuery({ queryKey: ["eo-bo-sung", eo.id], queryFn: () => api.get<any>(`/xem/eo/${eo.id}/bo-sung`), enabled: issued });
   const po = eo.approval_code || eo.eo_code;
-  const plannedOf = (itemId: number, excludeId?: number) =>
-    plans.filter((p: any) => p.eo_item_id === itemId && p.id !== excludeId).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0);
   const editable = issued && canEdit;
   const activeItems = items.filter((i: any) => i.line_status !== "CANCELLED_LINE");
-  const lines = activeItems.map((i: any) => ({ ...i, eo_code: eo.eo_code, approval_code: eo.approval_code, da_len_kh: plannedOf(i.id), da_len_kh_loai: 0, da_ve: i.da_dat }));
+  const lines = activeItems.map((i: any) => ({ ...i, eo_code: eo.eo_code, approval_code: eo.approval_code, da_len_kh: tongCungLoai(plans, i.id), da_len_kh_loai: tongCungLoai(plans, i.id), da_ve: i.da_dat }));
   const onFile = async (f: File) => {
     setErr(""); setMsg("");
     try { setImp({ name: f.name, parsed: await parseDailyFile(f) }); } catch { setErr("Không đọc được file Excel."); }
@@ -83,10 +82,11 @@ export function TabKeHoach({ eo, items, plans, issued, canEdit, onChanged, tim, 
   const rowsDong = activeItems.map((i: any) => {
     const ps = plans.filter((p: any) => p.eo_item_id === i.id).sort((x: any, y: any) => String(x.planned_date).localeCompare(String(y.planned_date)));
     const ve = (nhapBy.get(i.id) ?? []).sort((x: any, y: any) => String(x.doc_date).localeCompare(String(y.doc_date)));
-    const kh = ps.reduce((s: number, p: any) => s + (p.planned_qty || 0), 0);
+    const kh = tongKhBaoCao(ps); // 1 loai ke hoach, khong cong ngay + tuan (v0.217)
     const thieu = Math.max(0, i.current_qty - (i.da_dat || 0));
-    const dkTiep = ps.map((p: any) => p.planned_date as string).filter((x: string) => x >= homNay)[0] ?? null;
-    const dkCuoi = ps.length ? ps[ps.length - 1].planned_date : null;
+    const psDk = dotNgayDk<any>(ps);
+    const dkTiep = psDk.map((p: any) => p.planned_date as string).filter((x: string) => x >= homNay)[0] ?? null;
+    const dkCuoi = psDk.length ? psDk[psDk.length - 1].planned_date : null;
     const tt = thieu <= 0 ? { l: "Về đủ", c: "issued" }
       : !ps.length ? { l: "Chưa có kế hoạch", c: "reject" }
       : !dkTiep && dkCuoi && dkCuoi < homNay ? { l: "Quá ngày dự kiến", c: "reject" }
@@ -170,7 +170,7 @@ export function TabKeHoach({ eo, items, plans, issued, canEdit, onChanged, tim, 
       {err && <div style={{ color: "var(--danger)", fontSize: 12.5, marginTop: 8 }}>{err}</div>}
       {ngayItem && <NgayHangVeModal dong={{ item_id: ngayItem.id, part_code: ngayItem.part_code }} onClose={() => setNgayItem(null)} onSaved={() => { setNgayItem(null); onChanged(); }} />}
       {edit && (
-        <PlanModal plan={edit} items={activeItems} po={po} plannedOf={plannedOf}
+        <PlanModal plan={edit} items={activeItems} po={po} plans={plans}
           onClose={() => setEdit(null)} onSaved={() => { setEdit(null); onChanged(); }} />
       )}
       {bulk && (
@@ -191,7 +191,7 @@ export function CongCuKeHoach({ eo, items, plans, onChanged, onMsg }: { eo: any;
   const fileRef = useRef<HTMLInputElement>(null);
   const activeItems = items.filter((i: any) => i.line_status !== "CANCELLED_LINE");
   const lines = activeItems.map((i: any) => ({ ...i, eo_code: eo.eo_code, approval_code: eo.approval_code,
-    da_len_kh: plans.filter((p: any) => p.eo_item_id === i.id).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0), da_len_kh_loai: 0, da_ve: i.da_dat }));
+    da_len_kh: tongCungLoai(plans, i.id), da_len_kh_loai: tongCungLoai(plans, i.id), da_ve: i.da_dat }));
   const onFile = async (f: File) => {
     try { setImp({ name: f.name, parsed: await parseDailyFile(f) }); } catch { onMsg("Không đọc được file Excel."); }
   };
@@ -210,7 +210,7 @@ export function CongCuKeHoach({ eo, items, plans, onChanged, onMsg }: { eo: any;
 
 const lineLabel = (po: string, i: any) => `${po} · ${i.part_code}${i.part_name ? ` · ${i.part_name}` : ""} · ${i.warehouse}`;
 
-export function PlanModal({ plan, items, po, plannedOf, onClose, onSaved }: any) {
+export function PlanModal({ plan, items, po, plans, onClose, onSaved }: any) {
   const isNew = plan.id == null;
   const [itemId, setItemId] = useState<string>(plan.eo_item_id ? String(plan.eo_item_id) : "");
   const [date, setDate] = useState(plan.planned_date ?? "");
@@ -220,7 +220,8 @@ export function PlanModal({ plan, items, po, plannedOf, onClose, onSaved }: any)
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   const item = items.find((i: any) => String(i.id) === itemId);
-  const remain = item ? item.current_qty - plannedOf(item.id, plan.id) : 0;
+  // v0.217: chi tru cac dot CUNG LOAI (ngay du kien / ke hoach tuan tinh rieng), khong tinh dot dang sua
+  const remain = item ? item.current_qty - tongCungLoai(plans, item.id, laTuan(plan), plan.id) : 0;
   const save = async () => {
     setErr("");
     if (!itemId) return setErr("Chọn dòng linh kiện.");
@@ -257,7 +258,7 @@ export function PlanModal({ plan, items, po, plannedOf, onClose, onSaved }: any)
       <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>Nhập {NGAY.NM.l.toLowerCase()} → {NGAY.DK.l.toLowerCase()} tự điền theo (thường trùng nhau).</div>
       <label className="field-label" style={{ marginTop: 12 }}>SL về trong đợt này <span className="req">*</span></label>
       <input className="input" type="number" value={qty} onChange={(e) => setQty(e.target.value)} />
-      <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>Tổng SL các đợt của 1 dòng không được lớn hơn SL đặt.</div>
+      <div className="muted" style={{ fontSize: 11.5, marginTop: 4 }}>Tổng SL các đợt {laTuan(plan) ? "theo tuần" : "theo ngày"} của 1 dòng không được lớn hơn SL đặt. {laTuan(plan) ? "" : "Kế hoạch tuần tính riêng."}</div>
       <label className="field-label" style={{ marginTop: 12 }}>Ghi chú / nguồn</label>
       <input className="input" value={note} onChange={(e) => setNote(e.target.value)} placeholder="Nguồn: vd KRF xác nhận qua mail 21/10" />
       {err && <div style={{ color: "var(--danger)", fontSize: 12.5, marginTop: 8 }}>{err}</div>}
@@ -278,8 +279,7 @@ export function BulkPlanModal({ po, items, plans, onClose, onSaved }: any) {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
-  const sumOf = (id: number, loai?: string) => plans.filter((p: any) => p.eo_item_id === id && (!loai || (p.loai ?? "NGAY") === loai)).reduce((s: number, p: any) => s + (p.planned_qty || 0), 0);
-  const conLai = (i: any) => Math.max(0, i.current_qty - (thayThe ? sumOf(i.id) - sumOf(i.id, "NGAY") : sumOf(i.id)));
+  const conLai = (i: any) => Math.max(0, i.current_qty - (thayThe ? 0 : tongCungLoai(plans, i.id))); // chi tinh dot theo ngay; ke hoach tuan tinh rieng (v0.217)
   const kw = q.trim().toLowerCase();
   const shown = items.filter((i: any) => !kw || `${i.part_code} ${i.part_name} ${i.warehouse}`.toLowerCase().includes(kw));
   const set = (id: number, patch: Partial<R>) => setRows((rs) => ({ ...rs, [id]: { ...rs[id], ...patch } }));
@@ -373,7 +373,7 @@ export function BulkPlanModal({ po, items, plans, onClose, onSaved }: any) {
                   <td style={{ ...cell, maxWidth: 220 }}>{i.part_name}{i.ghi_chu && <div className="muted" style={{ fontSize: 11 }}>Ghi chú: {i.ghi_chu}</div>}</td>
                   <td style={cell}><Kho t={i.warehouse} /></td>
                   <td style={{ ...cell, textAlign: "right" }}>{soLuong(i.current_qty)}</td>
-                  <td style={{ ...cell, textAlign: "right" }}>{soLuong(sumOf(i.id))}</td>
+                  <td style={{ ...cell, textAlign: "right" }}>{soLuong(tongCungLoai(plans, i.id))}</td>
                   <td style={{ ...cell, textAlign: "right" }}>{soLuong(conLai(i))}</td>
                   <td style={cell}><input className="input" type="date" style={{ width: 140 }} value={r.nm} onChange={(ev) => set(i.id, { nm: ev.target.value, chon: true, ...(!r.date || r.date === r.nm ? { date: ev.target.value } : {}) })} /></td>
                   <td style={cell}><input className="input" type="date" style={{ width: 140 }} value={r.date} onChange={(ev) => set(i.id, { date: ev.target.value, chon: true })} /></td>
@@ -525,15 +525,16 @@ export function QtyModal({ item, issued, onClose, onSaved }: any) {
   const [busy, setBusy] = useState(false);
   const kh: any[] = ctx.data?.ke_hoach ?? [];
   const daVe = (ctx.data?.phieu_nhap ?? []).reduce((s: number, r: any) => s + (r.qty_in || 0), 0);
-  const tongKh = kh.reduce((s, p) => s + (p.planned_qty || 0), 0);
+  const tongKh = tongLonNhat(kh); // loai ke hoach nhieu SL nhat - moi loai tu <= SL dat (v0.217)
   const moi = Number(qty);
   const qtyChanged = qty.trim() !== "" && moi !== Number(item.current_qty);
   const vuotKh = qtyChanged && moi < tongKh;
   // cac dot se bi giam / xoa (tu dot xa nhat) - xem truoc dung nhu backend lam
   const seCat: { p: any; moi: number }[] = [];
-  if (vuotKh) {
-    let du = tongKh - moi;
-    for (const p of [...kh].sort((a, b) => String(b.planned_date).localeCompare(String(a.planned_date)) || b.id - a.id)) {
+  if (vuotKh) for (const tuan of [false, true]) { // tung loai cat rieng, giong backend catKeHoach
+    const cung = kh.filter((p) => laTuan(p) === tuan);
+    let du = cung.reduce((s, p) => s + (p.planned_qty || 0), 0) - moi;
+    for (const p of cung.sort((a, b) => String(b.planned_date).localeCompare(String(a.planned_date)) || b.id - a.id)) {
       if (du <= 0) break;
       const con = Math.max(0, p.planned_qty - du);
       du -= p.planned_qty - con;
@@ -962,7 +963,7 @@ export async function xuatDongEo(eo: any, items: any[], plans: any[], boSung?: a
     const ps = plans.filter((p: any) => p.eo_item_id === i.id).sort((x: any, y: any) => String(x.planned_date).localeCompare(String(y.planned_date)));
     const ve = (nhapBy.get(i.id) ?? []).sort((x: any, y: any) => String(x.doc_date).localeCompare(String(y.doc_date)));
     const nm = [...ps].filter((p: any) => p.factory_committed_date).pop()?.factory_committed_date ?? null;
-    return { i, idx, ps, ve, nm, td: tdBy.get(i.id), kh: ps.reduce((s: number, p: any) => s + (p.planned_qty || 0), 0) };
+    return { i, idx, ps, ve, nm, td: tdBy.get(i.id), kh: tongKhBaoCao(ps), dk: ngayDkTuDot(ps) };
   });
   type R = (typeof rows)[number];
   const cols: { header: string; get: (r: R) => string | number | null | undefined }[] = [
@@ -997,7 +998,8 @@ export async function xuatDongEo(eo: any, items: any[], plans: any[], boSung?: a
     { header: "Số đợt kế hoạch", get: (r) => r.ps.length },
     { header: "Các đợt (NM cam kết → dự kiến : SL)", get: (r) => r.ps.map((p: any) => `${p.loai === "TUAN" ? `Tuần ${p.tuan}` : d(p.factory_committed_date) || "—"} → ${d(p.planned_date)} : ${p.planned_qty}`).join("; ") },
     { header: "Ngày nhà máy cam kết (gần nhất)", get: (r) => d(r.nm) },
-    { header: "Ngày dự kiến (gần nhất)", get: (r) => d(r.td?.ngay_du_kien_gan_nhat ?? r.ps[r.ps.length - 1]?.planned_date) },
+    { header: "Ngày dự kiến (gần nhất)", get: (r) => d(r.td?.ngay_du_kien_gan_nhat ?? r.dk.dk) },
+    { header: "Nguồn ngày dự kiến", get: (r) => (r.td ? nguonNgayDk(r.td.ngay_du_kien_gan_nhat, r.td.ndk_tam_tuan) : nguonNgayDk(r.dk.dk, r.dk.tam)) },
     { header: "Đã về (AMIS)", get: (r) => r.i.da_dat ?? 0 },
     { header: "Các lần hàng về (ngày : SL : số CT)", get: (r) => r.ve.map((x: any) => `${d(x.doc_date)} : ${x.qty_in} : ${x.doc_no}`).join("; ") },
     { header: "Ngày hàng về (gần nhất)", get: (r) => d(r.ve[r.ve.length - 1]?.doc_date) },

@@ -3,6 +3,7 @@
  * va tu mo cac hop thao tac dong (ngay DK, giai trinh, lich su, nhac doi tac, sua SL / kho / doi tac, thay ma, ket thuc som, huy, duyet / tu choi dong sau BH).
  */
 import { useState } from "react";
+import { NhanTam, laTuan, ngayDkTuDot } from "../../lib/loaiKeHoach";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "../../api/client";
 import { BadgeGd, BadgeTT, Kpi, MaLoi, TheHop } from "../../gd/Khoi";
@@ -54,13 +55,15 @@ export function TamDongPo({ eoId, itemId, onClose }: { eoId: number; itemId: num
   const gtBy = new Map(((b?.giai_trinh ?? []) as any[]).map((g) => [g.id, g]));
   const t = ((b?.theo_doi ?? []) as any[]).find((x) => x.item_id === itemId);
   const huy = r.line_status === "CANCELLED_LINE";
-  const dk = t?.ngay_du_kien_gan_nhat ?? ((d.plans ?? []) as any[]).filter((p) => p.eo_item_id === itemId).map((p) => p.planned_date).sort().pop() ?? null;
+  const tuDot = ngayDkTuDot(((d.plans ?? []) as any[]).filter((p) => p.eo_item_id === itemId));
+  const dk = t?.ngay_du_kien_gan_nhat ?? tuDot.dk;
+  const tam = (t ? t.ndk_tam_tuan : tuDot.tam) ?? null; // ngay tam theo tuan -> o nhap de trong, cho ngay thuc te
   const loi = ((b?.loi ?? []) as any[]).filter((l) => l.tinh && l.eo_item_id === itemId).map((l) => ({ ...l, ...ttLoi(l, gtBy), gt: l.giai_trinh_id ? gtBy.get(l.giai_trinh_id) ?? null : null }));
   const gd = huy ? "HUY" : (sdh.data?.rows ?? []).find((x: any) => x.item_id === itemId)?.gd_hien_tai ?? "G1";
   const ycTag = ((ycQ.data?.rows ?? []) as any[]).find((y) => y.trang_thai === "CHO_DUYET" && (y.item_ids ?? []).map(Number).includes(itemId));
-  const x = { r, t, id: itemId, gd, dat: r.current_qty ?? 0, ve: r.da_dat ?? 0, thieu: r.chua_dat ?? 0, dk, loi };
+  const x = { r, t, id: itemId, gd, dat: r.current_qty ?? 0, ve: r.da_dat ?? 0, thieu: r.chua_dat ?? 0, dk, tam, loi };
   const dong = { ...(t ?? {}), item_id: r.id, eo_id: eoId, eo_code: eo.eo_code, ma_phe_duyet: eo.approval_code, part_code: r.part_code, part_name: r.part_name, kho: r.warehouse,
-    doi_tac: r.supplier, nguoi_dat: eo.created_by, so_luong_dat: r.current_qty, sl_nhap_amis: r.da_dat, so_luong_con_thieu: r.chua_dat, ngay_du_kien_gan_nhat: dk } as Dong;
+    doi_tac: r.supplier, nguoi_dat: eo.created_by, so_luong_dat: r.current_qty, sl_nhap_amis: r.da_dat, so_luong_con_thieu: r.chua_dat, ngay_du_kien_gan_nhat: dk, ndk_tam_tuan: tam } as Dong;
   const xong = () => { setMd(null); qc.invalidateQueries(); };
   const onTool = (k: string) => {
     if (k === "ndk" || k === "gt" || k === "ls") setMd({ k, x: dong });
@@ -77,14 +80,14 @@ export function TamDongPo({ eoId, itemId, onClose }: { eoId: number; itemId: num
       onLuu={async (body) => {
         // v0.205 (bug PLAN_EXCEEDS_QTY): con cho trong SL dat -> them dot moi; da len du ke hoach -> day la LUI NGAY:
         // sua dot dang chot ngay DK hien tai (dot thuong co ngay muon nhat), SL dot = toi da phan con duoc len
-        const kh = (await api.get<any[]>(`/plans/item/${itemId}`)) ?? [];
+        // v0.217: chi xet cac dot THEO NGAY - ke hoach tuan tinh rieng, khong chiem cho
+        const kh = ((await api.get<any[]>(`/plans/item/${itemId}`)) ?? []).filter((p) => !laTuan(p));
         const tong = kh.reduce((s, p) => s + (p.planned_qty || 0), 0);
         const slDat = r.current_qty ?? 0;
         if (tong + body.planned_qty <= slDat) await api.post("/plans", { eo_item_id: itemId, ...body });
         else {
-          const thuong = kh.filter((p) => p.loai !== "TUAN");
-          const dot = thuong.filter((p) => p.planned_date === dk).pop() ?? [...thuong].sort((a, b) => String(a.planned_date).localeCompare(String(b.planned_date))).pop();
-          if (!dot) throw { body: { message: `Đã lên kế hoạch đủ ${soVN(tong)} / ${soVN(slDat)} bằng đợt theo tuần — dùng 📅 Kế hoạch nhiều đợt để sửa.` } };
+          const dot = kh.filter((p) => p.planned_date === dk).pop() ?? [...kh].sort((a, b) => String(a.planned_date).localeCompare(String(b.planned_date))).pop();
+          if (!dot) throw { body: { message: `SL đợt này vượt SL đặt ${soVN(slDat)}.` } };
           const toiDa = slDat - (tong - (dot.planned_qty || 0));
           if (toiDa <= 0) throw { body: { message: `Các đợt khác đã đủ ${soVN(slDat)} — dùng 📅 Kế hoạch nhiều đợt để sửa.` } };
           await api.patch(`/plans/${dot.id}`, { planned_date: body.planned_date, planned_qty: Math.min(body.planned_qty, toiDa), ...(body.ghi_chu ? { ghi_chu: body.ghi_chu } : {}) });
@@ -110,7 +113,7 @@ export function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
   x: any; po: string; P: any; eo: any; ycTag?: any; onClose: () => void; onTool: (k: string) => void; onLuu: (b: { planned_date: string; planned_qty: number; ghi_chu: string | null }) => Promise<void>;
 }) {
   const r = x.r, t = x.t ?? {};
-  const [dk, setDk] = useState<string>(x.dk ?? "");
+  const [dk, setDk] = useState<string>(x.tam ? "" : x.dk ?? "");
   // v0.189 (chu he thong 02/12 "them nut xem giai trinh chi tiet de co the nhanh chong xem du noi dung"): mo GT-<id> chong len tam
   const [gtv, setGtv] = useState<number | null>(null);
   const [sl, setSl] = useState<string>(String(Math.max(0, x.thieu)));
@@ -166,7 +169,7 @@ export function TamDong({ x, po, P, eo, ycTag, onClose, onTool, onLuu }: {
         ["Ghi chú", r.ghi_chu || "—", "", "dam"],
       ]} />
       <div className="sec">3 loại ngày</div>
-      <TheHop tieuDe={null} dong={[["Ngày NCC cam kết", ngayVN(t.ngay_nm_cam_ket)], ["Ngày dự kiến (hiện tại)", ngayVN(x.dk), x.dk && x.dk < today ? "red" : ""],
+      <TheHop tieuDe={null} dong={[["Ngày NCC cam kết", ngayVN(t.ngay_nm_cam_ket)], ["Ngày dự kiến (hiện tại)", <>{ngayVN(x.dk)}{x.tam && <> <NhanTam tuan={x.tam} /></>}</>, x.dk && x.dk < today ? "red" : ""],
         ["Số lần lùi ngày DK", t.so_lan_lui ?? 0], ["Hạn nhập / cập nhật", ngayVN(t.han_cap_nhat_lai ?? t.han_ngay_du_kien), "", "dam"]]} />
       <div className="sec">Lỗi của dòng</div>
       {x.loi.length ? x.loi.map((l: any) => (

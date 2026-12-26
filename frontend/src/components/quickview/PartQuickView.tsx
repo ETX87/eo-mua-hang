@@ -153,7 +153,7 @@ export default function PartQuickView({ ma, po, onClose, onCloseAll, coTruoc }: 
     { key: "ve", header: "Về", width: "48px", align: "right", loc: "so", gt: (r) => r.sl_nhap_amis_dung_eo, render: (r) => <span style={{ color: "var(--ok-ink)" }}>{soLuong(r.sl_nhap_amis_dung_eo)}</span> },
     { key: "thieu", header: "Thiếu", width: "52px", align: "right", loc: "so", gt: (r) => r.so_luong_con_thieu, render: (r) => <b>{soLuong(r.so_luong_con_thieu)}</b> },
     { key: "ngay", header: <><NhanNgay k="NM" ngan /> · <NhanNgay k="DK" ngan /> · <NhanNgay k="VE" ngan /></>, width: "112px", wrap: true, loc: "ngay", gt: (r) => r.ngay_du_kien_gan_nhat ?? "",
-      render: (r) => { const t = tdBy.get(r.item_id); return <><BaNgay nm={t?.ngay_nm_cam_ket} dk={r.ngay_du_kien_gan_nhat} ve={t?.ngay_hang_ve ?? r.ngay_nhap_kho_amis_theo_eo} veDu={r.so_luong_con_thieu <= 0 && r.sl_nhap_amis_dung_eo > 0} />
+      render: (r) => { const t = tdBy.get(r.item_id); return <><BaNgay nm={t?.ngay_nm_cam_ket} dk={r.ngay_du_kien_gan_nhat} tam={r.ndk_tam_tuan} ve={t?.ngay_hang_ve ?? r.ngay_nhap_kho_amis_theo_eo} veDu={r.so_luong_con_thieu <= 0 && r.sl_nhap_amis_dung_eo > 0} />
         {(t?.so_lan_lui ?? 0) > 0 && <div style={{ fontSize: 11, fontWeight: 700, color: t!.so_lan_lui >= 3 ? "var(--danger-ink)" : "var(--warn-ink)" }} title="Số lần lùi ngày dự kiến">lùi {t!.so_lan_lui} lần</div>}</>; } },
     { key: "tt", header: "Tình trạng đơn", width: "11%", loc: "chon", gt: (r) => r.trang_thai_don_hang ?? "",
       render: (r) => <span title={[r.trang_thai_don_hang, r.canh_bao, r.toc_do_hang_ve].filter(Boolean).join(" · ")}><span className={`badge ${TRANG_THAI_MAU[r.trang_thai_don_hang] ?? "nhap"}`}>{r.trang_thai_don_hang}</span>
