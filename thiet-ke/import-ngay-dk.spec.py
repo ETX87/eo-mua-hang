@@ -69,8 +69,8 @@ NHAN_MB = ('<div class="mb"><div class="top"><span>LK tồn</span><span class="c
 
 AI = "<b>KH cung ứng · Người đặt hàng · Kho · Theo dõi tiến độ · Admin</b>"
 BRD = {
-    "ten": "Import ngày dự kiến hàng loạt bằng Excel 4 cột", "ban": 4, "ngay": "26/12/2026", "lan": "đầy đủ", "ma_may": "TDH-067",
-    "thay": "Thay bản 3", "trang_thai": "Đã chốt · chờ mã MAY",
+    "ten": "Import ngày dự kiến hàng loạt bằng Excel 4 cột", "ban": 4, "ngay": "26/12/2026", "lan": "đầy đủ", "ma_may": "TDH-067 · 3TNV-2601359",
+    "thay": "Thay bản 3", "trang_thai": "Đang làm · chờ mã MAY",
     "phu": "App EO Mua hàng › Đơn PO. File chỉ cần 4 cột: Mã PO · Mã linh kiện · Kho · Ngày dự kiến; số lượng do app tự tính. Mã PO và mã linh kiện trong hình là minh hoạ; số dòng ở phần Hiện trạng là số thật ngày 25/12/2026.",
     "hien_trang": [
         "App đã có <b>⇪ Import kế hoạch Excel</b>, tìm dòng theo Mã PO + Mã LK + Kho, nhưng <b>bắt buộc có cột số lượng</b>. File 4 cột tải lên hiện nay báo lỗi “SL dự kiến về không hợp lệ” ở mọi dòng, và chỉ 1 dòng sai là cả file không lưu.",

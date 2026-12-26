@@ -4,6 +4,17 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 26/12/2026 — TDH-067 · 3TNV-2601359: import ngày dự kiến — chia phần (chờ mã MAY, chưa sửa code)
+
+- Mã liên kết: `TDH-067` · `3TNV-2601359` (trên Mây "Đang làm", hạn 31/12). Có đổi cách tính (tách ngày dự kiến khỏi kế hoạch tuần) nên commit code và deploy cần mã MAY.
+- Làm theo BRD bản 4, chia 6 phần, mỗi phần 1 commit:
+  1. Backend: tách ngày dự kiến và kế hoạch tuần (kiểm số lượng riêng, ngày tạm theo tuần, không tính lùi khi đổi từ ngày tạm).
+  2. Backend: đọc và kiểm file 4 cột (đạt / cảnh báo / lỗi / bỏ qua), chưa ghi dữ liệu.
+  3. Backend: import các dòng đã chọn, nhật ký từng dòng, import lại không nhân đôi.
+  4. Giao diện: nút import, tải file mẫu, cửa sổ kiểm tra, kết quả, tải dòng lỗi.
+  5. Giao diện: nhãn "Tạm theo tuần", dải đếm, cột nguồn ngày dự kiến trong Excel.
+  6. Đối chiếu báo cáo và số gửi DVBH, linh kiện, Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
+
 ## 26/12/2026 — TDH-067: BRD import ngày dự kiến, bản 4 — ghi rõ ngày tạm theo kế hoạch tuần (chờ mã MAY, chưa sửa code)
 
 - Mã liên kết: `TDH-067` (chưa có mã MAY). BRD `thiet-ke/import-ngay-dk.html`; bản 3 giữ ở `-v3.html`.
