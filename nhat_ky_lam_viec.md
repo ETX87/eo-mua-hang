@@ -15,6 +15,17 @@
   5. Báo cáo Tiến độ tuần đổi thành Tiến độ về hàng: chọn tuần / tháng, cột Chưa lên KH, cách tính mới.
   6. Tính tay đối chiếu, khớp số gửi App Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
 
+## 26/12/2026 — TDH-067 · 3TNV-2601359 · v0.217: phần 6 / 6 — thử toàn bộ, đối chiếu, đưa lên bản thật
+
+- Yêu cầu (nguyên văn): "Do step 6, then stop: Thử toàn bộ, đối chiếu báo cáo và số gửi DVBH, linh kiện, Mục tiêu, đưa v0.217 lên bản thật".
+- Đối chiếu v0.216 và v0.217 trên cùng bản chép dữ liệu thật: 10.270 dòng đơn, 50 báo cáo / danh sách / số trả App linh kiện và App Mục tiêu, 10.270 dòng gửi DVBH giống hệt nhau (chỉ khác giờ gọi).
+  Số gửi DVBH hứng bằng máy chủ giả ở máy, không gửi ra ngoài.
+- Thử dòng có cả hai loại: ngày từ mail KRF chỉ sửa ngày dự kiến, để nguyên kế hoạch tuần; dòng chỉ có kế hoạch tuần vẫn phải sửa tay như trước; lỗi quá ngày không tự đóng nhờ kế hoạch tuần về sau, chỉ đóng khi có ngày dự kiến mới;
+  DVBH nhận 1 loại kế hoạch mỗi dòng. Hộp nhập hàng loạt, thêm / sửa đợt tính đúng từng loại, chặn vượt SL đặt; kéo thả file được.
+- 5W1H: **Who** Admin, KH cung ứng, Kho, Theo dõi tiến độ, nhân viên đặt hàng, người lập PO (PO của mình) · **When** đối tác báo ngày cho nhiều mã, hoặc nhiều dòng thiếu / quá ngày · **Where** Đơn PO › PO tồn, LK tồn › "⇪ Import ngày DK (Excel)" ·
+  **What** cập nhật ngày dự kiến cho nhiều dòng bằng file 4 cột; ngày hệ thống tự lấy theo tuần có nhãn "Tạm theo tuần N" · **Why** trước đây nhập từng dòng, file phải có số lượng, 74 dòng kế hoạch tháng không ghi được ngày thực tế ·
+  **How** tải file mẫu → điền ngày → tải lên → xem dòng lỗi / cảnh báo → Import → tải dòng lỗi sửa lại.
+
 ## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 5 / 6 — nhãn ngày tạm, ô nhập tính riêng từng loại (chưa lên bản thật)
 
 - Yêu cầu (nguyên văn): "Do step 5, then stop: Giao diện: nhãn "Tạm theo tuần", dải đếm, cột nguồn ngày trong Excel, ô nhập tính SL theo từng loại".

@@ -1207,7 +1207,7 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Dùng `KH_NGAY_SQL`: `computeTienDo01`, `dsEo` (ndk_som), `tien-do-tomtat`, tự giải trình R4. Dùng `KH_BAO_CAO_SQL`: `planRowDataset`, `keHoachVe`, `buildDvbhRows`, `plan-tuan`, `dsEo` (sl_kh).
 - `plannedSum(db, id, tuan)`; `/plans/bulk` chỉ so cùng loại; `catKeHoach(..., slMoi, ...)` nhận SL mới, tự tính phần dư từng loại; sự kiện sửa / xóa đợt có `metadata.loai`.
 - `demLui`: đợt tuần có khóa bắt đầu bằng "w", BULK_PLAN thay thế chỉ so và xóa đợt cùng loại. KRF từ mail: có đợt NGAY thì bỏ qua đợt TUAN; chỉ có TUAN vẫn là sửa tay.
-- Khóa cache tăng: `rep:tien-do-01:v2`, `rep:plan-rows:v2`, `tl:goc-theo-doi:v10`, `eo:ds-v8`, dong_cache `gd5`. Chưa đổi `APP_VERSION` (đổi khi deploy ở phần 6).
+- Khóa cache tăng: `rep:tien-do-01:v2`, `rep:plan-rows:v2`, `tl:goc-theo-doi:v10`, `eo:ds-v8`, dong_cache `gd5`. Lên bản thật ở v0.217.
 
 ## 26/12/2026 — TDH-067 phần 2: kiểm file ngày dự kiến 4 cột (v0.217)
 
