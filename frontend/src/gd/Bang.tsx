@@ -35,11 +35,13 @@ export const ngayVN = (s?: string | null) => { if (!s) return "—"; const [y, m
 
 const docLS = <T,>(k: string, mac: T): T => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : mac; } catch { return mac; } };
 
-export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [], lenTren = true, soDongTrang }: {
+export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: any) => r.id, chon, onChon, chonDuoc = () => true, bam, chan, chanCot, tongTxt, congCu, max = 200, trong, noq, tenFile, anMacDinh = [], lenTren = true, soDongTrang }: {
   id: string; cot: CotBang<R>[]; dong: R[];
   tieuDe?: ReactNode; khoa?: (r: R) => string | number;
   /** chon nhieu: tap khoa dang chon + doi */
   chon?: Set<string | number>; onChon?: (s: Set<string | number>) => void;
+  /** v0.217: dong nao duoc tick (mac dinh moi dong); dong khong duoc -> o tick mo, "chon tat ca" bo qua */
+  chonDuoc?: (r: R) => boolean;
   /** bam dong; rs = cac dong dang hien (sau loc / sap xep) - vd luu thu tu cho ‹ › */
   bam?: (r: R, rs: R[]) => void;
   /** dong tong cuoi bang (cac <td>) theo dong dang loc */
@@ -111,7 +113,8 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
   const shown = soDongTrang ? rs.slice(trangDung * coTrang, trangDung * coTrang + coTrang) : rs.slice(0, max);
   const sel = chon ?? new Set<string | number>();
   const doiChon = (k: string | number, on: boolean) => { if (!onChon) return; const s = new Set(sel); on ? s.add(k) : s.delete(k); onChon(s); };
-  const allOn = rs.length > 0 && rs.every((r) => sel.has(khoa(r)));
+  const rsChon = rs.filter(chonDuoc);
+  const allOn = rsChon.length > 0 && rsChon.every((r) => sel.has(khoa(r)));
   const o = (c: CotBang<R>, r: R): ReactNode => (c.r ? c.r(r) : c.t === "date" ? ngayVN(V(c, r) as string) : c.t === "num" ? soVN(V(c, r)) : ((V(c, r) as ReactNode) ?? "—"));
   const fs = (c: CotBang<R>) => { const f = F[c.k]; if (!f) return ""; if (c.t === "set") return f[0] + (f.length > 1 ? ` +${f.length - 1}` : ""); if (Array.isArray(f)) return `${f[0] || "…"} – ${f[1] || "…"}`; return f; };
   const xoa = (k: string) => setF((x) => { const y = { ...x }; delete y[k]; return y; });
@@ -155,7 +158,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
       <div className="tw">
         <table className="tbl">
           <thead><tr>
-            {onChon && <th style={{ width: 34 }}><input type="checkbox" checked={allOn} aria-label="Chọn tất cả" onChange={(e) => onChon(e.target.checked ? new Set([...sel, ...rs.map(khoa)]) : new Set())} /></th>}
+            {onChon && <th style={{ width: 34 }}><input type="checkbox" checked={allOn} disabled={!rsChon.length} aria-label="Chọn tất cả" onChange={(e) => onChon(e.target.checked ? new Set([...sel, ...rsChon.map(khoa)]) : new Set())} /></th>}
             {cols.map((c) => (
               <th key={c.k} className={`${c.al ?? ""} ${F[c.k] ? "act" : ""}`}>
                 <span className="th">
@@ -170,7 +173,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
             {shown.length ? shown.map((r) => { const k = khoa(r); return (
               <tr key={String(k)} className={`${bam ? "ck" : ""} ${sel.has(k) ? "sel" : ""}`}
                 onClick={(e) => { if (bam && !(e.target as HTMLElement).closest("button,input,a,select")) bam(r, rs); }}>
-                {onChon && <td><input type="checkbox" checked={sel.has(k)} onChange={(e) => doiChon(k, e.target.checked)} /></td>}
+                {onChon && <td><input type="checkbox" checked={sel.has(k)} disabled={!chonDuoc(r)} onChange={(e) => doiChon(k, e.target.checked)} /></td>}
                 {cols.map((c) => <td key={c.k} className={c.al ?? ""}>{o(c, r)}</td>)}
               </tr>); })
               : <tr><td colSpan={cols.length + 1} className="empty">{rongTxt}</td></tr>}
@@ -183,7 +186,7 @@ export function BangDemo<R>({ id, cot, dong, tieuDe = "Danh sách", khoa = (r: a
         {shown.length ? shown.map((r) => { const k = khoa(r); const sub = byM("sub").map((c) => o(c, r)).filter((x) => x != null && x !== "" && x !== "—"); return (
           <div key={String(k)} className={`mcard ${sel.has(k) ? "sel" : ""}`} onClick={(e) => { if (bam && !(e.target as HTMLElement).closest("button,input,a,select")) bam(r, rs); }}>
             <div className="r1">
-              {onChon && <input type="checkbox" checked={sel.has(k)} onChange={(e) => doiChon(k, e.target.checked)} style={{ marginTop: 3 }} />}
+              {onChon && <input type="checkbox" checked={sel.has(k)} disabled={!chonDuoc(r)} onChange={(e) => doiChon(k, e.target.checked)} style={{ marginTop: 3 }} />}
               <div className="t">{byM("title").map((c, i) => <span key={c.k}>{i > 0 && " "}{o(c, r)}</span>)}</div>
               <div className="a">{byM("amt").map((c) => <span key={c.k}>{o(c, r)}</span>)}</div>
             </div>

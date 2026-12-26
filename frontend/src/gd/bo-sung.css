@@ -161,3 +161,17 @@ body:has(.rsheet.open) .the-noi,body:has(.sheet.open) .the-noi{display:none}
   @container lkd (max-width:900px){.gd .top .rl.gt,.gd .top .fbtn span{display:none}.gd .top .srch input{width:84px}.gd .top .lkd-ct .seg button{padding:4px 9px}}
 }
 @media (max-width:979px){.gd .top .lkd-ct{order:9;width:100%;padding:4px 0 6px}}
+/* v0.217 import ngay du kien 4 cot */
+.gd-p .ndk-tha{display:grid;gap:6px;justify-items:center;text-align:center;padding:28px 20px;border-radius:16px;background:var(--s100);outline:1.5px dashed transparent;outline-offset:-6px;font-size:13px}
+.gd-p .ndk-tha b{font-size:15px}
+.gd-p .ndk-tha.keo{outline-color:var(--brand-h);background:var(--brand-soft)}
+.gd-p .ndk-the{display:grid}
+@media (min-width:980px){.gd-p .g4.ndk-g4{grid-template-columns:repeat(4,1fr)}}
+.gd-p .ndk-the>.kpi{background:var(--s100);box-shadow:none}
+.gd-p .ndk-the.on>.kpi{box-shadow:0 0 0 2px var(--brand-h)}
+.gd-p .note.red{background:var(--coral-100);color:var(--coral-600)}
+.gd-p .note.grn{background:var(--teal-100);color:var(--teal-600)}
+.gd-p .ndk-ly{white-space:normal;display:inline-block;min-width:180px;max-width:320px;line-height:1.35}
+@media (max-width:979px){.gd-p .ndk-ly{min-width:0;max-width:none;font-size:13px}.gd-p .ndk-may{display:none}}
+/* v0.217 tam truot rong (rong / width > 560) tren dien thoai: phu het be ngang, khong hut 24px ben phai */
+@media (max-width:979px){.gd .rsheet{width:auto!important}}

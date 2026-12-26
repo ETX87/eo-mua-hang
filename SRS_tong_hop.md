@@ -114,6 +114,8 @@ Cấu hình hệ thống · ETX nhân sự])
 
 - Ngày hàng về thực tế KHÔNG nhập tay (chỉ từ AMIS); import Excel kế hoạch chặn cả file nếu có cột mang nghĩa thực tế.
 - Tổng SL kế hoạch ≤ SL đặt; giảm SL đặt thì tự cắt đợt xa nhất (có log).
+- Import ngày dự kiến bằng Excel 4 cột (v0.217, TDH-067, BRD `thiet-ke/import-ngay-dk.html`): Mã PO, Mã linh kiện, Kho, Ngày dự kiến; tải file lên báo ngay từng dòng đạt / cảnh báo / lỗi / bỏ qua, người dùng tick dòng muốn import;
+  tải được file mẫu và file dòng lỗi. Ngày dự kiến tách riêng kế hoạch tuần.
 - Danh sách LK đã đặt (v0.216, chủ hệ thống 25/12/2026 "muốn kiểm tra tháng 11 đã đặt những linh kiện nào, cho kho nào, số lượng bao nhiêu"): menu Đơn PO › LK đã đặt; lọc tháng chọn nhiều, khoảng ngày,
   kho, đối tác, tình trạng; xem từng dòng hoặc gộp theo mã + kho; dòng tổng, phân trang, lưu bộ lọc, chọn cột, tải Excel như các danh sách khác.
 - PO bị từ chối duyệt: người lập / KH cung ứng / Admin hủy được ngay, bắt buộc lý do, không cần phiếu (v0.215).

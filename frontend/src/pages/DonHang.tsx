@@ -28,6 +28,7 @@ import { KrfGoiYModal, useGoiYKrf } from "./theodoi/KrfGoiY";
 import { BangLoiModal } from "./theodoi/BangLoi";
 import { GiaiTrinhDongModal } from "./theodoi/GiaiTrinhPo";
 import { KeHoachExcelModal } from "./donhang/KeHoachExcelModal";
+import { ImportNgayDkModal, coImportNgayDk } from "./donhang/ImportNgayDk";
 import BaoCaoGiaiDoan from "./reports/BaoCaoGiaiDoan";
 import ReportTuan from "./reports/ReportTuan";
 import ReportLuyKe from "./reports/ReportLuyKe";
@@ -267,7 +268,7 @@ function DanhSach() {
   const [moBl, setMoBl] = useState(false);
   const [chon, setChon] = useState<Set<string | number>>(new Set());
   const [tam, setTam] = useState<{ eo: number; item: number } | null>(null);
-  const [hop, setHop] = useState<"" | "krf" | "kh" | "gt" | "ndk">("");
+  const [hop, setHop] = useState<"" | "krf" | "kh" | "gt" | "ndk" | "ndkx">("");
   const [ndk, setNdk] = useState<Dong | null>(null);
   const [lh, setLh] = useState<number[] | null>(null);
   const [pushKq, setPushKq] = useState<MailNhac | null>(null);
@@ -372,8 +373,9 @@ function DanhSach() {
             { label: "Bỏ chọn", onClick: () => setChon(new Set()) }]} />
       ) : (
         <ThanhViec buoc="LK tồn" vaiTro="KH cung ứng" moTa="Tick dòng để push NCC, nhập ngày DK hoặc giải trình chung" chinh={{ label: "Push NCC ›", onClick: pushNcc }}
-          phu={[{ label: "📅 Kế hoạch tuần KRF", onClick: () => nav("/don-hang/ke-hoach-tuan") }, { label: "⇪ Import kế hoạch Excel", onClick: () => setHop("kh") },
-            { label: "✉ Ngày KRF từ mail", onClick: () => setHop("krf") }]} />
+          phu={[...(coImportNgayDk(me.data) ? [{ label: "⇪ Import ngày DK (Excel)", title: "File 4 cột: Mã PO, Mã linh kiện, Kho, Ngày dự kiến", onClick: () => setHop("ndkx") }] : []),
+            { label: "📅 Kế hoạch tuần KRF", onClick: () => nav("/don-hang/ke-hoach-tuan") }, { label: "✉ Ngày KRF từ mail", onClick: () => setHop("krf") },
+            { label: "⇪ Import kế hoạch có số lượng", title: "File đủ cột: số lượng, nhiều đợt, ngày nhà máy cam kết", onClick: () => setHop("kh") }]} />
       )}
       {tam && <TamDongPo eoId={tam.eo} itemId={tam.item} onClose={() => { setTam(null); refresh(); }} />}
       {moBl && <NganBoLoc gt={bl} onClose={() => setMoBl(false)} onApDung={(g) => { setBl(g); setMoBl(false); }}
@@ -383,6 +385,7 @@ function DanhSach() {
       {hop === "gt" && <GiaiTrinhDongModal dongs={daChon.map((r) => ({ item_id: r.item_id, eo_id: r.eo_id, ma_po: r.ma_phe_duyet || r.eo_code, part_code: r.part_code, part_name: r.part_name }))}
         onClose={() => setHop("")} onSaved={() => { setHop(""); setChon(new Set()); refresh(); }} />}
       {hop === "krf" && <KrfGoiYModal onClose={() => setHop("")} onSaved={refresh} onMoDong={(d) => { setHop(""); setNdk(d); }} />}
+      {hop === "ndkx" && <ImportNgayDkModal onClose={() => setHop("")} />}
       {hop === "kh" && <KeHoachExcelModal onClose={() => setHop("")} onDone={refresh} />}
       {ndk && <NgayHangVeModal dong={ndk} onClose={() => setNdk(null)} onSaved={() => { setNdk(null); refresh(); }} />}
       {lh && <LienHeDoiTacModal ids={lh} nhan={`${lh.length} dòng đã chọn`} onClose={() => setLh(null)} onSaved={(kq) => { setLh(null); setChon(new Set()); refresh(); toast(`Đã ghi nhận nhắc đối tác cho ${kq.so_dong} dòng`); }} />}

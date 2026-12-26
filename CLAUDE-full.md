@@ -1222,3 +1222,10 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - Ghi theo lô bằng `json_each`, chung 1 batch: INSERT event_log chạy TRƯỚC UPDATE / INSERT item_plan với cùng điều kiện (đợt còn đúng ngày cũ; tổng đợt NGAY + SL thêm ≤ SL đặt) nên nhật ký và dữ liệu luôn khớp khi bấm đúp.
 - Sự kiện: `UPDATE_PLAN` / `ADD_PLAN`, `metadata = { nguon: "import_ngay_dk", ten_file, dong_file, loai: "NGAY", plan_id? }`; `eventLabels.ts` hiện "import <tên file>".
 - `DongKiem.kieu` THEM / DOI, `lui`.
+
+## 26/12/2026 — TDH-067 phần 4: giao diện import ngày dự kiến (v0.217)
+
+- `pages/donhang/ImportNgayDk.tsx` › `ImportNgayDkModal`, `coImportNgayDk(me)`; gọi ở `DsPo.tsx`, `DonHang.tsx`. Sau khi ghi: `invalidateQueries()` toàn bộ.
+- `BangDemo` thêm `chonDuoc(r)`: dòng nào được tick, "chọn tất cả" bỏ qua dòng không được.
+- `planExcel.ts` › `ghiFileNgayDk(ten, rows, them)` dùng cho file mẫu và file dòng lỗi; `excel.ts` `BookSheet.cotChu` = cột định dạng chữ.
+- `bo-sung.css`: `.ndk-*`, `.note.red`, `.note.grn`; `.gd .rsheet{width:auto!important}` dưới 980px.

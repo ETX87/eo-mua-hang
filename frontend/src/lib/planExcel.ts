@@ -188,3 +188,10 @@ export async function docFileNgayDk(file: File): Promise<{ rows: DongNgayDk[]; t
   }
   return { rows: out, thieuCot: [] };
 }
+
+/** Ghi file 4 cot (file mau / file dong loi) + cot tham khao ben phai (import khong doc). Cot ngay dinh dang CHU: go 05/01/2027 Excel khong tu doi thanh 1 thang 5. */
+export function ghiFileNgayDk(ten: string, rows: Omit<DongNgayDk, "_row">[], them: Record<string, unknown[]> = {}) {
+  const phu = Object.keys(them);
+  writeBook(ten, [{ name: "Ngay du kien", cotChu: [3], widths: [16, 18, 34, 16, ...phu.map((l) => (/Tên|Lý do/.test(l) ? 44 : 22))],
+    rows: [[...COT_NGAY_DK.map(([, l]) => l), ...phu], ...rows.map((r, i) => [r.ma_po, r.part_code, r.warehouse, /^\d{4}-\d{2}-\d{2}$/.test(r.planned_date) ? ngay(r.planned_date) : r.planned_date, ...phu.map((l) => them[l][i])])] }]);
+}

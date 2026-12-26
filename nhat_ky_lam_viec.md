@@ -15,6 +15,17 @@
   5. Báo cáo Tiến độ tuần đổi thành Tiến độ về hàng: chọn tuần / tháng, cột Chưa lên KH, cách tính mới.
   6. Tính tay đối chiếu, khớp số gửi App Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
 
+## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 4 / 6 — giao diện import ngày dự kiến (chưa lên bản thật)
+
+- Yêu cầu (nguyên văn): "Do step 4, then stop: Giao diện: nút import, tải file mẫu, cửa sổ kiểm tra, kết quả, tải dòng lỗi".
+- Đã làm: nút "⇪ Import ngày DK (Excel)" ở thanh việc đáy màn PO tồn và LK tồn (tài khoản chỉ xem không thấy); import kế hoạch có số lượng chuyển vào ⋯. Tấm trượt 3 màn: chọn hoặc kéo file + tải file mẫu theo nhóm
+  (chưa có ngày, ngày tạm theo tuần, đã quá ngày); bảng kiểm tra có 4 ô số bấm để lọc, tick dòng muốn import, dòng lỗi không tick được; kết quả + tải file dòng lỗi kèm lý do.
+- So với BRD: file mẫu có 4 cột đầu như BRD, thêm 4 cột tham khảo bên phải (tên linh kiện, đối tác, SL chưa về, ngày đang có), import không đọc các cột này. Cột ngày để trống cho mọi dòng và định dạng chữ để Excel không đảo ngày với tháng.
+- Sửa kèm: trên điện thoại các tấm trượt rộng bị hụt 24px bên phải, nay phủ hết bề ngang.
+- Kiểm thử trên bản chép dữ liệu thật (đã xóa): tải file mẫu 351 dòng → điền → kiểm (53 đạt, 2 cảnh báo, 5 lỗi, 292 bỏ qua) → bỏ tick 1 → lưu 54 dòng → import lại chỉ còn dòng bỏ tick → sửa file dòng lỗi, import tiếp 3 dòng.
+  File thiếu cột báo đúng tên cột. Màn 1280 / 1024 / 375px không tràn. Typecheck, build.
+- Còn dở: phần 5 – 6.
+
 ## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 3 / 6 — ghi ngày dự kiến các dòng đã chọn (chưa lên bản thật)
 
 - Yêu cầu (nguyên văn): "Do step 3, then stop: Backend: import các dòng đã chọn, nhật ký từng dòng, import lại không nhân đôi".

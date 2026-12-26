@@ -81,12 +81,14 @@ function valid(y: number, mo: number, d: number): string {
 }
 
 /** Ghi file mau / file xuat nhieu sheet tu mang 2 chieu. */
-type BookSheet = { name: string; rows: unknown[][]; widths?: number[] };
+/** cotChu: chi so cot dinh dang CHU (@) ke ca o trong - Excel giu nguyen chu nguoi dung go. */
+type BookSheet = { name: string; rows: unknown[][]; widths?: number[]; cotChu?: number[] };
 
 function makeBook(sheets: BookSheet[]) {
   const wb = XLSX.utils.book_new();
   for (const s of sheets) {
     const ws = XLSX.utils.aoa_to_sheet(s.rows);
+    for (const c of s.cotChu ?? []) for (let i = 1; i < s.rows.length; i++) { const v = s.rows[i][c]; ws[XLSX.utils.encode_cell({ r: i, c })] = { t: "s", v: v == null ? "" : String(v), z: "@" }; }
     if (s.widths) ws["!cols"] = s.widths.map((w) => ({ wch: w }));
     XLSX.utils.book_append_sheet(wb, ws, s.name.slice(0, 31));
   }

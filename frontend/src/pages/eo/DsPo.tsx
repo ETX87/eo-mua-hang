@@ -18,6 +18,7 @@ import { ten } from "../../lib/format";
 import { useGoiYDong } from "../../lib/goiY";
 import { ApprovalActionModal, BulkPlanModal } from "./eoActions";
 import { KeHoachExcelModal } from "../donhang/KeHoachExcelModal";
+import { ImportNgayDkModal, coImportNgayDk } from "../donhang/ImportNgayDk";
 import { GiaiTrinhHangLoatModal } from "./GiaiTrinhHangLoat";
 import { NutCongNhiemVu } from "./NutCongNhiemVu";
 import { homNay, tenGd } from "./TamDongPo";
@@ -55,6 +56,7 @@ export default function DsPo() {
   const [gtLoat, setGtLoat] = useState(false);
   const [ndkLoat, setNdkLoat] = useState(false);
   const [khExcel, setKhExcel] = useState(false);
+  const [ndkExcel, setNdkExcel] = useState(false);
   const me = useQuery({ queryKey: ["me"], queryFn: () => api.get<any>("/users/me") });
   const goiY = useGoiYDong();
   const khoQ = useQuery({ queryKey: ["dm-kho"], queryFn: () => api.get<any[]>("/danh-muc/kho") });
@@ -109,8 +111,8 @@ export default function DsPo() {
       ) : (
         <ThanhViec buoc={man.l} vaiTro="KH cung ứng" moTa="Tick PO để làm hàng loạt — không tick = áp cho mọi PO đang lọc"
           chinh={dong.length ? { label: "✎ Giải trình hàng loạt ›", onClick: () => setGtLoat(true) } : null}
-          phu={[{ label: "📅 Nhập ngày DK hàng loạt", onClick: () => setNdkLoat(true) }, { label: "⇪ Import kế hoạch Excel", onClick: () => setKhExcel(true) },
-            { label: "📅 Kế hoạch tuần KRF", onClick: () => nav("/don-hang/ke-hoach-tuan") }]} />
+          phu={[{ label: "📅 Nhập ngày DK hàng loạt", onClick: () => setNdkLoat(true) }, ...(coImportNgayDk(me.data) ? [{ label: "⇪ Import ngày DK (Excel)", title: "File 4 cột: Mã PO, Mã linh kiện, Kho, Ngày dự kiến", onClick: () => setNdkExcel(true) }] : []),
+            { label: "📅 Kế hoạch tuần KRF", onClick: () => nav("/don-hang/ke-hoach-tuan") }, { label: "⇪ Import kế hoạch có số lượng", title: "File đủ cột: số lượng, nhiều đợt, ngày nhà máy cam kết", onClick: () => setKhExcel(true) }]} />
       ))}
       {choToi && (daChon.length ? (
         <ThanhViec buoc={`Đã chọn ${daChon.length}`} buocXanh vaiTro="PO" moTa="Thao tác áp cho mọi mục đã chọn"
@@ -128,6 +130,7 @@ export default function DsPo() {
       {gtLoat && <GiaiTrinhHangLoatModal params={p} ids={(chonPo.length ? chonPo : dong).map((r) => r.id)} moTa={`${man.l}: ${(chonPo.length ? chonPo : dong).length} PO${chonPo.length ? " đã tick" : " đang lọc"}`}
         onClose={() => { setGtLoat(false); qc.invalidateQueries(); }} />}
       {ndkLoat && <NgayDkHangLoatPo ids={(chonPo.length ? chonPo : dong).map((r) => r.id)} onClose={() => setNdkLoat(false)} onSaved={(n) => { setNdkLoat(false); setChon(new Set()); qc.invalidateQueries(); toast(`Đã lưu kế hoạch ${n} dòng`); }} />}
+      {ndkExcel && <ImportNgayDkModal onClose={() => setNdkExcel(false)} />}
       {khExcel && <KeHoachExcelModal onClose={() => setKhExcel(false)} onDone={() => qc.invalidateQueries()} />}
     </div>
   );
