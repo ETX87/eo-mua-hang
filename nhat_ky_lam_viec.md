@@ -15,6 +15,15 @@
   5. Báo cáo Tiến độ tuần đổi thành Tiến độ về hàng: chọn tuần / tháng, cột Chưa lên KH, cách tính mới.
   6. Tính tay đối chiếu, khớp số gửi App Mục tiêu; thử toàn bộ rồi đưa lên bản thật.
 
+## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 2 / 6 — đọc và kiểm file 4 cột (chưa ghi dữ liệu, chưa lên bản thật)
+
+- Yêu cầu (nguyên văn): "Do step 2, then stop: Backend: đọc và kiểm file 4 cột, báo đạt / cảnh báo / lỗi / bỏ qua, chưa ghi dữ liệu".
+- Đã làm: đọc file Excel / CSV theo tên cột gần giống, thiếu cột thì báo tên cột; API `POST /api/plans/ngay-dk/kiem` trả từng dòng Đạt / Cảnh báo / Lỗi / Bỏ qua kèm lý do, ngày cũ, ngày mới, SL chưa về và việc sẽ làm.
+- Bổ sung ngoài BRD: năm ngoài khoảng 2020 đến 2 năm tới báo lỗi (gõ nhầm 2072); PO đã hủy và sai kho có câu báo riêng; cùng dòng lặp lại cùng ngày trong file thì bỏ qua dòng sau.
+- Kiểm thử trên bản chép dữ liệu thật (chỉ đọc, đã xóa sau khi thử): 36 ca, 0 sai; 355 dòng đang chờ hàng khớp phép tính riêng về đợt đổi ngày và SL thêm; file 5.000 dòng đọc 0,3 giây, kiểm 0,4 giây;
+  tài khoản kế toán bị báo không có quyền. Bước kiểm không ghi dữ liệu.
+- Còn dở: phần 3 – 6. Chưa có nút trên màn hình (phần 4).
+
 ## 26/12/2026 — TDH-067 · 3TNV-2601359: phần 1 / 6 — backend tách ngày dự kiến và kế hoạch tuần (chưa lên bản thật)
 
 - Duyệt: chủ hệ thống 26/12 "các dự án này đã được duyệt, ko cần mã MAY" (áp cho TDH-063 và TDH-067).

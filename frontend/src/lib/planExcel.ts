@@ -159,3 +159,32 @@ export async function parseWeeklyFile(file: File): Promise<Parsed> {
   }
   return { rows: out, errs, skipped, weeks: weekCols.map((c) => c.w) };
 }
+
+// ------------------------------------------------------------------ v0.217 (TDH-067) NGAY DU KIEN - file 4 cot
+/** 1 dong gui POST /api/plans/ngay-dk/kiem. planned_date: ISO, "" = de trong, sai dang -> nguyen van o Excel (server bao loi kem chu nay). */
+export interface DongNgayDk { _row: number; ma_po: string; part_code: string; warehouse: string; planned_date: string }
+const COT_NGAY_DK: [keyof Omit<DongNgayDk, "_row">, string, string[]][] = [
+  ["ma_po", "Mã PO", ["Mã PO", "PO", "Số PO", "Mã phê duyệt", "Mã EO"]],
+  ["part_code", "Mã linh kiện", ["Mã linh kiện", "Mã LK", "Mã hàng"]],
+  ["warehouse", "Kho", ["Kho", "Kho cần đặt", "Tên kho"]],
+  ["planned_date", "Ngày dự kiến", ["Ngày dự kiến", "Ngày DK", "Ngày dự kiến về", "Ngày về dự kiến", "Ngày đáp ứng"]],
+];
+
+/** Doc file 4 cot (cot thua khong doc). thieuCot = ten cot khong thay trong file -> khong kiem tiep. */
+export async function docFileNgayDk(file: File): Promise<{ rows: DongNgayDk[]; thieuCot: string[] }> {
+  const { headers, rows } = await readSheet(file);
+  const co = new Set(headers.map(normKey));
+  const thieuCot = COT_NGAY_DK.filter(([, , ten]) => !ten.some((t) => co.has(normKey(t)))).map(([, l]) => l);
+  if (thieuCot.length) return { rows: [], thieuCot };
+  const o = (r: Record<string, unknown>, k: string) => pick(r, ...COT_NGAY_DK.find((c) => c[0] === k)![2]);
+  const out: DongNgayDk[] = [];
+  for (const r of rows) {
+    const x = { ma_po: str(o(r, "ma_po")), part_code: str(o(r, "part_code")), warehouse: str(o(r, "warehouse")) };
+    if (/^[↓✎(]/.test(x.ma_po)) continue; // dong huong dan cua file mau
+    const v = o(r, "planned_date");
+    if (!x.ma_po && !x.part_code && v == null) continue; // dong thua chi co cot khac
+    const d = parseDate(v);
+    out.push({ _row: Number(r._row), ...x, planned_date: d == null ? "" : d === "INVALID" ? str(v) : d });
+  }
+  return { rows: out, thieuCot: [] };
+}

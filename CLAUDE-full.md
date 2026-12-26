@@ -1208,3 +1208,10 @@ Yêu cầu: "triển khai giai đoạn 1" (phương án C, `../PHUONG_AN_GIAO_DI
 - `plannedSum(db, id, tuan)`; `/plans/bulk` chỉ so cùng loại; `catKeHoach(..., slMoi, ...)` nhận SL mới, tự tính phần dư từng loại; sự kiện sửa / xóa đợt có `metadata.loai`.
 - `demLui`: đợt tuần có khóa bắt đầu bằng "w", BULK_PLAN thay thế chỉ so và xóa đợt cùng loại. KRF từ mail: có đợt NGAY thì bỏ qua đợt TUAN; chỉ có TUAN vẫn là sửa tay.
 - Khóa cache tăng: `rep:tien-do-01:v2`, `rep:plan-rows:v2`, `tl:goc-theo-doi:v10`, `eo:ds-v8`, dong_cache `gd5`. Chưa đổi `APP_VERSION` (đổi khi deploy ở phần 6).
+
+## 26/12/2026 — TDH-067 phần 2: kiểm file ngày dự kiến 4 cột (v0.217)
+
+- `lib/importNgayDk.ts` › `kiemNgayDk(db, u, rows)` chỉ đọc; `POST /api/plans/ngay-dk/kiem` `{ rows: [{ _row, ma_po, part_code, warehouse, planned_date }] }`, tối đa 5.000 dòng → `{ rows: DongKiem[], tong }`.
+- `DongKiem.viec[]` = việc phần 3 sẽ ghi: `doi` (id đợt NGAY đổi ngày), `them_sl` (đợt mới cho SL chưa có kế hoạch). Phần ghi phải gọi lại `kiemNgayDk`, không tin `viec` từ client.
+- Mã kết quả: `TRONG_NGAY, THIEU_COT, SAI_NGAY, KHONG_CO_PO, PO_DA_HUY, CHUA_BAN_HANH, KHONG_CO_MA, SAI_KHO, DONG_DA_HUY, KHONG_CO_QUYEN, DA_VE_DU, TRUNG_NGAY_CU, NGAY_DA_QUA, KHOP_NHIEU_DONG, GOP_DOT, TRUNG_TRONG_FILE, LAP_TRONG_FILE`.
+- FE `lib/planExcel.ts` › `docFileNgayDk(file)`: nhận tên cột gần giống, trả `thieuCot`; ô ngày sai dạng gửi nguyên văn để server báo lỗi.

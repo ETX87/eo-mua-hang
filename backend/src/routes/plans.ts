@@ -5,6 +5,7 @@ import { bumpVersions } from "../lib/dataVersions";
 import { eventStmt } from "../lib/audit";
 import { canEditPlan } from "../lib/eoAccess";
 import { weekEnd, weekLabel, weekSaturday } from "../lib/week";
+import { kiemNgayDk, MAX_DONG_NGAY_DK, type DongFile } from "../lib/importNgayDk";
 
 const app = new Hono<{ Bindings: Env; Variables: AppVariables }>();
 
@@ -360,6 +361,15 @@ app.post("/bulk", async (c) => {
   await db.batch(stmts);
   await bumpVersions(db, ["eo"]);
   return c.json({ ok: true, loai, summary });
+});
+
+// v0.217 (TDH-067): import ngay du kien 4 cot - buoc KIEM (chi doc). body: { rows: [{ _row, ma_po, part_code, warehouse, planned_date }] }
+app.post("/ngay-dk/kiem", async (c) => {
+  const b = (await c.req.json().catch(() => ({}))) as { rows?: DongFile[] };
+  const rows = Array.isArray(b.rows) ? b.rows : [];
+  if (!rows.length) return c.json({ error: "NO_ROWS" }, 400);
+  if (rows.length > MAX_DONG_NGAY_DK) return c.json({ error: "TOO_MANY_ROWS", max: MAX_DONG_NGAY_DK }, 400);
+  return c.json(await kiemNgayDk(c.env.DB, c.get("user"), rows));
 });
 
 export default app;
