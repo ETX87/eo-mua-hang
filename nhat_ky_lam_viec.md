@@ -4,6 +4,13 @@
 > Không ghi tài khoản, mật khẩu, khoá hay mô tả lỗ hổng bảo mật vào file này (repo có thể công khai).
 
 
+## 26/12/2026 — TDH-067: BRD import ngày dự kiến, bản 4 — ghi rõ ngày tạm theo kế hoạch tuần (chờ mã MAY, chưa sửa code)
+
+- Mã liên kết: `TDH-067` (chưa có mã MAY). BRD `thiet-ke/import-ngay-dk.html`; bản 3 giữ ở `-v3.html`.
+- Yêu cầu (nguyên văn): "đồng ý nhưng cần ghi rõ để người đọc biết ngày dự kiến đó là hệ thống tự xác định theo kế hoạch tuần chứ chưa có ngày dự kiến thực tế".
+- Đã làm: thêm nhãn "Tạm theo tuần N" cạnh ngày ở mọi màn, dải đếm số dòng dùng ngày tạm, cột "Nguồn ngày dự kiến" trong Excel; nhập ngày thực tế thì mất nhãn, không tính là lùi ngày.
+  Viết lại phần tách ngày dự kiến / kế hoạch tuần cho dễ hiểu. Các điểm đã chốt ở bản 3 giữ nguyên.
+
 ## 25/12/2026 — TDH-068 · v0.216: menu LK đã đặt (đã thử ở máy, chờ Giám đốc duyệt, chưa lên bản thật)
 
 - Mã liên kết: `TDH-068` (trên Mây đang "Chờ Giám đốc duyệt"). BRD `thiet-ke/lk-da-dat.html` bản 1 ↔ TDH-068. Chỉ thêm màn xem, không đổi luồng, quy trình, cách tính, phân quyền.
