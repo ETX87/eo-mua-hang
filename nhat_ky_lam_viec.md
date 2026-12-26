@@ -23,7 +23,7 @@
 - Quy ước: tháng tính theo ngày đặt hàng (ngày ban hành PO; dòng thêm sau ban hành = ngày dòng được duyệt). Dòng đã hủy ẩn, bật lại ở ≡ Bộ lọc.
 - Kiểm thử ở máy với dữ liệu thật tháng 9 – 12 (chỉ đọc, đã xóa sau khi thử), đối chiếu với phép tính riêng: tháng 11 = 638 dòng, 519 nhóm mã + kho, đặt 39.049, về 36.185, thiếu 3.160; tháng 11 + 12 = 959 dòng;
   khoảng 10 – 20/11 = 111 dòng; kho 6804 = 211 dòng, 9.548. File Excel đủ dòng và tổng SL. Màn 1920 / 1440 / 1280 / 1024 / 375px không tràn. Typecheck, build.
-- Còn dở: được duyệt thì đưa lên bản thật.
+- **Đã lên bản thật** 26/12/2026 · v0.216 · Version ID 5230c9b9 · commit 42f37c7. Kiểm lại: bản thật trả đúng v0.216 và file màn mới; số tháng 11 trên dữ liệu thật vẫn 638 dòng, SL 39.049. Chưa bấm thử trên bản thật vì cần đăng nhập.
 
 ## 25/12/2026 — TDH-067: BRD import ngày dự kiến hàng loạt bằng Excel 4 cột, bản 3 (đã chốt, chờ mã MAY, chưa sửa code)
 
